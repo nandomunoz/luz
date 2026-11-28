@@ -19,7 +19,7 @@ Every package here is a development-only tool (build, lint, test) of the reposit
 | stylelint | 18.1.0 | MIT | . |
 | stylelint-config-standard | 41.1.0 | MIT | . |
 | vite | 6.4.5 | MIT | . |
-| vitest | 4.1.12 | MIT | . |
+| vitest | 5.1.2 | MIT | . |
 
 Not on the allowlist, accepted by name (`ACCEPTED_DEV` in `scripts/check-license.js`):
 
