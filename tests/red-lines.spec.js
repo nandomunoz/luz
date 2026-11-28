@@ -176,7 +176,8 @@ for (const app of APPS) {
     // English" for a button that shows "English" pass. Only a control whose
     // name can differ from its text is asked of the browser: one with
     // aria-label, aria-labelledby, or hidden-or-screen-reader-only words inside.
-    test('2.5.3: the accessible name of a control contains its visible text', async ({ page }) => {
+    test('2.5.3: the accessible name of a control contains its visible text', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'reads the accessible name through a CDP session (newCDPSession), which only Chromium has');
       await open(page, app);
       const candidates = await page.evaluate(() => {
         const sel = 'button, a[href], summary, input[type="button"], input[type="submit"], input[type="reset"]';

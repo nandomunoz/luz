@@ -21,20 +21,20 @@ concurrency:
 
 jobs:
   run:
-    name: ${{ matrix.browser }} (shard ${{ matrix.shard }}/8)
+    name: ${{ matrix.browser }} (shard ${{ matrix.shard }}/10)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     env:
       BROWSER: ${{ matrix.browser }}
       SHARD: ${{ matrix.shard }}
     steps:
       - name: Note the start
-        run: mkdir -p "$RUNNER_TEMP/ui-timing" && date +%s > "$RUNNER_TEMP/ui-timing/shard-$SHARD-of-8.txt"
+        run: mkdir -p "$RUNNER_TEMP/ui-timing" && date +%s > "$RUNNER_TEMP/ui-timing/shard-$SHARD-of-10.txt"
 
       # Full history: each docs page shows the date of its last commit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,11 +61,11 @@ jobs:
         run: pnpm exec playwright install --with-deps "$BROWSER"
 
       - name: Run UI tests
-        run: pnpm exec playwright test --project="${{ matrix.browser }}" --shard="$SHARD/8"
+        run: pnpm exec playwright test --project="${{ matrix.browser }}" --shard="$SHARD/10"
 
       - name: Note the end
         if: always()
-        run: date +%s >> "$RUNNER_TEMP/ui-timing/shard-$SHARD-of-8.txt"
+        run: date +%s >> "$RUNNER_TEMP/ui-timing/shard-$SHARD-of-10.txt"
 
       - name: Upload the blob report
         if: always()
