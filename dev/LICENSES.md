@@ -13,7 +13,7 @@ Every package here is a development-only tool (build, lint, test) of the reposit
 | @playwright/test | 1.63.0 | Apache-2.0 | . |
 | @types/node | 22.20.4 | MIT | . |
 | ajv | 8.20.0 | MIT | . |
-| esbuild | 0.25.12 | MIT | . |
+| esbuild | 0.28.2 | MIT | . |
 | eslint | 9.39.5 | MIT | . |
 | rollup | 4.63.5 | MIT | . |
 | stylelint | 16.26.1 | MIT | . |
