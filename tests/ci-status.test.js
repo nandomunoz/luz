@@ -102,6 +102,32 @@ describe("main", () => {
   });
 });
 
+describe("main with a log it cannot read", () => {
+  it("says so for that job and goes on with the others, instead of failing (a cancelled job may have no log)", async () => {
+    const gh = (args) => {
+      if (args[0] === "api" && args[1].includes("/71/")) throw new Error("gh: HTTP 404");
+      if (args[0] === "api") return LOG.split("\n").filter((l) => l.startsWith("UI")).map((l) => l.split("\t")[2]).join("\n");
+      return JSON.stringify({
+        databaseId: 7,
+        status: "completed",
+        conclusion: "failure",
+        url: "u",
+        workflowName: "W",
+        headBranch: "main",
+        jobs: [
+          { databaseId: 70, name: "UI (shard 1/2)", conclusion: "failure", startedAt: "2026-11-28T14:50:00Z", completedAt: "2026-11-28T14:52:00Z" },
+          { databaseId: 71, name: "Cancelled", conclusion: "cancelled", startedAt: "2026-11-28T14:50:00Z", completedAt: "2026-11-28T15:15:00Z" },
+        ],
+      });
+    };
+    const out = [];
+    expect(await main(["7"], { gh, log: (t) => out.push(t) })).toBe(1);
+    const text = out.join("\n");
+    expect(text).toContain("Received: hidden");
+    expect(text).toMatch(/### Cancelled\n\n```\n\(no log: gh: HTTP 404\)/);
+  });
+});
+
 describe("parseArgs", () => {
   it("reads a run id, a pull request, a branch and --wait", () => {
     expect(parseArgs(["123"])).toEqual({ run: "123", wait: false });

@@ -38,6 +38,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PACKAGES, PUBLISHED } from "./luz-packages.js";
+import { pendingChangesets } from "./changeset-pending.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const KEEP = process.argv.includes("--keep");
@@ -93,10 +94,16 @@ for (const name of PUBLISHED) {
     if (existsSync(join(root, "packages", name, file))) cpSync(join(root, "packages", name, file), join(plan, "packages", name, file));
   }
 }
-const changeset = join(root, "node_modules", ".bin", process.platform === "win32" ? "changeset.cmd" : "changeset");
-const versioned = spawnSync(changeset, ["version"], { cwd: plan, encoding: "utf-8" });
-check("ran changeset version on a copy of the manifests", versioned.status === 0, versioned.stderr || versioned.stdout);
-if (versioned.status !== 0) finish();
+// With no changeset pending the manifests are the release already (and Changesets v3 makes
+// `changeset version` exit 1 then), so the copy is packed as it is
+if (pendingChangesets(root).length) {
+  const changeset = join(root, "node_modules", ".bin", process.platform === "win32" ? "changeset.cmd" : "changeset");
+  const versioned = spawnSync(changeset, ["version"], { cwd: plan, encoding: "utf-8" });
+  check("ran changeset version on a copy of the manifests", versioned.status === 0, versioned.stderr || versioned.stdout);
+  if (versioned.status !== 0) finish();
+} else {
+  check("no changeset pending: the manifests are packed as they are", true);
+}
 
 // Each package is packed from a copy of its folder with the released manifest
 const tarballs = PUBLISHED.map((name) => {

@@ -38,7 +38,7 @@ jobs:
       contents: write
       pull-requests: write
     outputs:
-      hasChangesets: ${{ steps.changesets.outputs.hasChangesets }}
+      hasChangesets: ${{ steps.changesets.outputs.has-changesets }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -53,18 +53,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
-      # No `publish` input: this job can only open the version PR.
-      # v1, not v2: v2 needs the Changesets CLI v3 and the repo is on v2.
-      # Pinned by commit SHA of the tag v1.9.0 (2026-06-03)
+      # No `publish-script` input: this job can only open the version PR.
+      # v2 with the Changesets CLI v3; the token is an input, not an env.
+      # Pinned by commit SHA of the tag v2.1.2
       - name: Create or update the version PR
         id: changesets
-        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version: pnpm release:version
-          title: "chore(release): version packages"
-          commit: "chore(release): version packages"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          version-script: pnpm release:version
+          pr-title: "chore(release): version packages"
+          commit-message: "chore(release): version packages"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
   # Asks the public registry whether a version of a published package is not
   # on npm yet. A merge that releases nothing (docs only) ends here, green, with
