@@ -321,7 +321,7 @@ The summary of the shards gives the time of each one and warns when the slowest 
 
 ## What is not in check:all
 
-- **The `firefox` and `webkit` Playwright projects.** The maintainer runs them before a release, through the `firefox-reviewer` and `safari-reviewer` agents. Do not run them for everyday work.
+- **The `firefox` and `webkit` Playwright projects.** They run the whole suite once a week in CI, report only (`.github/workflows/browsers-weekly.yml`, 8 shards per browser, and by hand from Actions); a red run is read and goes to an issue or BROWSER-REVIEWS.md, and never holds a merge or a release. Do not run them for everyday work.
 - **The Safari and Firefox reviews.** What has not been reviewed yet is in the "Open" section of [BROWSER-REVIEWS.md](./BROWSER-REVIEWS.md), one row for each `needs-browser-review` issue. When you change CSS, HTML or JS that those browsers have not seen, add a row. To help, pick an issue with that label, test the files it names and write what you see. A row is closed only when both browsers have reviewed it.
 - **Assistive technology.** NVDA, VoiceOver, TalkBack and Orca are tested by hand before a release (SR-6). Use `tests/manual/SR-6-evidence-template.md`, and state only the combinations you tested.
 
