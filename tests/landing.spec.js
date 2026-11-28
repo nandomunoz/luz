@@ -72,6 +72,18 @@ const LEVELS = [
 
 /* ---- Helpers ----------------------------------------------------------- */
 
+/**
+ * Wait for the page to be loaded, with its fonts, and for the network to be quiet if it gets quiet within 5 s.
+ * In CI the dev server sometimes holds a request open and `networkidle` never comes (a trace of 2026-11-28: the
+ * page loaded in 2.7 s, its last request ended before load, and the test timed out at 30 s waiting for idle);
+ * the scripts of the page are modules, which `load` already waits for, so a quiet network is a courtesy here.
+ */
+async function settle(page) {
+  await page.waitForLoadState('load');
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+  await page.evaluate(() => document.fonts.ready);
+}
+
 /** Open the landing and collect failed requests and console problems. */
 async function open(page, path = '/') {
   const requests = [];
@@ -86,8 +98,7 @@ async function open(page, path = '/') {
   });
   page.on('pageerror', (err) => problems.push(err.message));
   await page.goto(path);
-  await page.waitForLoadState('networkidle');
-  await page.evaluate(() => document.fonts.ready);
+  await settle(page);
   return { requests, failed, problems };
 }
 
@@ -959,7 +970,7 @@ test.describe('Landing page', () => {
       test(`everything is readable at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto('/');
-        await page.waitForLoadState('networkidle');
+        await settle(page);
 
         // The markup names no mode: the page is Vejer light because the system is light
         expect(await page.evaluate(() => document.documentElement.hasAttribute('data-theme'))).toBe(false);

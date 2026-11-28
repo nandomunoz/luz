@@ -60,6 +60,8 @@ export function summarize(run, log, options) {
     if (!failed.has(job)) continue;
     out.push(`### ${job}`, "", "```", ...lines, "```", "");
   }
+  // A failed job whose log could not be read (a cancelled job may have none)
+  for (const [job, why] of options?.missing ?? []) out.push(`### ${job}`, "", "```", `(no log: ${why})`, "```", "");
   return out.join("\n");
 }
 
@@ -79,7 +81,7 @@ export function parseArgs(argv) {
   return options;
 }
 
-const ghCli = (args) => execFileSync("gh", args, { encoding: "utf-8", maxBuffer: 256 * 1024 * 1024 });
+const ghCli = (args) => execFileSync("gh", args, { encoding: "utf-8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
 
 /** The id of the run asked for: the one given, or the latest of a branch or of a pull request's branch. */
 export function findRun({ run, pr, branch, workflow }, gh = ghCli) {
@@ -105,15 +107,21 @@ export async function main(argv = process.argv.slice(2), { gh = ghCli, log = con
   // The log of each failed job, even while the rest of the run goes on (`gh run view --log` waits for the
   // whole run; the jobs API does not). Its lines have no job column: give them the job's name
   const failedJobs = (run.jobs ?? []).filter((job) => FAILED.includes(job.conclusion));
+  const missing = new Map();
   const text = failedJobs
-    .map((job) =>
-      gh(["api", `repos/{owner}/{repo}/actions/jobs/${job.databaseId}/logs`])
-        .split("\n")
-        .map((line) => `${job.name}\t\t${line}`)
-        .join("\n"),
-    )
+    .map((job) => {
+      try {
+        return gh(["api", `repos/{owner}/{repo}/actions/jobs/${job.databaseId}/logs`])
+          .split("\n")
+          .map((line) => `${job.name}\t\t${line}`)
+          .join("\n");
+      } catch (error) {
+        missing.set(job.name, String(error.message).trim().split("\n").at(-1));
+        return "";
+      }
+    })
     .join("\n");
-  log(summarize(run, text, { max: options.max }));
+  log(summarize(run, text, { max: options.max, missing }));
   return failedJobs.length ? 1 : 0;
 }
 

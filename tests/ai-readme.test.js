@@ -637,8 +637,8 @@ describe("the release flow runs ai-readme in the version step, without lifecycle
 
   it("the version job of publish.yml runs `pnpm release:version`, not `pnpm changeset version`", () => {
     const workflow = read(".github/workflows/publish.yml");
-    expect(workflow).toMatch(/^\s*version:\s*pnpm release:version\s*$/m);
-    expect(workflow).not.toMatch(/^\s*version:\s*pnpm changeset version/m);
+    expect(workflow).toMatch(/^\s*version-script:\s*pnpm release:version\s*$/m);
+    expect(workflow).not.toMatch(/^\s*version(-script)?:\s*pnpm changeset version/m);
   });
 
   it("still installs with --ignore-scripts in the job that holds the write token", () => {

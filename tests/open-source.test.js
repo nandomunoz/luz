@@ -27,7 +27,7 @@
  *   ui-tests.yml           the whole suite in at least six shards, blob reports, a summary job
  *   visual-references.yml  the `visual-references` job, on demand only (label `visual` or by hand)
  *   post-merge.yml         the whole suite on push to main; a failure opens an issue
- *   publish.yml            changesets/action at v1 (the repo is on Changesets CLI v2)
+ *   publish.yml            changesets/action at v2 with Changesets CLI v3, its kebab-case inputs and the token as an input
  *   playwright.config.js   one retry under CI, a blob report; PRINCIPLES.md has SR-10
  *   package.json           `check:all` and `qa:release` are both `node scripts/qa-release.js`;
  *                          `check:license` is `node scripts/check-license.js`, run by qa-release
@@ -495,11 +495,20 @@ describe("every workflow keeps SR-10: a verdict in 30 minutes, nothing unpinned"
     expect(read("dev/TESTING.md")).toMatch(/browsers-weekly\.yml/);
   });
 
-  it("uses changesets/action at a v1 tag, pinned by SHA (v2 needs Changesets CLI v3, the repo has ^2)", () => {
+  it("uses changesets/action at a v2 tag, pinned by SHA, with Changesets CLI v3, the inputs of v2 and the token as an input", () => {
     const publish = read(".github/workflows/publish.yml");
-    expect(publish).toMatch(/changesets\/action@[0-9a-f]{40}\s+#\s*v1\.\d+\.\d+\b/);
-    expect(publish).not.toMatch(/changesets\/action@\S+\s+#\s*v2/);
-    expect(JSON.parse(read("package.json")).devDependencies["@changesets/cli"]).toMatch(/^\^?2\./);
+    expect(publish).toMatch(/changesets\/action@[0-9a-f]{40}\s+#\s*v2\.\d+\.\d+\b/);
+    expect(publish).not.toMatch(/changesets\/action@\S+\s+#\s*v1/);
+    expect(JSON.parse(read("package.json")).devDependencies["@changesets/cli"]).toMatch(/^\^?3\./);
+    const step = publish.slice(publish.indexOf("uses: changesets/action@"));
+    const inputs = step.slice(0, step.search(/\n {2}\S|\n {6}- /));
+    expect(inputs).toMatch(/version-script: pnpm release:version/);
+    expect(inputs).toMatch(/pr-title: "chore\(release\): version packages"/);
+    expect(inputs).toMatch(/commit-message: "chore\(release\): version packages"/);
+    expect(inputs).toMatch(/github-token: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
+    expect(inputs).not.toMatch(/^\s+(version|title|commit|publish):/m);
+    expect(inputs).not.toMatch(/env:\n\s+GITHUB_TOKEN/);
+    expect(publish).toMatch(/hasChangesets: \$\{\{ steps\.changesets\.outputs\.has-changesets \}\}/);
   });
 });
 
