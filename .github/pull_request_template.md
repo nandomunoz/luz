@@ -14,14 +14,14 @@
 
 ## Definition of done
 
-Tick every line. An unticked line needs an `EXCEPTIONS.md` row or blocks the merge. A line that does not apply says why.
+Tick every line. An unticked line needs an `EXCEPTIONS.md` row or blocks the merge. A line that does not apply says why. A line marked *(reminder)* may stay unticked: what only a person can check never blocks a merge or a release.
 
 **Accessibility and standards** ([PRINCIPLES.md](../PRINCIPLES.md))
 
 - [ ] Native element or API used where one exists; any ARIA justified here
 - [ ] Works with JS disabled (describe the no-JS state)
 - [ ] Keyboard: every action reachable and operable; focus visible; keys documented
-- [ ] Screen reader: tested with at least Orca + Firefox; names and states announced
+- [ ] Screen reader *(reminder)*: tested by hand with Orca + Firefox (or `pnpm sr:local`); names and states announced. The `Screen readers` workflow drives NVDA, VoiceOver and Orca after the merge
 - [ ] 400 % zoom / 320 px: no horizontal scroll, nothing clipped
 - [ ] forced-colors and prefers-reduced-motion checked
 - [ ] Contrast ≥ 4.5:1 text, ≥ 3:1 UI, in light, dark and high-contrast
