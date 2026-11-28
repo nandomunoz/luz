@@ -30,7 +30,9 @@ const EXPECTED = [
   "test-writer",
   "ux-designer",
 ];
-const SONNET_AGENTS = ["test-writer", "chore-runner", "docs-writer", "test-runner", "legal-auditor"];
+const SONNET_AGENTS = ["test-writer", "docs-writer", "legal-auditor"];
+// Mechanical work runs on the cheapest model that does it (AGENTS.md section 8)
+const HAIKU_AGENTS = ["test-runner", "chore-runner"];
 const IMPLEMENTERS = ["frontend-engineer", "ux-designer", "accessibility-engineer"];
 const SCHEME = /^[a-z]+(-[a-z0-9]+)*-(engineer|designer|reviewer|auditor|runner|writer)$/;
 
@@ -113,39 +115,43 @@ describe("claude agents: the legal-auditor", () => {
   });
 });
 
-describe("claude agents: the mechanical ones run on Sonnet 5.5", () => {
-  for (const name of SONNET_AGENTS) {
-    const effort = MEDIUM_EFFORT.includes(name) ? "medium" : "high";
-    it(`${name} sets model claude-sonnet-5-5 and effort ${effort}`, () => {
-      expect(existsSync(resolve(agentsDir, `${name}.md`)), `${name}.md exists`).toBe(true);
-      const fm = frontmatter(`${name}.md`);
-      expect(fm.model).toBe("claude-sonnet-5-5");
-      expect(fm.effort).toBe(effort);
-    });
-  }
-});
+for (const [label, agents, model, alias] of [
+  ["Sonnet 5.5", SONNET_AGENTS, "claude-sonnet-5-5", "sonnet"],
+  ["Haiku 5.5", HAIKU_AGENTS, "claude-haiku-5-5", "haiku"],
+]) {
+  describe(`claude agents: ${agents.join(", ")} run on ${label}`, () => {
+    for (const name of agents) {
+      const effort = MEDIUM_EFFORT.includes(name) ? "medium" : "high";
+      it(`${name} sets model ${model} and effort ${effort}`, () => {
+        expect(existsSync(resolve(agentsDir, `${name}.md`)), `${name}.md exists`).toBe(true);
+        const fm = frontmatter(`${name}.md`);
+        expect(fm.model).toBe(model);
+        expect(fm.effort).toBe(effort);
+      });
+    }
+  });
 
-describe("hook sonnet-agents.js", () => {
-  const call = (subagent_type, model) =>
-    run(sonnetHook, { tool_input: { subagent_type, ...(model ? { model } : {}) } });
+  describe(`hook sonnet-agents.js: ${label}`, () => {
+    const call = (subagent_type, m) => run(sonnetHook, { tool_input: { subagent_type, ...(m ? { model: m } : {}) } });
+    const other = alias === "haiku" ? ["opus", "sonnet"] : ["opus", "haiku"];
+    for (const name of agents) {
+      for (const wrong of other) {
+        it(`blocks ${name} with model ${wrong}`, () => {
+          expect(call(name, wrong).status).toBe(2);
+        });
+      }
+      it(`allows ${name} without a model, with ${alias} and with ${model}`, () => {
+        expect(call(name).status).toBe(0);
+        expect(call(name, alias).status).toBe(0);
+        expect(call(name, model).status).toBe(0);
+      });
+    }
+  });
+}
 
-  for (const name of SONNET_AGENTS) {
-    it(`blocks ${name} with model opus`, () => {
-      expect(call(name, "opus").status).toBe(2);
-    });
-    it(`allows ${name} without a model`, () => {
-      expect(call(name).status).toBe(0);
-    });
-    it(`allows ${name} with model sonnet`, () => {
-      expect(call(name, "sonnet").status).toBe(0);
-    });
-    it(`allows ${name} with model claude-sonnet-5-5`, () => {
-      expect(call(name, "claude-sonnet-5-5").status).toBe(0);
-    });
-  }
-
+describe("hook sonnet-agents.js: other agents", () => {
   it("allows frontend-engineer with model opus", () => {
-    expect(call("frontend-engineer", "opus").status).toBe(0);
+    expect(run(sonnetHook, { tool_input: { subagent_type: "frontend-engineer", model: "opus" } }).status).toBe(0);
   });
 });
 
