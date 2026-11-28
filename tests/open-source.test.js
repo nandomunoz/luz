@@ -469,8 +469,30 @@ describe("every workflow keeps SR-10: a verdict in 30 minutes, nothing unpinned"
     for (const { file, text } of workflows()) expect(text, file).not.toContain("pull_request_target");
   });
 
-  it("never runs the firefox or webkit projects", () => {
-    for (const { file, text } of workflows()) expect(text, file).not.toMatch(/--project=(firefox|webkit)/);
+  // The firefox and webkit projects run once a week, report only (AGENTS.md section 6): only in
+  // browsers-weekly.yml, never on a pull request or a push, so they never hold a merge or a release
+  it("runs the firefox and webkit projects only in browsers-weekly.yml, never on a pull request or a push", () => {
+    for (const { file, text } of workflows()) {
+      if (file === "browsers-weekly.yml") continue;
+      expect(text, file).not.toMatch(/--project[= ](\S*(firefox|webkit)|\$\{\{)/);
+    }
+    const weekly = read(".github/workflows/browsers-weekly.yml");
+    const on = /^on:\n((?: {2}.*\n)+)/m.exec(weekly)?.[1] ?? "";
+    expect(on).toMatch(/^ {2}schedule:/m);
+    expect(on).toMatch(/^ {2}workflow_dispatch:/m);
+    expect(on).not.toMatch(/pull_request|push|workflow_call/);
+    expect(weekly).toMatch(/browser: \[firefox, webkit\]/);
+    expect(weekly).toMatch(/--project="?\$\{\{ matrix\.browser \}\}"?/);
+    expect(weekly).toMatch(/^permissions:\n {2}contents: read$/m);
+    for (const m of weekly.matchAll(/timeout-minutes:\s*(\d+)/g)) expect(Number(m[1])).toBeLessThanOrEqual(25);
+    expect(weekly).toContain("node scripts/ui-summary.js");
+  });
+
+  it("says in AGENTS.md and dev/TESTING.md that firefox and webkit run weekly in CI, report only", () => {
+    const six = read("AGENTS.md").split("### 6. Browsers")[1].split("### 7.")[0];
+    expect(six).toContain("browsers-weekly.yml");
+    expect(six).toMatch(/report only/);
+    expect(read("dev/TESTING.md")).toMatch(/browsers-weekly\.yml/);
   });
 
   it("uses changesets/action at a v1 tag, pinned by SHA (v2 needs Changesets CLI v3, the repo has ^2)", () => {

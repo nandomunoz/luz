@@ -268,6 +268,14 @@ pnpm check:ai          # manifests, llms.txt, examples and READMEs against their
 
 ## Flaky or real
 
+To see why a CI run failed without reading its logs, `pnpm ci:status` prints a table of its jobs and only the lines that say why each failed one failed (`scripts/ci-status.js`; it needs `gh`):
+
+```bash
+pnpm ci:status --pr 190            # the latest run of a pull request
+pnpm ci:status --branch main --workflow Release --wait
+pnpm ci:status 46158527076         # a run by id
+```
+
 A test that fails is real until you show it is not. Run it alone, on one worker:
 
 ```bash
@@ -321,9 +329,9 @@ The summary of the shards gives the time of each one and warns when the slowest 
 
 ## What is not in check:all
 
-- **The `firefox` and `webkit` Playwright projects.** The maintainer runs them before a release, through the `firefox-reviewer` and `safari-reviewer` agents. Do not run them for everyday work.
+- **The `firefox` and `webkit` Playwright projects.** They run the whole suite once a week in CI, report only (`.github/workflows/browsers-weekly.yml`, 8 shards per browser, and by hand from Actions); a red run is read and goes to an issue or BROWSER-REVIEWS.md, and never holds a merge or a release. Do not run them for everyday work.
 - **The Safari and Firefox reviews.** What has not been reviewed yet is in the "Open" section of [BROWSER-REVIEWS.md](./BROWSER-REVIEWS.md), one row for each `needs-browser-review` issue. When you change CSS, HTML or JS that those browsers have not seen, add a row. To help, pick an issue with that label, test the files it names and write what you see. A row is closed only when both browsers have reviewed it.
-- **Assistive technology.** NVDA, VoiceOver, TalkBack and Orca are tested by hand before a release (SR-6). Use `tests/manual/SR-6-evidence-template.md`, and state only the combinations you tested.
+- **Assistive technology.** NVDA + Firefox, NVDA + Chrome, VoiceOver + WebKit and Orca + Firefox are driven from CI by Guidepup against the built site (`.github/workflows/screen-readers.yml`, `tests/screen-readers/`; run it by hand from Actions, and read the spoken phrases in the summary of each job). On a Linux desktop with Orca installed, `pnpm sr:local` builds the site and runs the Orca pair on it (Orca takes the keyboard and speaks while it runs). By hand (SR-6), Orca + Firefox, and VoiceOver + Safari and TalkBack + Chrome when a device is at hand, are a reminder that never blocks a release. Use `tests/manual/SR-6-evidence-template.md`, and state only the combinations that were used, each marked automated or by hand.
 
 ## Modals and dialogs
 

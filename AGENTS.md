@@ -38,7 +38,7 @@ Every change to `packages/`, `apps/` or `scripts/` is committed as a test that f
 
 ### 6. Browsers
 
-Test runs use `--project=chromium --project=chromium-nojs`. The `firefox` and `webkit` Playwright projects, and the Safari and Firefox reviews, are run by the maintainer before a release; the record is [BROWSER-REVIEWS.md](./dev/BROWSER-REVIEWS.md). They are a reminder before a release, not a gate: what a machine can check is automated in CI, and what only a person can check (a real Safari, a screen reader by hand, a reading of a translation) is shown as a warning, never as a blocking step (VERSIONING.md, "What blocks a release").
+Test runs use `--project=chromium --project=chromium-nojs`. The `firefox` and `webkit` Playwright projects run the whole suite once a week in CI, report only (`.github/workflows/browsers-weekly.yml`, never on a pull request or a push); what a red run finds goes to an issue or the review record. The Safari and Firefox reviews are run by the maintainer before a release; the record is [BROWSER-REVIEWS.md](./dev/BROWSER-REVIEWS.md). They are a reminder before a release, not a gate: what a machine can check is automated in CI, and what only a person can check (a real Safari, a screen reader by hand, a reading of a translation) is shown as a warning, never as a blocking step (VERSIONING.md, "What blocks a release").
 
 ### 7. A pull request has its verdict in 30 minutes
 
