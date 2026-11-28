@@ -86,6 +86,9 @@ export default {
         ],
         "alpha-value-notation": null,
         "color-function-notation": null,
+        // stylelint-config-standard 41 asks rgb() for rgba(); the tokens keep the notation they are
+        // written in, which parseSemantic and check-contrast read, like the two rules above
+        "color-function-alias-notation": null,
         "media-feature-range-notation": null,
         "no-descending-specificity": null,
         "comment-empty-line-before": null,
