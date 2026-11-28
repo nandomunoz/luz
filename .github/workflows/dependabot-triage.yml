@@ -1,0 +1,33 @@
+# Triage of a Dependabot pull request (scripts/dependabot-triage.js): each
+# update is a patch, a minor or a major, and a major or an update that must
+# move with another is a warning in the summary. It never fails: the verdict is
+# the CI, and the merge is a person's. Read-only; the title and body reach the
+# script as environment, never inside a shell line.
+name: Dependabot triage
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    name: Triage the updates
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Triage
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/dependabot-triage.js
