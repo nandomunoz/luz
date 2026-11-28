@@ -16,8 +16,8 @@ Every package here is a development-only tool (build, lint, test) of the reposit
 | esbuild | 0.28.2 | MIT | . |
 | eslint | 9.39.5 | MIT | . |
 | rollup | 4.63.5 | MIT | . |
-| stylelint | 16.26.1 | MIT | . |
-| stylelint-config-standard | 36.0.1 | MIT | . |
+| stylelint | 18.1.0 | MIT | . |
+| stylelint-config-standard | 41.1.0 | MIT | . |
 | vite | 6.4.5 | MIT | . |
 | vitest | 4.1.12 | MIT | . |
 
