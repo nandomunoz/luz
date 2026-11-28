@@ -15,7 +15,11 @@
  * 4. dev/LICENSES.md is the generated list of those dependencies and is up to
  *    date. `--update` rewrites it; it never legitimises a problem of 1 or 2.
  *
+ * 5. A folder outside the workspace with its own npm lockfile (`--npm <dir>`, after `npm ci` there, as
+ *    screen-readers.yml does): every direct dependency has a licence on the allowlist.
+ *
  * Usage: node scripts/check-license.js [--update] [--root <dir>]
+ *        node scripts/check-license.js --npm <dir>
  * Exit code: 0 when everything passes, 1 otherwise.
  *
  * Direct dependencies only: transitive ones are the business of `pnpm audit`.
@@ -158,6 +162,22 @@ export function collectDependencies(root) {
     if (!entry.usedBy.includes(importer)) entry.usedBy.push(importer);
   }
   return [...entries.values()].sort(byNameThenVersion);
+}
+
+/**
+ * A folder outside the workspace with its own npm lockfile (tests/screen-readers): npm's lockfile keeps no
+ * licence, so after `npm ci` every direct dependency is read from its node_modules. Returns the problems.
+ */
+export function checkNpmFolder(dir) {
+  const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf-8"));
+  const deps = { ...manifest.dependencies, ...manifest.devDependencies };
+  const problems = [];
+  for (const [name, range] of Object.entries(deps).sort()) {
+    const licence = licenceOf(join(dir, "node_modules", name, "package.json"));
+    const entry = { name, version: range, licence, usedBy: [dir] };
+    if (!acceptedDependency(entry)) problems.push(`${name}@${range} (${dir}): licence ${licence} is not on the allowlist (${ALLOWED.join(", ")}).`);
+  }
+  return problems;
 }
 
 /* ---- The published packages ------------------------------------------------------ */
@@ -342,6 +362,18 @@ export function reportStatus(root) {
 /* ---- Command ------------------------------------------------------------------------- */
 
 function main(argv) {
+  const npm = argv.indexOf("--npm");
+  if (npm >= 0) {
+    const dir = resolve(argv[npm + 1] ?? ".");
+    const problems = checkNpmFolder(dir);
+    for (const p of problems) console.error(`  - ${p}`);
+    if (problems.length) {
+      console.error(`✗ check:license --npm: ${problems.length} problem(s) in ${dir}`);
+      return 1;
+    }
+    console.log(`✓ check:license --npm: every direct dependency of ${dir} has an allowed licence`);
+    return 0;
+  }
   const update = argv.includes("--update");
   const at = argv.indexOf("--root");
   const root = at >= 0 && argv[at + 1] ? resolve(argv[at + 1]) : resolve(dirname(fileURLToPath(import.meta.url)), "..");
