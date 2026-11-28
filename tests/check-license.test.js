@@ -864,3 +864,51 @@ describe("the NASA media in dev/LICENSES.md, PRINCIPLES.md and the packages", ()
     }
   });
 });
+
+/*
+ * A folder outside the workspace with its own npm lockfile (tests/screen-readers) is not in pnpm-lock.yaml, and
+ * npm's lockfile does not keep a licence. The workflow that installs it (`screen-readers.yml`) checks it after
+ * `npm ci` with `node ../../scripts/check-license.js --npm .`: every direct dependency installed there has a
+ * licence on the same allowlist.
+ */
+describe("checkNpmFolder", () => {
+  const npmFolder = (deps) => {
+    const dir = mkdtempSync(join(tmpdir(), "luz-npm-folder-"));
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ private: true, devDependencies: Object.fromEntries(deps.map((d) => [d.name, d.version])) }));
+    for (const d of deps) {
+      if (d.installed === false) continue;
+      mkdirSync(join(dir, "node_modules", d.name), { recursive: true });
+      writeFileSync(join(dir, "node_modules", d.name, "package.json"), JSON.stringify({ name: d.name, version: d.version, ...(d.licence ? { license: d.licence } : {}) }));
+    }
+    return dir;
+  };
+
+  it("passes when every direct dependency has an allowed licence", async () => {
+    const { checkNpmFolder } = await load();
+    const dir = npmFolder([
+      { name: "@guidepup/guidepup", version: "0.38.0", licence: "MIT" },
+      { name: "@playwright/test", version: "1.65.1", licence: "Apache-2.0" },
+    ]);
+    expect(checkNpmFolder(dir)).toEqual([]);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("names a dependency with a licence off the allowlist, or none, or not installed", async () => {
+    const { checkNpmFolder } = await load();
+    const dir = npmFolder([
+      { name: "copyleft", version: "1.0.0", licence: "GPL-3.0" },
+      { name: "silent", version: "1.0.0" },
+      { name: "ghost", version: "1.0.0", installed: false },
+    ]);
+    const problems = checkNpmFolder(dir).join("\n");
+    expect(problems).toMatch(/copyleft@1\.0\.0.*GPL-3\.0/);
+    expect(problems).toMatch(/silent@1\.0\.0.*UNKNOWN/);
+    expect(problems).toMatch(/ghost@1\.0\.0.*UNKNOWN/);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("is run by screen-readers.yml right after npm ci", () => {
+    const workflow = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../.github/workflows/screen-readers.yml"), "utf-8");
+    expect(workflow).toMatch(/run: npm ci\n\n\s+- name: [^\n]+\n\s+run: node \.\.\/\.\.\/scripts\/check-license\.js --npm \.\n/);
+  });
+});
