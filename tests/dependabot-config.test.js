@@ -8,8 +8,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const text = readFileSync(join(root, ".github/dependabot.yml"), "utf-8");
+const root_ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const text = readFileSync(join(root_, ".github/dependabot.yml"), "utf-8");
 const noComments = text.split("\n").filter((l) => !/^\s*#/.test(l));
 
 describe("dependabot.yml", () => {
@@ -27,4 +27,15 @@ describe("dependabot.yml", () => {
     expect(joined).toMatch(/dependency-type:\s*"development"/);
     expect(joined).toMatch(/dependency-type:\s*"production"/);
   });
+
+  // The types follow the Node the project runs on (22, the node-version of every workflow), not the newest
+  // Node: a major of @types/node is a change of runtime, made by hand with the workflows
+  it("holds @types/node at the major of the Node the workflows run", () => {
+    const root = text.split(/\n {2}- package-ecosystem:/).find((e) => /directory:\s*"\/"/.test(e) && /"npm"/.test(e)) ?? "";
+    expect(root).toMatch(/- dependency-name: "@types\/node"\n\s+update-types: \["version-update:semver-major"\]/);
+    const major = /\^?(\d+)\./.exec(JSON.parse(readFileSync(join(root_, "package.json"), "utf-8")).devDependencies["@types/node"])?.[1];
+    const ci = readFileSync(join(root_, ".github/workflows/ci.yml"), "utf-8");
+    expect(ci).toMatch(new RegExp(`node-version: ${major}\\b`));
+  });
 });
+
