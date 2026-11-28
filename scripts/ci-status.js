@@ -17,9 +17,11 @@ import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const WHY = [/^✘/, /^x\s+\d/, /^\d+ (failed|flaky)\b/, /^FAIL\b/, /^\w*Error\b/, /^Error:/, /^Expected\b/, /^Received\b/, /^##\[error\]/];
+const WHY = [/^✘/, /^x\s+\d/, /^\d+ (failed|flaky)\b/, /^FAIL\b/, /^\w*Error\b/, /^Error:/, /^Expected:/, /^Received:/, /^##\[error\]/];
 const RETRY = /\(retry #\d+\)/;
 const NOISE = /^Error Context:/;
+// eslint-disable-next-line no-control-regex -- the colour codes of a terminal are what is removed
+const ANSI = /\u001b\[[0-9;]*m/g;
 const STAMP = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z\s?/;
 
 /** The lines of a `gh run view --log` (job \t step \t text) that say why each job failed: Map<job, lines>. */
@@ -28,7 +30,7 @@ export function failureLines(log, { max = 12 } = {}) {
   for (const raw of log.split("\n")) {
     const [job, , ...rest] = raw.split("\t");
     if (!rest.length) continue;
-    const text = rest.join("\t").replace(STAMP, "").trim();
+    const text = rest.join("\t").replace(STAMP, "").replace(ANSI, "").trim();
     if (!text || RETRY.test(text) || NOISE.test(text) || !WHY.some((re) => re.test(text))) continue;
     const lines = byJob.get(job) ?? [];
     if (!lines.includes(text) && lines.length < max) lines.push(text);
@@ -37,8 +39,12 @@ export function failureLines(log, { max = 12 } = {}) {
   return byJob;
 }
 
-const minutes = (job) =>
-  job.startedAt && job.completedAt ? ((Date.parse(job.completedAt) - Date.parse(job.startedAt)) / 60000).toFixed(1) : "";
+// A job still running has no end (gh gives the year 1 for it): no minutes then
+const minutes = (job) => {
+  const span = Date.parse(job.completedAt) - Date.parse(job.startedAt);
+  return job.conclusion && span >= 0 ? (span / 60000).toFixed(1) : "";
+};
+const FAILED = ["failure", "timed_out", "cancelled"];
 
 /** The report of a run: a heading, a table of its jobs and the reasons of the failed ones (markdown). */
 export function summarize(run, log, options) {
@@ -49,7 +55,7 @@ export function summarize(run, log, options) {
     for (const job of run.jobs) out.push(`| ${job.name} | ${job.conclusion || job.status} | ${minutes(job)} |`);
     out.push("");
   }
-  const failed = new Set((run.jobs ?? []).filter((j) => ["failure", "timed_out", "cancelled"].includes(j.conclusion)).map((j) => j.name));
+  const failed = new Set((run.jobs ?? []).filter((j) => FAILED.includes(j.conclusion)).map((j) => j.name));
   for (const [job, lines] of failureLines(log, options)) {
     if (!failed.has(job)) continue;
     out.push(`### ${job}`, "", "```", ...lines, "```", "");
@@ -96,10 +102,19 @@ export async function main(argv = process.argv.slice(2), { gh = ghCli, log = con
     await sleep(30_000);
     run = JSON.parse(gh(["run", "view", id, "--json", FIELDS]));
   }
-  const failed = run.status === "completed" && run.conclusion === "failure";
-  const text = failed ? gh(["run", "view", id, "--log-failed"]) : "";
+  // The log of each failed job, even while the rest of the run goes on (`gh run view --log` waits for the
+  // whole run; the jobs API does not). Its lines have no job column: give them the job's name
+  const failedJobs = (run.jobs ?? []).filter((job) => FAILED.includes(job.conclusion));
+  const text = failedJobs
+    .map((job) =>
+      gh(["api", `repos/{owner}/{repo}/actions/jobs/${job.databaseId}/logs`])
+        .split("\n")
+        .map((line) => `${job.name}\t\t${line}`)
+        .join("\n"),
+    )
+    .join("\n");
   log(summarize(run, text, { max: options.max }));
-  return failed ? 1 : 0;
+  return failedJobs.length ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

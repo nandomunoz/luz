@@ -6,14 +6,15 @@
  * `gh`, which the tests replace.
  */
 import { describe, expect, it } from "vitest";
-import { failureLines, findRun, parseArgs, summarize } from "../scripts/ci-status.js";
+import { failureLines, findRun, main, parseArgs, summarize } from "../scripts/ci-status.js";
 
 const LOG = [
   "Lint\tRun lint\t2026-11-28T14:53:00.0310837Z ok",
   "UI (shard 1/2)\tRun tests\t2026-11-28T14:53:00.0310837Z   ✘  1 [chromium] › a.spec.js:3:1 › opens the menu (6.1s)",
   "UI (shard 1/2)\tRun tests\t2026-11-28T14:53:06.6512791Z   ✘  2 [chromium] › a.spec.js:3:1 › opens the menu (retry #1) (5.3s)",
   "UI (shard 1/2)\tRun tests\t2026-11-28T14:54:11.8893739Z     Error: expect(locator).toBeVisible() failed",
-  "UI (shard 1/2)\tRun tests\t2026-11-28T14:54:11.8896274Z     Expected: visible",
+  "UI (shard 1/2)\tRun tests\t2026-11-28T14:54:11.8800000Z Received 24659811 of 24659811 (100.0%), 75.4 MBs/sec",
+  "UI (shard 1/2)\tRun tests\t2026-11-28T14:54:11.8896274Z     Expected: \u001b[32mvisible\u001b[39m",
   "UI (shard 1/2)\tRun tests\t2026-11-28T14:54:11.8896275Z     Received: hidden",
   "UI (shard 1/2)\tRun tests\t2026-11-28T14:54:11.8907817Z     Error: expect(locator).toBeVisible() failed",
   "UI (shard 1/2)\tRun tests\t2026-11-28T14:54:11.9000000Z     Error Context: test-results/a/error-context.md",
@@ -67,9 +68,37 @@ describe("summarize", () => {
     expect(text).not.toContain("### Lint");
   });
 
+  it("gives no minutes to a job still running", () => {
+    const running = { name: "Slow", status: "in_progress", conclusion: "", startedAt: "2026-11-28T14:50:00Z", completedAt: "0001-01-01T00:00:00Z" };
+    expect(summarize({ ...run, jobs: [running] }, "")).toContain("| Slow | in_progress |  |");
+  });
+
   it("says a run in progress is in progress and reads no log", () => {
     const text = summarize({ ...run, status: "in_progress", conclusion: "", jobs: [] }, "");
     expect(text).toContain("CI #7 (feat/x): in_progress");
+  });
+});
+
+describe("main", () => {
+  it("reads the log of each failed job while the run is still in progress, and exits 1", async () => {
+    const asked = [];
+    const gh = (args) => {
+      asked.push(args.join(" "));
+      if (args[0] === "api") return LOG.split("\n").filter((l) => l.startsWith("UI")).map((l) => l.split("\t")[2]).join("\n");
+      return JSON.stringify({
+        databaseId: 7,
+        status: "in_progress",
+        conclusion: "",
+        url: "u",
+        workflowName: "CI",
+        headBranch: "b",
+        jobs: [{ databaseId: 70, name: "UI (shard 1/2)", conclusion: "failure", startedAt: "2026-11-28T14:50:00Z", completedAt: "2026-11-28T14:52:00Z" }],
+      });
+    };
+    const out = [];
+    expect(await main(["7"], { gh, log: (t) => out.push(t) })).toBe(1);
+    expect(asked).toContain("api repos/{owner}/{repo}/actions/jobs/70/logs");
+    expect(out.join("\n")).toContain("Received: hidden");
   });
 });
 
