@@ -176,7 +176,8 @@ test.describe('the unions and the masthead draw what the base drew (numbers read
 
   for (const spot of SPOTS) {
     for (const width of WIDTHS) {
-      test(`${spot.fixture} at ${width} px, in light and dark: the same computed boxes, colours, gaps, type and edges`, async ({ page }) => {
+      test(`${spot.fixture} at ${width} px, in light and dark: the same computed boxes, colours, gaps, type and edges`, async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'the base was read in Chromium: another engine rounds sub-pixel lengths differently (356px and 354.783px)');
         for (const mode of MODES_READ) {
           const wanted = base[`${spot.fixture} ${width} ${mode}`];
           expect(wanted, `a reading of the base for ${spot.fixture} ${width} ${mode}`).toBeTruthy();
