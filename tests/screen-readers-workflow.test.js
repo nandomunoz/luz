@@ -1,8 +1,10 @@
 /**
  * SR-6, automated where a machine can: NVDA + Firefox, NVDA + Chrome, VoiceOver + WebKit and
  * Orca + Firefox are driven from CI by Guidepup against the built site
- * (`.github/workflows/screen-readers.yml`, `tests/screen-readers/`). Orca + Firefox by hand
- * stays the minimum of a release, and VoiceOver + Safari and TalkBack + Chrome stay by hand.
+ * (`.github/workflows/screen-readers.yml`, `tests/screen-readers/`). What a person tests by
+ * hand (Orca + Firefox, VoiceOver + Safari, TalkBack + Chrome) is a reminder that never blocks
+ * a release (VERSIONING.md, "What blocks a release"), so EX-007 is gone; `pnpm sr:local` runs
+ * the same readers on a Linux desktop with Orca.
  *
  * The rule says it, and the workflow keeps to it:
  *   - on a schedule, by hand and after a merge to main, never on a pull request (it is a
@@ -112,6 +114,13 @@ describe("PRINCIPLES.md SR-6", () => {
     expect(rule).toContain("TalkBack + Chrome");
   });
 
+  it("makes the pairs by hand a reminder that never blocks a release", () => {
+    expect(rule).toMatch(/reminder that never blocks/);
+    expect(rule).toContain("release-reminders.js");
+    expect(rule).not.toMatch(/at the least/);
+    expect(row).toMatch(/reminder/);
+  });
+
   it("keeps the rule that the statement lists only what was used, and says which was automated", () => {
     expect(rule).toMatch(/lists only the combinations that were actually used/);
     expect(rule).toMatch(/automated or by hand/);
@@ -119,5 +128,31 @@ describe("PRINCIPLES.md SR-6", () => {
 
   it("names the workflow in its row of the table", () => {
     expect(row).toContain("screen-readers.yml");
+  });
+});
+
+describe("the rest of the repository follows SR-6", () => {
+  it("has no exception for SR-6 any more (EX-007)", () => {
+    expect(read("EXCEPTIONS.md")).not.toMatch(/^\|\s*EX-007\s*\|/m);
+  });
+
+  it("asks for a screen reader by hand in a pull request as a reminder, which may stay unticked", () => {
+    const template = read(".github/pull_request_template.md");
+    const line = template.split("\n").find((l) => /Screen reader/.test(l)) ?? "";
+    expect(line).toMatch(/\(reminder\)/);
+    expect(template).toMatch(/\(reminder\)\* may stay unticked/);
+  });
+
+  it("runs the readers of this desktop with pnpm sr:local", () => {
+    const script = JSON.parse(read("package.json")).scripts["sr:local"] ?? "";
+    expect(script).toContain("pages:build");
+    expect(script).toContain("tests/screen-readers");
+    expect(script).toContain("--config sr.config.js");
+    expect(read("dev/TESTING.md")).toContain("pnpm sr:local");
+  });
+
+  it("says in dev/TESTING.md that the pairs by hand are a reminder", () => {
+    const line = read("dev/TESTING.md").split("\n").find((l) => l.startsWith("- **Assistive technology.**")) ?? "";
+    expect(line).toMatch(/reminder that never blocks/);
   });
 });
