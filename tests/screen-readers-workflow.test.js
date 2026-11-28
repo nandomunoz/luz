@@ -96,6 +96,16 @@ describe("Dependabot watches the folder of the screen readers", () => {
   it("has an npm entry for it", () => {
     expect(read(".github/dependabot.yml")).toMatch(/directory:\s*"\/tests\/screen-readers"/);
   });
+
+  // @guidepup/guidepup 0.40 nests Orca's commands by service and @guidepup/playwright 0.21 still reads the
+  // flat ones, so Orca breaks (the first probe run, 2026-11-28): Dependabot proposes no guidepup past 0.38
+  // until a @guidepup/playwright that reads 0.40 is out; then the two move together, by hand
+  it("holds @guidepup/guidepup at 0.38 while @guidepup/playwright cannot read a newer one", () => {
+    const yml = read(".github/dependabot.yml");
+    const entry = yml.split(/\n {2}- package-ecosystem:/).find((e) => e.includes('"/tests/screen-readers"')) ?? "";
+    expect(entry).toMatch(/ignore:\n\s+- dependency-name: "@guidepup\/guidepup"\n\s+versions: \[">=0\.39\.0"\]/);
+    expect(JSON.parse(read("tests/screen-readers/package.json")).devDependencies["@guidepup/guidepup"]).toBe("0.38.0");
+  });
 });
 
 describe("PRINCIPLES.md SR-6", () => {

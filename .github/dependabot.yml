@@ -52,6 +52,12 @@ updates:
       screen-readers:
         patterns:
           - "*"
+    # guidepup 0.40 nests Orca's commands and @guidepup/playwright 0.21 reads
+    # the flat ones, so Orca breaks: hold it until a helper reads 0.40, then
+    # move both together by hand (tests/screen-readers-workflow.test.js)
+    ignore:
+      - dependency-name: "@guidepup/guidepup"
+        versions: [">=0.39.0"]
 
   # GitHub Actions workflows
   - package-ecosystem: "github-actions"
