@@ -267,7 +267,7 @@ function initSnippetPicker() {
   };
   // A hash that is not a snippet leaves the choice alone
   const fromHash = () => {
-    const target = document.getElementById(location.hash.slice(1));
+    const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
     if (!target?.matches("[data-snippet]") || !radio("kind", target.dataset.kind) || !radio("via", target.dataset.via)) return;
     radio("kind", target.dataset.kind).checked = true;
     radio("via", target.dataset.via).checked = true;
