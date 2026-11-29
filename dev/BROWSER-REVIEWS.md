@@ -12,6 +12,7 @@ One row is one `needs-browser-review` issue: the issue repeats the Scope, the Fi
 
 | Scope | Files | What to look at | Browser |
 |---|---|---|---|
+| Findings of the weekly Firefox and WebKit run of 2026-11-29, report only (issue #215) | `tests/ai-page-reflow.spec.js`, `site-reflow.spec.js`, `docs-patterns.spec.js`, `docs-nav-html.spec.js`, `home-cli.spec.js`, `red-lines.spec.js`, `landing-tunnel.spec.js`, `docs.spec.js`, `social.spec.js`, and for the changes after the last review `apps/landing/landing.js` (the name of a copy button on `/ai/` holds all its visible text) and `apps/landing/landing.css` (the install options of `/ai/` at large text sizes) | WebKit: `/ar/ai/` at 1180 px, `/docs/tokens/color/` at 400 % text, the page rail, axe on `/docs/catalog/` in dark, the Use panel, the `networkidle` waits. Firefox: the floating button at 320 px, `/docs/get-started/snippet/`, the not-found lead, the focus start of `social.spec.js:198`. Also, in both: the copy buttons of `/ai/` and the install options at 200 % text | Safari and Firefox |
 
 ## Closed
 
