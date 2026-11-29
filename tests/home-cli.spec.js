@@ -162,7 +162,8 @@ for (const [route, lang] of HOME) {
     await expect(install).toBeHidden();
   });
 
-  test(`${route}: the command's copy button shows with JavaScript and copies it, and stays hidden without it`, async ({ page, context, javaScriptEnabled }) => {
+  test(`${route}: the command's copy button shows with JavaScript and copies it, and stays hidden without it`, async ({ page, context, javaScriptEnabled, browserName }) => {
+    test.skip(browserName !== 'chromium' && javaScriptEnabled, 'Firefox and WebKit have no clipboard permissions to grant');
     await open(page, route);
     await toUse(page, javaScriptEnabled);
     const copy = term(page).locator('.luz-copy-btn');

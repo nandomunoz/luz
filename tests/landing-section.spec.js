@@ -49,7 +49,7 @@ const color = (page, token) =>
   }, token);
 
 const css = (page, selector, property) => page.locator(selector).first().evaluate((el, p) => getComputedStyle(el)[p], property);
-const compact = (value) => value.replace(/\s/g, '');
+const compact = (value) => value.replace(/[\s"]/g, ''); // WebKit drops the quotes around a family with a space
 const tokenValue = (page, token) => page.evaluate((t) => getComputedStyle(document.documentElement).getPropertyValue(t).trim(), token);
 
 test.describe('landing section head', () => {

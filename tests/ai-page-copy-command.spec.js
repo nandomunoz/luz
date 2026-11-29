@@ -28,8 +28,11 @@ test.describe('without JavaScript the lines stay plain code', () => {
   }
 });
 
+// Firefox and WebKit do not know the permissions "clipboard-read" and "clipboard-write" (Playwright
+// refuses to open the context), so what reads the clipboard is checked in Chromium only.
 test.describe('with JavaScript every line copies itself', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+  test.skip(({ browserName }) => browserName !== 'chromium', 'the clipboard permissions exist only in Chromium');
 
   for (const route of ROUTES) {
     test(`${route}: each line is a button with its code, an icon that shows on hover, and a name that says copy`, async ({ page }) => {
@@ -102,7 +105,9 @@ test.describe('with JavaScript every line copies itself', () => {
       await expect(line.locator('code')).toHaveText(text);
     });
   }
+});
 
+test.describe('the copy buttons in every engine', () => {
   test('on a touch screen the icon is always there', async ({ browser }) => {
     const ctx = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
     const page = await ctx.newPage();
