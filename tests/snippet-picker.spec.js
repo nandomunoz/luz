@@ -53,8 +53,8 @@ test("with no hash the picker never asks the page for an element with an empty i
   await page.addInitScript(() => {
     const asked = [];
     window.__askedIds = asked;
-    const original = Document.prototype.getElementById;
-    Document.prototype.getElementById = function (id) {
+    const original = window.Document.prototype.getElementById;
+    window.Document.prototype.getElementById = function (id) {
       if (id === "") asked.push(id);
       return original.call(this, id);
     };
