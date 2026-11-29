@@ -143,7 +143,7 @@ Older versions: https://github.com/nandomunoz/luz/blob/main/packages/ai/CHANGELO
 
 ### Check what you write
 
-Run `npx @luz-ds/check@0.4.0 <files>` on every HTML and CSS file you write, and fix what it reports. To copy the accessibility reviewer into your project: `npx @luz-ds/check@0.4.0 agent > .claude/agents/luz-agent-accessibility.md`.
+Run `npx @luz-ds/check@0.4.1 <files>` on every HTML and CSS file you write, and fix what it reports. To copy the accessibility reviewer into your project: `npx @luz-ds/check@0.4.1 agent > .claude/agents/luz-agent-accessibility.md`.
 
 <!-- luz:ai-agents:end -->
 
