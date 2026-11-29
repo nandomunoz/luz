@@ -115,7 +115,8 @@ export async function readGeometry(page, spot, width, mode) {
         const cs = getComputedStyle(el);
         const entry = {};
         const container = /flex|grid/.test(cs.display);
-        for (const p of props) if (container || !layout.includes(p)) entry[p] = cs[p];
+        // Chrome 159 (Playwright 1.65) serialises the computed `flex-start` as `flow-start`; the authored value is unchanged
+        for (const p of props) if (container || !layout.includes(p)) entry[p] = cs[p] === 'flow-start' ? 'flex-start' : cs[p];
         // gridTemplateColumns is in px: a width that follows the container, not the text, only for a grid
         if (boxes.includes(id)) { const r = el.getBoundingClientRect(); entry.left = Math.round(r.left * 10) / 10; entry.width = Math.round(r.width * 10) / 10; }
         if (heights.includes(id)) entry.height = Math.round(el.getBoundingClientRect().height * 10) / 10;

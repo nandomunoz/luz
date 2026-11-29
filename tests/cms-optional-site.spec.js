@@ -146,7 +146,7 @@ test.describe('cms footer', () => {
     test(`at ${width} px the row is a column aligned to the start, with no sideways scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       expect(await style(page, '#ftr-row', 'flexDirection')).toBe('column');
-      expect(await style(page, '#ftr-row', 'alignItems')).toMatch(/^(flex-)?start$/);
+      expect(await style(page, '#ftr-row', 'alignItems')).toMatch(/^(flex-|flow-)?start$/); // Chrome 159 (Playwright 1.65) serialises the computed `flex-start` as `flow-start`; the authored value is unchanged
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     });
   }

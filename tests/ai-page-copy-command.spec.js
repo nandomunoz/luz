@@ -49,7 +49,9 @@ test.describe('with JavaScript every line copies itself', () => {
         expect(copied).not.toMatch(/[<>]/);
         const name = (await button.getAttribute('aria-label')) ?? '';
         expect(name.startsWith(COPY[route]), name).toBe(true);
-        expect(name.endsWith(copied), name).toBe(true);
+        // WCAG 2.5.3 (axe 4.14, label-content-name-mismatch): the name holds all the visible text of the button, the
+        // hint after the command included ("/luz magic <description>"), though a click copies only the command
+        expect(name.endsWith(text.trim()), `${name} | ${text}`).toBe(true);
         await expect(button.locator('svg[aria-hidden="true"]').first()).toHaveCount(1);
       }
     });
