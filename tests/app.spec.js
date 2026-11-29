@@ -29,6 +29,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { MODES, contrast } from './helpers/design-tokens.js';
+import { idle } from './helpers/settle.js';
 
 const PLAIN = '/tests/fixtures/app.html';
 const WITH_SITE = '/tests/fixtures/app-site.html';
@@ -607,7 +608,7 @@ test.describe('app without site: nothing of site is asked for', () => {
     page.on('request', (req) => requests.push(req.url()));
     page.on('response', (res) => responses.push({ url: res.url(), status: res.status(), type: res.headers()['content-type'] ?? '' }));
     await page.goto(PLAIN);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     const catalog = requests.map((url) => new URL(url).pathname).filter((path) => path.includes('/packages/catalog/'));
     // the sidebar is catalog's since F7: the page links its stylesheet (it is CSS, and its drawer is a native popover), never its chunk
     expect(catalog.sort()).toEqual(['/packages/catalog/dist/components/app-bar.css', '/packages/catalog/dist/components/dashboard.css', '/packages/catalog/dist/components/sidebar.css']);

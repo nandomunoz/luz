@@ -13,7 +13,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gotoId, routeOf, routesOf } from './helpers/docs-site.js';
 import { seedMode } from './helpers/site-lights.js';
-import { faded } from './helpers/settle.js';
+import { faded, idle } from './helpers/settle.js';
 
 const fromRepo = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
@@ -65,7 +65,7 @@ async function open(page, route) {
   });
   page.on('pageerror', (err) => problems.push(err.message));
   await page.goto(route);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   await page.evaluate(() => document.fonts.ready);
   return { failed, problems };
 }

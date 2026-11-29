@@ -6,6 +6,7 @@
 
 import { test, expect } from '@playwright/test';
 import { routeOf } from './helpers/docs-site.js';
+import { idle } from './helpers/settle.js';
 
 async function isModalVisible(modal) {
   return modal.evaluate((el) => {
@@ -18,7 +19,7 @@ test.describe('LUZ Design System UI Smoke Tests', () => {
   test.beforeEach(async ({ page }) => {
     // A component page: its demos (modal, tabs) are what these tests drive
     await page.goto(routeOf('docs-modal'));
-    await page.waitForLoadState('networkidle');
+    await idle(page);
   });
 
   test.describe('Theme System', () => {
@@ -26,7 +27,7 @@ test.describe('LUZ Design System UI Smoke Tests', () => {
       // Light is chosen, so the cycle button's next step is Dark whatever the hour
       await page.evaluate(() => localStorage.setItem('luz-theme', 'light'));
       await page.reload();
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       // Get initial theme
       const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
 
@@ -53,7 +54,7 @@ test.describe('LUZ Design System UI Smoke Tests', () => {
     // <luz-theme-mode> and its own storage key
     test('should persist a theme chosen with the switcher', async ({ page }) => {
       await page.goto('/tests/fixtures/mode-switcher.html');
-      await page.waitForLoadState('networkidle');
+      await idle(page);
 
       // Auto, light, dark
       await page.click('.luz-theme-mode__button');
@@ -64,7 +65,7 @@ test.describe('LUZ Design System UI Smoke Tests', () => {
 
     test('mode switcher is a native radio group that checks the active mode', async ({ page }) => {
       await page.goto('/tests/fixtures/mode-switcher.html');
-      await page.waitForLoadState('networkidle');
+      await idle(page);
 
       await expect(page.locator('.luz-theme-mode__button')).toHaveAccessibleName('Color mode: Auto');
       await page.click('.luz-theme-mode__button');

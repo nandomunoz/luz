@@ -6,6 +6,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { idle } from './helpers/settle.js';
 
 /** Load a fixture and collect failed requests and console warnings. */
 async function open(page, fixture) {
@@ -18,7 +19,7 @@ async function open(page, fixture) {
     if (msg.type() === 'warning' || msg.type() === 'error') warnings.push(msg.text());
   });
   await page.goto(`/tests/fixtures/${fixture}`);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   await page.evaluate(() => document.fonts.ready);
   return { failed, warnings };
 }

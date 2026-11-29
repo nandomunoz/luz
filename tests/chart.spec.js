@@ -14,7 +14,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 import { MODES } from './helpers/design-tokens.js';
 import { channels, vejer } from './helpers/site-lights.js';
-import { settled } from './helpers/settle.js';
+import { settled, idle } from './helpers/settle.js';
 
 const PAGE = '/tests/fixtures/chart.html';
 const only = (name) => `${PAGE}?only=${name}`;
@@ -192,7 +192,7 @@ test.describe('chart', () => {
         if (/\/catalog\.min\.js(\?.*)?$/.test(request.url())) loader.push(request.url());
       });
       await page.goto(only('none'));
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       expect(loader, 'the loader ran').toHaveLength(1);
       expect(chunks).toEqual([]);
       expect(await page.evaluate(() => !!customElements.get('luz-chart'))).toBe(false);
@@ -335,7 +335,7 @@ test.describe('chart', () => {
     test('a type it does not know leaves the table as it is: no drawing, no button', async ({ page }) => {
       await page.goto(only('unknown'));
       await expect.poll(() => page.evaluate(() => !!customElements.get('luz-chart'))).toBe(true);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       await expect(page.locator('#unknown svg')).toHaveCount(0);
       await expect(page.locator('#unknown button')).toHaveCount(0);
       const table = await boxOf(page.locator('#unknown table'));

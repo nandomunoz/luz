@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { routeOf, site } from './helpers/docs-site.js';
-import { faded } from './helpers/settle.js';
+import { faded, idle } from './helpers/settle.js';
 import { PATTERN_AREAS } from './helpers/package-areas.js';
 
 const BUTTON = routeOf('c-button');
@@ -24,7 +24,7 @@ const results = (page) => dialog(page).locator('[data-luz-search-list] a');
 
 async function open(page, url = BUTTON) {
   await page.goto(url);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
 }
 
 /**

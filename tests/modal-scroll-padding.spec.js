@@ -20,6 +20,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { routeOf } from './helpers/docs-site.js';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/modal.html';
 const SEARCH_PAGE = routeOf('c-button');
@@ -124,7 +125,7 @@ test.describe('core modal: the scroll padding is the bar plus one step', () => {
 async function openSearch(page, viewport) {
   await page.setViewportSize(viewport);
   await page.goto(SEARCH_PAGE);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   await page.getByRole('banner').getByRole('button', { name: 'Search', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Search the documentation' });
   await expect(dialog).toBeVisible();

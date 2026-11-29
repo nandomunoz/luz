@@ -21,6 +21,7 @@
  * Needs JavaScript: it is skipped in chromium-nojs.
  */
 import { test, expect } from '@playwright/test';
+import { idle } from './helpers/settle.js';
 
 const BUTTON = '/docs/components/button/';
 const OTHER = 'https://other-origin.example';
@@ -57,7 +58,7 @@ test.describe('Copy page as Markdown: the origin of the file', () => {
     });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(BUTTON);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     return foreign;
   }
 

@@ -60,7 +60,10 @@ for (const path of ['/ai/', '/es/ai/', '/ar/ai/']) for (const width of [769, 100
     await page.setViewportSize({ width, height: 800 });
     await page.goto(path);
     await page.waitForLoadState('load');
-    expect(await sideways(page), 'the document scrolls sideways').toBe(0);
+    // What a reader sees is whether the page can be scrolled sideways: WebKit on Linux counts the 4 px of its classic scrollbar and the marquee's
+    // clipped overflow in scrollWidth, and still does not scroll
+    const scrolled = await page.evaluate(() => { window.scrollTo(1000, 0); return Math.abs(window.scrollX); });
+    expect(scrolled, 'the document scrolls sideways').toBe(0);
     const out = await page.evaluate(() => [...document.querySelectorAll('.landing-ai-option')].flatMap((card) => {
       const box = card.getBoundingClientRect();
       return [...card.querySelectorAll('.landing-ai-option__cmd, .landing-ai__ask code')]

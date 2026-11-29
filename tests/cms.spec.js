@@ -17,7 +17,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
-import { settled } from './helpers/settle.js';
+import { settled, idle } from './helpers/settle.js';
 
 const FIXTURE = readFileSync(new URL('./fixtures/cms-article.html', import.meta.url), 'utf-8');
 
@@ -156,7 +156,7 @@ test.describe('cms article page', () => {
     const requests = [];
     p.on('request', (req) => requests.push(new URL(req.url()).pathname));
     await open(p, 1280);
-    await p.waitForLoadState('networkidle');
+    await idle(p);
     // chromium-nojs runs no script: no loader, no chunk
     const scripts = test.info().project.name === 'chromium-nojs' ? [] : ['/packages/catalog/dist/catalog.js', '/packages/catalog/dist/sidebar.js'];
     expect(requests.filter((path) => path.includes('/packages/catalog/')).sort()).toEqual(

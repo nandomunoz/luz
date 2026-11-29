@@ -7,6 +7,7 @@
  * `chromium-nojs`, where the table must stay whole.
  */
 import { test, expect } from '@playwright/test';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/table-sort.html';
 const ROUTES = '#routes';
@@ -160,7 +161,7 @@ test.describe('table sort', () => {
     const requested = [];
     page.on('request', (r) => { if (/\/table-sort(\.min)?\.js/.test(r.url())) requested.push(r.url()); });
     await page.goto(`${FIXTURE}?nosort`);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requested).toEqual([]);
     await page.goto(FIXTURE);
     await page.waitForSelector(`${ROUTES} th[data-luz-sort] > button`);

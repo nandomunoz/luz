@@ -20,7 +20,7 @@ import { gotoId, routeOf, routes, routesOf, routesWith, site } from './helpers/d
 import { indexEntries, readingOrder } from '../scripts/docs-site/site.js';
 import { PATTERN_AREAS, areaOfPackage } from './helpers/package-areas.js';
 import { KEY as MODE_KEY, channels, colorOf, seedMode, vejer } from './helpers/site-lights.js';
-import { faded } from './helpers/settle.js';
+import { faded, idle } from './helpers/settle.js';
 import { over, parseColor, ratio } from '../packages/tokens/lib/contrast.js';
 import { resolveColor } from './helpers/design-tokens.js';
 
@@ -102,7 +102,7 @@ async function open(page, path = '/docs/') {
   });
   page.on('pageerror', (err) => problems.push(err.message));
   await page.goto(path);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   await page.evaluate(() => document.fonts.ready);
   return { requests, failed, problems };
 }
@@ -836,7 +836,7 @@ test.describe('Documentation site', () => {
     test('a link to a folded card still lands on that card', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(`${routeOf('c-js')}#c-js`);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
 
       expect((await folds(page)).some(Boolean)).toBe(false);
       const top = () =>

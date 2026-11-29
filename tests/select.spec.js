@@ -11,6 +11,7 @@
  */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { idle } from './helpers/settle.js';
 
 const ROUTE = '/docs/components/form-choice/';
 const THEMES = ['light', 'dark', 'high-contrast'];
@@ -52,7 +53,7 @@ const withoutBaseSelect = (page) =>
 test.describe('Select', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(ROUTE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     // The states the demo does not show: a disabled select and a list box, in the same field as the first select
     await page.evaluate(() => {
       const make = (id, attrs) => {

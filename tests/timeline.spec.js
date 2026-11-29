@@ -12,6 +12,7 @@
  */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/timeline.html';
 const DATES = ['March 2020', 'June 2021', 'May 2022', 'October 2023'];
@@ -23,7 +24,7 @@ const tl = (page, id) => page.locator(`luz-timeline#${id}`);
 /** Load the fixture and fail, as an assertion, if the element is not defined. */
 async function ready(page, query = '') {
   await page.goto(`${FIXTURE}${query}`);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   expect(await page.evaluate(() => !!customElements.get('luz-timeline')), 'luz-timeline is defined').toBe(true);
 }
 
@@ -522,10 +523,10 @@ test.describe('timeline loading', () => {
     const requested = [];
     page.on('request', (r) => { if (/\/timeline(\.min)?\.js/.test(r.url())) requested.push(r.url()); });
     await page.goto(`${FIXTURE}?none`);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requested).toEqual([]);
     await page.goto(FIXTURE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requested.length).toBeGreaterThan(0);
   });
 });
@@ -545,7 +546,7 @@ test.describe('timeline: which package defines it', () => {
     const requested = [];
     page.on('request', (r) => { if (/\/timeline(\.min)?\.js/.test(r.url())) requested.push(r.url()); });
     await page.goto(`${FIXTURE}?core`);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(await page.evaluate(() => !!customElements.get('luz-timeline'))).toBe(false);
     expect(requested).toEqual([]);
     await expect(tl(page, 'horizontal').locator('button')).toHaveCount(0);

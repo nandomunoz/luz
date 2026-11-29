@@ -21,6 +21,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { site } from './helpers/docs-site.js';
+import { idle } from './helpers/settle.js';
 
 const THEMES = ['light', 'dark', 'high-contrast'];
 const SKIP = new Set(['/docs/components/player/']);
@@ -42,7 +43,7 @@ test.describe('visual regression of the component demos', () => {
     for (const theme of THEMES) {
       test(`${slug} in ${theme}`, async ({ page }) => {
         await page.goto(route);
-        await page.waitForLoadState('networkidle');
+        await idle(page);
         await page.evaluate((t) => {
           document.documentElement.dataset.theme = t;
         }, theme);

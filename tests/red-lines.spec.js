@@ -9,7 +9,7 @@
  */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { faded } from './helpers/settle.js';
+import { faded, idle } from './helpers/settle.js';
 import { readFileSync } from 'node:fs';
 import { notFoundRoute, routeOf, routes } from './helpers/docs-site.js';
 
@@ -27,7 +27,7 @@ const unregistered = (check, offenders) =>
 
 async function open(page, url, theme) {
   await page.goto(url);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   if (theme) {
     await page.evaluate((t) => {
       document.documentElement.dataset.theme = t;
@@ -53,10 +53,10 @@ test.describe('RL-12: no third-party network request', () => {
         return route.abort();
       });
       await page.goto(url);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       // Lazy images, players and anything below the fold
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       expect(unregistered('third-party', external), 'requests to other hosts').toEqual([]);
     });
   }
@@ -74,7 +74,7 @@ test.describe('RL-12: searching makes no third-party request', () => {
         return route.abort();
       });
       await page.goto(url);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       // Opened with the button, then with Ctrl+K, with a query each time
       const dialog = page.getByRole('dialog', { name: 'Search the documentation' });
       await page.getByRole('banner').getByRole('button', { name: 'Search', exact: true }).click();
@@ -84,7 +84,7 @@ test.describe('RL-12: searching makes no third-party request', () => {
       await page.keyboard.press('Control+k');
       await dialog.getByRole('textbox').fill('table');
       await expect(dialog.locator('[data-luz-search-list] a').first()).toBeVisible();
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       expect(external, 'requests to other hosts').toEqual([]);
     });
   }
