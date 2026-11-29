@@ -1349,7 +1349,8 @@ test.describe('Documentation site', () => {
         });
         const rest = await read();
         expect(rest.align).toBe('center');
-        expect(rest.wrap).toBe('pretty');
+        // `text-wrap: pretty` is progressive: Firefox 155 does not know it and computes `wrap`
+        expect(rest.wrap).toBe(await page.evaluate(() => (window.CSS.supports('text-wrap', 'pretty') ? 'pretty' : 'wrap')));
         expect(rest.link.color).toBe(rest.lead.color);
         expect(rest.link.family).toBe(rest.lead.family);
         expect(rest.link.size).toBe(rest.lead.size);
