@@ -47,6 +47,23 @@ async function ready(page, hash = '') {
   await expect(picker(page)).toBeVisible();
 }
 
+test("with no hash the picker never asks the page for an element with an empty id", async ({ page, javaScriptEnabled }) => {
+  test.skip(!javaScriptEnabled, "the picker is a script");
+  // getElementById("") answers null, and Firefox logs a warning for it
+  await page.addInitScript(() => {
+    const asked = [];
+    window.__askedIds = asked;
+    const original = Document.prototype.getElementById;
+    Document.prototype.getElementById = function (id) {
+      if (id === "") asked.push(id);
+      return original.call(this, id);
+    };
+  });
+  await page.goto(ROUTE);
+  await expect(picker(page)).toHaveCount(1);
+  expect(await page.evaluate(() => window.__askedIds)).toEqual([]);
+});
+
 test.describe('snippet picker', () => {
   test.skip(({ javaScriptEnabled }) => javaScriptEnabled === false, 'needs JavaScript: the no-JS tests are below');
 
