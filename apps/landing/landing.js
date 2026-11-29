@@ -67,7 +67,9 @@ function initCopyCommands() {
     // What is copied is the line's data-copy: the hint after the name is shown, never copied
     const copy = line.dataset.copy ?? code.textContent.trim();
     button.dataset.copyCommand = copy;
-    button.setAttribute("aria-label", `${t("copy", line)}: ${copy}`);
+    // The name holds all the visible text, hint included ("/luz magic <description>"), so a person who says
+    // what they see is understood (WCAG 2.5.3); a click copies only the command
+    button.setAttribute("aria-label", `${t("copy", line)}: ${code.textContent.trim().replace(/\s+/g, " ")}`);
     code.replaceWith(button);
     button.append(code, svg("landing-ai__copy-icon", "M9 9h10.5v10.5H9ZM15 9V4.5H4.5V15H9"), svg("landing-ai__copy-done", "M5 12.5l4.5 4.5L19 7.5"));
   });

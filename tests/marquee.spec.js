@@ -122,6 +122,9 @@ test.describe('marquee: the markup', () => {
   });
 });
 
+// Chrome 159 (Playwright 1.65) serialises the computed `flex-start` as `flow-start`; the authored value is unchanged
+const flexStart = (value) => (value === 'flow-start' ? 'flex-start' : value);
+
 test.describe('marquee: the band', () => {
   test('the tag is a flex band the width of the page, hiding what overflows, with a fade at both ends, and the page does not widen', async ({ page }) => {
     await open(page);
@@ -170,7 +173,7 @@ test.describe('marquee: the band', () => {
     for (const id of ['logos', 'logos-rtl']) {
       for (const list of await page.locator(`#${id} ul`).all()) {
         const look = await style(list, 'display', 'flex-wrap', 'justify-content', 'list-style-type', 'padding-inline-start', 'margin-block-start');
-        expect(look, id).toEqual({ display: 'flex', 'flex-wrap': 'nowrap', 'justify-content': 'flex-start', 'list-style-type': 'none', 'padding-inline-start': '0px', 'margin-block-start': '0px' });
+        expect({ ...look, 'justify-content': flexStart(look['justify-content']) }, id).toEqual({ display: 'flex', 'flex-wrap': 'nowrap', 'justify-content': 'flex-start', 'list-style-type': 'none', 'padding-inline-start': '0px', 'margin-block-start': '0px' });
         const tops = await list.locator('a').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
         expect(tops.length).toBe(NAMES.length);
         expect(Math.max(...tops) - Math.min(...tops), `#${id}: one row`).toBeLessThanOrEqual(EPS);
@@ -185,7 +188,7 @@ test.describe('marquee: a ul of phrases', () => {
     const primary = await token(page, 'color', '--luz-text-primary');
     const size = await token(page, 'font-size', '--luz-text-lg');
     const list = await style(page.locator('#ticker > ul').first(), 'display', 'flex-wrap', 'list-style-type', 'justify-content');
-    expect(list).toEqual({ display: 'flex', 'flex-wrap': 'nowrap', 'list-style-type': 'none', 'justify-content': 'flex-start' });
+    expect({ ...list, 'justify-content': flexStart(list['justify-content']) }).toEqual({ display: 'flex', 'flex-wrap': 'nowrap', 'list-style-type': 'none', 'justify-content': 'flex-start' });
     const items = page.locator('#ticker > ul:first-child > li');
     expect(await items.count()).toBe(PHRASES.length);
     for (const li of await items.all()) {
