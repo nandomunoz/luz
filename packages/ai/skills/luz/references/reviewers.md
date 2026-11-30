@@ -4,11 +4,21 @@ Go through each list on the page the check cannot see. If you have a helper for 
 
 ## Structure and accessibility
 
-- Every page has `lang`, one `h1`, landmarks (`header`, `nav`, `main`, `footer`) and a skip link that reaches `main`.
+- Every page has `lang`, one `h1`, landmarks (`header`, `main`, `footer`, and `nav` when there is navigation) and a skip link that reaches `main`.
 - Native elements do the job (`button`, `a`, `dialog`, `details`, `form`, `table`). ARIA only where no element does it.
 - Every image has `alt` text that says what it shows, or `alt=""` when it is decoration.
 - Every control has a visible label. The current page has `aria-current="page"` in the navigation.
-- The page works without JavaScript. A state class such as `is-active` is set by LUZ's scripts and never typed.
+- The page works without JavaScript. A tool that cannot (it computes in the browser) keeps its heading, text and form readable without it, and says in a `<noscript>` what does not work and why. A state class such as `is-active` is set by LUZ's scripts and never typed.
+
+## Design
+
+The points of `references/done.md`, with the page in front of you or its HTML:
+
+- The result or the product is the first thing the eye finds, and the setup comes second.
+- One primary action per view, named by its verb; the other actions are secondary, outline or ghost.
+- Labels of one to three words; more than seven controls are grouped or folded; the defaults give a result.
+- No sidebar under four destinations; no sideways scroll at 390 px; the result one tap away on a phone.
+- Every action answers where the person acted; empty, loading and error states have words.
 
 ## Style
 

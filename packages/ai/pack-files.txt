@@ -37,11 +37,15 @@ dist/skills/luz/assets/templates/docs.html.tpl
 dist/skills/luz/assets/templates/landing.html.tpl
 dist/skills/luz/assets/tool-map.json
 dist/skills/luz/references/agents.md
+dist/skills/luz/references/components.md
+dist/skills/luz/references/design.md
+dist/skills/luz/references/done.md
 dist/skills/luz/references/kinds/app.md
 dist/skills/luz/references/kinds/blog.md
 dist/skills/luz/references/kinds/docs.md
 dist/skills/luz/references/kinds/landing.md
 dist/skills/luz/references/levels.md
+dist/skills/luz/references/magic.md
 dist/skills/luz/references/reviewers.md
 dist/skills/luz/references/skills.md
 dist/skills/luz/references/stacks.md

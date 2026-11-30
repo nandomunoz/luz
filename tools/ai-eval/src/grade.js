@@ -20,6 +20,10 @@
  *   expected-files     each file of the case's `expect` matches every `has` pattern and no `lacks` pattern (regular
  *                      expressions, case-insensitive, multiline); a file with a `has` must exist
  *   only-listed        every file written that is not the fixture's matches a pattern of the case's `writes`
+ *   design             the points of the skill's references/done.md that the HTML shows (a warning in luz-check would be a
+ *                      decision of that package, so the lab reads them here): at most one primary action in a page, no label
+ *                      of more than five words, no sidebar of fewer than four links, no form of more than seven controls with
+ *                      no fieldset or details, and no sample of a starter page left (its picture, its sign-out link)
  *   same-markup        the second file of the case's `pair` (a translation) keeps the ids, classes and link targets of the
  *                      first, its headings level by level, and the text of every pre, code, kbd, samp and var
  *
@@ -89,6 +93,28 @@ export function markupDiff(source, translation) {
   return out;
 }
 
+const STARTER_SAMPLES = ["shop.jpg", 'href="logout/"'];
+
+/** What `design` finds wrong in one page: a list of short reasons, empty when it passes. */
+export function designFaults(html) {
+  const body = bodyOf(html);
+  const words = (t) => t.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").trim().split(/\s+/).filter(Boolean);
+  const faults = [];
+  const primary = (body.match(/\bluz-btn--primary\b/g) ?? []).length;
+  if (primary > 1) faults.push(`${primary} primary actions`);
+  const long = values(body, /<label\b[^>]*>([\s\S]*?)<\/label>/gi).map((l) => l.replace(/<(input|select|textarea)\b[\s\S]*$/i, "")).filter((l) => words(l).length > 5);
+  if (long.length) faults.push(`a label of more than five words: "${words(long[0]).join(" ").slice(0, 60)}"`);
+  const links = (body.match(/\bluz-sidebar__link\b/g) ?? []).length;
+  if (/\bluz-sidebar\b/.test(body) && links < 4) faults.push(`a sidebar of ${links} link${links === 1 ? "" : "s"}`);
+  for (const form of values(body, /<form\b[^>]*>([\s\S]*?)<\/form>/gi)) {
+    const controls = (form.match(/<(?:select|textarea)\b|<input\b(?![^>]*\btype="(?:hidden|submit|button|reset)")/gi) ?? []).length;
+    if (controls > 7 && !/<(?:fieldset|details)\b/i.test(form)) faults.push(`a form of ${controls} controls with no fieldset or details`);
+  }
+  const left = STARTER_SAMPLES.filter((s) => body.includes(s));
+  if (left.length) faults.push(`left from the starter: ${left.join(", ")}`);
+  return faults;
+}
+
 /** Grades the folder of a run: { case, passed, checks: [{ id, ok, detail }] }. */
 export function grade(id, folder, { root = repo, ignore = [] } = {}) {
   const c = loadCases(root).find((x) => x.id === id);
@@ -115,6 +141,11 @@ export function grade(id, folder, { root = repo, ignore = [] } = {}) {
       return { ok: r.status === 0, detail: r.status === 0 ? "nothing blocks" : (r.stdout || r.stderr).split("\n").find((l) => l.trim()) ?? `exit ${r.status}` };
     },
     "no-placeholder": () => each((t) => !t.includes("…"), 'a "…" is left'),
+    design: () => {
+      if (!pages.length) return { ok: false, detail: `there is no page in ${c.target}/` };
+      const bad = pages.map((f) => [f, designFaults(text(f))]).filter(([, faults]) => faults.length);
+      return { ok: bad.length === 0, detail: bad.length ? bad.map(([f, faults]) => `${f}: ${faults.join("; ")}`).join(" | ") : `${pages.length} page${pages.length === 1 ? "" : "s"}` };
+    },
     lang: () => each((t) => (c.lang ? new RegExp(`<html[^>]*\\blang="${c.lang}"`).test(t) : /<html[^>]*\blang="[a-z]{2,3}[^"]*"/.test(t)), c.lang ? `lang is not ${c.lang}` : "no lang"),
     "one-h1": () => each((t) => (t.match(/<h1[\s>]/g) ?? []).length === 1, "not one h1"),
     title: () => each((t) => /<title>[^<{…]+<\/title>/.test(t), "no title"),

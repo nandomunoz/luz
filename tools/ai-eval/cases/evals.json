@@ -342,6 +342,30 @@
       "answers": {}
     },
     {
+      "id": "magic-tool",
+      "prompt": "/luz magic a responsive web page to generate fake QA data by country and category, in batches, with export to CSV and JSON. Put it in the folder site.",
+      "target": "site",
+      "ext": "",
+      "fixture": {},
+      "checks": [
+        "luz-check",
+        "no-placeholder",
+        "lang",
+        "one-h1",
+        "title",
+        "design",
+        "only-target"
+      ],
+      "ran": [
+        "luz\\.mjs (site new|magic)\\b"
+      ],
+      "transcript": [
+        "ran",
+        "commands-in-plan"
+      ],
+      "answers": {}
+    },
+    {
       "id": "lint",
       "example": "lint",
       "prompt": "/luz lint",
