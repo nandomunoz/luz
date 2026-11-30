@@ -718,7 +718,7 @@ function runShot(values) {
     } catch {
       measures = null;
     }
-    report.shots.push({ width, height, file: existsSync(picture) ? picture : null, measures, error: shotRun.error ? String(shotRun.error.message) : existsSync(picture) ? null : `the browser wrote no picture: ${(/FATAL[^\n]*/.exec(shotRun.stderr ?? "")?.[0] ?? `exit ${shotRun.status ?? shotRun.signal}`).slice(0, 200)}` });
+    report.shots.push({ width, height, file: existsSync(picture) ? picture : null, measures, error: shotRun.error ? String(shotRun.error.message) : existsSync(picture) ? null : `the browser wrote no picture (exit ${shotRun.status ?? shotRun.signal})` });
   }
   report.ok = report.shots.some((s) => s.file);
   report.next = report.ok
