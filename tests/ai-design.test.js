@@ -5,10 +5,11 @@
  * of the components, criteria of done with a score, Magic as a procedure with an example, and an app starter with no sample
  * content. The lab grades the HTML side of the criteria (`design`).
  */
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import { afterAll, describe, expect, it } from "vitest";
 import { buildAiFiles } from "../scripts/build-ai-facts.js";
 import { designFaults, grade, loadCases } from "../tools/ai-eval/src/grade.js";
@@ -23,7 +24,7 @@ const classes = new Set(["core", "catalog"].flatMap((p) => JSON.parse(readFileSy
 const named = (text) => [
   ...[...text.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)),
   ...[...text.matchAll(/`([^`\n]+)`/g)].flatMap((m) => m[1].split(/\s+/)),
-].filter((c) => /^(?:luz|o|u)-[a-z0-9_-]+$/.test(c) && !c.startsWith("luz-agent-") && !/^luz-(?:check|ai|ds)$/.test(c));
+].filter((c) => /^(?:luz|o|u)-[a-z0-9_-]+$/.test(c) && !c.startsWith("luz-agent-") && !/^luz-(?:check|ai|ds|theme|readme|migrate|translate|meta|license)$/.test(c));
 const tmp = [];
 afterAll(() => tmp.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
@@ -39,28 +40,44 @@ describe("the references the skill reads to design a page", () => {
     expect(d).toMatch(/^## What not to ship/m);
   });
 
-  it("done.md has the criteria at the three widths and the score of six points, 0 to 2, with every 0 fixed", () => {
+  it("done.md has the criteria at the three widths and the score of nine points, 0 to 2, done at every 2 or with the reason of each 1", () => {
     const d = read("references/done.md");
     for (const w of ["390", "820", "1440"]) expect(d).toContain(w);
     const rows = d.slice(d.indexOf("## Score")).split("\n").filter((l) => /^\| [A-Z]/.test(l) && !l.startsWith("| Point"));
-    expect(rows.map((l) => l.split("|")[1].trim())).toEqual(["Hierarchy", "Layout", "Main action", "Form", "Phone", "Answer"]);
+    expect(rows.map((l) => l.split("|")[1].trim())).toEqual(["Hierarchy", "Layout", "Main action", "Form", "Phone", "Answer", "Type", "Colour", "States"]);
     expect(d).toMatch(/0 \(missing\), 1 \(there, but weak\) or 2 \(right\)/);
     expect(d).toMatch(/Fix everything at 0/);
+    expect(d).toMatch(/you are done when every point is 2, or when each point left at 1 has its reason written in the report/);
+    expect(d).toMatch(/Open every picture and say in one line what you see in it/);
     expect(d).toMatch(/If `shot` found no browser or wrote no picture/);
     expect(d).toMatch(/`design\/primary-many`, `design\/sidebar-few`, `design\/form-crowded`\): a warning there is a point at 0/);
   });
 
   it("name no class that LUZ does not have: design, done, magic, components, the kinds and the reviewers", () => {
-    const files = ["references/design.md", "references/done.md", "references/magic.md", "references/components.md", "references/reviewers.md", ...["landing", "blog", "app", "docs"].map((k) => `references/kinds/${k}.md`)];
+    const files = ["references/design.md", "references/done.md", "references/magic.md", "references/components.md", ...readdirSync(join(SKILL, "references/components")).map((f) => `references/components/${f}`), "references/reviewers.md", ...["landing", "blog", "app", "docs"].map((k) => `references/kinds/${k}.md`)];
     for (const f of files) expect(named(read(f)).filter((c) => !classes.has(c)), f).toEqual([]);
   });
 });
 
 describe("components.md", () => {
-  const text = read("references/components.md");
+  const index = read("references/components.md");
+  const pieces = readdirSync(join(SKILL, "references/components")).sort();
+  const text = [index, ...pieces.map((f) => read(`references/components/${f}`))].join("\n");
 
   it("is written by the generator from the docs pages, so it never drifts", () => {
-    expect(buildAiFiles()["packages/ai/skills/luz/references/components.md"]).toBe(text);
+    expect(buildAiFiles()["packages/ai/skills/luz/references/components.md"]).toBe(index);
+  });
+
+  it("is an index read whole and one file per piece read on demand: the index holds no markup, each piece is one block (informe-skills-luz.md, change 12)", () => {
+    expect(index).not.toMatch(/```html/);
+    expect(index.split("\n").length).toBeLessThan(150);
+    expect(pieces.length).toBeGreaterThan(40);
+    for (const f of pieces) {
+      const id = f.replace(/\.md$/, "");
+      expect(index, id).toContain(`- \`${id}\`: `);
+      expect(read(`references/components/${f}`).match(/```html/g), f).toHaveLength(1);
+    }
+    expect(md).toContain("references/components/");
   });
 
   it("has the markup the report had to look for in the repository: the field, the select, the checkbox, the fieldset, the buttons, the table", () => {
@@ -111,7 +128,7 @@ describe("Magic and the steps", () => {
   it("steps 6, 7 and 8 read the design, score the page and report the score", () => {
     expect(steps).toMatch(/6\. \*\*Fill in the page by editing the file\*\* \(R3\)\. First read `references\/design\.md`/);
     expect(steps).toMatch(/remove a part the recipe does not use/);
-    expect(steps).toMatch(/7\. \*\*Check\*\*[^\n]*`references\/done\.md`/);
+    expect(steps).toMatch(/7\. \*\*Check and look\*\*[^\n]*`references\/done\.md`/);
     expect(steps).toMatch(/8\. \*\*Report\*\*[^\n]*the score of `references\/done\.md`/);
   });
 
@@ -141,9 +158,94 @@ describe("found by the lab with Haiku: an empty back office, and a converter who
   });
 
   it("shot is run with --target only, and a primary action below the first screen at 1440 px is a 0 to fix", () => {
-    expect(magic).toMatch(/run `shot --target …` once/);
+    expect(magic).toMatch(/run `shot --target …`, and again after every change of the layout/);
     expect(ref).toMatch(/Give it --target and nothing else/);
     expect(ref).toMatch(/below the first screen at 1440 px, Layout is 0: move the result up/);
+  });
+});
+
+describe("informe-skills-luz.md (2026-11-30): recipes for how a page looks and answers, not only what it must not do", () => {
+  const design = read("references/design.md");
+  const part = (title) => design.slice(design.indexOf(`## ${title}`), design.indexOf("\n## ", design.indexOf(`## ${title}`) + 3));
+
+  it("chooses a direction before building: one of four compositions, the voice of the type and the density", () => {
+    const d = part("Choose a direction first");
+    for (const c of ["*Split*", "*Stacked*", "*Editorial*", "*Tool first*"]) expect(d, c).toContain(c);
+    expect(d).toMatch(/voice of the type/);
+    expect(d).toMatch(/density/);
+  });
+
+  it("gives the type with numbers: the step, the line height, the letter spacing and the longest line of each part", () => {
+    const t = part("Typography");
+    for (const row of ["Display title", "Page title", "Section title", "Lead", "Body", "Label over a section or a field", "Help text"]) expect(t, row).toMatch(new RegExp(`^\\| ${row}`, "m"));
+    expect(t).toMatch(/`max-inline-size: 45ch`/);
+    expect(t).toMatch(/`max-inline-size: 65ch`/);
+    expect(t).toMatch(/--luz-text-base` \| 1\.6/);
+  });
+
+  it("gives one accent, the neutrals, one radius, one shadow, one width and one rhythm, all as tokens", () => {
+    const c = part("Colour and rhythm");
+    for (const token of ["--luz-surface-page", "--luz-surface", "--luz-divider", "--luz-text-primary", "--luz-brand-fill", "--luz-radius-md", "--luz-shadow-sm", "--luz-content-max"]) expect(c, token).toContain(token);
+    expect(c).toMatch(/luz-theme skill/);
+  });
+
+  it("lists every state of interaction with its LUZ markup", () => {
+    const s = part("States of interaction");
+    for (const state of ["Copy", "Result made", "Empty", "No results", "Loading", "Error of the page", "Error of a field", "Disabled", "Focus", "Keyboard", "Less motion"]) expect(s, state).toMatch(new RegExp(`^\\| ${state} \\|`, "m"));
+    expect(s).toMatch(/class="luz-copy-btn"/);
+    expect(s).toMatch(/prefers-reduced-motion/);
+  });
+
+  it("answers each no with a way: a piece LUZ lacks, a size between steps, a brand, motion; and what replaces social proof", () => {
+    const n = part("When LUZ has no piece for it");
+    expect(n).toMatch(/a class of your own \(no `luz-`, `o-` or `u-` prefix\) in `@layer site`/);
+    expect(n).toMatch(/Never a copy of a LUZ component under another name/);
+    const p = part("When there is no social proof");
+    expect(p).toMatch(/figures about the product itself/);
+    expect(p).toMatch(/privacy, said first/);
+  });
+
+  it("every class those recipes name exists, and the CSS of the type passes the check", () => {
+    expect(named(design).filter((c) => !classes.has(c))).toEqual([]);
+    expect(design).toContain("clamp(var(--luz-text-3xl), calc(var(--luz-text-2xl) + 3vw), calc(var(--luz-text-4xl) * 1.6))");
+  });
+});
+
+describe("the landing starter and its sample page with an integrated service (informe-skills-luz.md, changes 8 and 13)", () => {
+  const tpl = read("assets/templates/landing.html.tpl");
+  const page = read("assets/examples/landing-service/index.html.tpl");
+  const js = read("assets/examples/landing-service/app.js");
+
+  it("the starter has no picture that does not exist", () => {
+    expect(tpl).not.toMatch(/shop\.jpg|<img\b/);
+  });
+
+  it("the sample page works before its script: the example, its result and its status are in the HTML, the limit under the field", () => {
+    expect(page).toMatch(/<textarea[^>]*maxlength="10000"[^>]*>The quick brown fox/);
+    expect(page).toMatch(/<output id="result"[^>]*>The Quick Brown Fox/);
+    expect(page).toMatch(/<p id="status" role="status">43 characters, Title Case\.<\/p>/);
+    expect(page).toMatch(/Up to 10,000 characters\./);
+    expect(page).toMatch(/<div class="luz-tool">/);
+    expect(page).toMatch(/<noscript>/);
+    expect(page).not.toContain("…");
+  });
+
+  it("its script answers every action: Copied, and the text selected with a word on the keyboard when the clipboard is refused", () => {
+    expect(js).toMatch(/copy\.textContent = "Copied"/);
+    expect(js).toMatch(/press Ctrl\+C, or Cmd\+C on a Mac/);
+    expect(js).not.toMatch(/innerHTML|eval\(|fetch\(/);
+  });
+
+  it("the page passes the check, and its facts stand where social proof would", () => {
+    // A text for the person's site, so .tpl (RL-12): checked as the index.html it becomes
+    const d = mkdtempSync(join(tmpdir(), "luz-service-"));
+    tmp.push(d);
+    writeFileSync(join(d, "index.html"), page);
+    const r = spawnSync(process.execPath, [join(root, "packages/check/dist/luz-check.js"), d], { encoding: "utf-8" });
+    expect(r.status, r.stdout).toBe(0);
+    expect(r.stdout).toMatch(/0 blocking and 0 warnings/);
+    expect(page).toMatch(/0 bytes uploaded/);
+    expect(read("references/kinds/landing.md")).toMatch(/show facts the page can prove/);
   });
 });
 
