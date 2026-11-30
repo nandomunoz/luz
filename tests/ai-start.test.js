@@ -120,7 +120,7 @@ describe("the script is one file that depends on nothing", () => {
     expect(src).not.toMatch(/appendFile|rmdir|unlink|rename|copyFile|createWriteStream|chmod/);
     // the files of `site new`, and the page `shot` measures through, in the new folder it made itself
     expect(src.match(/writeFileSync\(/g)).toHaveLength(2);
-    expect(src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"))).toMatch(/writeFileSync\(frame, measurePage\(url, width, height\), \{ flag: "wx" \}\)/);
+    expect(src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"))).toMatch(/writeFileSync\(frame, measurePage\(html, siteUrl\), \{ flag: "wx" \}\)/);
     // the folders of `site new`, and the --out of `shot`, which must not exist yet
     expect(src.match(/mkdirSync\(/g)).toHaveLength(2);
     expect(src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"))).toMatch(/if \(values\.out\) mkdirSync\(out\);/);
