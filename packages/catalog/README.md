@@ -197,6 +197,7 @@ import '@luz-ds/catalog/components/hero.css'
 | Web application | `stacked-bar.css` | `.luz-stacked-bar` | [stacked-bar](https://luzds.com/docs/catalog/stacked-bar/) |
 | Web application | `ring.css` | `.luz-ring` | [ring](https://luzds.com/docs/catalog/ring/) |
 | Web application | `heat-map.css` | `.luz-heat-map` | [heat-map](https://luzds.com/docs/catalog/heat-map/) |
+| Web application or landing page | `tool.css` | `.luz-tool` | [tool](https://luzds.com/docs/catalog/tool/) |
 | Documentation site | `docs-layout.css` | `.luz-docs-layout` | [docs-layout](https://luzds.com/docs/catalog/docs-layout/) |
 | Documentation site | `doc-header.css` | `.luz-doc-header` | [doc-header](https://luzds.com/docs/catalog/doc-header/) |
 | Documentation site | `page-rail.css` | `.luz-page-rail` | [page-rail](https://luzds.com/docs/catalog/page-rail/) |

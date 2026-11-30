@@ -404,7 +404,7 @@ describe("checks: the transcript, one rule each", () => {
     for (const c of cases.filter((x) => x.ran)) expect(c.transcript, c.id).toContain("ran");
     for (const id of ["doctor", "facts", "agents", "unknown-subcommand"]) expect(cases.map((c) => c.id), id).toContain(id);
     for (const c of cases) expect(typeof c.prompt, c.id).toBe("string");
-    for (const c of cases.filter((x) => !x.readOnly && x.id !== "magic")) expect(c.answers?.go, `${c.id} has a go`).toBeTruthy();
+    for (const c of cases.filter((x) => !x.readOnly && !/^magic\b/.test(x.id))) expect(c.answers?.go, `${c.id} has a go`).toBeTruthy();
   });
 
   it("has a case for each small skill that writes after go (luz-license, luz-meta, luz-translate), which installs it and opens with its command", async () => {

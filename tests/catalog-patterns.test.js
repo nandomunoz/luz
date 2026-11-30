@@ -51,8 +51,8 @@ const exists = (path) => existsSync(`${root}${path}`);
 const read = (path) => readFileSync(`${root}${path}`, "utf-8");
 const json = (path) => JSON.parse(read(path));
 
-/** The 27 stylesheets of the patterns of a kind of site, named for their block, in the order of the cascade (CASCADE of kinds.js without the four of F7); the last five of the application are the charts: four came from core (2026-11-03) and the ring is new. */
-const ALL = ["site-header", "masthead", "hero", "main", "section", "stat", "site-footer", "glow", "social", "page-header", "article-header", "article", "post-list", "app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "docs-layout", "doc-header", "page-rail", "example", "do-dont", "pager", "page-footer"];
+/** The 28 stylesheets of the patterns of a kind of site, named for their block, in the order of the cascade (CASCADE of kinds.js without the four of F7); after the application's head come the charts (four came from core, 2026-11-03, and the ring is new), then the tool (2026-11-30). */
+const ALL = ["site-header", "masthead", "hero", "main", "section", "stat", "site-footer", "glow", "social", "page-header", "article-header", "article", "post-list", "app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "tool", "docs-layout", "doc-header", "page-rail", "example", "do-dont", "pager", "page-footer"];
 /** The 21 files of F5b, `<kind>-<name>.css`, and the two chunks and the three element files that F8 renamed: none of them exists any more. */
 const OLD_ALL = [
   "landing-header", "landing-hero", "landing-main", "landing-section", "landing-stat", "landing-footer", "landing-glow",
@@ -67,9 +67,9 @@ const repoSite = scanSite(join(root, "apps/docs"), root);
 
 /* ---- The 22 files --------------------------------------------------------------------------- */
 
-describe("the 27 patterns are stylesheets of catalog, named for their block", () => {
-  it("are 27 files named <block>.css (the two headers and the two footers are one each, and the masthead is its own)", () => {
-    expect(ALL).toHaveLength(27);
+describe("the 28 patterns are stylesheets of catalog, named for their block", () => {
+  it("are 28 files named <block>.css (the two headers and the two footers are one each, and the masthead is its own)", () => {
+    expect(ALL).toHaveLength(28);
     // `app-bar` and `docs-layout` are the names of their blocks (`.luz-app-bar`, `.luz-docs-layout`), not a kind's prefix on a name
     const sources = readdirSync(`${root}packages/catalog/src/components`).filter((f) => f.endsWith(".css") && !f.startsWith("_")).map((f) => f.replace(/\.css$/, ""));
     expect(sources.filter((f) => !["search", "navbar", "sidebar", "terminal", "timeline", "lang-switch", "submenu", "announcement", "faq", "showcase", "marquee", "cookie-consent", "theme-time", "embed", "chart", "page-transition"].includes(f)).sort()).toEqual([...ALL].sort());
@@ -160,6 +160,7 @@ describe("the classes of the patterns, in classes.json of catalog", () => {
     "luz-post-list": "post-list",
     "luz-app-bar": "app-bar",
     "luz-dashboard": "dashboard",
+    "luz-tool": "tool",
     "luz-docs-layout": "docs-layout",
     "luz-doc-header": "doc-header",
     "luz-page-rail": "page-rail",
@@ -313,9 +314,9 @@ describe("scripts/docs-site/kinds.js reads the files and the pages of each kind 
   });
 
   it("the files of a kind are those of the catalog pages that name it (or `any`), in the order of the cascade", () => {
-    expect(kindPatterns("landing", root, null).files).toEqual(["navbar", "sidebar", "timeline", "site-header", "hero", "main", "section", "stat", "site-footer", "glow", "social", "pager", "page-transition"].map((n) => `components/${n}.css`));
+    expect(kindPatterns("landing", root, null).files).toEqual(["navbar", "sidebar", "timeline", "site-header", "hero", "main", "section", "stat", "site-footer", "glow", "social", "tool", "pager", "page-transition"].map((n) => `components/${n}.css`));
     expect(kindPatterns("blog", root, null).files).toEqual(["navbar", "sidebar", "timeline", "site-header", "masthead", "site-footer", "social", "page-header", "article-header", "article", "post-list", "pager", "page-transition"].map((n) => `components/${n}.css`));
-    expect(kindPatterns("app", root, null).files).toEqual(["navbar", "sidebar", "social", "app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "pager", "page-transition"].map((n) => `components/${n}.css`));
+    expect(kindPatterns("app", root, null).files).toEqual(["navbar", "sidebar", "social", "app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "tool", "pager", "page-transition"].map((n) => `components/${n}.css`));
     expect(kindPatterns("docs", root, null).files).toEqual(["navbar", "sidebar", "terminal", "social", "docs-layout", "doc-header", "page-rail", "example", "do-dont", "pager", "page-footer", "page-transition"].map((n) => `components/${n}.css`));
   });
 
@@ -330,9 +331,9 @@ describe("scripts/docs-site/kinds.js reads the files and the pages of each kind 
 
   it("the pages of a kind are the slugs of the pages that name it, `any` left out: the header and the footer are the page of landing and of blog", () => {
     const pages = (kind) => [...kindPatterns(kind, root, null).pages].sort();
-    expect(pages("landing")).toEqual(["hero", "marquee", "section", "showcase", "site-footer", "site-header", "stat", "timeline"]);
+    expect(pages("landing")).toEqual(["hero", "marquee", "section", "showcase", "site-footer", "site-header", "stat", "timeline", "tool"]);
     expect(pages("blog")).toEqual(["article-header", "masthead", "page-header", "post-list", "site-footer", "site-header", "timeline", "toc"]);
-    expect(pages("app")).toEqual(["app-bar", "bar-list", "column-chart", "dashboard", "heat-map", "ring", "sidebar", "stacked-bar"]);
+    expect(pages("app")).toEqual(["app-bar", "bar-list", "column-chart", "dashboard", "heat-map", "ring", "sidebar", "stacked-bar", "tool"]);
     expect(pages("docs")).toEqual(["do-dont", "doc-header", "docs-layout", "example", "page-footer", "page-rail", "sidebar", "terminal"]);
   });
 
@@ -424,6 +425,8 @@ const PAGES = [
   ["heat-map", ["heat-map"], "p-heat-map", "app"],
   // the ring: one value over a goal, or the shares of a total, as half a ring (new, 2026-11-04)
   ["ring", ["ring"], "p-ring", "app"],
+  // the tool: the settings and the result of a page that is a tool (2026-11-30)
+  ["tool", ["tool"], "p-tool", "app, landing"],
   ["docs-layout", ["docs-layout"], "p-docs-layout", "docs"],
   ["doc-header", ["doc-header"], "p-doc-header", "docs"],
   ["page-rail", ["page-rail"], "p-page-rail", "docs"],
@@ -441,9 +444,9 @@ const SITE_WIDE_SHEET_PAGES = ["page-transition"];
 const LAYOUT_PAGES = ["navbar", "sidebar", "terminal", "timeline"];
 const catalogPages = () => repoSite.pages.filter((p) => p.meta.area === "catalog");
 
-describe("the pages of the 25 patterns, at /docs/catalog/<block>/", () => {
-  it("are 25 pages beside the eleven elements, the four that came from core (F7), the class reference and the gallery: 43 in the area, with the page transition", () => {
-    expect(PAGES).toHaveLength(25);
+describe("the pages of the 26 patterns, at /docs/catalog/<block>/", () => {
+  it("are 26 pages beside the eleven elements, the four that came from core (F7), the class reference and the gallery: 44 in the area, with the page transition", () => {
+    expect(PAGES).toHaveLength(26);
     const routes = catalogPages().map((p) => p.route).sort();
     expect(routes).toEqual(["/docs/catalog/", "/docs/catalog/classes/", ...[...ELEMENT_PAGES, ...LAYOUT_PAGES, ...SITE_WIDE_SHEET_PAGES, ...PAGES.map(([slug]) => slug)].map((slug) => `/docs/catalog/${slug}/`)].sort());
   });
@@ -634,7 +637,7 @@ describe("the Catalog area groups its pages by what they do", () => {
   const area = repoSite.areas.find((a) => a.id === "catalog");
   const MEMBERS = {
     navigation: ["app-bar", "masthead", "site-header", "lang-switch", "submenu", "navbar", "sidebar"],
-    "page-structure": ["article-header", "site-footer", "page-header", "hero", "section"],
+    "page-structure": ["article-header", "site-footer", "page-header", "hero", "section", "tool"],
     content: ["embed", "faq", "marquee", "post-list", "showcase", "social", "stat", "toc", "terminal", "timeline"],
     charts: ["chart", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring"],
     "site-wide": ["theme-time", "announcement", "cookie-consent", "search", "page-transition"],
@@ -660,12 +663,12 @@ describe("the Catalog area groups its pages by what they do", () => {
     for (const g of area.groups) expect(pages.some((p) => p.meta.group === g.id), `group ${g.id}`).toBe(true);
   });
 
-  it("gives every page of the area its own order number: 0 for the gallery, then 1 to 42 at most, no ties", () => {
+  it("gives every page of the area its own order number: 0 for the gallery, then 1 to 43 at most, no ties", () => {
     const orders = catalogPages().map((p) => Number(p.meta.order));
-    expect(catalogPages()).toHaveLength(43);
+    expect(catalogPages()).toHaveLength(44);
     expect(new Set(orders).size, `orders: ${orders.sort((a, b) => a - b).join(" ")}`).toBe(orders.length);
     expect(Math.min(...orders)).toBe(0);
-    expect(Math.max(...orders)).toBeLessThanOrEqual(42);
+    expect(Math.max(...orders)).toBeLessThanOrEqual(43);
     expect(repoSite.byRoute.get("/docs/catalog/").meta.order).toBe("0");
   });
 
@@ -741,7 +744,7 @@ describe("Fits best: the real pages", () => {
   const patterns = () => catalogPages().filter((p) => p.meta.group && p.meta.group !== "reference");
 
   it("every pattern page of catalog has both, and no other page has either", () => {
-    expect(patterns()).toHaveLength(41);
+    expect(patterns()).toHaveLength(42);
     for (const page of patterns()) {
       expect(page.meta["fits-kinds"], page.file).toBeTruthy();
       expect(page.meta.fits.length, page.file).toBeGreaterThan(10);
@@ -822,7 +825,7 @@ describe("Fits best: what a page, a card and the Spanish page say", () => {
   it("the card of the gallery says it too, in plain words (the card is one link): no link inside the line", () => {
     for (const [route, lang] of [["/docs/catalog/", "en"], ["/es/docs/catalog/", "es"]]) {
       const cards = findAll(parse(rendered.get(route)), (n) => n.name === "li" && hasClass(n, "docs-card"));
-      expect(cards, route).toHaveLength(41);
+      expect(cards, route).toHaveLength(42);
       for (const card of cards) {
         const href = query(card, "h3.docs-card__title").children.find((n) => n.name === "a").attrs.get("href");
         const slug = href.split("/").filter(Boolean).at(-1);

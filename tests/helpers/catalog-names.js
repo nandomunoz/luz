@@ -4,7 +4,7 @@
  * spec: the tests compare the packages, the docs, `luz-check` and the changeset with this list, never the
  * other way round.
  *
- *   PATTERNS      the 26 stylesheets of the patterns of a kind of site, `components/<block>.css`
+ *   PATTERNS      the 28 stylesheets of the patterns of a kind of site, `components/<block>.css`
  *   ANY_SITE      the patterns whose page says `fits-kinds: any`: no kind owns their file
  *   ELEMENTS      the eleven elements, with their stylesheet and, if they have one, their chunk
  *   LAYOUT        the four that came from core in F7 (unchanged by F8)
@@ -18,7 +18,7 @@
  */
 
 /** The 27 patterns, in the order of the cascade (CASCADE of scripts/docs-site/kinds.js, without the four of F7); the four charts after the dashboard came from core on 2026-11-03 (`fits-kinds: app`). */
-export const PATTERNS = ["site-header", "masthead", "hero", "main", "section", "stat", "site-footer", "glow", "social", "page-header", "article-header", "article", "post-list", "app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "docs-layout", "doc-header", "page-rail", "example", "do-dont", "pager", "page-footer"];
+export const PATTERNS = ["site-header", "masthead", "hero", "main", "section", "stat", "site-footer", "glow", "social", "page-header", "article-header", "article", "post-list", "app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "tool", "docs-layout", "doc-header", "page-rail", "example", "do-dont", "pager", "page-footer"];
 
 /** The patterns that fit any kind of site (`fits-kinds: any`): every kind links their file, and the home weighs them. The pager joined the social links with the minor tweaks. */
 export const ANY_SITE = ["social", "pager"];

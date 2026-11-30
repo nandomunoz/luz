@@ -60,9 +60,9 @@ describe("the data beside the script", () => {
     expect(json(join(skill, "assets/facts.json"))).toEqual(buildAiFacts({ root }));
   });
 
-  it("has every generated file (the facts, a starter page and a reference per kind, the stacks, the agents, the skills) as the generator builds it", () => {
+  it("has every generated file (the facts, a starter page and a reference per kind, the stacks, the agents, the skills, the components) as the generator builds it", () => {
     const files = buildAiFiles({ root });
-    expect(Object.keys(files).length).toBe(13);
+    expect(Object.keys(files).length).toBe(14);
     for (const [file, text] of Object.entries(files)) expect(read(join(root, file)), `${file} is out of step: run node scripts/build-ai-facts.js`).toBe(text);
   });
 
@@ -104,14 +104,26 @@ describe("the script is one file that depends on nothing", () => {
     expect(src).not.toMatch(/process\.cwd\(\)[^;\n]*fields\.json/);
   });
 
-  it("never reaches the network, never runs a program, never evaluates text", () => {
-    expect(src).not.toMatch(/\bfetch\s*\(|node:(http|https|net|dgram|child_process|worker_threads|vm)|\beval\s*\(|new Function/);
+  it("never reaches the network, never evaluates text, and runs one program only: the browser, from `shot`", () => {
+    expect(src).not.toMatch(/\bfetch\s*\(|node:(http|https|net|dgram|worker_threads|vm)|\beval\s*\(|new Function/);
+    // child_process gives spawnSync and nothing else, called only in runShot, with no shell
+    expect(src).toMatch(/^import \{ spawnSync \} from "node:child_process";$/m);
+    expect(src).not.toMatch(/(?<![.\w])(?:exec|execSync|execFile|execFileSync|fork|spawn)\s*\(/);
+    const shot = src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"));
+    expect(src.match(/spawnSync\(/g)).toHaveLength(2);
+    expect(shot.match(/spawnSync\(browser, \[/g)).toHaveLength(2);
+    expect(shot.match(/shell: false/g)).toHaveLength(2);
+    expect(shot).not.toMatch(/--no-sandbox/);
   });
 
   it("writes in one place only, the files of `site new`, and never deletes or moves one", () => {
     expect(src).not.toMatch(/appendFile|rmdir|unlink|rename|copyFile|createWriteStream|chmod/);
-    expect(src.match(/writeFileSync\(/g)).toHaveLength(1);
-    expect(src.match(/mkdirSync\(/g)).toHaveLength(1);
+    // the files of `site new`, and the page `shot` measures through, in the new folder it made itself
+    expect(src.match(/writeFileSync\(/g)).toHaveLength(2);
+    expect(src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"))).toMatch(/writeFileSync\(frame, measurePage\(html, siteUrl\), \{ flag: "wx" \}\)/);
+    // the folders of `site new`, and the --out of `shot`, which must not exist yet
+    expect(src.match(/mkdirSync\(/g)).toHaveLength(2);
+    expect(src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"))).toMatch(/if \(values\.out\) mkdirSync\(out\);/);
   });
 
   it("deletes in one place only: `remove`, which takes away a file of luz-ai by name and a folder left empty, never a tree", () => {

@@ -17,6 +17,7 @@ import { elementRules } from "./element.js";
 import { stylesheetClasses, unknownClasses } from "./class.js";
 import { loadRules } from "./load.js";
 import { misuseRules } from "./misuse.js";
+import { designRules } from "./design.js";
 
 const LUZ_FILE = /(?:^|[/@])luz[-.a-z]*\.(?:css|js)(?:[?#]|$)/i;
 const PREFIXED = /(?:^|[ \t\n\r\f])(?:luz|o|u)-/;
@@ -40,5 +41,5 @@ export function checkParsed(parsed, ctx) {
   const base = { file: parsed.path, world: ctx.world, defined: ctx.defined, take: ctx.take };
   if (parsed.css !== null) return stylesheetClasses({ ...base, css: parsed.css });
   const markup = { ...base, records: parsed.records, template: parsed.kind === "template", doc: ctx.doc };
-  return [...unknownClasses(markup), ...elementRules(markup), ...loadRules(markup), ...misuseRules(markup)];
+  return [...unknownClasses(markup), ...elementRules(markup), ...loadRules(markup), ...misuseRules(markup), ...designRules(markup)];
 }

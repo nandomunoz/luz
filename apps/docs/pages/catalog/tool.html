@@ -1,0 +1,191 @@
+<!-- luz:page
+title: Tool
+description: The page of a tool in two parts: the settings and what they make, side by side when both fit and one above the other on a phone.
+area: catalog
+order: 43
+group: page-structure
+fits-kinds: app, landing
+fits: a page that is a tool, such as a generator, a converter or a calculator, and the hero of a landing page that is one
+files: components/tool.css
+keywords: generator, converter, calculator, settings and result, two columns, sidebar layout
+toc: h2,h3
+-->
+    <div class="docs-component" id="p-tool">
+          <h2 id="example">Example</h2>
+          <p>A generator of sample rows: the settings on one side, the rows they make on the other. Narrow the window and the result moves below the settings.</p>
+          <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-tool">
+              <form class="luz-tool__settings o-stack" aria-labelledby="tool-demo-settings">
+                <p class="u-mb-0" id="tool-demo-settings"><strong>Settings</strong></p>
+                <div class="luz-field">
+                  <label class="luz-field__label" for="tool-demo-country">Country</label>
+                  <select class="luz-select" id="tool-demo-country"><option>Spain</option><option>Portugal</option><option>France</option></select>
+                </div>
+                <div class="luz-field">
+                  <label class="luz-field__label" for="tool-demo-rows">Rows</label>
+                  <input class="luz-input" id="tool-demo-rows" type="number" value="3" min="1" max="1000">
+                </div>
+              </form>
+              <div class="luz-tool__result o-stack" role="region" aria-labelledby="tool-demo-result">
+                <div class="o-row">
+                  <p class="u-mb-0" id="tool-demo-result"><strong>Result</strong></p>
+                  <button class="luz-btn luz-btn--primary luz-btn--sm" type="button">Download CSV</button>
+                </div>
+                <p class="u-mb-0" role="status">3 rows for Spain</p>
+                <div class="luz-table-wrap" role="region" aria-label="Sample rows" tabindex="0">
+                  <table class="luz-table luz-table--compact">
+                    <thead><tr><th scope="col">Name</th><th scope="col">City</th><th scope="col">Postcode</th></tr></thead>
+                    <tbody>
+                      <tr><td data-label="Name">Lucía Gómez</td><td data-label="City">Cádiz</td><td data-label="Postcode">11001</td></tr>
+                      <tr><td data-label="Name">Pablo Ruiz</td><td data-label="City">Vejer</td><td data-label="Postcode">11150</td></tr>
+                      <tr><td data-label="Name">Marta Sanz</td><td data-label="City">Tarifa</td><td data-label="Postcode">11380</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          <h2 id="known-issues">Known issues</h2>
+          <p>None known.</p>
+          <nav class="luz-tabs docs-view-tabs" aria-label="Tool documentation">
+            <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
+            <a class="luz-tab" href="#design-panel" data-docs-view="design">Design</a>
+          </nav>
+          <div class="luz-tabpanel docs-view" id="code-panel">
+            <h2 class="docs-view__title" id="code">Code</h2>
+            <h3 id="markup">Copy the markup</h3>
+            <p>The settings are a <code>&lt;form&gt;</code> and come first; the result is a <code>&lt;section&gt;</code> with its actions on top. Two short fields share a row, and the options rarely changed are folded:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-tool" aria-label="Copy the tool markup">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Tool markup"><code id="code-tool">&lt;div class=&quot;luz-tool&quot;&gt;
+  &lt;form class=&quot;luz-tool__settings o-stack&quot; aria-labelledby=&quot;settings-title&quot;&gt;
+    &lt;h2 id=&quot;settings-title&quot;&gt;Settings&lt;/h2&gt;
+    &lt;div class=&quot;o-grid o-grid--split&quot;&gt;
+      &lt;div class=&quot;luz-field&quot;&gt;
+        &lt;label class=&quot;luz-field__label&quot; for=&quot;country&quot;&gt;Country&lt;/label&gt;
+        &lt;select class=&quot;luz-select&quot; id=&quot;country&quot;&gt;…&lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;luz-field&quot;&gt;
+        &lt;label class=&quot;luz-field__label&quot; for=&quot;rows&quot;&gt;Rows&lt;/label&gt;
+        &lt;input class=&quot;luz-input&quot; id=&quot;rows&quot; type=&quot;number&quot; value=&quot;20&quot; min=&quot;1&quot; max=&quot;1000&quot;&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;details&gt;
+      &lt;summary&gt;More options&lt;/summary&gt;
+      &lt;fieldset class=&quot;luz-fieldset&quot;&gt;…&lt;/fieldset&gt;
+    &lt;/details&gt;
+  &lt;/form&gt;
+  &lt;section class=&quot;luz-tool__result o-stack&quot; aria-labelledby=&quot;result-title&quot;&gt;
+    &lt;div class=&quot;o-row&quot;&gt;
+      &lt;h2 id=&quot;result-title&quot;&gt;Result&lt;/h2&gt;
+      &lt;button class=&quot;luz-btn luz-btn--primary&quot; type=&quot;button&quot;&gt;Download CSV&lt;/button&gt;
+      &lt;button class=&quot;luz-btn luz-btn--ghost&quot; type=&quot;button&quot;&gt;Copy&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;p role=&quot;status&quot;&gt;20 rows for Spain&lt;/p&gt;
+    &lt;div class=&quot;luz-table-wrap&quot; role=&quot;region&quot; aria-label=&quot;Rows made&quot; tabindex=&quot;0&quot;&gt;
+      &lt;table class=&quot;luz-table&quot;&gt;…&lt;/table&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+            <h3 id="variants">Variants and options</h3>
+            <p>No modifier. A block and its two parts.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Tool classes" tabindex="0">
+              <table class="luz-table">
+                <thead>
+                  <tr><th scope="col">Class</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Class"><div><code>.luz-tool</code></div></td><td data-label="What it does"><div>The block: a row that wraps, xl between the columns and lg between the rows</div></td></tr>
+                  <tr><td data-label="Class"><div><code>.luz-tool__settings</code></div></td><td data-label="What it does"><div>The settings, first: about 18rem wide while the result is beside them, the whole width below</div></td></tr>
+                  <tr><td data-label="Class"><div><code>.luz-tool__result</code></div></td><td data-label="What it does"><div>What the settings make: it takes what is left of the row, and goes below the settings when it would be narrower than half of it</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="how">How it works</h3>
+            <p>CSS from <code>components/tool.css</code> of <code>@luz-ds/catalog</code>: a flexible row that wraps, with no media query. No JavaScript.</p>
+            <ul>
+              <li>The two parts sit side by side while the result keeps half the row beside 18rem of settings, from about 640px of room. Below that, the result wraps under the settings, in the order of the markup.</li>
+              <li>It answers to the room it has, not to the window: inside an app with a sidebar, or with larger text, it stacks sooner.</li>
+              <li>A wide table never widens the result: it scrolls inside its <code>.luz-table-wrap</code>.</li>
+              <li>What fills the result and answers the settings is your script; the pattern only places the two parts.</li>
+            </ul>
+            <h3 id="no-js">Without JavaScript</h3>
+            <p>The layout does not change: it is CSS. A tool that computes in the browser says in a <code>&lt;noscript&gt;</code> that it needs its script, and keeps its heading, its text and its form readable.</p>
+            <h3 id="keyboard">Keyboard and ARIA</h3>
+            <ul>
+              <li><strong>Order:</strong> the order of the source, which the layout does not change: the settings, then the result and its actions.</li>
+              <li><strong>Landmarks:</strong> name the form and the section by their headings with <code>aria-labelledby</code>, and give the table wrapper a name of its own, so no two regions share one.</li>
+              <li><strong>Answers:</strong> a <code>role="status"</code> line in the result says what was made, so a screen reader hears the answer to a change of the settings.</li>
+            </ul>
+            <p class="docs-view__xref"><a href="#contrast">Contrast and focus</a> are in the Design tab.</p>
+          </div>
+          <div class="luz-tabpanel docs-view" id="design-panel">
+            <h2 class="docs-view__title" id="design">Design</h2>
+            <h3 id="when">When to use</h3>
+            <p>Use it for a page that is a tool: the visitor sets a few things and takes a result away, again and again.</p>
+            <ul>
+              <li>A generator, a converter, a calculator or a formatter.</li>
+              <li>The hero of a landing page whose product is used in the page.</li>
+            </ul>
+            <h3 id="when-not">When not to use</h3>
+            <p>Do not use it for a form that is sent and answered later, such as a sign-up: that is one column.</p>
+            <ul>
+              <li>A view of figures and data takes the <a href="/docs/catalog/dashboard/">dashboard</a>.</li>
+              <li>A navigation beside the content is the <a href="/docs/catalog/sidebar/">sidebar</a>, not the settings column.</li>
+            </ul>
+            <h3 id="do-dont">Do and don't</h3>
+            <div class="luz-do-dont">
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Do</strong> Keep the settings short and the result beside them, with its one primary action on top.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Short settings, result beside them"><code>&lt;div class=&quot;luz-tool&quot;&gt;
+  &lt;form class=&quot;luz-tool__settings&quot;&gt;…two fields, more in a details…&lt;/form&gt;
+  &lt;section class=&quot;luz-tool__result&quot;&gt;…Download, then the table…&lt;/section&gt;
+&lt;/div&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Put the result first in the markup to show it on the left: a keyboard and a screen reader then meet it before the settings that make it.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Result before the settings"><code>&lt;div class=&quot;luz-tool&quot;&gt;
+  &lt;section class=&quot;luz-tool__result&quot;&gt;…&lt;/section&gt;
+  &lt;form class=&quot;luz-tool__settings&quot;&gt;…&lt;/form&gt;
+&lt;/div&gt;</code></pre>
+              </figure>
+            </div>
+            <h3 id="content">Writing the content</h3>
+            <p>The two headings say what each part is: "Settings" and "Result", or the name of what is made ("Rows").</p>
+            <ul>
+              <li>Labels of one to three words; an explanation goes in the help text of the field.</li>
+              <li>The primary button says its verb and what it makes: "Download CSV".</li>
+              <li>The status line says what was made, with its count: "20 rows for Spain".</li>
+            </ul>
+            <h3 id="contrast">Contrast and focus</h3>
+            <p>The tool sets no colour of its own. Its text sits on the page surface, and the fields and buttons keep their own colours.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Tool contrast in each mode" tabindex="0">
+              <table class="luz-table docs-contrast">
+                <thead>
+                  <tr><th scope="col">Part</th><th scope="col">Colour on background</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">High contrast</th><th scope="col">Needs</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Part"><div>Text</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>15.8:1</div></td><td data-label="Dark"><div>15.1:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Focus ring</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for focus rings, borders and icons.</p>
+            <ul>
+              <li><strong>Focus:</strong> every field, button and the table wrapper keep core's ring, 2 px of <code>--luz-focus-ring</code>.</li>
+              <li><strong>Reflow:</strong> at 320px it is one column and the page does not scroll sideways. It is checked in the tests.</li>
+            </ul>
+            <h3 id="tokens">Tokens it uses</h3>
+            <p>The 2 tokens that the <code>.luz-tool</code> rules of catalog’s <code>components/tool.css</code> read, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
+            <dl class="docs-uses">
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-space-lg</code>, <code>--luz-space-xl</code></dd></div>
+            </dl>
+            <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+          </div>
+    </div>

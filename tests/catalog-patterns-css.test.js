@@ -37,7 +37,7 @@ const defines = (css, selector) => new RegExp(`${selector.replace(/[.]/g, "\\.")
 const KINDS = {
   landing: ["site-header", "hero", "main", "section", "stat", "site-footer", "glow"],
   blog: ["site-header", "masthead", "page-header", "article-header", "article", "post-list", "site-footer"],
-  app: ["app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring"],
+  app: ["app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "tool"],
   docs: ["docs-layout", "doc-header", "page-rail", "example", "do-dont", "pager", "page-footer"],
 };
 /** The patterns no kind of site owns: they fit any, so they are linked in the order of the cascade (after the glow). */
@@ -469,7 +469,7 @@ describe("docs: the patterns left apps/docs/reference.css and the docs app uses 
     for (const name of ["luz-doc-header", "luz-pager", "luz-page-rail__onpage"]) expect(has(generator, name), name).toBe(true);
   });
 
-  it("apps/docs/catalog-patterns.css imports the 27 files, kind by kind (landing, blog, app, docs) and those that fit any, each file once, and holds no rule", () => {
+  it("apps/docs/catalog-patterns.css imports the 28 files, kind by kind (landing, blog, app, docs) and those that fit any, each file once, and holds no rule", () => {
     const css = read("apps/docs/catalog-patterns.css");
     const imports = [...css.matchAll(/@import url\("\/packages\/catalog\/dist\/components\/([a-z-]+)\.css"\)/g)].map((m) => m[1]);
     // The showcase and the marquee are elements, not patterns of a kind: the docs show them live, after the social links, in the cascade's order

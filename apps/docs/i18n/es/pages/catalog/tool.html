@@ -1,0 +1,187 @@
+<!-- luz:page
+title: Herramienta
+description: La página de una herramienta en dos partes: los ajustes y lo que producen, uno al lado del otro cuando caben y uno encima del otro en un móvil.
+fits: una página que es una herramienta, como un generador, un conversor o una calculadora, y el hero de una landing que lo es
+keywords: generador, conversor, calculadora, ajustes y resultado, dos columnas
+source: 8809c77d551c
+reviewed: false
+-->
+    <div class="docs-component" id="p-tool">
+          <h2 id="example">Ejemplo</h2>
+          <p>Un generador de filas de ejemplo: los ajustes a un lado y las filas que producen al otro. Estrecha la ventana y el resultado pasa debajo de los ajustes.</p>
+          <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-tool">
+              <form class="luz-tool__settings o-stack" aria-labelledby="tool-demo-settings">
+                <p class="u-mb-0" id="tool-demo-settings"><strong>Settings</strong></p>
+                <div class="luz-field">
+                  <label class="luz-field__label" for="tool-demo-country">Country</label>
+                  <select class="luz-select" id="tool-demo-country"><option>Spain</option><option>Portugal</option><option>France</option></select>
+                </div>
+                <div class="luz-field">
+                  <label class="luz-field__label" for="tool-demo-rows">Rows</label>
+                  <input class="luz-input" id="tool-demo-rows" type="number" value="3" min="1" max="1000">
+                </div>
+              </form>
+              <div class="luz-tool__result o-stack" role="region" aria-labelledby="tool-demo-result">
+                <div class="o-row">
+                  <p class="u-mb-0" id="tool-demo-result"><strong>Result</strong></p>
+                  <button class="luz-btn luz-btn--primary luz-btn--sm" type="button">Download CSV</button>
+                </div>
+                <p class="u-mb-0" role="status">3 rows for Spain</p>
+                <div class="luz-table-wrap" role="region" aria-label="Sample rows" tabindex="0">
+                  <table class="luz-table luz-table--compact">
+                    <thead><tr><th scope="col">Name</th><th scope="col">City</th><th scope="col">Postcode</th></tr></thead>
+                    <tbody>
+                      <tr><td data-label="Name">Lucía Gómez</td><td data-label="City">Cádiz</td><td data-label="Postcode">11001</td></tr>
+                      <tr><td data-label="Name">Pablo Ruiz</td><td data-label="City">Vejer</td><td data-label="Postcode">11150</td></tr>
+                      <tr><td data-label="Name">Marta Sanz</td><td data-label="City">Tarifa</td><td data-label="Postcode">11380</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          <h2 id="known-issues">Problemas conocidos</h2>
+          <p>No se conoce ninguno.</p>
+          <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de la herramienta">
+            <a class="luz-tab" href="#code-panel" data-docs-view="code">Código</a>
+            <a class="luz-tab" href="#design-panel" data-docs-view="design">Diseño</a>
+          </nav>
+          <div class="luz-tabpanel docs-view" id="code-panel">
+            <h2 class="docs-view__title" id="code">Código</h2>
+            <h3 id="markup">Copia el marcado</h3>
+            <p>Los ajustes son un <code>&lt;form&gt;</code> y van primero; el resultado es una <code>&lt;section&gt;</code> con sus acciones arriba. Dos campos cortos comparten fila, y las opciones que casi no se cambian van plegadas:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-tool" aria-label="Copiar el marcado de la herramienta">Copiar</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Marcado de la herramienta"><code id="code-tool">&lt;div class=&quot;luz-tool&quot;&gt;
+  &lt;form class=&quot;luz-tool__settings o-stack&quot; aria-labelledby=&quot;settings-title&quot;&gt;
+    &lt;h2 id=&quot;settings-title&quot;&gt;Settings&lt;/h2&gt;
+    &lt;div class=&quot;o-grid o-grid--split&quot;&gt;
+      &lt;div class=&quot;luz-field&quot;&gt;
+        &lt;label class=&quot;luz-field__label&quot; for=&quot;country&quot;&gt;Country&lt;/label&gt;
+        &lt;select class=&quot;luz-select&quot; id=&quot;country&quot;&gt;…&lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;luz-field&quot;&gt;
+        &lt;label class=&quot;luz-field__label&quot; for=&quot;rows&quot;&gt;Rows&lt;/label&gt;
+        &lt;input class=&quot;luz-input&quot; id=&quot;rows&quot; type=&quot;number&quot; value=&quot;20&quot; min=&quot;1&quot; max=&quot;1000&quot;&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;details&gt;
+      &lt;summary&gt;More options&lt;/summary&gt;
+      &lt;fieldset class=&quot;luz-fieldset&quot;&gt;…&lt;/fieldset&gt;
+    &lt;/details&gt;
+  &lt;/form&gt;
+  &lt;section class=&quot;luz-tool__result o-stack&quot; aria-labelledby=&quot;result-title&quot;&gt;
+    &lt;div class=&quot;o-row&quot;&gt;
+      &lt;h2 id=&quot;result-title&quot;&gt;Result&lt;/h2&gt;
+      &lt;button class=&quot;luz-btn luz-btn--primary&quot; type=&quot;button&quot;&gt;Download CSV&lt;/button&gt;
+      &lt;button class=&quot;luz-btn luz-btn--ghost&quot; type=&quot;button&quot;&gt;Copy&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;p role=&quot;status&quot;&gt;20 rows for Spain&lt;/p&gt;
+    &lt;div class=&quot;luz-table-wrap&quot; role=&quot;region&quot; aria-label=&quot;Rows made&quot; tabindex=&quot;0&quot;&gt;
+      &lt;table class=&quot;luz-table&quot;&gt;…&lt;/table&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+            <h3 id="variants">Variantes y opciones</h3>
+            <p>Sin modificadores. Un bloque y sus dos partes.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Clases de la herramienta" tabindex="0">
+              <table class="luz-table">
+                <thead>
+                  <tr><th scope="col">Clase</th><th scope="col">Qué hace</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Clase"><div><code>.luz-tool</code></div></td><td data-label="Qué hace"><div>El bloque: una fila que se parte, con xl entre las columnas y lg entre las filas</div></td></tr>
+                  <tr><td data-label="Clase"><div><code>.luz-tool__settings</code></div></td><td data-label="Qué hace"><div>Los ajustes, primero: unos 18rem de ancho mientras el resultado está al lado, todo el ancho debajo</div></td></tr>
+                  <tr><td data-label="Clase"><div><code>.luz-tool__result</code></div></td><td data-label="Qué hace"><div>Lo que producen los ajustes: ocupa lo que queda de la fila, y pasa debajo de los ajustes cuando quedaría por debajo de la mitad de ella</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="how">Cómo funciona</h3>
+            <p>CSS de <code>components/tool.css</code> de <code>@luz-ds/catalog</code>: una fila flexible que se parte, sin media query. Sin JavaScript.</p>
+            <ul>
+              <li>Las dos partes van una al lado de la otra mientras el resultado conserva la mitad de la fila junto a 18rem de ajustes, desde unos 640px de espacio. Por debajo, el resultado pasa bajo los ajustes, en el orden del marcado.</li>
+              <li>Responde al espacio que tiene, no a la ventana: dentro de una aplicación con barra lateral, o con el texto más grande, se apila antes.</li>
+              <li>Una tabla ancha nunca ensancha el resultado: se desplaza dentro de su <code>.luz-table-wrap</code>.</li>
+              <li>Lo que llena el resultado y responde a los ajustes es tu script; el patrón solo coloca las dos partes.</li>
+            </ul>
+            <h3 id="no-js">Sin JavaScript</h3>
+            <p>La disposición no cambia: es CSS. Una herramienta que calcula en el navegador dice en un <code>&lt;noscript&gt;</code> que necesita su script, y mantiene legibles su título, su texto y su formulario.</p>
+            <h3 id="keyboard">Teclado y ARIA</h3>
+            <ul>
+              <li><strong>Orden:</strong> el del código fuente, que la disposición no cambia: los ajustes, después el resultado y sus acciones.</li>
+              <li><strong>Puntos de referencia:</strong> nombra el formulario y la sección por sus encabezados con <code>aria-labelledby</code>, y da al contenedor de la tabla un nombre propio, para que dos regiones no compartan nombre.</li>
+              <li><strong>Respuestas:</strong> una línea con <code>role="status"</code> en el resultado dice qué se ha producido, así un lector de pantalla oye la respuesta a un cambio de los ajustes.</li>
+            </ul>
+            <p class="docs-view__xref"><a href="#contrast">Contraste y foco</a> están en la pestaña Diseño.</p>
+          </div>
+          <div class="luz-tabpanel docs-view" id="design-panel">
+            <h2 class="docs-view__title" id="design">Diseño</h2>
+            <h3 id="when">Cuándo usarla</h3>
+            <p>Úsala en una página que es una herramienta: quien la visita ajusta unas pocas cosas y se lleva un resultado, una y otra vez.</p>
+            <ul>
+              <li>Un generador, un conversor, una calculadora o un formateador.</li>
+              <li>El hero de una landing cuyo producto se usa en la propia página.</li>
+            </ul>
+            <h3 id="when-not">Cuándo no usarla</h3>
+            <p>No la uses para un formulario que se envía y se responde más tarde, como un registro: eso es una sola columna.</p>
+            <ul>
+              <li>Una vista de cifras y datos usa el <a href="/docs/catalog/dashboard/">panel de control</a>.</li>
+              <li>Una navegación junto al contenido es la <a href="/docs/catalog/sidebar/">barra lateral</a>, no la columna de ajustes.</li>
+            </ul>
+            <h3 id="do-dont">Qué hacer y qué no</h3>
+            <div class="luz-do-dont">
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Sí</strong> Mantén los ajustes cortos y el resultado a su lado, con su única acción principal arriba.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Ajustes cortos, resultado al lado"><code>&lt;div class=&quot;luz-tool&quot;&gt;
+  &lt;form class=&quot;luz-tool__settings&quot;&gt;…two fields, more in a details…&lt;/form&gt;
+  &lt;section class=&quot;luz-tool__result&quot;&gt;…Download, then the table…&lt;/section&gt;
+&lt;/div&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">No</strong> Poner el resultado primero en el marcado para mostrarlo a la izquierda: el teclado y el lector de pantalla lo encuentran entonces antes que los ajustes que lo producen.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Resultado antes que los ajustes"><code>&lt;div class=&quot;luz-tool&quot;&gt;
+  &lt;section class=&quot;luz-tool__result&quot;&gt;…&lt;/section&gt;
+  &lt;form class=&quot;luz-tool__settings&quot;&gt;…&lt;/form&gt;
+&lt;/div&gt;</code></pre>
+              </figure>
+            </div>
+            <h3 id="content">Redactar el contenido</h3>
+            <p>Los dos encabezados dicen qué es cada parte: «Ajustes» y «Resultado», o el nombre de lo que se produce («Filas»).</p>
+            <ul>
+              <li>Etiquetas de una a tres palabras; una explicación va en el texto de ayuda del campo.</li>
+              <li>El botón principal dice su verbo y lo que produce: «Descargar CSV».</li>
+              <li>La línea de estado dice qué se ha producido, con su número: «20 filas para España».</li>
+            </ul>
+            <h3 id="contrast">Contraste y foco</h3>
+            <p>La herramienta no define ningún color propio. Su texto va sobre la superficie de la página, y los campos y los botones mantienen sus propios colores.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Contraste de la herramienta en cada modo" tabindex="0">
+              <table class="luz-table docs-contrast">
+                <thead>
+                  <tr><th scope="col">Parte</th><th scope="col">Color sobre fondo</th><th scope="col">Claro</th><th scope="col">Oscuro</th><th scope="col">Alto contraste</th><th scope="col">Necesita</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Parte"><div>Texto</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-primary</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>15.8:1</div></td><td data-label="Oscuro"><div>15.1:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Anillo de foco</div></td><td data-label="Color sobre fondo"><div><code>--luz-focus-ring</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5.6:1</div></td><td data-label="Oscuro"><div>7.7:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo, redondeado hacia abajo. Los requisitos son los mínimos de WCAG 2.2 AA: 4,5:1 para el texto y 3:1 para los anillos de foco, los bordes y los iconos.</p>
+            <ul>
+              <li><strong>Foco:</strong> cada campo, cada botón y el contenedor de la tabla conservan el anillo de core, 2 px de <code>--luz-focus-ring</code>.</li>
+              <li><strong>Reajuste:</strong> a 320px es una columna y la página no se desplaza en horizontal. Se comprueba en los tests.</li>
+            </ul>
+            <h3 id="tokens">Tokens que usa</h3>
+            <p>Los 2 tokens que usan las reglas de <code>.luz-tool</code> de <code>components/tool.css</code> del catálogo, agrupados por familia. Cada familia enlaza a su página, donde figuran los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <dl class="docs-uses">
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-space-lg</code>, <code>--luz-space-xl</code></dd></div>
+            </dl>
+            <p class="docs-view__xref"><a href="#keyboard">Teclado y ARIA</a> están en la pestaña Código.</p>
+          </div>
+    </div>

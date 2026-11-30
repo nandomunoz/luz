@@ -15,6 +15,7 @@ const minutes = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)} min` : `${Mat
 /** What each check means, in words a person who has not read the code understands. */
 export const CHECK_HELP = {
   "luz-check": { name: "LUZ checker", what: "Runs luz-check on the pages the assistant wrote.", fails: "the LUZ checker found a problem in the page the assistant wrote" },
+  design: { name: "Design basics", what: "One primary action, short labels, no sidebar for a few links, long forms grouped, nothing of the starter left.", fails: "a page breaks a point of the skill's design criteria that its HTML shows" },
   "no-placeholder": { name: "No placeholder left", what: "No … or [Replace] mark is left in a page.", fails: "a page still has a placeholder mark that the assistant should have filled" },
   lang: { name: "Page language", what: "Every page says its language.", fails: "a page has no language" },
   "one-h1": { name: "One main heading", what: "Every page has exactly one h1.", fails: "a page has no h1 or has more than one" },

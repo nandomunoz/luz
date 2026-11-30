@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool</title>
+  <!-- tests/tool.spec.js: tokens + core + the tool pattern of catalog, nothing else -->
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/tool.css">
+</head>
+<body class="o-page">
+  <a class="luz-skip-link" href="#main-content">Skip to content</a>
+  <main id="main-content" class="o-container o-stack" tabindex="-1">
+    <h1>Fake data</h1>
+    <div class="luz-tool" id="tool">
+      <form class="luz-tool__settings o-stack" id="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Settings</h2>
+        <div class="luz-field">
+          <label class="luz-field__label" for="country">Country</label>
+          <select class="luz-select" id="country"><option>Spain</option><option>Portugal</option></select>
+        </div>
+        <div class="luz-field">
+          <label class="luz-field__label" for="rows">Rows</label>
+          <input class="luz-input" id="rows" type="number" value="20" min="1" max="1000">
+        </div>
+      </form>
+      <section class="luz-tool__result o-stack" id="result" aria-labelledby="result-title">
+        <div class="o-row">
+          <h2 id="result-title">Result</h2>
+          <button class="luz-btn luz-btn--primary" type="button">Download CSV</button>
+        </div>
+        <p role="status">20 rows</p>
+        <div class="luz-table-wrap" id="wrap" role="region" aria-label="Rows made" tabindex="0">
+          <table class="luz-table">
+            <thead><tr><th scope="col">Id</th><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">E-mail</th></tr></thead>
+            <tbody><tr><td><code id="uuid" style="white-space: nowrap">3f2b9c1e-8d4a-4b7f-9e2c-1a5d6f7b8c9d-0e1f2a3b4c5d6e7f8a9b</code></td><td>Ana</td><td>600000000</td><td>ana@example.test</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

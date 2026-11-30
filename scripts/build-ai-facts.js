@@ -13,6 +13,8 @@
  *   assets/agents/luz-agent-accessibility.md   the reviewer of @luz-ds/check, built from its source (scripts/build-check.js)
  *   references/agents.md           the agents of luz-ai that the skill can add, from their own front matter
  *   references/skills.md           the small skills of luz-ai (assets/skills/<name>/), from their own front matter
+ *   references/components.md       the markup to copy of the components a page is built from, from their docs pages
+ *                                  (COMPONENTS below), the stylesheet of catalog each one needs, and the token names
  *
  * A starter is a text for the person's own site, not a page of this repository, so it is `.html.tpl`: nothing here loads it,
  * and the CDN addresses in it are the packages' own (RL-12 reads the `.html` pages of packages/ and apps/).
@@ -28,6 +30,7 @@ import { buildAgent } from "./build-check.js";
 import { PUBLISHED } from "./luz-packages.js";
 import { CASCADE, FITS_KINDS, fileKinds, isKindFile, kindPatterns } from "./docs-site/kinds.js";
 import { FILES, catalogComponents, catalogFilesIn, minified } from "./docs-site/snippets.js";
+import { decodeEntities } from "./docs-site/html.js";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL = "packages/ai/skills/luz";
@@ -188,6 +191,145 @@ function agentsReference(root) {
   ].join("\n");
 }
 
+// The components a page is built from, by the id of the block "Copy the markup" on their docs page (code-<id>), with the line
+// that says when to use each. The markup is read from the page, so it is never typed twice: a block renamed or removed fails
+// the build, and a class in it that no classes.json has fails tests/ai-design.test.js.
+const COMPONENTS = [
+  ["Layout", "components/layout.html", [
+    ["objects-page", "A page: the header, the main content in a centred column, the footer."],
+    ["objects-shell", "An app: a sidebar and the main area. Only with four destinations or more."],
+    ["objects-actions", "Two columns that stack on a phone, and a row of two or three actions."],
+    ["objects-grid", "As many equal columns as fit, none narrower than 16rem."],
+    ["objects-list", "A list of cards laid out as a grid."],
+    ["objects-media", "An icon or a picture next to its text."],
+  ]],
+  ["Forms", "components/form-inputs.html", [
+    ["text", "A text field: label, control, help text and error."],
+    ["email", "An e-mail address."],
+    ["number", "A number, with its unit in the label."],
+    ["date", "A date."],
+    ["textarea", "A text of several lines."],
+    ["range", "A value on a scale, with its output."],
+  ]],
+  ["Choices", "components/form-choice.html", [
+    ["select", "One option of a list longer than five."],
+    ["checkbox", "Several options of a short list, in a group."],
+    ["radio", "One option of two to five, all visible."],
+    ["switch", "A setting that takes effect at once."],
+  ]],
+  ["Groups of fields", "components/form-field-parts.html", [
+    ["fieldset", "Related fields under one legend."],
+  ]],
+  ["Actions", "components/button.html", [
+    ["button", "The one main action of the view: primary. The others are secondary, outline or ghost."],
+    ["button-link", "A link that looks like a button: it goes somewhere, it does not act."],
+  ]],
+  ["Actions", "components/dropdown.html", [["dropdown", "A menu of actions behind one button."]]],
+  ["Actions", "components/copy-button.html", [["copy", "Copies a text, and says it did."]]],
+  ["Content", "components/card.html", [["card", "One item of a set: a title, a short text, an action."]]],
+  ["Content", "components/table.html", [
+    ["table", "Rows and columns of data, with a horizontal scroll inside its wrapper."],
+    ["table-sort", "A table the reader sorts by a column."],
+  ]],
+  ["Content", "components/accordion.html", [["accordion", "Sections the reader opens one at a time: options that are rarely changed."]]],
+  ["Content", "components/tabs.html", [["tabs", "Two to five views of the same thing, one at a time."]]],
+  ["Content", "components/code.html", [["code-block", "A block of code or of generated text."]]],
+  ["Content", "components/figure.html", [["figure", "A picture, a chart or a code sample with its caption."]]],
+  ["Content", "components/prose.html", [["prose", "Running text written elsewhere (Markdown, a CMS)."]]],
+  ["Content", "components/tag.html", [["tag", "A short label of a category."], ["badge", "A count or a status next to a name."]]],
+  ["Feedback", "components/alert.html", [["alert", "A message that stays: a result, a warning, an error of the whole form."]]],
+  ["Feedback", "components/toast.html", [["toast", "A short message after an action, that goes away."]]],
+  ["Feedback", "components/progress.html", [["progress", "How far a task has gone."]]],
+  ["Feedback", "components/meter.html", [["meter", "A measure within a known range."]]],
+  ["Feedback", "components/modal.html", [["modal", "A question that must be answered before going on. Rarely the right choice."]]],
+  ["Navigation", "components/breadcrumb.html", [["breadcrumb", "Where the page is in a tree of three levels or more."]]],
+  ["Navigation", "components/pagination.html", [["pagination", "The pages of a long list."]]],
+  ["Navigation", "components/skip-link.html", [["skip-link", "The first link of every page, to the main content."]]],
+  ["Catalog: the parts of a page", "catalog/site-header.html", [["site-header", "The header of a site: the name and its links."]]],
+  ["Catalog: the parts of a page", "catalog/navbar.html", [["navbar", "The links of the header, folded behind a button on a phone."]]],
+  ["Catalog: the parts of a page", "catalog/hero.html", [["hero", "The top of a landing page: the headline, the benefit, one action."]]],
+  ["Catalog: the parts of a page", "catalog/section.html", [["section", "A section of a landing page with its title."]]],
+  ["Catalog: the parts of a page", "catalog/stat.html", [["stat", "A figure and what it counts."]]],
+  ["Catalog: the parts of a page", "catalog/page-header.html", [["page-header", "The title and the lead of an inner page."]]],
+  ["Catalog: the parts of a page", "catalog/faq.html", [["faq", "Questions and answers."]]],
+  ["Catalog: the parts of a page", "catalog/site-footer.html", [["site-footer", "The footer of a site."]]],
+  ["Catalog: apps", "catalog/sidebar.html", [["sidebar", "The navigation of an app with four views or more."]]],
+  ["Catalog: apps", "catalog/app-bar.html", [["app-bar", "The bar at the top of an app: the product and the account."]]],
+  ["Catalog: apps", "catalog/dashboard.html", [["dashboard", "Panels of figures and data."]]],
+  ["Catalog: apps", "catalog/tool.html", [["tool", "A page that is a tool: the settings and the result, side by side when both fit."]]],
+  ["Catalog: apps", "catalog/bar-list.html", [["bar-list", "Named values compared as bars."]]],
+];
+
+/** The block "Copy the markup" whose code has the id `code-<id>` on a docs page, decoded. */
+function markupOf(root, page, id) {
+  const html = readFileSync(join(root, "apps/docs/pages", page), "utf-8");
+  const m = new RegExp(`<pre\\b[^>]*\\bdata-lang="html"[^>]*>\\s*<code id="code-${id}">([\\s\\S]*?)</code>\\s*</pre>`).exec(html);
+  if (!m) throw new Error(`build-ai-facts: apps/docs/pages/${page} has no html block with the id code-${id}, which COMPONENTS names`);
+  const code = decodeEntities(m[1]).trim();
+  if (/<script\b|\son[a-z]+\s*=/i.test(code)) throw new Error(`build-ai-facts: code-${id} of ${page} has a script: pick a block of markup only`);
+  return code;
+}
+
+/** The stylesheets of catalog a block of markup needs: the files of its luz- classes that only catalog has. */
+function catalogNeeds(root, code) {
+  const core = new Set(readJson(root, "packages/core/dist/classes.json").classes.map((c) => c.name));
+  const files = new Map(readJson(root, "packages/catalog/dist/classes.json").classes.filter((c) => !core.has(c.name)).map((c) => [c.name, c.files ?? []]));
+  const used = new Set([...code.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+  return [...new Set([...used].flatMap((name) => files.get(name) ?? []))].sort();
+}
+
+/** The names of the tokens a site's own CSS reads, by family: the semantic ones and the steps, never a primitive or a knob. */
+function tokenNames(root) {
+  const css = readFileSync(join(root, "packages/tokens/dist/luz-tokens.css"), "utf-8");
+  const primitives = Object.keys(readJson(root, "packages/tokens/tokens.json").color ?? {});
+  const knobs = new Set(["--luz-space-unit", "--luz-type-base", "--luz-type-ratio"]);
+  const names = [...new Set([...css.matchAll(/(--luz-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))]
+    .filter((n) => !knobs.has(n) && !primitives.some((f) => new RegExp(`^--luz-${f}-[0-9]+$`).test(n)) && !/^--luz-(mq|code|sidebar)-/.test(n));
+  const FAMILIES = [
+    ["Space (gaps, padding, margins)", /^--luz-space-/],
+    ["Type sizes", /^--luz-text-(?:xs|sm|base|md|lg|xl|[0-9]xl)$/],
+    ["Fonts", /^--luz-font-/],
+    ["Text colours", /^--luz-text-/],
+    ["Surfaces and lines", /^--luz-(?:surface|divider|outline|input)/],
+    ["Brand", /^--luz-brand-/],
+    ["States", /^--luz-color-/],
+    ["Radius, shadow and focus", /^--luz-(?:radius|shadow|focus)/],
+    ["Sizes of controls", /^--luz-control-/],
+    ["Motion", /^--luz-(?:duration|easing)-/],
+    ["Charts", /^--luz-chart-/],
+  ];
+  // Each name in the first family it matches: a size of type is never listed again with the colours of text
+  const left = new Set(names);
+  return FAMILIES.map(([title, re]) => {
+    const list = [...left].filter((n) => re.test(n));
+    list.forEach((n) => left.delete(n));
+    return [title, list];
+  }).filter(([, list]) => list.length);
+}
+
+function componentsReference(root) {
+  const out = [
+    "# Components to copy",
+    "",
+    "The markup of the pieces a page is built from, as LUZ documents them. Copy a block and change its words, never its classes. A piece that is not here is written as the plain HTML element, with no class: LUZ styles it (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the line under each block names the file.",
+    "",
+  ];
+  let group = "";
+  for (const [title, page, entries] of COMPONENTS) {
+    if (title !== group) out.push(`## ${title}`, "");
+    group = title;
+    for (const [id, when] of entries) {
+      const code = markupOf(root, page, id);
+      const needs = catalogNeeds(root, code);
+      out.push(`### ${id}`, "", when, ...(needs.length ? ["", `Needs ${needs.map((f) => `\`${f}\``).join(" and ")} of catalog.`] : []), "", "```html", code, "```", "");
+    }
+  }
+  out.push("## Tokens", "", "A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
+  for (const [title, list] of tokenNames(root)) out.push(`- ${title}: ${list.map((n) => `\`${n}\``).join(", ")}`);
+  out.push("");
+  return out.join("\n");
+}
+
 /** Every generated file of the skill, by path under the repository. */
 export function buildAiFiles({ root = repo } = {}) {
   const facts = buildAiFacts({ root });
@@ -201,6 +343,7 @@ export function buildAiFiles({ root = repo } = {}) {
   files[`${SKILL}/assets/agents/luz-agent-accessibility.md`] = buildAgent();
   files[`${SKILL}/references/agents.md`] = agentsReference(root);
   files[`${SKILL}/references/skills.md`] = skillsReference(root);
+  files[`${SKILL}/references/components.md`] = componentsReference(root);
   return files;
 }
 

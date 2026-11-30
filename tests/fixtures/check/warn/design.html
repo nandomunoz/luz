@@ -1,0 +1,23 @@
+<!-- expect: design/sidebar-few 13:3 -->
+<!-- expect: design/primary-many 17:5 -->
+<!-- expect: design/form-crowded 18:5 -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>A page that works and is badly designed</title>
+  <link rel="stylesheet" href="node_modules/@luz-ds/tokens/dist/luz-tokens.min.css">
+  <link rel="stylesheet" href="node_modules/@luz-ds/core/dist/luz.min.css">
+  <link rel="stylesheet" href="node_modules/@luz-ds/catalog/dist/components/sidebar.min.css">
+</head>
+  <nav class="luz-sidebar" aria-label="Main"><a class="luz-sidebar__link" href="#a">Data</a><a class="luz-sidebar__link" href="#b">Export</a></nav>
+  <main class="o-container o-stack">
+    <h1>Fake data</h1>
+    <button class="luz-btn luz-btn--primary" type="button">Generate</button>
+    <button class="luz-btn luz-btn--primary" type="button">Download</button>
+    <form action="/x/">
+      <label for="a">A</label><input id="a"><label for="b">B</label><input id="b"><label for="c">C</label><input id="c"><label for="d">D</label><input id="d">
+      <label for="e">E</label><input id="e"><label for="f">F</label><input id="f"><label for="g">G</label><input id="g"><label for="h">H</label><input id="h">
+    </form>
+  </main>
+</html>

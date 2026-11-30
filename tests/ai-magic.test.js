@@ -138,7 +138,9 @@ describe("the Magic section of SKILL.md", () => {
   });
 
   it("runs only the script and the check, installs nothing and adds no agent or skill", () => {
-    expect(text).toMatch(/Run only `magic` and the check/);
+    expect(text).toMatch(/Run only `magic`, the check and `shot`/);
+    expect(text).toMatch(/never with `cat`, `ls` or `sed`/);
+    expect(text).toMatch(/no `node --check`, no server/);
     expect(text).toMatch(/say in the same message that the check runs with `npx`, which downloads the checker once/);
     expect(text).toMatch(/Run no command to probe the machine/);
     expect(text).toMatch(/Add no agent and no skill/);
