@@ -87,7 +87,23 @@ For a product, an event, a person, leading to a step that happens later. The her
 
 ### Landing page with an integrated service
 
-For one tool presented to visitors (a converter in a page that also explains it). The hero is the tool itself: its form and its result, in place of the picture; the button says its verb. Below it, the sections that explain it. Build the hero as the tool recipe, inside `luz-hero`.
+For one tool presented to visitors (a converter in a page that also explains it). The hero is the tool itself: the headline, one sentence, then the settings and the result side by side, laid out by `luz-tool`, in place of the picture. Nothing else comes between the headline and the tool, so the result is in the first screen at 1440 px. The sections that explain it come below. Actions go in an `o-row`: a button straight inside an `o-stack` takes the whole width.
+
+```html
+<section class="luz-hero" aria-labelledby="hero-title">
+  <div class="luz-hero__copy">
+    <h1 class="luz-hero__title" id="hero-title">…what it does…</h1>
+    <p class="luz-hero__lead">…one sentence…</p>
+  </div>
+  <div class="luz-tool">
+    <form class="luz-tool__settings o-stack" aria-labelledby="settings-title">…two fields a row, from components.md…</form>
+    <section class="luz-tool__result o-stack" aria-labelledby="result-title">
+      <div class="o-row"><h2 id="result-title">…</h2><button class="luz-btn luz-btn--primary" type="button">…verb…</button></div>
+      <p role="status">…the result…</p>
+    </section>
+  </div>
+</section>
+```
 
 ### Article and documentation
 

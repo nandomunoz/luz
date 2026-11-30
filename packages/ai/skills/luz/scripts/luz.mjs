@@ -723,7 +723,7 @@ function runShot(values) {
   report.ok = report.shots.some((s) => s.file);
   report.next = report.ok
     ? ["Open each picture if you can see images, and go through references/done.md with them and the measures."]
-    : [`The browser wrote nothing in ${out}: a browser installed as a snap or a flatpak may not reach that folder; give --out a folder in your home, or read the HTML against references/done.md.`];
+    : [`The browser wrote nothing in ${out} (a browser installed as a flatpak may not reach that folder). Read the HTML against references/done.md, say that nobody looked at the page rendered, and tell the person.`];
   return { report };
 }
 
