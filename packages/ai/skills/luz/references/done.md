@@ -4,8 +4,9 @@ Read this after the check passes (step 7, and Magic), before you report. The che
 
 ## How to look
 
-- **If your assistant can open a page and you can see images** (a browser of its own, not a command you add to the plan), open the page at 390, 820 and 1440 CSS pixels wide and look at the first screen of each.
-- **If it cannot**, read the HTML against each point below, and say in the report that nobody looked at the page rendered, and at which widths the person should look.
+- **Run `shot --target <folder>`** with the script of this skill. It prints, for 390, 820 and 1440 px, the path of a picture of the first screen and what it measured: how far the page scrolls sideways, how many screens long it is, where the first primary action is and whether it is in the first screen, how many primary actions there are and how many "…" are left.
+- **If you can see images**, open the three pictures and judge each point below on them. If you cannot, judge on the measures and the HTML.
+- **If `shot` found no browser or wrote no picture**, read the HTML against each point below, and say in the report that nobody looked at the page rendered, and at which widths the person should look.
 
 ## Criteria
 

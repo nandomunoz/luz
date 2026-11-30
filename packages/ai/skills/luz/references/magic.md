@@ -47,7 +47,7 @@ Run the check after each step that writes HTML or CSS, and fix every finding (R6
 
 ## 6. Look
 
-Go through `references/done.md`: its criteria and its score. Fix every point at 0.
+Run `shot --target <folder>`, open its pictures if you can see images, and go through `references/done.md`: its criteria and its score. Fix every point at 0, then run the check and `shot` again.
 
 ## 7. Review
 
@@ -79,4 +79,4 @@ fake-data/
   app.js       makes the rows from the settings, fills the table, copies and downloads
 ```
 
-The report gives the decisions, the files, "the check found nothing", the score (for example 11 of 12: the phone at 1, three buttons in a row), what was left out, and that nobody looked at the page in a browser or with a screen reader.
+The report gives the decisions, the files, "the check found nothing", what `shot` measured (no sideways scroll, the download button in the first screen at 1440 px), the score (for example 11 of 12: the phone at 1, three buttons in a row), what was left out, and that nobody tried it with a screen reader.

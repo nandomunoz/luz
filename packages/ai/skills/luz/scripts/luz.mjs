@@ -4,18 +4,22 @@
  *
  * It reads and reports; `init`, `site new` (and `magic`, the same), `agent add`, `skill add` and `remove` write or delete: only the files
  * they name, under the folder it is given, and never over one that exists unless --force says so (`magic` never takes it). It never asks a question, never reaches the
- * network and runs no program. It finds its own data from its own path, so it works from any folder.
+ * network and runs no program but one: `shot` starts the browser of the machine (Chrome, Chromium or Edge), headless, to take
+ * pictures of a page, and writes them only into a new folder of its own. It finds its own data from its own path, so it works from any folder.
  *
  *   luz-ai doctor [--dir <folder>] [--json]
  *   luz-ai lint [path...] [--target portable|claude] [--json]
  *   luz-ai facts [--json]
  *   luz-ai site new --name <name> --kind <kind> --stack <stack> --target <folder> [--lang <code>] [--dry-run] [--force] [--json]
+ *   luz-ai shot --target <folder> [--page <file>] [--out <folder>] [--json]
  *
  * Exit codes: 0 nothing blocks, 1 a problem blocks, 2 the command was used wrongly.
  */
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -49,7 +53,7 @@ const BANNER = [
 /** The banner and a blank line, or nothing when stdout is not a terminal. */
 const banner = (tty) => (tty ? `${BANNER.join("\n")}\n\n` : "");
 
-const HELP = `luz-ai: starts a site with LUZ and lints the skills and subagents of a project. Only init, new, magic, add and remove write.
+const HELP = `luz-ai: starts a site with LUZ and lints the skills and subagents of a project. Only init, new, magic, add and remove write; shot writes only its pictures, in a new folder.
 
 Usage:
   luz-ai <command> [options]
@@ -66,6 +70,7 @@ Commands:
   facts     the versions, the kinds of site and the stacks of this release
   doctor    the project, the assistants it has and whether their skills and agents pass lint
   lint      the front matter and the body of skills (SKILL.md) and subagents (.md)
+  shot      pictures and measures of a page at 390, 820 and 1440 px, with the browser of the machine (in a new folder)
 
 Options:
   --json        one JSON object on stdout
@@ -188,6 +193,26 @@ It follows no symbolic link and never leaves the project. The luz skill itself i
 
 Example:
   luz-ai remove luz-agent-optimiza --dry-run
+`;
+
+const HELP_SHOT = `luz-ai shot: pictures of a page at three widths, and what can be measured on them, to look at before saying it is done.
+
+Usage:
+  luz-ai shot --target <folder> [--page <file>] [--out <folder>] [--json]
+
+  --target   the folder of the site
+  --page     the page in it, index.html by default
+  --out      a folder that does not exist yet, for the pictures; by default a new folder in the temporary folder of the machine
+
+It starts the browser of the machine, headless: Chrome, Chromium or Edge, or the one LUZ_BROWSER names (a path). It runs no
+other program, changes nothing in the site and writes only into its own new folder. It takes the first screen at 390 x 844,
+820 x 1180 and 1440 x 900, and measures each: how far the page scrolls sideways, how many screens it is long, where the
+first primary action is and whether it is in the first screen, how many primary actions there are and how many "…" are left.
+The page loads LUZ from its CDN, as a visitor's browser would. With no browser it says so and exits 0: then read the HTML
+against references/done.md.
+
+Example:
+  luz-ai shot --target ./acme
 `;
 
 const HELP_FACTS = `luz-ai facts: the versions of the LUZ packages, the kinds of site and the stacks of this release.
@@ -594,6 +619,100 @@ function runDoctor(dir) {
 }
 
 // ---- facts and site new ---------------------------------------------------------------------------------------
+
+// The widths of references/done.md: a phone, a tablet, a laptop
+const SHOT_SIZES = [[390, 844], [820, 1180], [1440, 900]];
+const BROWSERS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", "microsoft-edge-stable", "msedge"];
+const BROWSER_APPS = [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+  ...["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"].flatMap((v) => (process.env[v] ? [join(process.env[v], "Google/Chrome/Application/chrome.exe"), join(process.env[v], "Microsoft/Edge/Application/msedge.exe")] : [])),
+];
+
+/** The browser to start: LUZ_BROWSER, else the first of the usual names on the PATH, else the usual places. Null when none. */
+function findBrowser() {
+  const named = process.env.LUZ_BROWSER;
+  if (named) return isAbsolute(named) && existsSync(named) ? named : null;
+  const exts = process.platform === "win32" ? [".exe", ""] : [""];
+  for (const dir of (process.env.PATH ?? "").split(delimiter).filter(Boolean)) {
+    for (const name of BROWSERS) for (const ext of exts) if (existsSync(join(dir, name + ext))) return join(dir, name + ext);
+  }
+  return BROWSER_APPS.find((p) => existsSync(p)) ?? null;
+}
+
+/** A page that holds the site's page in a frame of one size and writes what it measures into the DOM, for --dump-dom. */
+function measurePage(url, width, height) {
+  const at = JSON.stringify(url).replace(/</g, "\\x3c");
+  return `<!doctype html><html><body style="margin:0"><iframe id="f" style="border:0;width:${width}px;height:${height}px"></iframe><pre id="m"></pre><script>
+const f = document.getElementById("f");
+f.onload = () => setTimeout(() => {
+  let m;
+  try {
+    const w = f.contentWindow, d = f.contentDocument, root = d.documentElement;
+    const primary = [...d.querySelectorAll(".luz-btn--primary, button:not([type]), button[type=submit]")].filter((e) => e.getClientRects().length);
+    const top = primary.length ? Math.round(primary[0].getBoundingClientRect().top + w.scrollY) : null;
+    m = { overflowX: Math.max(0, root.scrollWidth - w.innerWidth), screens: Math.round((root.scrollHeight / w.innerHeight) * 10) / 10,
+      primary: primary.length, primaryTop: top, primaryInFirstScreen: top !== null && top < w.innerHeight,
+      placeholders: d.body.innerText.split("…").length - 1 };
+  } catch (e) { m = { error: String(e) }; }
+  document.getElementById("m").textContent = JSON.stringify(m);
+}, 1500);
+f.src = ${at};
+</script></body></html>`;
+}
+
+function runShot(values) {
+  if (!values.target) return { error: "--target is missing: the folder of the site. Example: luz-ai shot --target ./acme" };
+  const site = resolve(values.target);
+  const page = values.page ?? "index.html";
+  if (/[\r\n]/.test(page) || HIDDEN.test(page) || isAbsolute(page) || page.split(/[\\/]/).includes("..")) return { error: "--page is a file inside --target, on one line, with no .." };
+  const file = join(site, page);
+  if (!existsSync(file) || !statSync(file).isFile()) return { error: `${file} was not found` };
+  const browser = findBrowser();
+  const report = { ok: false, browser, page: file, out: null, shots: [], next: [] };
+  if (!browser) {
+    report.next = ["No browser was found: set LUZ_BROWSER to the path of Chrome, Chromium or Edge, or read the HTML against references/done.md and say that nobody looked at the page rendered."];
+    return { report };
+  }
+  if (values.out && existsSync(resolve(values.out))) return { error: `${resolve(values.out)} exists: shot writes only into a folder that does not exist yet` };
+  // A browser installed as a snap sees only the home folder, not the temporary folder of the machine
+  const out = values.out ? resolve(values.out) : mkdtempSync(join(/[\\/]snap[\\/]/.test(browser) ? homedir() : tmpdir(), "luz-shot-"));
+  if (values.out) mkdirSync(out);
+  report.out = out;
+  const url = pathToFileURL(file).href;
+  const base = ["--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--mute-audio", `--user-data-dir=${join(out, "profile")}`];
+  for (const [width, height] of SHOT_SIZES) {
+    const picture = join(out, `${width}.png`);
+    const shotRun = spawnSync(browser, [...base, `--window-size=${width},${height}`, `--screenshot=${picture}`, url], { encoding: "utf-8", timeout: 60000, shell: false });
+    const frame = join(out, `measure-${width}.html`);
+    writeFileSync(frame, measurePage(url, width, height), { flag: "wx" });
+    const dump = spawnSync(browser, [...base, "--allow-file-access-from-files", "--virtual-time-budget=10000", `--window-size=${width + 40},${height + 40}`, "--dump-dom", pathToFileURL(frame).href], { encoding: "utf-8", timeout: 60000, shell: false });
+    let measures = null;
+    const json = /<pre id="m">([^<]*)<\/pre>/.exec(dump.stdout ?? "")?.[1];
+    try {
+      measures = json ? JSON.parse(json.replace(/&quot;/g, '"').replace(/&amp;/g, "&")) : null;
+    } catch {
+      measures = null;
+    }
+    report.shots.push({ width, height, file: existsSync(picture) ? picture : null, measures, error: shotRun.error ? String(shotRun.error.message) : existsSync(picture) ? null : `the browser wrote no picture: ${(/FATAL[^\n]*/.exec(shotRun.stderr ?? "")?.[0] ?? `exit ${shotRun.status ?? shotRun.signal}`).slice(0, 200)}` });
+  }
+  report.ok = report.shots.some((s) => s.file);
+  report.next = report.ok
+    ? ["Open each picture if you can see images, and go through references/done.md with them and the measures."]
+    : [`The browser wrote nothing in ${out}: a browser installed as a snap or a flatpak may not reach that folder; give --out a folder in your home, or read the HTML against references/done.md.`];
+  return { report };
+}
+
+function shotText(r) {
+  if (!r.browser) return `shot: no browser found\n  ${r.next.join("\n  ")}\n`;
+  const line = (s) => {
+    const m = s.measures;
+    const what = m && !m.error ? [`sideways ${m.overflowX} px`, `${m.screens} screens`, m.primaryTop === null ? "no primary action" : `first primary at ${m.primaryTop} px${m.primaryInFirstScreen ? " (first screen)" : " (below the first screen)"}`, `${m.primary} primary`, `${m.placeholders} … left`].join(", ") : "no measures";
+    return `  ${s.width} px: ${s.file ?? s.error}\n    ${what}`;
+  };
+  return [`shot: ${r.shots.filter((s) => s.file).length} of ${r.shots.length} pictures of ${r.page}, with ${r.browser}`, ...r.shots.map(line), `next: ${r.next.join(" ")}`, ""].join("\n");
+}
 
 function runFacts(json) {
   if (json) return `${JSON.stringify(FACTS, null, 2)}\n`;
@@ -1162,7 +1281,7 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
   const [command, ...rest] = argv;
   if (command === "--help" || command === "-h") return show(banner(tty) + HELP);
   if (!command) return usage("a command is missing (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, doctor or lint)", true);
-  if (!["init", "site", "agent", "skill", "facts", "doctor", "lint", "list", "remove"].includes(command)) return usage(`"${command}" is not a command (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, doctor, lint)`, true);
+  if (!["init", "site", "agent", "skill", "facts", "doctor", "lint", "list", "remove", "shot"].includes(command)) return usage(`"${command}" is not a command (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, doctor, lint, shot)`, true);
   let args;
   try {
     args = parseArgs({
@@ -1183,17 +1302,19 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
         all: { type: "boolean" },
         for: { type: "string" },
         set: { type: "string", multiple: true },
+        page: { type: "string" },
+        out: { type: "string" },
       },
     });
   } catch (error) {
     return usage(error.message);
   }
   const { values, positionals } = args;
-  for (const flag of ["dir", "target"]) {
+  for (const flag of ["dir", "target", "out"]) {
     const v = values[flag];
     if (v !== undefined && (/[\r\n]/.test(v) || HIDDEN.test(v) || v.startsWith("-"))) return usage(`--${flag} is a path on one line, with no control or hidden character, and not starting with "-"`);
   }
-  if (values.help) return show({ init: HELP_INIT, site: HELP_SITE, agent: HELP_AGENT, skill: HELP_SKILL, facts: HELP_FACTS, doctor: HELP_DOCTOR, lint: HELP_LINT, list: HELP_LIST, remove: HELP_REMOVE }[command]);
+  if (values.help) return show({ init: HELP_INIT, site: HELP_SITE, agent: HELP_AGENT, skill: HELP_SKILL, facts: HELP_FACTS, doctor: HELP_DOCTOR, lint: HELP_LINT, list: HELP_LIST, remove: HELP_REMOVE, shot: HELP_SHOT }[command]);
   if (values.all && command !== "init") return usage("--all is only for init");
   if (magic && !values.help) {
     if (values.force) return usage("magic never takes --force: it writes only into a folder that does not exist yet");
@@ -1256,6 +1377,13 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
     return 0;
   }
   if (command === "facts") return show(runFacts(values.json));
+  if (command === "shot") {
+    if (positionals.length) return usage("shot takes no word: use --target <folder>");
+    const { error, report } = runShot(values);
+    if (error) return usage(error);
+    process.stdout.write(values.json ? `${JSON.stringify(report, null, 2)}\n` : shotText(report));
+    return 0;
+  }
   if (command === "lint" && values.target && !["portable", "claude"].includes(values.target)) return usage(`--target is portable or claude, not "${values.target}"`);
   if (command === "doctor" && positionals.length) return usage("doctor takes no path: use --dir <folder>");
 

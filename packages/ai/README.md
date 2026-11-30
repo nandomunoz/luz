@@ -89,6 +89,7 @@ npx @luz-ds/ai list
 npx @luz-ds/ai remove luz-agent-optimiza --dry-run
 npx @luz-ds/ai doctor
 npx @luz-ds/ai lint .claude
+npx @luz-ds/ai shot --target ./acme
 ```
 
 | Command | What it does |
@@ -99,9 +100,10 @@ npx @luz-ds/ai lint .claude
 | `list` | What the project has of luz-ai and what it does not: for each piece, the places it is in, or "not installed", and "changed" for a skill that is not the one the package carries. It only reads. |
 | `remove` | Takes an agent or a skill of luz-ai out of the project: it deletes, by name, the files luz-ai wrote, and leaves a file of yours in the same folder. It follows no symbolic link and never removes the luz skill itself. |
 | `doctor` | The project, the assistants it has, the skills and agents it finds, and whether the two copies of a skill agree. |
+| `shot` | Pictures of a page at 390, 820 and 1440 px wide and what can be measured on them (sideways scroll, length in screens, where the first primary action is, `…` left), for the skill to look at before it says a page is done. It starts the browser of your machine (Chrome, Chromium or Edge, or the one `LUZ_BROWSER` names), headless, and writes only into a new folder of its own; with no browser it says so. |
 | `lint` | The front matter and the body of skills and agents: strict YAML, names, descriptions, hidden characters and references. A field that the list of an assistant does not know is a warning, never a failure: the lists were read at their sources on a date. |
 
-Every command takes `--help`, and `--json` prints one JSON object. Only `init`, `new`, `magic`, `add` and `remove` write (`site new`, `agent list`, `agent add`, `skill list` and `skill add` are their long forms), only the files they name, and never over a file that exists unless `--force` says so, nor through a symbolic link.
+Every command takes `--help`, and `--json` prints one JSON object. Only `init`, `new`, `magic`, `add` and `remove` write (`site new`, `agent list`, `agent add`, `skill list` and `skill add` are their long forms), only the files they name, and never over a file that exists unless `--force` says so, nor through a symbolic link. `shot` writes only its pictures, into a new folder of its own.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -111,7 +113,7 @@ Every command takes `--help`, and `--json` prints one JSON object. Only `init`, 
 
 ## What it does not do
 
-It makes no network request, runs no program and installs nothing. It does not decide your content, your brand or your final choices: the starter page has `…` where your words go, and the skill counts them. It does not check names, labels, alt text or contrast: the skill says so at the end, so you check them. Codex cannot limit the tools of an agent in the agent's file, so an agent of luz-ai that only reads is read-only there by its instructions alone; set the sandbox of your session.
+It makes no network request of its own, runs no program but your browser (only `shot`, to take the pictures; the page it opens loads LUZ from its CDN, as a visitor's browser would) and installs nothing. It does not decide your content, your brand or your final choices: the starter page has `…` where your words go, and the skill counts them. It does not check names, labels, alt text or contrast: the skill says so at the end, so you check them. Codex cannot limit the tools of an agent in the agent's file, so an agent of luz-ai that only reads is read-only there by its instructions alone; set the sandbox of your session.
 
 Loading LUZ from a CDN sends your visitors' IP addresses to the CDN. If you do not want that, install from npm and serve the files from your own server.
 
