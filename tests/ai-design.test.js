@@ -47,6 +47,7 @@ describe("the references the skill reads to design a page", () => {
     expect(d).toMatch(/0 \(missing\), 1 \(there, but weak\) or 2 \(right\)/);
     expect(d).toMatch(/Fix everything at 0/);
     expect(d).toMatch(/If `shot` found no browser or wrote no picture/);
+    expect(d).toMatch(/`design\/primary-many`, `design\/sidebar-few`, `design\/form-crowded`\): a warning there is a point at 0/);
   });
 
   it("name no class that LUZ does not have: design, done, magic, components, the kinds and the reviewers", () => {
