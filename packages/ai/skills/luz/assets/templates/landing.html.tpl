@@ -43,7 +43,6 @@
     <p class="luz-hero__lead">…</p>
     <div class="o-actions"><a class="luz-btn luz-btn--primary" href="…">…</a></div>
    </div>
-   <div class="luz-hero__media"><div class="luz-image luz-image--4x3"><img src="shop.jpg" width="1280" height="960" alt="…"></div></div>
   </section>
   <section class="o-stack luz-section" aria-labelledby="why-title">
    <h2 class="luz-section__title" id="why-title">…</h2>

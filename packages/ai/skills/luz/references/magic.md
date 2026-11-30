@@ -25,7 +25,7 @@ Decide each answer from the description, and write it down:
 
 ## 2. Write a short spec
 
-Five lines, in the message of your decisions, before you write any file. It is not a question: it makes you decide before you write.
+Five lines, in the message of your decisions, before you write any file, and a sixth with the direction of `references/design.md` (composition, voice of the type, density). Say first which reading of the description you took when it could be read two ways. It is not a question: it makes you decide before you write.
 
 1. The main action, and the verb on its button.
 2. What the person gets from it, and where it shows.
@@ -41,7 +41,7 @@ Build the least that shows the description: one view, one main action, the field
 
 Show the page full: an app or a tool gets a few rows of sample data, with a line on the page that says "Sample data" (in the page's language), so the person sees what it looks like in use; write its empty state too. No sample price, review, address or real name.
 
-Run `magic` with the flags you decided. Then read `references/design.md`, take the recipe of the page, and fill the starter with the blocks of `references/components.md`: remove what the recipe does not use (a sidebar under four views, sample cards, an account menu with no accounts). For an app with a script, follow "JavaScript" in `references/kinds/app.md`.
+Work in small steps: one block of the page, `shot`, a line on what you see, fix it, then the next block. A landing with an integrated service starts from `assets/examples/landing-service/`: copy its two files over the starter page (`index.html.tpl` as `index.html`), then change every word. Run `magic` with the flags you decided. Then read `references/design.md`, take the recipe of the page, and fill the starter with the blocks of `references/components.md`: remove what the recipe does not use (a sidebar under four views, sample cards, an account menu with no accounts). For an app with a script, follow "JavaScript" in `references/kinds/app.md`.
 
 ## 5. Check
 
@@ -81,4 +81,4 @@ fake-data/
   app.js       makes the rows from the settings, fills the table, copies and downloads
 ```
 
-The report gives the decisions, the files, "the check found nothing", what `shot` measured (no sideways scroll, the download button in the first screen at 1440 px), the score (for example 11 of 12: the phone at 1, three buttons in a row), what was left out, and that nobody tried it with a screen reader.
+The report gives the decisions, the files, "the check found nothing", what `shot` measured (no sideways scroll, the download button in the first screen at 1440 px), the score (for example 16 of 18: the phone at 1, three buttons in a row; type at 1, the lead is two lines too long), with the reason of each 1, what was left out, and that nobody tried it with a screen reader.

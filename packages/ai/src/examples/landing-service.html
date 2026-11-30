@@ -1,0 +1,54 @@
+<body class="o-page">
+ <a class="luz-skip-link" href="#main-content">Skip to content</a>
+ <header class="luz-site-header">
+  <div class="o-container o-container--inline o-row">
+   <a class="luz-site-header__brand" href="./">Case converter</a>
+  </div>
+ </header>
+ <main id="main-content" class="o-container o-stack luz-main" tabindex="-1">
+  <section class="luz-hero" aria-labelledby="hero-title">
+   <div class="luz-hero__copy">
+    <p class="luz-hero__eyebrow">Text tool</p>
+    <h1 class="luz-hero__title" id="hero-title">Change the case of any text</h1>
+    <p class="luz-hero__lead">Paste a text, pick a style, copy the result. Nothing leaves your browser.</p>
+   </div>
+   <div class="luz-tool">
+    <form class="luz-tool__settings o-stack" id="settings" aria-labelledby="settings-title">
+     <h2 id="settings-title">Your text</h2>
+     <div class="luz-field">
+      <label class="luz-field__label" for="source">Text</label>
+      <textarea class="luz-input luz-input--textarea" id="source" rows="5" maxlength="10000" aria-describedby="source-hint">The quick brown fox jumps over the lazy dog</textarea>
+      <p class="luz-field__helper" id="source-hint">Up to 10,000 characters.</p>
+     </div>
+     <div class="luz-field">
+      <label class="luz-field__label" for="style">Style</label>
+      <select class="luz-select" id="style">
+       <option value="title" selected>Title Case</option>
+       <option value="upper">UPPER CASE</option>
+       <option value="lower">lower case</option>
+       <option value="slug">slug-case</option>
+      </select>
+     </div>
+    </form>
+    <section class="luz-tool__result o-stack" aria-labelledby="result-title">
+     <div class="o-row">
+      <h2 id="result-title">Result</h2>
+      <button class="luz-btn luz-btn--primary" id="copy" type="button">Copy</button>
+     </div>
+     <output id="result" for="source style">The Quick Brown Fox Jumps Over The Lazy Dog</output>
+     <p id="status" role="status">43 characters, Title Case.</p>
+     <noscript><p>The result changes with a script. Without it, the example above shows what you get.</p></noscript>
+    </section>
+   </div>
+  </section>
+  <section class="o-stack luz-section" aria-labelledby="facts-title">
+   <h2 class="luz-section__title" id="facts-title">What it does, and what it does not</h2>
+   <ul class="o-grid o-grid--auto">
+    <li class="luz-card"><h3 class="luz-card__title">4 styles</h3><p class="luz-card__body">Title, upper, lower and slug case.</p></li>
+    <li class="luz-card"><h3 class="luz-card__title">0 bytes uploaded</h3><p class="luz-card__body">The text is changed in your browser and never sent.</p></li>
+    <li class="luz-card"><h3 class="luz-card__title">10,000 characters</h3><p class="luz-card__body">The limit of one text, shown under the field.</p></li>
+   </ul>
+  </section>
+ </main>
+ <footer class="luz-site-footer"><div class="o-container o-container--inline o-row"><p>Case converter: a sample page of luz-ai. Change every word of it.</p></div></footer>
+</body>
