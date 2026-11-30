@@ -91,6 +91,8 @@ dist/components/theme-time.css
 dist/components/theme-time.min.css
 dist/components/timeline.css
 dist/components/timeline.min.css
+dist/components/tool.css
+dist/components/tool.min.css
 dist/cookie-consent.js
 dist/cookie-consent.min.js
 dist/custom-elements.json

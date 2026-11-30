@@ -1,7 +1,7 @@
 // The structure block of /catalog/: every piece of the navigation and page-structure groups, live, as three little
 // sites of one bookshop, Albar: its home page (site-header with the navbar, a submenu open and the language switch
 // open; a hero, a section, the site-footer), its journal (masthead, page-header, article-header) and its back office
-// (sidebar beside the app-bar). Each is a card titled with the names of its pieces, over its markup.
+// (sidebar beside the app-bar, over a view that is a tool: its settings beside its result). Each is a card titled with the names of its pieces, over its markup.
 // No popover attribute anywhere: the navbar is a row from 769 px and its panel drawn open below, as a phone shows it,
 // and the language list is drawn open from 769 px; the toggle shows where the navbar is a panel; and
 // the sidebar is a static column (no data-luz-spy, no href, so catalog.js's scroll spy finds nothing to watch).
@@ -69,7 +69,7 @@ export function panel({ t, html }) {
     `</nav>`,
     `<div class="landing-cat-structure__main">`,
     `<header class="luz-app-bar"><div class="o-row"><div class="o-row luz-app-bar__actions"><button class="luz-btn luz-btn--ghost luz-app-bar__account" type="button"><span class="luz-avatar luz-avatar--sm" aria-hidden="true">AM</span> <span class="luz-app-bar__account-name">Ana Martín</span></button></div></div></header>`,
-    `<div class="o-stack landing-cat-structure__view"><h3 class="landing-cat-structure__heading">${w("app.orders")}</h3><span class="landing-wire"></span><span class="landing-wire"></span><span class="landing-wire"></span></div>`,
+    `<div class="o-stack landing-cat-structure__view"><h3 class="landing-cat-structure__heading">${w("app.orders")}</h3><div class="luz-tool"><div class="luz-tool__settings o-stack"><span class="landing-wire"></span><span class="landing-wire"></span></div><div class="luz-tool__result o-stack"><span class="landing-wire"></span><span class="landing-wire"></span><span class="landing-wire"></span></div></div></div>`,
     `</div>`,
     `</div>`,
   ].join("");
@@ -79,7 +79,7 @@ export function panel({ t, html }) {
       `<div class="landing-cards landing-cat-structure">`,
       card("site", ["site-header", "navbar", "submenu", "lang-switch", "hero", "section", "site-footer"], site, '<nav class="luz-navbar">…<luz-submenu>…</luz-submenu></nav>\n<section class="luz-hero">…</section>'),
       card("blog", ["masthead", "page-header", "article-header"], blog, '<header class="luz-masthead">…</header>\n<header class="luz-article-header">…</header>'),
-      card("app", ["sidebar", "app-bar"], app, '<nav class="luz-sidebar">…</nav>\n<header class="luz-app-bar">…</header>'),
+      card("app", ["sidebar", "app-bar", "tool"], app, '<nav class="luz-sidebar">…</nav>\n<header class="luz-app-bar">…</header>\n<div class="luz-tool">…</div>'),
       `</div>`,
     ].join(""),
     aside: html('<link rel="stylesheet" href="…/components/site-header.min.css">\n<link rel="stylesheet" href="…/components/navbar.min.css">'),

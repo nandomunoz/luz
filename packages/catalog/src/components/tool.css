@@ -1,0 +1,32 @@
+/* ==========================================================================
+	 LUZ Catalog: tool.
+	 Layer: catalog · Prefix: .luz-tool
+	 A page that is a tool (a generator, a converter, a calculator): the
+	 settings, .luz-tool__settings (a form), and what they make,
+	 .luz-tool__result. Side by side when both fit, the settings about 18rem
+	 and the result taking what is left; one column below, the settings first.
+	 Intrinsic: no media query, so it answers to the room it has (a sidebar,
+	 larger text), not to the window's.
+	 ========================================================================== */
+
+.luz-tool {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--luz-space-lg) var(--luz-space-xl);
+}
+
+.luz-tool__settings {
+	flex: 1 1 18rem;
+	min-inline-size: 0;
+}
+
+/* It starts at half the row, so it wraps below the settings once 18rem
+   and half no longer fit side by side (below about 40rem of room), and it grows before the settings do.
+   The basis does the wrapping, not a minimum, so a reset that zeroes the
+   minimum sizes changes nothing. No minimum of its content: a wide table
+   scrolls inside its .luz-table-wrap instead of widening the result. */
+.luz-tool__result {
+	flex: 999 1 50%;
+	min-inline-size: 0;
+}

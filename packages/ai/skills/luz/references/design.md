@@ -39,8 +39,8 @@ Wide (72rem and up)                 Phone
 <main id="main-content" class="o-container o-stack" tabindex="-1">
   <h1>…</h1>
   <p>…one sentence: what it makes…</p>
-  <div class="o-grid tool">
-    <form class="o-stack tool__settings" aria-labelledby="settings-title">
+  <div class="luz-tool">
+    <form class="luz-tool__settings o-stack" aria-labelledby="settings-title">
       <h2 id="settings-title">Settings</h2>
       <div class="o-grid o-grid--split">…two short fields, from components.md…</div>
       <details>
@@ -50,14 +50,14 @@ Wide (72rem and up)                 Phone
       <!-- no button when the result follows the settings at once (rule 9) -->
       <button class="luz-btn luz-btn--primary">…verb…</button>
     </form>
-    <section class="o-stack" id="result" aria-labelledby="result-title">
+    <section class="luz-tool__result o-stack" id="result" aria-labelledby="result-title">
       <div class="o-row">
         <h2 id="result-title">Result</h2>
         <button class="luz-btn luz-btn--secondary" type="button">Copy</button>
         <button class="luz-btn luz-btn--ghost" type="button">Download</button>
       </div>
       <p role="status">…what was made: 20 rows, CSV…</p>
-      <div class="luz-table-wrap" role="region" aria-label="Result" tabindex="0">
+      <div class="luz-table-wrap" role="region" aria-label="…what the rows are…" tabindex="0">
         <table class="luz-table">…</table>
       </div>
     </section>
@@ -65,14 +65,7 @@ Wide (72rem and up)                 Phone
 </main>
 ```
 
-```css
-@layer site {
-  @media (min-width: 72rem) {
-    .tool { grid-template-columns: minmax(18rem, 1fr) 2fr; align-items: start; }
-    .tool__settings { position: sticky; inset-block-start: var(--luz-space-md); }
-  }
-}
-```
+`luz-tool` is a pattern of catalog: link `components/tool.css` after core (the app and landing starters link it). The settings and the result sit side by side when both fit and stack below about 640px, with no CSS of yours. Give the table wrapper a name of its own: two regions named "Result" confuse a screen reader.
 
 The settings and the result are the page: no sidebar, no dashboard of cards, no hero.
 
@@ -107,7 +100,7 @@ Seen in real runs of `/luz magic`. Each row is a page that passed the check and 
 | Bad | Good |
 | --- | --- |
 | Every card the same weight, small titles, setup and result equal | The result large and first; the settings smaller, beside it |
-| One narrow column on a wide screen, half of it empty | The tool recipe: settings and result side by side from 72rem |
+| One narrow column on a wide screen, half of it empty | The tool recipe: `luz-tool`, settings and result side by side |
 | A "Generate" button at the end of a long form, and six more buttons that look like it | One primary button; copy and download as secondary and ghost, next to the result |
 | Seven fields one under the other, each with help text, and some forty checkboxes in view | Two fields a row, groups in `fieldset`, the rare ones folded in `details`, defaults that work |
 | A label of eight words with a technical note in brackets | A label of one to three words; the note in the help text |

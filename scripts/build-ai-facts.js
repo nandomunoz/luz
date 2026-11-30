@@ -256,6 +256,7 @@ const COMPONENTS = [
   ["Catalog: apps", "catalog/sidebar.html", [["sidebar", "The navigation of an app with four views or more."]]],
   ["Catalog: apps", "catalog/app-bar.html", [["app-bar", "The bar at the top of an app: the product and the account."]]],
   ["Catalog: apps", "catalog/dashboard.html", [["dashboard", "Panels of figures and data."]]],
+  ["Catalog: apps", "catalog/tool.html", [["tool", "A page that is a tool: the settings and the result, side by side when both fit."]]],
   ["Catalog: apps", "catalog/bar-list.html", [["bar-list", "Named values compared as bars."]]],
 ];
 
