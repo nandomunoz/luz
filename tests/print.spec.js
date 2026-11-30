@@ -7,7 +7,7 @@
  * header repeated, and every tab panel shown.
  */
 import { test, expect } from '@playwright/test';
-import { faded } from './helpers/settle.js';
+import { faded, idle } from './helpers/settle.js';
 
 const ROUTE = '/docs/components/form-choice/';
 
@@ -17,7 +17,7 @@ const style = (page, selector, pseudo, property) =>
 test.describe('print', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(ROUTE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     // The worst case for paper: the dark mode is on
     await page.evaluate(() => {
       document.documentElement.dataset.theme = 'dark';

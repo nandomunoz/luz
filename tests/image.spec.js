@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { contrast, formatRatio } from './helpers/design-tokens.js';
 import { paintOf } from './helpers/pixels.js';
 import { routes } from './helpers/docs-site.js';
+import { idle } from './helpers/settle.js';
 
 const fromRepo = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const FIXTURE = '/tests/fixtures/image.html';
@@ -77,7 +78,7 @@ test.describe('image: the frame', () => {
       expect((await frame.boundingBox())?.height, `${name} has a height of its own`).toBeGreaterThan(0);
       expect(await frame.evaluate((el) => getComputedStyle(el).backgroundImage), name).toBe('none');
     }
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requested.filter((url) => /placeholder/.test(url))).toEqual([]);
   });
 
@@ -174,7 +175,7 @@ test.describe('image: the docs page', () => {
     });
     await page.goto('/docs/components/image/');
     await page.locator('.docs-example .luz-image').first().scrollIntoViewIfNeeded();
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(external).toEqual([]);
     expect(images.some((url) => /assets\/desert-\d+\.(avif|webp|jpg)$/.test(url))).toBe(true);
     expect(images.filter((url) => /placeholder/.test(url))).toEqual([]);

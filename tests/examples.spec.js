@@ -28,6 +28,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { PAGES_CSP } from '../vite.config.js';
 import { colorTokens } from './helpers/design-tokens.js';
 import { site } from './helpers/docs-site.js';
+import { idle } from './helpers/settle.js';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const THEMES = ['light', 'dark', 'high-contrast'];
@@ -108,7 +109,7 @@ test.describe('the examples: found, styled, from relative files, under the site 
       });
       const response = await page.goto(`${served.origin}${route}`);
       expect(response?.status(), `${route} is served`).toBe(200);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       expect(hosts, 'requests to another host').toEqual([]);
       expect(failed, 'stylesheets and scripts that did not load').toEqual([]);
       const state = await styled(page);
@@ -125,7 +126,7 @@ test.describe('the examples: found, styled, from relative files, under the site 
         if (/Content Security Policy|Refused to/i.test(m.text())) violations.push(m.text());
       });
       await page.goto(`${served.origin}${route}`);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       const policy = await page.locator('meta[http-equiv="Content-Security-Policy" i]').first().getAttribute('content');
       expect(policy).toBe(PAGES_CSP);
       expect(violations).toEqual([]);
@@ -141,7 +142,7 @@ test.describe('the examples with JavaScript', () => {
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(`${served.origin}${route}`);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       await expect(page.locator('html')).toHaveAttribute('data-luz-js', '');
       expect(errors, 'uncaught errors').toEqual([]);
     });
@@ -149,7 +150,7 @@ test.describe('the examples with JavaScript', () => {
     for (const theme of THEMES) {
       test(`${route}: axe in ${theme}`, async ({ page }, testInfo) => {
         await page.goto(`${served.origin}${route}`);
-        await page.waitForLoadState('networkidle');
+        await idle(page);
         await page.evaluate((t) => {
           document.documentElement.dataset.theme = t;
         }, theme);

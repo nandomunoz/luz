@@ -19,7 +19,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { evalLength } from './helpers/design-tokens.js';
 import { STEPS } from './helpers/scale-golden.js';
-import { faded } from './helpers/settle.js';
+import { faded, idle } from './helpers/settle.js';
 
 const ROUTE = '/docs/get-started/make-it-yours/';
 const THEMES = ['light', 'dark', 'high-contrast'];
@@ -59,7 +59,7 @@ const inline = (page, name) => page.evaluate((n) => document.documentElement.sty
 
 async function ready(page) {
   await page.goto(ROUTE);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   await expect(form(page)).toBeVisible();
 }
 

@@ -19,6 +19,7 @@
  * and catalog-layers.html. Everything but the loader needs no script: it runs in `chromium` and `chromium-nojs`.
  */
 import { test, expect } from '@playwright/test';
+import { idle } from './helpers/settle.js';
 
 const LOADER = '/tests/fixtures/catalog-sidebar-loader.html';
 const LAYERS = '/tests/fixtures/catalog-layers.html';
@@ -46,7 +47,7 @@ test.describe('catalog.js loads the sidebar chunk by presence', () => {
   test('a .luz-sidebar: the chunk comes from catalog, and a link chosen is marked as the current location', async ({ page }) => {
     const requested = watchChunk(page);
     await page.goto(`${LOADER}?sidebar`);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requested.length, 'the chunk is requested').toBeGreaterThan(0);
     for (const path of requested) expect(path, 'it is catalog\'s').toMatch(/^\/packages\/catalog\/dist\/sidebar(\.min)?\.js$/);
     expect(await marked(page, 'side-2')).toEqual({ current: null, active: false });
@@ -58,7 +59,7 @@ test.describe('catalog.js loads the sidebar chunk by presence', () => {
   test('a [data-luz-spy] list with no .luz-sidebar: the same chunk, and the section on screen marks its link', async ({ page }) => {
     const requested = watchChunk(page);
     await page.goto(`${LOADER}?spy`);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(await page.locator('.luz-sidebar').count(), 'the page has no sidebar').toBe(0);
     expect(requested.length, 'the chunk is requested').toBeGreaterThan(0);
     for (const path of requested) expect(path).toMatch(/^\/packages\/catalog\/dist\/sidebar(\.min)?\.js$/);
@@ -70,7 +71,7 @@ test.describe('catalog.js loads the sidebar chunk by presence', () => {
   test('a page with neither asks for no sidebar chunk, and marks nothing', async ({ page }) => {
     const requested = watchChunk(page);
     await page.goto(`${LOADER}?none`);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requested).toEqual([]);
     await page.locator('#toc-2').evaluate((a) => a.click());
     expect((await marked(page, 'toc-2')).current).toBeNull();
@@ -79,7 +80,7 @@ test.describe('catalog.js loads the sidebar chunk by presence', () => {
   test('a page with core alone has no scroll spy: no chunk, and a chosen link is not marked', async ({ page }) => {
     const requested = watchChunk(page);
     await page.goto(`${LOADER}?core&sidebar`);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--luz-z-toast').trim()), 'core is there').not.toBe('');
     expect(requested).toEqual([]);
     await page.locator('#side-2').evaluate((a) => a.click());
@@ -95,7 +96,7 @@ test.describe('the sidebar drawer is a native popover', () => {
 
     test('it opens from its button and closes with Escape', async ({ page }) => {
       await page.goto(`${LOADER}?sidebar`);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       await page.locator('#toggle').click();
       expect(await page.locator('#drawer').evaluate((el) => el.matches(':popover-open'))).toBe(true);
       await page.keyboard.press('Escape');
@@ -122,7 +123,7 @@ test.describe('the sidebar drawer is a native popover', () => {
 
     test('it still opens from its button: core\'s entry does not start the sidebar, and does not need to', async ({ page }) => {
       await page.goto(`${LOADER}?core&sidebar`);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       await page.locator('#toggle').click();
       expect(await page.locator('#drawer').evaluate((el) => el.matches(':popover-open'))).toBe(true);
     });
@@ -239,7 +240,7 @@ test.describe('the timeline page of the docs', () => {
       page.on('pageerror', (e) => problems.push(e.message));
       page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/vite/i.test(m.text())) problems.push(m.text()); });
       await page.goto(`${prefix}/docs/catalog/timeline/`);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       expect(chunks.length, 'the chunk is requested').toBeGreaterThan(0);
       for (const path of chunks) expect(path).toMatch(/^\/packages\/catalog\/dist\/timeline(\.min)?\.js$/);
       expect(await page.evaluate(() => !!customElements.get('luz-timeline'))).toBe(true);
@@ -253,7 +254,7 @@ test.describe('the timeline page of the docs', () => {
 
   test('es: the examples stay in English, as every demo of a translated page (lang="en"), and so do their buttons', async ({ page }) => {
     await page.goto('/es/docs/catalog/timeline/');
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     const first = page.locator('.docs-example luz-timeline').first();
     await expect(first.locator('xpath=ancestor::*[@lang][1]')).toHaveAttribute('lang', 'en');
     await expect(first.locator('.luz-timeline__arrow--previous')).toHaveAttribute('aria-label', 'Previous');

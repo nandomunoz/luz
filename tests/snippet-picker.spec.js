@@ -17,7 +17,7 @@
  */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { faded } from './helpers/settle.js';
+import { faded, idle } from './helpers/settle.js';
 
 const ROUTE = '/docs/get-started/snippet/';
 const KINDS = ['atoms', 'landing', 'blog', 'app', 'docs'];
@@ -43,7 +43,7 @@ const shownSections = (page) =>
 
 async function ready(page, hash = '') {
   await page.goto(`${ROUTE}${hash}`);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   await expect(picker(page)).toBeVisible();
 }
 

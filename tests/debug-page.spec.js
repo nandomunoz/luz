@@ -21,6 +21,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { catalogPages, corePages, htmlElements } from './helpers/debug-page.js';
+import { idle } from './helpers/settle.js';
 
 const DEBUG = '/debug/';
 
@@ -89,7 +90,7 @@ test.describe('what it loads', () => {
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => message.type() === 'error' && !/Failed to load resource/.test(message.text()) && errors.push(message.text()));
     await open(page);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(failed).toEqual([]);
     expect(errors).toEqual([]);
   });

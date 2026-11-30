@@ -14,6 +14,7 @@
  */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/landing-page.html';
 
@@ -50,7 +51,7 @@ test.describe('landing without site', () => {
     const requests = [];
     page.on('request', (req) => requests.push(new URL(req.url()).pathname));
     await page.goto(FIXTURE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requests.filter((path) => path.includes('/packages/catalog/')).sort()).toEqual(
       [
         ...['glow', 'hero', 'main', 'section', 'site-footer', 'site-header'].map((name) => `/packages/catalog/dist/components/${name}.css`),

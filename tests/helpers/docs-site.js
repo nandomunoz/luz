@@ -7,6 +7,7 @@
 import { fileURLToPath } from "node:url";
 import { readHtml } from "../../scripts/docs-site/html.js";
 import { NOT_FOUND_ROUTE, scanSite } from "../../scripts/docs-site/site.js";
+import { idle } from './settle.js';
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 export const site = scanSite(`${repo}apps/docs`, repo);
@@ -42,6 +43,6 @@ export const routesWith = (text) => site.pages.filter((p) => p.body.includes(tex
 export async function gotoId(page, id, { hash = false } = {}) {
   const route = routeOf(id);
   await page.goto(hash ? `${route}#${id}` : route);
-  await page.waitForLoadState("networkidle");
+  await idle(page);
   return route;
 }

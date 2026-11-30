@@ -18,6 +18,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { MODES } from './helpers/design-tokens.js';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/cms-page.html';
 
@@ -45,7 +46,7 @@ test.describe('cms without site', () => {
     const requests = [];
     page.on('request', (req) => requests.push(new URL(req.url()).pathname));
     await page.goto(FIXTURE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requests.filter((path) => path.includes('/packages/catalog/')).sort()).toEqual([
       '/packages/catalog/dist/components/site-footer.css',
       '/packages/catalog/dist/components/site-header.css',

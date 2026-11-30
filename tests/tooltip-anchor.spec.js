@@ -7,6 +7,7 @@
  * the feature would see the page.
  */
 import { test, expect } from '@playwright/test';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/tooltip-anchor.html';
 
@@ -58,7 +59,7 @@ async function open(page, name) {
 test.describe('tooltip anchor positioning', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(FIXTURE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
   });
 
   test('is supported here, or the other tests say nothing', async ({ page }) => {

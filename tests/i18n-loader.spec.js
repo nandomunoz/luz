@@ -25,6 +25,7 @@
  */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/i18n-languages.html';
 /** The request for a language file (the fixture's own name has i18n- in it). */
@@ -139,7 +140,7 @@ test.describe('a page in English', () => {
     const seen = watch(page);
     await open(page, '?lang=en');
     await done(page);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(seen.requests).toEqual([]);
     expect(await labels(page)).toEqual(EN);
     expect(seen.warnings).toEqual([]);
@@ -251,7 +252,7 @@ test.describe('a language LUZ does not ship', () => {
     const seen = watch(page);
     await open(page, '?lang=fr');
     await done(page);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(seen.requests).toEqual([]);
     expect(await labels(page)).toEqual(EN);
     expect(seen.warnings).toHaveLength(1);
@@ -500,7 +501,7 @@ test.describe('the Spanish page without JavaScript', () => {
     const requests = [];
     page.on('request', (r) => { if (LANGUAGE_REQUEST.test(r.url())) requests.push(r.url()); });
     await page.goto(FIXTURE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(requests).toEqual([]);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-luz-js'))).toBe(false);

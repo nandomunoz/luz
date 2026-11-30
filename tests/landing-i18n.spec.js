@@ -12,6 +12,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { idle } from './helpers/settle.js';
 
 const read = (path) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf-8');
 const VERSION = JSON.parse(read('packages/core/package.json')).version;
@@ -36,7 +37,7 @@ async function open(page, path) {
   });
   page.on('pageerror', (err) => problems.push(err.message));
   await page.goto(path);
-  await page.waitForLoadState('networkidle');
+  await idle(page);
   return { failed, problems };
 }
 

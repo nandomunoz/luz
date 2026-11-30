@@ -5,6 +5,7 @@
  * browser, with tokens, core, a theme of the consumer's and site loaded as published.
  */
 import { test, expect } from '@playwright/test';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/layers.html';
 const css = (page, selector, property) => page.locator(selector).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
@@ -12,7 +13,7 @@ const css = (page, selector, property) => page.locator(selector).evaluate((el, p
 test.describe('cascade layers', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(FIXTURE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
   });
 
   test('a consumer layer after luz overrides a token of tokens and a theme token', async ({ page }) => {

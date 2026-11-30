@@ -13,6 +13,7 @@ import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { routes } from './helpers/docs-site.js';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/skip-link.html';
 const fromRepo = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
@@ -60,7 +61,7 @@ test.describe('skip link', () => {
   test('O3: Enter moves to main, the next Tab starts inside it, and main is not under the sticky bar', async ({ page }) => {
     // The page is loaded and laid out before any key, and the jump is not animated: no smooth-scroll timing to race
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight), 'tall enough for the jump to scroll').toBeGreaterThan(500);
     await page.keyboard.press('Tab');
@@ -124,7 +125,7 @@ test.describe('skip link: the docs', () => {
   test('the docs page has the skip link first, and it moves focus to the main area', async ({ page }) => {
     expect(routes()).toContain('/docs/components/skip-link/');
     await page.goto('/docs/components/skip-link/');
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     await page.keyboard.press('Tab');
     // The page's own link: the Design tab's examples are spans, never links
     const skip = page.locator('a.luz-skip-link[href="#main-content"]');

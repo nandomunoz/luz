@@ -6,6 +6,7 @@
  * The consent band's print rule is in tests/consent-band.spec.js.
  */
 import { test, expect } from '@playwright/test';
+import { idle } from './helpers/settle.js';
 
 const FIXTURE = '/tests/fixtures/search-element.html';
 
@@ -16,7 +17,7 @@ test.describe('catalog: print rules come with the component file', () => {
       if (req.resourceType() === 'stylesheet') sheets.push(new URL(req.url()).pathname);
     });
     await page.goto(FIXTURE);
-    await page.waitForLoadState('networkidle');
+    await idle(page);
     expect(sheets.filter((path) => path.includes('/packages/catalog/'))).toEqual(['/packages/catalog/dist/components/search.css']);
   });
 

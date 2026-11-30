@@ -23,6 +23,7 @@ import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { OLD_PAGES } from './helpers/catalog-names.js';
+import { idle } from './helpers/settle.js';
 
 const fromRepo = (/** @type {string} */ path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const read = (/** @type {string} */ path) => readFileSync(fromRepo(path), 'utf-8');
@@ -300,7 +301,7 @@ test.describe('a pattern page shows its pattern live with the rules of catalog',
       const requests = [];
       page.on('request', (req) => requests.push(new URL(req.url()).pathname));
       await page.goto(`/docs/catalog/${slug}/`);
-      await page.waitForLoadState('networkidle');
+      await idle(page);
       const layers = await layersOf(page, block);
       expect(layers.length, `a rule of .${block}`).toBeGreaterThan(0);
       expect(layers.some((layer) => layer.split(' > ').includes('luz.catalog')), `${JSON.stringify(layers)}: a rule in luz.catalog`).toBe(true);
