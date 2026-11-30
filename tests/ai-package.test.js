@@ -168,14 +168,14 @@ describe("the README", () => {
 
   it("names every command of the script, and its exit codes", () => {
     const help = spawnSync(process.execPath, [join(root, "packages/ai/skills/luz/scripts/luz.mjs"), "--help"], { encoding: "utf-8" }).stdout;
-    for (const c of ["init", "new", "agents", "skills", "list", "add", "remove", "doctor", "lint"]) expect(help, c).toContain(c);
-    for (const c of ["`init`", "`new`", "`agents`, `skills`, `add`", "`doctor`", "`lint`"]) expect(readme, c).toContain(c);
+    for (const c of ["init", "new", "agents", "skills", "list", "add", "remove", "doctor", "lint", "shot"]) expect(help, c).toContain(c);
+    for (const c of ["`init`", "`new`", "`agents`, `skills`, `add`", "`doctor`", "`lint`", "`shot`"]) expect(readme, c).toContain(c);
     for (const code of ["| 0 |", "| 1 |", "| 2 |"]) expect(readme, code).toContain(code);
   });
 
   it("says what it does not do: no network, no program, and what a person still checks", () => {
     expect(readme).toMatch(/no network request/);
-    expect(readme).toMatch(/runs no program/);
+    expect(readme).toMatch(/runs no program but your browser \(only `shot`/);
     expect(readme).toMatch(/alt text or contrast/);
     expect(readme).toMatch(/Codex cannot limit the tools/);
   });
