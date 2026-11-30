@@ -123,6 +123,30 @@ describe("Magic and the steps", () => {
   });
 });
 
+describe("found by the lab with Haiku: an empty back office, and a converter whose result was below the first screen (2026-11-30)", () => {
+  const magic = section("Magic");
+  const design = read("references/design.md");
+  const ref = read("references/magic.md");
+
+  it("a prototype of an app or a tool is shown full: sample rows, marked as sample on the page, beside the empty state", () => {
+    expect(magic).toMatch(/except the sample data of an app or a tool, marked as sample on the page/);
+    expect(ref).toMatch(/Show the page full: an app or a tool gets a few rows of sample data, with a line on the page that says "Sample data"/);
+  });
+
+  it("the hero of a landing page with an integrated service is the tool, laid out by luz-tool, its result in the first screen", () => {
+    const recipe = design.slice(design.indexOf("### Landing page with an integrated service"), design.indexOf("### Article and documentation"));
+    expect(recipe).toMatch(/<section class="luz-hero" aria-labelledby="hero-title">/);
+    expect(recipe).toMatch(/<div class="luz-tool">/);
+    expect(recipe).toMatch(/result is in the first screen at 1440 px/);
+  });
+
+  it("shot is run with --target only, and a primary action below the first screen at 1440 px is a 0 to fix", () => {
+    expect(magic).toMatch(/run `shot --target …` once/);
+    expect(ref).toMatch(/Give it --target and nothing else/);
+    expect(ref).toMatch(/below the first screen at 1440 px, Layout is 0: move the result up/);
+  });
+});
+
 describe("the app starter", () => {
   const tpl = read("assets/templates/app.html.tpl");
   const kind = read("references/kinds/app.md");
@@ -146,6 +170,17 @@ describe("the app starter", () => {
 });
 
 describe("the lab grades the design the HTML shows", () => {
+  it("has a magic case for each kind of page the recipes cover, each graded by design, with no question before the write", () => {
+    const cases = loadCases(root).filter((c) => /^magic-/.test(c.id));
+    expect(cases.map((c) => c.id)).toEqual(["magic-tool", "magic-dashboard", "magic-blog", "magic-docs", "magic-converter"]);
+    for (const c of cases) {
+      expect(c.prompt, c.id).toMatch(/^\/luz magic /);
+      expect(c.checks, c.id).toEqual(expect.arrayContaining(["luz-check", "design", "only-target", "no-placeholder"]));
+      expect(c.transcript, c.id).not.toContain("asked-before-write");
+    }
+    expect(cases.find((c) => c.id === "magic-blog").lang).toBe("es");
+  });
+
   const page = (body) => `<!doctype html><html lang="en"><head><title>T</title></head><body>${body}</body></html>`;
   const field = (label) => `<label for="a">${label}</label><input id="a">`;
 
