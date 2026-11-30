@@ -245,6 +245,21 @@ export const MESSAGES = {
     template: "<{tag} variant=\"bar\"> has no data-luz-label-scrub, so its slider has no name; add one in the page's language",
     sample: { tag: "luz-theme-time" },
   },
+  "design/primary-many": {
+    severity: "warn",
+    template: "{count} actions of this page are primary; change all but the main one to luz-btn--secondary",
+    sample: { count: "3" },
+  },
+  "design/sidebar-few": {
+    severity: "warn",
+    template: "{count} links in this sidebar; use a header with the links in a row for fewer than four",
+    sample: { count: "3" },
+  },
+  "design/form-crowded": {
+    severity: "warn",
+    template: "{count} controls in this form outside a group; add fieldsets, and a details for the ones rarely changed",
+    sample: { count: "9" },
+  },
   "attr/unknown-hook": {
     severity: "warn",
     template: "{attribute} is not a data-luz-* attribute that LUZ reads; remove it or check the spelling",
@@ -345,6 +360,9 @@ const DOCS = {
   "a11y/role-on-generic": AI,
   "a11y/link-no-href": AI,
   "a11y/slider-no-name": AI,
+  "design/primary-many": AI,
+  "design/sidebar-few": AI,
+  "design/form-crowded": AI,
   "css/literal-colour": `${READ}#tokens`,
   "css/literal-size": `${READ}#tokens`,
   "css/knob-in-px": `${READ}#tokens`,

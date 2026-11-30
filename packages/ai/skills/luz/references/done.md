@@ -10,6 +10,8 @@ Read this after the check passes (step 7, and Magic), before you report. The che
 
 ## Criteria
 
+The check warns about three of them in the HTML (`design/primary-many`, `design/sidebar-few`, `design/form-crowded`): a warning there is a point at 0.
+
 1. At 1440 px, the main action and what it produces are both in the first screen, with no scroll.
 2. At 390 px, nothing scrolls sideways except a table inside its wrapper, and the result is in the first screen or one link away.
 3. One primary action per view; every other action is secondary, outline or ghost.
