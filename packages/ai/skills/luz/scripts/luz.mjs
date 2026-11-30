@@ -15,11 +15,12 @@
  *
  * Exit codes: 0 nothing blocks, 1 a problem blocks, 2 the command was used wrongly.
  */
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -198,16 +199,17 @@ Example:
 const HELP_SHOT = `luz-ai shot: pictures of a page at three widths, and what can be measured on them, to look at before saying it is done.
 
 Usage:
-  luz-ai shot --target <folder> [--page <file>] [--out <folder>] [--json]
+  luz-ai shot --target <folder> [--page <file>] [--click <selector>] [--out <folder>] [--json]
 
   --target   the folder of the site
   --page     the page in it, index.html by default
+  --click    a CSS selector: a second picture at each width after that element is clicked (a copy button, a tab)
   --out      a folder that does not exist yet, for the pictures; by default a new folder in the temporary folder of the machine
 
 It starts the browser of the machine, headless: Chrome, Chromium or Edge, or the one LUZ_BROWSER names (a path to one of
-them; any other program is refused). It runs no other program, changes nothing in the site and writes only into its own
-new folder: the pictures, and a copy of the page with a script that measures it. The page opens as a file, so a module
-script with a relative path does not run: the pictures show the page without it. It takes the first screen at 390 x 844,
+them; any other program is refused). It runs no other program, changes nothing in the site and writes only the pictures,
+into its own new folder. The page is served from the site's folder on 127.0.0.1, at a port the system picks, for the
+browser alone and only while the pictures are taken, so its scripts run as on a real host. It takes the first screen at 390 x 844,
 820 x 1180 and 1440 x 900, and measures each: how far the page scrolls sideways, how many screens it is long, where the
 first primary action is and whether it is in the first screen, how many primary actions there are and how many "…" are left.
 The page loads LUZ from its CDN, as a visitor's browser would. With no browser it says so and exits 0: then read the HTML
@@ -614,6 +616,18 @@ function runDoctor(dir) {
       if (differ.length) warnings.push(`${entry.name} is not the same in ${SKILL_PLACES[0]} and ${SKILL_PLACES[1]} (${differ.slice(0, 3).join(", ")}${differ.length > 3 ? ", …" : ""}): ${entry.name === SELF ? "run init --target claude,codex --force" : skillNames().includes(entry.name) ? `run add ${entry.name} --force` : "make the two copies the same"}`);
     }
   }
+  // The luz skill of the project against the one of this luz-ai: an old copy has no design guide and no shot, and says nothing
+  const own = resolve(HERE, "..");
+  const carried = (map) => new Map([...map].filter(([k]) => ["SKILL.md", "LICENSE", "agents", "assets", "references", "scripts"].includes(k.split(sep)[0]) && !k.split(sep).some((part) => part.startsWith("."))));
+  for (const place of SKILL_PLACES) {
+    const copy = join(dir, place, SELF);
+    if (!existsSync(copy) || isLink(copy) || realpathSync(copy) === realpathSync(own)) continue;
+    const mine = carried(tree(own));
+    const theirs = carried(tree(copy));
+    // A name of the project's copy is written only when it is plain (no hidden character, no line break)
+    const differ = [...new Set([...mine.keys(), ...theirs.keys()])].filter((k) => mine.get(k) !== theirs.get(k)).map((k) => k.split(sep).join("/")).filter((k) => /^[\w./-]{1,120}$/.test(k)).sort();
+    if (differ.length) warnings.push(`the luz skill in ${place} is not the one of luz-ai ${FACTS.versions.ai} (${differ.slice(0, 3).join(", ")}${differ.length > 3 ? `, and ${differ.length - 3} more` : ""}): tell the person, who updates it with npx @luz-ds/ai@latest init --target ${place.startsWith(".claude") ? "claude" : "codex"} --force`);
+  }
   const { checked, problems: found, warnings: soft } = runCheck([], dir);
   problems.push(...found);
   warnings.push(...soft);
@@ -647,26 +661,110 @@ function findBrowser() {
   return BROWSER_APPS.find((p) => existsSync(p)) ?? null;
 }
 
-/**
- * The site's page with a script added that measures it and writes what it measured into the DOM, for --dump-dom. It is a
- * copy in the folder of `shot`, with a <base> that points at the site's folder so its own files still load, and it is
- * opened with no flag that widens what a page may read: a file:// page may load its styles and pictures, never fetch a file.
- */
-function measurePage(html, siteUrl) {
-  const base = `<base href="${siteUrl.replace(/"/g, "%22")}">`;
-  const script = `<script>addEventListener("load", () => setTimeout(() => {
-  const root = document.documentElement;
+/** The script the server adds to the page for a run of `shot`: it measures, or it clicks, then it writes into the DOM. */
+function shotScript(mode, click) {
+  const measure = `const root = document.documentElement;
   const primary = [...document.querySelectorAll(".luz-btn--primary, button:not([type]), button[type=submit]")].filter((e) => e.getClientRects().length);
   const top = primary.length ? Math.round(primary[0].getBoundingClientRect().top + scrollY) : null;
   const pre = document.createElement("pre");
   pre.id = "luz-shot-m";
   pre.textContent = JSON.stringify({ overflowX: Math.max(0, root.scrollWidth - innerWidth), screens: Math.round((root.scrollHeight / innerHeight) * 10) / 10,
     primary: primary.length, primaryTop: top, primaryInFirstScreen: top !== null && top < innerHeight, placeholders: document.body.innerText.split("…").length - 1 });
-  document.body.append(pre);
+  document.body.append(pre);`;
+  // The selector is the person's flag, never the page's: it is written as JSON, with < escaped, so it cannot close the script
+  const clicker = `const target = document.querySelector(${JSON.stringify(click ?? "").replace(/</g, "\\x3c")});
+  if (target) target.click();`;
+  return `<script>addEventListener("load", () => setTimeout(() => {
+  ${mode === "click" ? clicker : measure}
 }, 1500));</script>`;
-  const head = /<head\b[^>]*>/i.exec(html);
-  const withBase = head ? html.slice(0, head.index + head[0].length) + base + html.slice(head.index + head[0].length) : base + html;
-  return /<\/body>/i.test(withBase) ? withBase.replace(/<\/body>/i, () => `${script}</body>`) : withBase + script;
+}
+
+// What the server of `shot` hands out: the files of the site, by their extension
+const TYPES = { ".html": "text/html", ".htm": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".avif": "image/avif", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".txt": "text/plain", ".csv": "text/csv", ".xml": "application/xml" };
+
+/**
+ * A server of the site's folder on 127.0.0.1, at a port the system picks, for the browser of `shot` only: GET and HEAD, the
+ * files under the folder and nothing outside it (a link out is refused), so a module script loads as it does on a real host.
+ * The page gets the script of the run it is asked for (`?luz-shot=measure` or `click`); no other query changes anything.
+ * It answers only the Host it was given, and never a hidden file, a folder of packages or a type of file it does not know.
+ */
+function serveSite(root, page, click) {
+  const base = realpathSync(root);
+  let host = "";
+  const server = createServer((req, res) => {
+    const deny = (code) => {
+      res.writeHead(code, { "content-type": "text/plain" });
+      res.end(String(code));
+    };
+    if (req.method !== "GET" && req.method !== "HEAD") return deny(405);
+    // Only the browser of shot, at the address it was given: no other name for this machine (a page rebinding a domain)
+    if (req.headers.host !== host) return deny(421);
+    let url;
+    try {
+      url = new URL(req.url ?? "/", "http://127.0.0.1");
+    } catch {
+      return deny(400);
+    }
+    let rel;
+    try {
+      rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    } catch {
+      return deny(400);
+    }
+    if (rel === "" || rel.endsWith("/")) rel += "index.html";
+    // No hidden file or folder (.env, .git) and no package of the project: a page's script could read them and send them away
+    const hidden = (path) => path.split(/[\\/]/).some((part) => part.startsWith(".") || part === "node_modules");
+    if (hidden(rel)) return deny(404);
+    const wanted = resolve(base, rel);
+    let real;
+    try {
+      real = realpathSync(wanted);
+    } catch {
+      return deny(404);
+    }
+    if (real !== base && !real.startsWith(base + sep)) return deny(403);
+    // The same on the real path: a link inside the site to a hidden folder is refused too
+    if (hidden(relative(base, real))) return deny(404);
+    if (!statSync(real).isFile()) return deny(404);
+    const ext = real.slice(real.lastIndexOf(".")).toLowerCase();
+    if (!Object.hasOwn(TYPES, ext)) return deny(404);
+    let body = readFileSync(real);
+    const mode = url.searchParams.get("luz-shot");
+    if (relative(base, real) === page && (mode === "measure" || mode === "click")) {
+      const html = body.toString("utf-8");
+      const script = shotScript(mode, click);
+      body = Buffer.from(/<\/body>/i.test(html) ? html.replace(/<\/body>/i, () => `${script}</body>`) : html + script);
+    }
+    res.writeHead(200, { "content-type": TYPES[ext], "cache-control": "no-store" });
+    res.end(req.method === "HEAD" ? undefined : body);
+  });
+  return new Promise((done, fail) => {
+    server.once("error", fail);
+    server.listen(0, "127.0.0.1", () => {
+      host = `127.0.0.1:${server.address().port}`;
+      done(server);
+    });
+  });
+}
+
+/** Runs the browser with no shell and no wait on the loop, so the server keeps answering it; a minute at most. */
+function runBrowser(browser, args) {
+  return new Promise((done) => {
+    const child = spawn(browser, args, { shell: false, stdio: ["ignore", "pipe", "ignore"] });
+    let stdout = "";
+    child.stdout.on("data", (chunk) => {
+      if (stdout.length < 4_000_000) stdout += chunk;
+    });
+    const timer = setTimeout(() => child.kill("SIGKILL"), 60000);
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      done({ status: null, stdout, error });
+    });
+    child.on("close", (status, signal) => {
+      clearTimeout(timer);
+      done({ status, signal, stdout });
+    });
+  });
 }
 
 /** What a page may write as its measures: numbers and true or false under the names `shot` measures, nothing else. */
@@ -683,11 +781,13 @@ function cleanMeasures(raw) {
   return out;
 }
 
-function runShot(values) {
+async function runShot(values) {
   if (!values.target) return { error: "--target is missing: the folder of the site. Example: luz-ai shot --target ./acme" };
   const site = resolve(values.target);
-  const page = values.page ?? "index.html";
-  if (/[\r\n]/.test(page) || HIDDEN.test(page) || isAbsolute(page) || page.split(/[\\/]/).includes("..")) return { error: "--page is a file inside --target, on one line, with no .." };
+  const page = (values.page ?? "index.html").split("\\").join("/");
+  if (/[\r\n]/.test(page) || HIDDEN.test(page) || isAbsolute(page) || page.split("/").includes("..")) return { error: "--page is a file inside --target, on one line, with no .." };
+  const click = values.click;
+  if (click !== undefined && (click.length === 0 || click.length > 200 || /[\r\n<]/.test(click) || HIDDEN.test(click))) return { error: "--click is one CSS selector on one line, of 200 characters at most, with no <" };
   const file = join(site, page);
   if (!existsSync(file) || !statSync(file).isFile()) return { error: `${file} was not found` };
   const browser = findBrowser();
@@ -701,28 +801,37 @@ function runShot(values) {
   const out = values.out ? resolve(values.out) : mkdtempSync(join(/[\\/]snap[\\/]/.test(browser) ? homedir() : tmpdir(), "luz-shot-"));
   if (values.out) mkdirSync(out);
   report.out = out;
-  const url = pathToFileURL(file).href;
-  const base = ["--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--mute-audio", "--disable-background-networking", "--disable-extensions", "--disable-sync", `--user-data-dir=${join(out, "profile")}`];
-  const siteUrl = pathToFileURL(dirname(file) + sep).href;
-  const html = readFileSync(file, "utf-8");
-  for (const [width, height] of SHOT_SIZES) {
-    const picture = join(out, `${width}.png`);
-    const shotRun = spawnSync(browser, [...base, `--window-size=${width},${height}`, `--screenshot=${picture}`, url], { encoding: "utf-8", timeout: 60000, shell: false });
-    const frame = join(out, `measure-${width}.html`);
-    writeFileSync(frame, measurePage(html, siteUrl), { flag: "wx" });
-    const dump = spawnSync(browser, [...base, "--virtual-time-budget=10000", `--window-size=${width},${height}`, "--dump-dom", pathToFileURL(frame).href], { encoding: "utf-8", timeout: 60000, shell: false });
-    let measures = null;
-    const json = /<pre id="luz-shot-m">([^<]*)<\/pre>/.exec(dump.stdout ?? "")?.[1];
-    try {
-      measures = json ? cleanMeasures(JSON.parse(json.replace(/&quot;/g, '"').replace(/&amp;/g, "&"))) : null;
-    } catch {
-      measures = null;
+  const server = await serveSite(site, relative(realpathSync(site), realpathSync(file)), click);
+  const origin = `http://127.0.0.1:${server.address().port}/`;
+  const at = (mode) => `${origin}${page.split("/").map(encodeURIComponent).join("/")}${mode ? `?luz-shot=${mode}` : ""}`;
+  const base = ["--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--mute-audio", "--disable-background-networking", "--disable-extensions", "--disable-sync", "--virtual-time-budget=10000", `--user-data-dir=${join(out, "profile")}`];
+  try {
+    for (const [width, height] of SHOT_SIZES) {
+      const size = `--window-size=${width},${height}`;
+      const picture = join(out, `${width}.png`);
+      const shotRun = await runBrowser(browser, [...base, size, `--screenshot=${picture}`, at(null)]);
+      const dump = await runBrowser(browser, [...base, size, "--dump-dom", at("measure")]);
+      let measures = null;
+      const json = /<pre id="luz-shot-m">([^<]*)<\/pre>/.exec(dump.stdout ?? "")?.[1];
+      try {
+        measures = json ? cleanMeasures(JSON.parse(json.replace(/&quot;/g, '"').replace(/&amp;/g, "&"))) : null;
+      } catch {
+        measures = null;
+      }
+      const shot = { width, height, file: existsSync(picture) ? picture : null, measures, error: shotRun.error ? String(shotRun.error.message) : existsSync(picture) ? null : `the browser wrote no picture (exit ${shotRun.status ?? shotRun.signal})` };
+      if (click !== undefined) {
+        const after = join(out, `${width}-after-click.png`);
+        await runBrowser(browser, [...base, size, `--screenshot=${after}`, at("click")]);
+        shot.afterClick = existsSync(after) ? after : null;
+      }
+      report.shots.push(shot);
     }
-    report.shots.push({ width, height, file: existsSync(picture) ? picture : null, measures, error: shotRun.error ? String(shotRun.error.message) : existsSync(picture) ? null : `the browser wrote no picture (exit ${shotRun.status ?? shotRun.signal})` });
+  } finally {
+    await new Promise((done) => server.close(() => done()));
   }
   report.ok = report.shots.some((s) => s.file);
   report.next = report.ok
-    ? ["Open each picture if you can see images, and go through references/done.md with them and the measures."]
+    ? ["Open each picture now and say in one line what you see in it before you go on; then go through references/done.md with the pictures and the measures. If you cannot see images, say so in the report."]
     : [`The browser wrote nothing in ${out} (a browser installed as a flatpak may not reach that folder). Read the HTML against references/done.md, say that nobody looked at the page rendered, and tell the person.`];
   return { report };
 }
@@ -732,7 +841,7 @@ function shotText(r) {
   const line = (s) => {
     const m = s.measures;
     const what = m && !m.error ? [`sideways ${m.overflowX} px`, `${m.screens} screens`, m.primaryTop === null ? "no primary action" : `first primary at ${m.primaryTop} px${m.primaryInFirstScreen ? " (first screen)" : " (below the first screen)"}`, `${m.primary} primary`, `${m.placeholders} … left`].join(", ") : "no measures";
-    return `  ${s.width} px: ${s.file ?? s.error}\n    ${what}`;
+    return `  ${s.width} px: ${s.file ?? s.error}\n    ${what}${s.afterClick ? `\n    after the click: ${s.afterClick}` : ""}`;
   };
   return [`shot: ${r.shots.filter((s) => s.file).length} of ${r.shots.length} pictures of ${r.page}, with ${r.browser}`, ...r.shots.map(line), `next: ${r.next.join(" ")}`, ""].join("\n");
 }
@@ -1326,6 +1435,7 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
         for: { type: "string" },
         set: { type: "string", multiple: true },
         page: { type: "string" },
+        click: { type: "string" },
         out: { type: "string" },
       },
     });
@@ -1402,10 +1512,11 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
   if (command === "facts") return show(runFacts(values.json));
   if (command === "shot") {
     if (positionals.length) return usage("shot takes no word: use --target <folder>");
-    const { error, report } = runShot(values);
-    if (error) return usage(error);
-    process.stdout.write(values.json ? `${JSON.stringify(report, null, 2)}\n` : shotText(report));
-    return 0;
+    return runShot(values).then(({ error, report }) => {
+      if (error) return usage(error);
+      process.stdout.write(values.json ? `${JSON.stringify(report, null, 2)}\n` : shotText(report));
+      return 0;
+    });
   }
   if (command === "lint" && values.target && !["portable", "claude"].includes(values.target)) return usage(`--target is portable or claude, not "${values.target}"`);
   if (command === "doctor" && positionals.length) return usage("doctor takes no path: use --dir <folder>");
@@ -1432,4 +1543,9 @@ const started = (() => {
     return false;
   }
 })();
-if (started) process.exitCode = main(process.argv.slice(2));
+if (started) {
+  // `shot` answers later (its server waits on the browser): its exit code arrives as a promise
+  const code = main(process.argv.slice(2));
+  if (code instanceof Promise) code.then((c) => (process.exitCode = c));
+  else process.exitCode = code;
+}

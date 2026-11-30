@@ -62,7 +62,10 @@ describe("the data beside the script", () => {
 
   it("has every generated file (the facts, a starter page and a reference per kind, the stacks, the agents, the skills, the components) as the generator builds it", () => {
     const files = buildAiFiles({ root });
-    expect(Object.keys(files).length).toBe(14);
+    // the components are an index and a file per piece (informe-skills-luz.md, change 12)
+    expect(Object.keys(files).filter((f) => !f.includes("/references/components/") && !f.includes("/assets/examples/")).length).toBe(14);
+    expect(Object.keys(files).filter((f) => f.includes("/assets/examples/")).sort()).toEqual(["packages/ai/skills/luz/assets/examples/landing-service/app.js", "packages/ai/skills/luz/assets/examples/landing-service/index.html.tpl"]);
+    expect(Object.keys(files).filter((f) => f.includes("/references/components/")).length).toBeGreaterThan(40);
     for (const [file, text] of Object.entries(files)) expect(read(join(root, file)), `${file} is out of step: run node scripts/build-ai-facts.js`).toBe(text);
   });
 
@@ -104,26 +107,40 @@ describe("the script is one file that depends on nothing", () => {
     expect(src).not.toMatch(/process\.cwd\(\)[^;\n]*fields\.json/);
   });
 
-  it("never reaches the network, never evaluates text, and runs one program only: the browser, from `shot`", () => {
-    expect(src).not.toMatch(/\bfetch\s*\(|node:(http|https|net|dgram|worker_threads|vm)|\beval\s*\(|new Function/);
-    // child_process gives spawnSync and nothing else, called only in runShot, with no shell
-    expect(src).toMatch(/^import \{ spawnSync \} from "node:child_process";$/m);
-    expect(src).not.toMatch(/(?<![.\w])(?:exec|execSync|execFile|execFileSync|fork|spawn)\s*\(/);
-    const shot = src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"));
-    expect(src.match(/spawnSync\(/g)).toHaveLength(2);
-    expect(shot.match(/spawnSync\(browser, \[/g)).toHaveLength(2);
-    expect(shot.match(/shell: false/g)).toHaveLength(2);
-    expect(shot).not.toMatch(/--no-sandbox/);
+  it("never reaches out to the network, never evaluates text, and runs one program only: the browser, from `shot`, which it serves the site to on 127.0.0.1", () => {
+    expect(src).not.toMatch(/\bfetch\s*\(|node:(https|net|dgram|worker_threads|vm)|\beval\s*\(|new Function/);
+    // node:http gives createServer and nothing else, listening on 127.0.0.1 only, in serveSite
+    expect(src).toMatch(/^import \{ createServer \} from "node:http";$/m);
+    expect(src).not.toMatch(/\b(?:request|get)\s*\(\s*["'`]https?:/);
+    const serve = src.slice(src.indexOf("function serveSite"), src.indexOf("function runBrowser"));
+    expect(serve).toMatch(/server\.listen\(0, "127\.0\.0\.1"/);
+    expect(src.match(/\.listen\(/g)).toHaveLength(1);
+    expect(serve).toMatch(/req\.method !== "GET" && req\.method !== "HEAD"/);
+    expect(serve).toMatch(/real !== base && !real\.startsWith\(base \+ sep\)/);
+    expect(serve).toMatch(/req\.headers\.host !== host/);
+    expect(serve).toMatch(/part\.startsWith\("\."\) \|\| part === "node_modules"/);
+    expect(serve).toMatch(/if \(hidden\(relative\(base, real\)\)\) return deny\(404\)/);
+    expect(serve).toMatch(/if \(!Object\.hasOwn\(TYPES, ext\)\) return deny\(404\)/);
+    // child_process gives spawn and nothing else, called only in runBrowser, with no shell, for the browser runShot found
+    expect(src).toMatch(/^import \{ spawn \} from "node:child_process";$/m);
+    expect(src).not.toMatch(/(?<![.\w])(?:exec|execSync|execFile|execFileSync|fork|spawnSync)\s*\(/);
+    expect(src.match(/(?<![.\w])spawn\(/g)).toHaveLength(1);
+    const browserRun = src.slice(src.indexOf("function runBrowser"), src.indexOf("const MEASURES"));
+    expect(browserRun).toMatch(/spawn\(browser, args, \{ shell: false/);
+    const shot = src.slice(src.indexOf("async function runShot"), src.indexOf("function shotText"));
+    expect(shot.match(/runBrowser\(browser, \[/g)).toHaveLength(3);
+    expect(src).not.toMatch(/--no-sandbox|--allow-file-access-from-files/);
+    // the server closes when the pictures are taken, whatever happens
+    expect(shot).toMatch(/finally \{\n\s*await new Promise\(\(done\) => server\.close/);
   });
 
   it("writes in one place only, the files of `site new`, and never deletes or moves one", () => {
     expect(src).not.toMatch(/appendFile|rmdir|unlink|rename|copyFile|createWriteStream|chmod/);
-    // the files of `site new`, and the page `shot` measures through, in the new folder it made itself
-    expect(src.match(/writeFileSync\(/g)).toHaveLength(2);
-    expect(src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"))).toMatch(/writeFileSync\(frame, measurePage\(html, siteUrl\), \{ flag: "wx" \}\)/);
+    // the files of `site new`: `shot` writes nothing itself, the browser writes its pictures
+    expect(src.match(/writeFileSync\(/g)).toHaveLength(1);
     // the folders of `site new`, and the --out of `shot`, which must not exist yet
     expect(src.match(/mkdirSync\(/g)).toHaveLength(2);
-    expect(src.slice(src.indexOf("function runShot"), src.indexOf("function shotText"))).toMatch(/if \(values\.out\) mkdirSync\(out\);/);
+    expect(src.slice(src.indexOf("async function runShot"), src.indexOf("function shotText"))).toMatch(/if \(values\.out\) mkdirSync\(out\);/);
   });
 
   it("deletes in one place only: `remove`, which takes away a file of luz-ai by name and a folder left empty, never a tree", () => {

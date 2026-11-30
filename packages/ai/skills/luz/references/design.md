@@ -17,6 +17,18 @@ Each one can be checked on the page or in its HTML.
 9. **What can update by itself does.** When the result follows from the settings in the browser at once, there is no "Generate" button: it changes as the settings change.
 10. **One rhythm.** Spacing comes from the layout objects (`o-stack`, `o-row`, `o-grid`) and the `--luz-space-*` steps, never a margin typed on one element. Related things sit close, unrelated things apart.
 
+## Choose a direction first
+
+Before you write, decide three things and say them in one line (in Magic, with the spec). Two pages made by the skill should not look the same.
+
+- **The composition of the top of the page**, one of four:
+  1. *Split*: the headline and lead on one side, the product (a tool, a picture, a figure) on the other. The default for a landing page.
+  2. *Stacked*: a large headline, one sentence, then the product the whole width below. For a tool that needs room.
+  3. *Editorial*: a very large headline over a narrow column of text, the product further down. For a person, an essay, an event.
+  4. *Tool first*: the product at the top, the headline a line above it. For a page people come back to use (an app, a utility).
+- **The voice of the type**: the serif for headings (LUZ's default, warm, editorial) or the sans (`font-family: var(--luz-font-sans)` on the headings, in your own CSS: plain, technical).
+- **The density**: airy (sections `--luz-space-4xl` apart, a large lead) or compact (`--luz-space-2xl`, more on one screen). A tool is compact; a landing page about a person is airy.
+
 ## Recipes
 
 Pick the recipe of the page, then copy the blocks it names from `references/components.md`. When none fits, use the simplest (a page with one column, `objects-page`) and say so in the report.
@@ -89,6 +101,8 @@ For a product, an event, a person, leading to a step that happens later. The her
 
 For one tool presented to visitors (a converter in a page that also explains it). The hero is the tool itself: the headline, one sentence, then the settings and the result side by side, laid out by `luz-tool`, in place of the picture. Nothing else comes between the headline and the tool, so the result is in the first screen at 1440 px. The sections that explain it come below. Actions go in an `o-row`: a button straight inside an `o-stack` takes the whole width.
 
+A whole page of this kind that works is `assets/examples/landing-service/`: `index.html.tpl` (the example already filled in, the limit under the field, the facts in place of social proof) and `app.js` (the state in one object, the result drawn from it, a copy that says "Copied" and selects the text when the clipboard is refused). Copy both into the site (the first as `index.html`), then change every word, the conversion and the facts.
+
 ```html
 <section class="luz-hero" aria-labelledby="hero-title">
   <div class="luz-hero__copy">
@@ -108,6 +122,69 @@ For one tool presented to visitors (a converter in a page that also explains it)
 ### Article and documentation
 
 For a post, a page of docs. One column of running text, about 45 to 75 characters a line, the title and its lead first, headings that say what follows. Use the blog or docs starter; the table of contents is for a page with four sections or more.
+
+## Typography
+
+LUZ's scale has a base of 16 px and a ratio of 1.25: `--luz-text-sm` 14, `base` 16, `lg` 20, `xl` 25, `2xl` 31, `3xl` 39, `4xl` 49 px. A page uses four or five steps, no more, with these settings. Line height and letter spacing are plain numbers in your own CSS; sizes are always the steps.
+
+| Part | Size | Line height | Letter spacing | Longest line |
+| --- | --- | --- | --- | --- |
+| Display title (the h1 of a landing page) | `clamp(var(--luz-text-3xl), calc(var(--luz-text-2xl) + 3vw), calc(var(--luz-text-4xl) * 1.6))` | 1 to 1.05 | -0.02em | `max-inline-size: 20ch` |
+| Page title (the h1 of an app or a docs page) | `--luz-text-2xl` or `3xl` | 1.15 | -0.01em | one line |
+| Section title (h2) | `--luz-text-xl` or `2xl` | 1.2 | 0 | one line |
+| Lead (the sentence under a title) | `--luz-text-lg` or `xl` | 1.45 | 0 | `max-inline-size: 45ch` |
+| Body | `--luz-text-base` | 1.6 | 0 | `max-inline-size: 65ch` |
+| Label over a section or a field (an eyebrow) | `--luz-text-xs`, `--luz-font-sans`, upper case | 1.3 | 0.08em | one line |
+| Help text, captions, small print | `--luz-text-sm` | 1.5 | 0 | `65ch` |
+
+- The contrast between the display title and the body is what makes a page look made: a title three steps above the body at least.
+- Figures that compare (a price list, a table of results) use `font-variant-numeric: tabular-nums`.
+
+## Colour and rhythm
+
+A page has one accent and a short list of neutrals, all LUZ's tokens; the dark and high contrast modes change their values, never your rules.
+
+- **Neutrals:** the page `--luz-surface-page`; a panel `--luz-surface`; a quiet band or the background of a result `--luz-surface-muted`; lines `--luz-divider`; ink `--luz-text-primary` for titles and body, `--luz-text-secondary` for leads and labels, `--luz-text-muted` for small print.
+- **One accent:** `--luz-brand-fill` (the primary button) and `--luz-brand-primary` (links, one highlighted word or figure). Nowhere else. The colours of the states (`--luz-color-success`, `danger`, `warning`, `info`) mean a state, never decoration.
+- **One radius and one shadow:** `--luz-radius-md` everywhere it rounds, and `--luz-shadow-sm` or no shadow at all.
+- **One width and one vertical rhythm:** the content in `o-container` (`--luz-content-max`, 1100 px); every section the same distance apart, `padding-block: clamp(var(--luz-space-2xl), 6vw, var(--luz-space-4xl))`; inside a section, `o-stack` and `o-grid` with their own steps.
+- A brand's own colours and fonts are a theme, made with the luz-theme skill (`/luz add luz-theme`), never `--luz-*` values redefined in a page.
+
+## States of interaction
+
+Every one of these is in the page, with LUZ's markup. `shot --click` takes a picture after a click, to see the answer.
+
+| State | What the person sees | Markup |
+| --- | --- | --- |
+| Copy | The button says "Copied" for a moment, and a status line is read aloud. If the clipboard is refused, the text is still on the page to select | `<button class="luz-copy-btn" type="button" data-copy="…">Copy</button>`: core's script copies, changes the label and announces it; for a result your script makes, set `data-copy` when the result changes, and keep the result in an `<output>` or a read-only `<textarea>` |
+| Result made | One line says what was made, with its count | `<p role="status">20 rows, CSV</p>`, updated when the result changes, never on every key |
+| Empty | What is missing and the one action that fills it | a `<p>` in the panel, and the action as the panel's primary button |
+| No results | That nothing matched, and how to widen it | a `<p>` where the list would be; the search keeps what was typed |
+| Loading | That it is working, and on what | `aria-busy="true"` on the region and a `<progress class="luz-progress">` |
+| Error of the page | What went wrong and what to do | `<div class="luz-alert luz-alert--error" role="alert">` with a title and one sentence |
+| Error of a field | Which field and how to fix it, next to it | `aria-invalid="true"` on the control and `<p class="luz-field__error" id="…">` named by `aria-describedby` |
+| Disabled | Why it cannot be used yet, near it | `disabled` on the control, and the reason in its help text |
+| Focus | Where the keyboard is | core's ring; never `outline: none` |
+| Keyboard | Arrows move in tabs and lists, Enter acts, Escape closes | core's tabs (`luz-tabs`), a native `<dialog>` and `<details>`, a `popover`: they do it with no script of yours |
+| Less motion | Nothing slides or zooms | `@media (prefers-reduced-motion: reduce)` in CSS, and `matchMedia("(prefers-reduced-motion: reduce)")` before any animation in a script |
+
+## When LUZ has no piece for it
+
+Each rule that says no has a way to do it with LUZ:
+
+- **A piece LUZ does not have** (a pill toggle, a stepper, a special card): write the plain HTML element, then a class of your own (no `luz-`, `o-` or `u-` prefix) in `@layer site`, with LUZ's tokens for every colour, space, size and radius. Never a copy of a LUZ component under another name (`.btn`, `.card`): use LUZ's and add a class of your own beside it.
+- **A size between two steps:** `calc()` of a step (`calc(var(--luz-text-4xl) * 1.3)`), never a literal in px or rem.
+- **A brand's look:** a theme with the luz-theme skill, not tokens redefined in the page.
+- **Motion:** `--luz-duration-*` and `--luz-easing-*`, inside a reduced-motion query.
+
+## When there is no social proof
+
+Never a review, a rating, a client logo or a usage counter you were not given. In their place, facts the page can prove:
+
+- figures about the product itself: "58 formats", "200 rows a batch", "4 steps";
+- its limits, said plainly: "files up to 10 MB", "works offline";
+- privacy, said first: "nothing leaves your browser", "0 bytes uploaded";
+- how it is made: open source, MIT, no account.
 
 ## What not to ship
 

@@ -13,8 +13,10 @@
  *   assets/agents/luz-agent-accessibility.md   the reviewer of @luz-ds/check, built from its source (scripts/build-check.js)
  *   references/agents.md           the agents of luz-ai that the skill can add, from their own front matter
  *   references/skills.md           the small skills of luz-ai (assets/skills/<name>/), from their own front matter
- *   references/components.md       the markup to copy of the components a page is built from, from their docs pages
- *                                  (COMPONENTS below), the stylesheet of catalog each one needs, and the token names
+ *   assets/examples/landing-service/  a sample landing with an integrated service that works (index.html.tpl, app.js): a
+ *                                  text for the person's site, so `.tpl` as the starters (RL-12 reads the .html of packages/)
+ *   references/components.md       the index of the components a page is built from (COMPONENTS below) and the token names
+ *   references/components/<id>.md  the markup to copy of each, from its docs page, and the stylesheet of catalog it needs
  *
  * A starter is a text for the person's own site, not a page of this repository, so it is `.html.tpl`: nothing here loads it,
  * and the CDN addresses in it are the packages' own (RL-12 reads the `.html` pages of packages/ and apps/).
@@ -102,6 +104,17 @@ function template(kind, root) {
     "</html>",
     "",
   ].join("\n");
+}
+
+/**
+ * The sample page of a landing with an integrated service (informe-skills-luz.md, change 8): a page that works, with a
+ * value already loaded, the limit in view and a copy that answers, to copy and change. Its head is the landing starter's,
+ * with its script; its body and its script are packages/ai/src/examples, never a version typed there.
+ */
+function serviceExample(root) {
+  const body = readFileSync(join(root, "packages/ai/src/examples/landing-service.html"), "utf-8").trim();
+  const head = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>Case converter</title>", "<style>@layer luz, site;</style>", ...headLinks("landing", root), '<script type="module" src="app.js"></script>', "</head>"];
+  return { html: [...head, body, "</html>", ""].join("\n"), js: readFileSync(join(root, "packages/ai/src/examples/landing-service.js"), "utf-8") };
 }
 
 /** What to ask for a kind of site: its preset, the skeleton replaced by the file that holds it. */
@@ -307,27 +320,33 @@ function tokenNames(root) {
   }).filter(([, list]) => list.length);
 }
 
-function componentsReference(root) {
-  const out = [
+/**
+ * What a page is built from, as an index (references/components.md, read whole) and one file per piece
+ * (references/components/<id>.md, read when the page needs that piece): a landing reads a handful of pieces, not all of them.
+ */
+function componentsReferences(root) {
+  const index = [
     "# Components to copy",
     "",
-    "The markup of the pieces a page is built from, as LUZ documents them. Copy a block and change its words, never its classes. A piece that is not here is written as the plain HTML element, with no class: LUZ styles it (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the line under each block names the file.",
+    "The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in `@layer site` for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the file of the piece names it.",
     "",
   ];
+  const pieces = {};
   let group = "";
   for (const [title, page, entries] of COMPONENTS) {
-    if (title !== group) out.push(`## ${title}`, "");
+    if (title !== group) index.push(...(group ? [""] : []), `## ${title}`, "");
     group = title;
     for (const [id, when] of entries) {
       const code = markupOf(root, page, id);
       const needs = catalogNeeds(root, code);
-      out.push(`### ${id}`, "", when, ...(needs.length ? ["", `Needs ${needs.map((f) => `\`${f}\``).join(" and ")} of catalog.`] : []), "", "```html", code, "```", "");
+      index.push(`- \`${id}\`: ${when}`);
+      pieces[id] = [`# ${id}`, "", when, ...(needs.length ? ["", `Needs ${needs.map((f) => `\`${f}\``).join(" and ")} of catalog.`] : []), "", "```html", code, "```", ""].join("\n");
     }
   }
-  out.push("## Tokens", "", "A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
-  for (const [title, list] of tokenNames(root)) out.push(`- ${title}: ${list.map((n) => `\`${n}\``).join(", ")}`);
-  out.push("");
-  return out.join("\n");
+  index.push("", "## Tokens", "", "A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
+  for (const [title, list] of tokenNames(root)) index.push(`- ${title}: ${list.map((n) => `\`${n}\``).join(", ")}`);
+  index.push("");
+  return { index: index.join("\n"), pieces };
 }
 
 /** Every generated file of the skill, by path under the repository. */
@@ -343,7 +362,12 @@ export function buildAiFiles({ root = repo } = {}) {
   files[`${SKILL}/assets/agents/luz-agent-accessibility.md`] = buildAgent();
   files[`${SKILL}/references/agents.md`] = agentsReference(root);
   files[`${SKILL}/references/skills.md`] = skillsReference(root);
-  files[`${SKILL}/references/components.md`] = componentsReference(root);
+  const service = serviceExample(root);
+  files[`${SKILL}/assets/examples/landing-service/index.html.tpl`] = service.html;
+  files[`${SKILL}/assets/examples/landing-service/app.js`] = service.js;
+  const { index, pieces } = componentsReferences(root);
+  files[`${SKILL}/references/components.md`] = index;
+  for (const [id, text] of Object.entries(pieces)) files[`${SKILL}/references/components/${id}.md`] = text;
   return files;
 }
 
