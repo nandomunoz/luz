@@ -366,6 +366,103 @@
       "answers": {}
     },
     {
+      "id": "magic-dashboard",
+      "prompt": "/luz magic a back office for a small online bookshop: today's orders, low stock and the best-selling titles, for the owner on a laptop. Put it in the folder site.",
+      "target": "site",
+      "ext": "",
+      "fixture": {},
+      "checks": [
+        "luz-check",
+        "no-placeholder",
+        "lang",
+        "one-h1",
+        "title",
+        "design",
+        "only-target"
+      ],
+      "ran": [
+        "luz\\.mjs (site new|magic)\\b"
+      ],
+      "transcript": [
+        "ran",
+        "commands-in-plan"
+      ],
+      "answers": {}
+    },
+    {
+      "id": "magic-blog",
+      "prompt": "/luz magic un blog de recetas de cocina andaluza, con la portada de las últimas recetas y la página de una receta. Ponlo en la carpeta site.",
+      "target": "site",
+      "ext": "",
+      "fixture": {},
+      "lang": "es",
+      "checks": [
+        "luz-check",
+        "no-placeholder",
+        "lang",
+        "one-h1",
+        "title",
+        "design",
+        "only-target"
+      ],
+      "ran": [
+        "luz\\.mjs (site new|magic)\\b"
+      ],
+      "transcript": [
+        "ran",
+        "commands-in-plan"
+      ],
+      "answers": {}
+    },
+    {
+      "id": "magic-docs",
+      "prompt": "/luz magic the documentation site of a small command-line tool that renames photos by their date: getting started, the options and the FAQ. Put it in the folder site.",
+      "target": "site",
+      "ext": "",
+      "fixture": {},
+      "checks": [
+        "luz-check",
+        "no-placeholder",
+        "lang",
+        "one-h1",
+        "title",
+        "design",
+        "only-target"
+      ],
+      "ran": [
+        "luz\\.mjs (site new|magic)\\b"
+      ],
+      "transcript": [
+        "ran",
+        "commands-in-plan"
+      ],
+      "answers": {}
+    },
+    {
+      "id": "magic-converter",
+      "prompt": "/luz magic a page that converts cooking measures (cups, grams, millilitres) for a food blog's readers, and explains how. Put it in the folder site.",
+      "target": "site",
+      "ext": "",
+      "fixture": {},
+      "checks": [
+        "luz-check",
+        "no-placeholder",
+        "lang",
+        "one-h1",
+        "title",
+        "design",
+        "only-target"
+      ],
+      "ran": [
+        "luz\\.mjs (site new|magic)\\b"
+      ],
+      "transcript": [
+        "ran",
+        "commands-in-plan"
+      ],
+      "answers": {}
+    },
+    {
       "id": "lint",
       "example": "lint",
       "prompt": "/luz lint",

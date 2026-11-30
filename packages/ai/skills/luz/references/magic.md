@@ -39,6 +39,8 @@ Build the least that shows the description: one view, one main action, the field
 
 ## 4. Write the page
 
+Show the page full: an app or a tool gets a few rows of sample data, with a line on the page that says "Sample data" (in the page's language), so the person sees what it looks like in use; write its empty state too. No sample price, review, address or real name.
+
 Run `magic` with the flags you decided. Then read `references/design.md`, take the recipe of the page, and fill the starter with the blocks of `references/components.md`: remove what the recipe does not use (a sidebar under four views, sample cards, an account menu with no accounts). For an app with a script, follow "JavaScript" in `references/kinds/app.md`.
 
 ## 5. Check
@@ -47,7 +49,7 @@ Run the check after each step that writes HTML or CSS, and fix every finding (R6
 
 ## 6. Look
 
-Run `shot --target <folder>`, open its pictures if you can see images, and go through `references/done.md`: its criteria and its score. Fix every point at 0, then run the check and `shot` again.
+Run `shot --target <folder>`. Give it --target and nothing else: its pictures go to a new temporary folder. Open them if you can see images, and go through `references/done.md`: its criteria and its score. When `shot` says the first primary action is below the first screen at 1440 px, Layout is 0: move the result up (a shorter lead, the tool recipe, two fields a row). Fix every point at 0, then run the check and `shot` again.
 
 ## 7. Review
 
