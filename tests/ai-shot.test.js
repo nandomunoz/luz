@@ -77,7 +77,7 @@ describe("shot", () => {
 
   it("starts the browser headless, with a profile of its own and the page as a file URL, and never without its sandbox", () => {
     const { d, browser, args } = setup();
-    run(["shot", "--target", "site"], d, { LUZ_BROWSER: browser });
+    run(["shot", "--target", "site", "--out", "pictures"], d, { LUZ_BROWSER: browser });
     const calls = args();
     expect(calls).toHaveLength(6);
     for (const a of calls) {
@@ -93,7 +93,7 @@ describe("shot", () => {
 
   it("prints a line for each width that says what it measured, and what to do next", () => {
     const { d, browser } = setup();
-    const r = run(["shot", "--target", "site"], d, { LUZ_BROWSER: browser });
+    const r = run(["shot", "--target", "site", "--out", "pictures"], d, { LUZ_BROWSER: browser });
     expect(r.out).toMatch(/^shot: 3 of 3 pictures of /);
     expect(r.out).toMatch(/390 px: .*390\.png\n {4}sideways 0 px, 1\.5 screens, first primary at 300 px \(first screen\), 1 primary, 0 … left/);
     expect(r.out).toMatch(/next: Open each picture .*references\/done\.md/);
