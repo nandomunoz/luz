@@ -72,7 +72,7 @@ The person may run this skill as `/luz`, or as `/luz` and one subcommand. The su
 - `facts`: the versions, the kinds of site and the stacks of this release. Read it instead of remembering a version.
 - `new --name … --kind … --stack … --target … --dry-run`: the starter page (`site new` is the long form; `magic` runs the same, for the Magic section). Without `--dry-run` it writes the file, and it never overwrites one unless `--force` is given.
 - `lint [path]`: the front matter of skills and agents.
-- `shot --target … [--page …]`: pictures of the page at 390, 820 and 1440 px, and what can be measured on them (sideways scroll, length in screens, where the first primary action is, "…" left). It starts the browser of the machine, headless, and writes only into a new folder of its own; with no browser it says so. Run it after the check passes (step 7, Magic), then go through `references/done.md`.
+- `shot --target … [--page …]`: pictures of the page at 390, 820 and 1440 px, and what can be measured on them (sideways scroll, length in screens, where the first primary action is, "…" left). It starts the browser of the machine, headless, and writes only into a new folder of its own; with no browser it says so. Never set `LUZ_BROWSER` or any other environment variable yourself: only the person does. Run it after the check passes (step 7, Magic), then go through `references/done.md`.
 - `doctor`: the project, the assistants it has, the skills and agents it finds.
 
 Add `--help` to any of them. `--json` gives one JSON object.

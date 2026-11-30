@@ -204,8 +204,10 @@ Usage:
   --page     the page in it, index.html by default
   --out      a folder that does not exist yet, for the pictures; by default a new folder in the temporary folder of the machine
 
-It starts the browser of the machine, headless: Chrome, Chromium or Edge, or the one LUZ_BROWSER names (a path). It runs no
-other program, changes nothing in the site and writes only into its own new folder. It takes the first screen at 390 x 844,
+It starts the browser of the machine, headless: Chrome, Chromium or Edge, or the one LUZ_BROWSER names (a path to one of
+them; any other program is refused). It runs no other program, changes nothing in the site and writes only into its own
+new folder: the pictures, and a copy of the page with a script that measures it. The page opens as a file, so a module
+script with a relative path does not run: the pictures show the page without it. It takes the first screen at 390 x 844,
 820 x 1180 and 1440 x 900, and measures each: how far the page scrolls sideways, how many screens it is long, where the
 first primary action is and whether it is in the first screen, how many primary actions there are and how many "…" are left.
 The page loads LUZ from its CDN, as a visitor's browser would. With no browser it says so and exits 0: then read the HTML
@@ -623,6 +625,9 @@ function runDoctor(dir) {
 // The widths of references/done.md: a phone, a tablet, a laptop
 const SHOT_SIZES = [[390, 844], [820, 1180], [1440, 900]];
 const BROWSERS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", "microsoft-edge-stable", "msedge"];
+// The names a browser's program has: LUZ_BROWSER is taken only when it names one, so it never runs another program
+const BROWSER_NAMES = new Set([...BROWSERS, "chrome-headless-shell", "google chrome", "microsoft edge"]);
+const isBrowserName = (path) => BROWSER_NAMES.has(basename(path).toLowerCase().replace(/\.exe$/, ""));
 const BROWSER_APPS = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -633,33 +638,49 @@ const BROWSER_APPS = [
 /** The browser to start: LUZ_BROWSER, else the first of the usual names on the PATH, else the usual places. Null when none. */
 function findBrowser() {
   const named = process.env.LUZ_BROWSER;
-  if (named) return isAbsolute(named) && existsSync(named) ? named : null;
+  if (named) return isAbsolute(named) && existsSync(named) && isBrowserName(named) ? named : null;
   const exts = process.platform === "win32" ? [".exe", ""] : [""];
-  for (const dir of (process.env.PATH ?? "").split(delimiter).filter(Boolean)) {
+  // Not a folder of the project's packages (npx puts node_modules/.bin first) and not a relative one
+  for (const dir of (process.env.PATH ?? "").split(delimiter).filter((d) => d && isAbsolute(d) && !d.split(/[\\/]/).includes("node_modules"))) {
     for (const name of BROWSERS) for (const ext of exts) if (existsSync(join(dir, name + ext))) return join(dir, name + ext);
   }
   return BROWSER_APPS.find((p) => existsSync(p)) ?? null;
 }
 
-/** A page that holds the site's page in a frame of one size and writes what it measures into the DOM, for --dump-dom. */
-function measurePage(url, width, height) {
-  const at = JSON.stringify(url).replace(/</g, "\\x3c");
-  return `<!doctype html><html><body style="margin:0"><iframe id="f" style="border:0;width:${width}px;height:${height}px"></iframe><pre id="m"></pre><script>
-const f = document.getElementById("f");
-f.onload = () => setTimeout(() => {
-  let m;
-  try {
-    const w = f.contentWindow, d = f.contentDocument, root = d.documentElement;
-    const primary = [...d.querySelectorAll(".luz-btn--primary, button:not([type]), button[type=submit]")].filter((e) => e.getClientRects().length);
-    const top = primary.length ? Math.round(primary[0].getBoundingClientRect().top + w.scrollY) : null;
-    m = { overflowX: Math.max(0, root.scrollWidth - w.innerWidth), screens: Math.round((root.scrollHeight / w.innerHeight) * 10) / 10,
-      primary: primary.length, primaryTop: top, primaryInFirstScreen: top !== null && top < w.innerHeight,
-      placeholders: d.body.innerText.split("…").length - 1 };
-  } catch (e) { m = { error: String(e) }; }
-  document.getElementById("m").textContent = JSON.stringify(m);
-}, 1500);
-f.src = ${at};
-</script></body></html>`;
+/**
+ * The site's page with a script added that measures it and writes what it measured into the DOM, for --dump-dom. It is a
+ * copy in the folder of `shot`, with a <base> that points at the site's folder so its own files still load, and it is
+ * opened with no flag that widens what a page may read: a file:// page may load its styles and pictures, never fetch a file.
+ */
+function measurePage(html, siteUrl) {
+  const base = `<base href="${siteUrl.replace(/"/g, "%22")}">`;
+  const script = `<script>addEventListener("load", () => setTimeout(() => {
+  const root = document.documentElement;
+  const primary = [...document.querySelectorAll(".luz-btn--primary, button:not([type]), button[type=submit]")].filter((e) => e.getClientRects().length);
+  const top = primary.length ? Math.round(primary[0].getBoundingClientRect().top + scrollY) : null;
+  const pre = document.createElement("pre");
+  pre.id = "luz-shot-m";
+  pre.textContent = JSON.stringify({ overflowX: Math.max(0, root.scrollWidth - innerWidth), screens: Math.round((root.scrollHeight / innerHeight) * 10) / 10,
+    primary: primary.length, primaryTop: top, primaryInFirstScreen: top !== null && top < innerHeight, placeholders: document.body.innerText.split("…").length - 1 });
+  document.body.append(pre);
+}, 1500));</script>`;
+  const head = /<head\b[^>]*>/i.exec(html);
+  const withBase = head ? html.slice(0, head.index + head[0].length) + base + html.slice(head.index + head[0].length) : base + html;
+  return /<\/body>/i.test(withBase) ? withBase.replace(/<\/body>/i, () => `${script}</body>`) : withBase + script;
+}
+
+/** What a page may write as its measures: numbers and true or false under the names `shot` measures, nothing else. */
+const MEASURES = { overflowX: "number", screens: "number", primary: "number", primaryTop: "number", primaryInFirstScreen: "boolean", placeholders: "number" };
+function cleanMeasures(raw) {
+  if (raw === null || typeof raw !== "object") return null;
+  const out = {};
+  for (const [key, type] of Object.entries(MEASURES)) {
+    const value = raw[key];
+    if (typeof value === type && (type !== "number" || Number.isFinite(value))) out[key] = value;
+    else if (key === "primaryTop" && value === null) out[key] = null;
+    else return null;
+  }
+  return out;
 }
 
 function runShot(values) {
@@ -672,7 +693,7 @@ function runShot(values) {
   const browser = findBrowser();
   const report = { ok: false, browser, page: file, out: null, shots: [], next: [] };
   if (!browser) {
-    report.next = ["No browser was found: set LUZ_BROWSER to the path of Chrome, Chromium or Edge, or read the HTML against references/done.md and say that nobody looked at the page rendered."];
+    report.next = [process.env.LUZ_BROWSER ? "LUZ_BROWSER does not name the program of Chrome, Chromium or Edge, so nothing was started. Read the HTML against references/done.md, say that nobody looked at the page rendered, and tell the person." : "No browser was found. Read the HTML against references/done.md and say that nobody looked at the page rendered; the person may set LUZ_BROWSER to the path of Chrome, Chromium or Edge."];
     return { report };
   }
   if (values.out && existsSync(resolve(values.out))) return { error: `${resolve(values.out)} exists: shot writes only into a folder that does not exist yet` };
@@ -681,17 +702,19 @@ function runShot(values) {
   if (values.out) mkdirSync(out);
   report.out = out;
   const url = pathToFileURL(file).href;
-  const base = ["--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--mute-audio", `--user-data-dir=${join(out, "profile")}`];
+  const base = ["--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--no-default-browser-check", "--mute-audio", "--disable-background-networking", "--disable-extensions", "--disable-sync", `--user-data-dir=${join(out, "profile")}`];
+  const siteUrl = pathToFileURL(dirname(file) + sep).href;
+  const html = readFileSync(file, "utf-8");
   for (const [width, height] of SHOT_SIZES) {
     const picture = join(out, `${width}.png`);
     const shotRun = spawnSync(browser, [...base, `--window-size=${width},${height}`, `--screenshot=${picture}`, url], { encoding: "utf-8", timeout: 60000, shell: false });
     const frame = join(out, `measure-${width}.html`);
-    writeFileSync(frame, measurePage(url, width, height), { flag: "wx" });
-    const dump = spawnSync(browser, [...base, "--allow-file-access-from-files", "--virtual-time-budget=10000", `--window-size=${width + 40},${height + 40}`, "--dump-dom", pathToFileURL(frame).href], { encoding: "utf-8", timeout: 60000, shell: false });
+    writeFileSync(frame, measurePage(html, siteUrl), { flag: "wx" });
+    const dump = spawnSync(browser, [...base, "--virtual-time-budget=10000", `--window-size=${width},${height}`, "--dump-dom", pathToFileURL(frame).href], { encoding: "utf-8", timeout: 60000, shell: false });
     let measures = null;
-    const json = /<pre id="m">([^<]*)<\/pre>/.exec(dump.stdout ?? "")?.[1];
+    const json = /<pre id="luz-shot-m">([^<]*)<\/pre>/.exec(dump.stdout ?? "")?.[1];
     try {
-      measures = json ? JSON.parse(json.replace(/&quot;/g, '"').replace(/&amp;/g, "&")) : null;
+      measures = json ? cleanMeasures(JSON.parse(json.replace(/&quot;/g, '"').replace(/&amp;/g, "&"))) : null;
     } catch {
       measures = null;
     }
