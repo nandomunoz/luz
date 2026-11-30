@@ -52,7 +52,9 @@ describe("the manifest", () => {
     // Two states of the same facts. Before the version step they are a changeset in .changeset/; the step (`changeset version`)
     // consumes it, so on the Version PR they are the 0.1.0 entry of packages/ai/CHANGELOG.md, under "Minor Changes".
     const sets = readdirSync(join(root, ".changeset")).filter((f) => f.endsWith(".md") && f !== "README.md").map((f) => read(`.changeset/${f}`));
-    const own = sets.find((s) => /"@luz-ds\/ai": minor/.test(s));
+    // Once 0.1.0 is in the changelog, a later minor changeset of the package is another release, not this one
+    const released = /^## 0\.1\.0$/m.test(read("packages/ai/CHANGELOG.md"));
+    const own = !released && sets.find((s) => /"@luz-ds\/ai": minor/.test(s));
     let text;
     if (own) {
       // Names only this package, and as a minor
