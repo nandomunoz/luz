@@ -1,5 +1,23 @@
 # @luz-ds/ai
 
+## 0.2.0
+
+### Minor Changes
+
+- 686c90b: The `luz` skill gets the craft of a page, not only its rules (from a report on how the landings made by hand differ from the ones made by the skill):
+  
+  - `references/design.md` adds a direction to choose before building (four compositions, the voice of the type, the density), the type with numbers (step, line height, letter spacing and longest line of each part), one accent and the neutrals as tokens, one radius, one shadow, one width and one rhythm, every state of interaction with its LUZ markup, a way to do with LUZ what each rule forbids, and what replaces social proof.
+  - Looking is no longer optional: after every change of the layout the skill runs `shot`, opens each picture and says in one line what it sees; `done.md` scores nine points (type, colour and states added) and ends at every 2 or with the reason of each 1.
+  - `shot` serves the site to the browser on localhost, so module scripts run in the pictures, and `--click <selector>` takes a second picture after a click.
+  - `doctor` says when the project's copy of the skill is not the one of the luz-ai it is run from: `npx @luz-ds/ai@latest doctor` finds an old copy.
+  - `assets/examples/landing-service/` is a landing with an integrated service that works, to copy and change; the landing starter has no picture that does not exist.
+  - `references/components.md` is an index, and each piece is a file of `references/components/`, read only when the page needs it.
+- f7f27e7: The `luz` skill now designs the page as well as validating it: `references/design.md` (rules you can check, and recipes for a tool, a dashboard, a list and detail, a long form, a landing page and an article), `references/done.md` (criteria at 390, 820 and 1440 px and a score of six points, 0 to 2, that the report gives), `references/components.md` (the markup to copy of the components and the token names, written from the docs pages by the build) and `references/magic.md` (`/luz magic` as eight steps, with a rule for the kind, a spec of five lines, a size limit and a whole example). A new command, `luz-ai shot --target <folder>`, takes pictures of a page at 390, 820 and 1440 px with the browser of the machine (Chrome, Chromium or Edge, or `LUZ_BROWSER`), headless, and measures each (sideways scroll, length in screens, where the first primary action is, `…` left); it writes only into a new folder of its own, starts only a program named as one of those browsers, opens the page with no flag that widens what it may read, and keeps only the measures it asked for; it is the one program the script runs, and the skill never sets `LUZ_BROWSER` itself. The skill runs it after the check, in step 7 and in `/luz magic`, and reads its files with the assistant's own tools, never with `cat` or `node --check`. The app starter has no sample content, and says what to remove under four views; the app preset says how a tool's script is written, and the review lists have a design list.
+
+### Patch Changes
+
+- 8625bed: `/luz magic` shows an app or a tool full, with a few rows of sample data marked as sample on the page beside its empty state, and builds the hero of a landing page with an integrated service as the tool itself (`luz-tool`), so its result is in the first screen. `shot` is run with `--target` only, and a primary action below the first screen at 1440 px is a point at 0 to fix.
+
 ## 0.1.0
 
 ### Minor Changes
