@@ -1,5 +1,15 @@
 # @luz-ds/check
 
+## 0.5.0
+
+### Minor Changes
+
+- ffbcf7a: Three warnings about what the markup of a page shows of its design, which never fail a run: `design/primary-many` (more than one `.luz-btn--primary` in a page, at the second one), `design/sidebar-few` (a `.luz-sidebar` with one to three links, where a header is enough) and `design/form-crowded` (a form with more than seven controls outside any `fieldset` or `details`). What is inert and a template file are not judged.
+
+### Patch Changes
+
+- f1243b1: A new pattern, `components/tool.css` (`.luz-tool`, with `__settings` and `__result`): the page of a tool, such as a generator, a converter or a calculator, and the hero of a landing page that is one. The settings and the result sit side by side when both fit, the settings about 18rem and the result taking what is left; below about 40rem of room the result goes under the settings, in the order of the markup. It has no media query, so it answers to the room it has, and a wide table scrolls inside its `.luz-table-wrap` instead of widening the page. Its page is /docs/catalog/tool/, and it fits the app and landing kinds of site, whose starters link it. `luz-check` knows its classes.
+
 ## 0.4.1
 
 ### Patch Changes
