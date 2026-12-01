@@ -30,12 +30,21 @@ Before starting, read the "Project context" section. If it still contains `[ADAP
 
 ### SEO
 
-1. **Metadata:** a unique and specific `<title>` and `<meta name="description">` on each page, `<link rel="canonical">`, `lang` on `<html>`, Open Graph.
+1. **Metadata:** a unique and specific `<title>` and `<meta name="description">` on each page, `<link rel="canonical">`, `lang` on `<html>`.
 2. **Indexing:** `robots.txt`, `<meta name="robots">`, the sitemap, pages blocked by mistake, content that only appears after JavaScript runs.
 3. **Structure:** one `h1` per page, headings in order, clean URLs, internal links to the key pages, descriptive link text.
 4. **Structured data:** JSON-LD types that fit the business (`Organization`, `Product`, `Article`, `LocalBusiness`, `FAQPage`) and say the same as the visible text.
 5. **Languages:** `hreflang` on every version of a page, including itself, and a URL per language.
 6. **Content:** each key page answers one intent, with no two pages competing for the same search.
+7. **Social sharing:** what Facebook, LinkedIn, WhatsApp, X, Telegram, Slack and the other networks read when a link is pasted:
+   - Open Graph on every page that is shared: `og:title`, `og:description`, `og:type`, `og:url` equal to the canonical, `og:site_name`, `og:locale` (and `og:locale:alternate` on a site in several languages);
+   - the image: `og:image` an absolute https URL of a file that exists, 1200 x 630, JPEG or PNG (not SVG), light, with `og:image:width`, `og:image:height` and `og:image:alt`;
+   - `twitter:card` (`summary_large_image` or `summary`), because X shows no card without it; `twitter:site` and `twitter:creator` only when the project has the handles, and never made up;
+   - for a post, `og:type` `article` and `article:published_time`, from what the page shows;
+   - titles and descriptions that fit before they are cut (about 60 and 100 to 160 characters);
+   - every one of these tags in the HTML the server sends, since the crawlers of the networks run no JavaScript.
+
+   You cannot see how a network shows the page, nor its cache: say that this is read from the source, and ask the person to check it with the Sharing Debugger of Facebook, the Post Inspector of LinkedIn and the card validator of X. To write the tags, the `luz-meta` skill of luz-ai does it from the same list.
 
 ### GEO
 

@@ -28,11 +28,11 @@ Without running project code: the pages or templates, their `<head>`, the langua
 
 ### 2. Findings
 
-Give a table: page or file, what is there, what is wrong or missing, the proposed change, and why. Use [references/head.md](references/head.md) for the head and [references/files.md](references/files.md) for the files. Mark what needs a decision of the person: the crawlers in `robots.txt`, the social image, the structured data they want.
+Give a table: page or file, what is there, what is wrong or missing, the proposed change, and why. The sharing tags are written for Facebook, LinkedIn, WhatsApp, X and the other networks that read Open Graph, from the section "Sharing" of the same file. Use [references/head.md](references/head.md) for the head and [references/files.md](references/files.md) for the files. Mark what needs a decision of the person: the crawlers in `robots.txt`, the social image, the structured data they want.
 
 ### 3. Ask only what is missing
 
-One round: the domain, the name of the site, a social image if there is one, and for each AI crawler whether to allow or block it (skip it when `robots.txt` already says; keep what it says).
+One round: the domain, the name of the site, a social image if there is one (1200 x 630, JPEG or PNG), the Twitter handle of the site and of the author if they have them (never guess one), and for each AI crawler whether to allow or block it (skip it when `robots.txt` already says; keep what it says).
 
 ### 4. Show the plan, wait for "go"
 
