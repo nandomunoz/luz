@@ -154,7 +154,7 @@ describe("apps/landing/index.html: the template of the home", () => {
     expect(html).not.toMatch(/landing-(?:why|fit|modes)\b|\{\{(?:weights|checks|packages)\}\}|\{\{t:(?:why|native|modes|fit)\./);
   });
 
-  it("the first screen holds the hero alone, the tunnel of thirteen frames behind its copy, and its first action goes to the AI section", () => {
+  it("the first screen holds the hero alone, the tunnel of thirteen frames behind its copy, and its first action goes to the page of the skill", () => {
     const first = html.slice(html.indexOf('class="landing-first"'), html.indexOf("</main>"));
     expect(first.indexOf('class="landing-first"')).toBe(0);
     const heroAt = first.search(/<section\b[^>]*\sid="hero"/);
@@ -180,7 +180,7 @@ describe("apps/landing/index.html: the template of the home", () => {
     expect(hero, "no lead paragraph").not.toMatch(/luz-hero__lead|hero\.lead/);
     // Two actions: the AI one first, then the docs
     const actions = [...hero.matchAll(/<a class="([^"]*)" href="([^"]*)"/g)].map((m) => [m[1].includes("luz-btn--primary") ? "primary" : "outline", m[2]]);
-    expect(actions).toEqual([["primary", "#ai"], ["outline", "/docs/"]]);
+    expect(actions).toEqual([["primary", "{{home}}ai/"], ["outline", "/docs/"]]);
     expect(html).not.toContain("hero.start}}");
     expect(html, "no globe, no light").not.toMatch(/home-light|landing-light|id="light"/);
   });
