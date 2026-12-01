@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { markDocsLinks, renderAlternates, renderSwitcher } from "../scripts/docs-site/i18n.js";
+import { assertInlineHtml, markDocsLinks, renderAlternates, renderSwitcher } from "../scripts/docs-site/i18n.js";
 import { docsSite } from "../scripts/docs-site/plugin.js";
 import { PAGES_BASE, SITE_URL } from "../vite.config.js";
 import { buildSite, currentOf, landingDocuments, relativizeLinks, renderDocument, scanSite } from "../scripts/docs-site/site.js";
@@ -168,6 +168,15 @@ describe("languages of the home page: registry and catalogs", () => {
     const ok = { ...CATALOGS, es: { ...CATALOGS.es, "hero.lead": 'Ve a <a href="/docs/">la guía</a> con <span data-count="n">3</span> <strong>pasos</strong>.' } };
     expect(build(fixture({ catalogs: ok })).rendered.get("/es/")).toContain('<p>Ve a <a href="/docs/" hreflang="en">la guía</a> con <span data-count="n">3</span> <strong>pasos</strong>.</p>');
   }, 30000);
+
+  // A browser reads "/\" as "//": "/\evil.example" is https://evil.example/ (security audit 2026-12-01)
+  it("refuses a backslash in an {{html:…}} link, which a browser reads as another host", () => {
+    for (const href of ["/\\evil.example/", "/\\/evil.example/", "/docs\\..\\x", "https://luz.example\\@evil.example/"]) {
+      expect(() => assertInlineHtml(`<a href="${href}">x</a>`, "es.json"), href).toThrow(/catalog's HTML/);
+      expect(() => assertInlineHtml(`<a href=${href}>x</a>`, "es.json"), href).toThrow(/catalog's HTML/);
+    }
+    expect(assertInlineHtml('<a href="/docs/">x</a><a href="#a">y</a><a href="https://x.org/">z</a>', "es.json")).toContain("/docs/");
+  });
 });
 
 /* ---- What the generator writes ------------------------------------------- */

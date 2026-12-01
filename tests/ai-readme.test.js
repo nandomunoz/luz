@@ -367,6 +367,12 @@ describe("renderAiSection({ name, manifest, changelog, siteUrl })", () => {
     expect(block).toMatch(/npx @luz-ds\/check agent/);
   });
 
+  // Writing into .claude/agents/ changes the person's set-up: the block never tells an agent to do it unasked (security audit 2026-12-01)
+  it("tells an agent to ask the person before it writes the reviewer into .claude/agents/", () => {
+    const block = render("core", CORE, FIRST_RELEASE);
+    expect(block).toMatch(/ask the person first[^\n]*npx @luz-ds\/check\S* agent > \.claude\/agents\//);
+  });
+
   it("states no count and nothing that needs dist/ to be built", () => {
     const block = render("core", CORE, FIRST_RELEASE);
     expect(block).not.toMatch(/\b\d+\s+(classes|components|elements|files|tokens|properties|pages)\b/i);

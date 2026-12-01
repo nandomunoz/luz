@@ -235,7 +235,8 @@ export function assertInlineHtml(html, file) {
     }
     for (const [name, value] of tag.attrs) {
       if (!INLINE_HTML.attrs.has(name)) throw new HtmlError(file, 1, `${name}="${value}" is not allowed in a catalog's HTML`);
-      if (name === "href" && !/^(\/(?!\/)|#|https:\/\/)/.test(value)) {
+      // A browser reads "\\" as "/" in a URL: "/\\evil.example" would be another host
+      if (name === "href" && (value.includes("\\") || !/^(\/(?!\/)|#|https:\/\/)/.test(value))) {
         throw new HtmlError(file, 1, `href="${value}" in a catalog's HTML is a root-absolute, #fragment or https: URL`);
       }
     }
