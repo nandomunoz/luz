@@ -14,6 +14,34 @@
 | Icons | `link rel="icon"`, `apple-touch-icon` | Only files that exist. |
 | `link rel="manifest"` | Only if a manifest exists | See files.md. |
 
+## Sharing: what each network reads
+
+When a link is pasted in a chat or a post, the network's crawler reads the head of the page and builds the card from it. Almost all of them read Open Graph; X also reads its own `twitter:*` tags and falls back to Open Graph.
+
+| Network | Reads | Notes |
+| --- | --- | --- |
+| Facebook, Instagram (link previews), Messenger | Open Graph | `og:title`, `og:description`, `og:image`, `og:url`. `fb:app_id` only if the person gives one. |
+| LinkedIn | Open Graph | Title and image make the card; keep the title short, it is cut early. |
+| WhatsApp, Telegram, Signal, iMessage | Open Graph | A small image card: the image must be light (under 300 KB) or the preview may show without it. |
+| X (Twitter) | `twitter:card`, then Open Graph | `twitter:card` is `summary_large_image` for a wide picture, `summary` for a square logo. Without `twitter:card` there may be no card. |
+| Slack, Discord, Microsoft Teams | Open Graph | Discord also uses `theme-color` for the stripe of the embed. |
+| Bluesky, Mastodon, Reddit, Pinterest | Open Graph | The same tags; Pinterest wants a tall or square image to look good. |
+
+The tags to write, once for all of them:
+
+- `og:type`: `website` for a home page, `article` for a post. For `article`, add `article:published_time` and `article:author` only from data the page shows.
+- `og:title`: about 60 characters, the page's own title without the site's name if it repeats it. `og:description`: about 100 to 160 characters, the same sentence as the meta description or a shorter one.
+- `og:url`: the page's canonical, exactly; two addresses for one page split its shares.
+- `og:locale`: `es_ES`, `en_US` (language and region); `og:locale:alternate` for each other language that exists.
+- `og:image`: the one picture for the page, an absolute https URL, 1200 x 630 pixels (1.91:1; at least 600 x 315), JPEG or PNG, not SVG and not WebP for the widest support, under 5 MB and lighter if you can. Add `og:image:width` and `og:image:height` so the first share is drawn without waiting, and `og:image:alt` (`twitter:image:alt` for X).
+- `twitter:card`: `summary_large_image` with that picture, else `summary`. `twitter:site` and `twitter:creator` (the handle of the site and of the author) only if the person gives them: never invent a handle.
+
+Three rules that decide whether it works at all:
+
+1. **The tags are in the HTML the server sends.** The crawlers of the networks run no JavaScript: a tag a script adds is never read. A single-page app needs them in its static head, or a page of its own per route.
+2. **An image that exists.** A page with no picture of its own uses the site's one image, if the person has one; if there is none, ask and leave `og:image` out, never point to a file that is not there.
+3. **Every network keeps a cache.** A card is built the first time a link is shared and kept for days: a change to the tags shows only after the network reads the page again. The person checks it with the Sharing Debugger of Facebook, the Post Inspector of LinkedIn and the card validator of X, which a source file cannot do.
+
 ## JSON-LD
 
 `<script type="application/ld+json">` with data that is visible on the page, in the language of the page.
@@ -31,6 +59,9 @@ Never add a rating, a review, a price, an address, an opening hour or an event t
 
 - Same title or description on every page.
 - A canonical that points to another page, or to `http` when the site is `https`.
-- `og:image` as a relative path.
+- `og:image` as a relative path, an SVG, or a file that is not there.
+- `og:url` that is not the canonical, or missing on a page that is shared.
+- `twitter:card` missing, so X shows a bare link; or `og:image` with no `og:image:width` and `og:image:height`.
+- The sharing tags added by a script, so no network reads them.
 - `noindex` left over on a page that should be found: ask before you remove it.
 - Two descriptions, or two canonicals, in one head.
