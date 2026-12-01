@@ -959,6 +959,8 @@ test.describe('Documentation site', () => {
       for (let from = 0; from < ALL.length; from += SLICE) {
         const slice = ALL.slice(from, from + SLICE);
         test(`docs-local text has a contrast of 4.5:1 or more in ${mode} (pages ${from + 1} to ${from + slice.length} of ${ALL.length})`, async ({ page }) => {
+          // About 10 s alone, but past the 30 s default twice on a loaded shard (PR #228, shard 3/12)
+          test.slow();
           await page.addInitScript((value) => {
             localStorage.setItem('luz-theme', value);
           }, mode);
