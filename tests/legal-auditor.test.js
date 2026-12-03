@@ -69,6 +69,8 @@ describe("hook legal-auditor-bash.js: what the legal auditor may run", () => {
     "git diff --output=x",
     "git log -O/tmp/x",
     "git log && git status",
+    "git log -1 --o*",
+    "git grep -?-o* x",
   ];
   for (const command of BLOCK) {
     it(`blocks ${JSON.stringify(command)}`, () => {
