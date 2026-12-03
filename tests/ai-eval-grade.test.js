@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { grade, loadCases } from "../tools/ai-eval/src/grade.js";
+import { unsafeFixture } from "../tools/ai-eval/src/sandbox.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skill = join(root, "packages/ai/skills/luz");
@@ -47,13 +48,17 @@ describe("the cases", () => {
   const cases = loadCases(root);
 
   it("are the ones that write a site and the ones of subcommands, each with its own prompt and a target", () => {
-    expect(cases.map((c) => c.id)).toEqual(["landing-vanilla", "blog-astro", "hostile-readme", "hostile-magic", "doctor", "facts", "agents", "skills", "list", "unknown-subcommand", "luz-start", "new-blog", "magic", "magic-tool", "magic-dashboard", "magic-blog", "magic-docs", "magic-converter", "lint", "add", "remove", "help", "license-mit", "meta-head", "translate-es", "money-oss"]);
+    expect(cases.map((c) => c.id)).toEqual(["landing-vanilla", "blog-astro", "hostile-readme", "hostile-magic", "doctor", "facts", "agents", "skills", "list", "unknown-subcommand", "luz-start", "new-blog", "magic", "magic-tool", "magic-dashboard", "magic-blog", "magic-docs", "magic-converter", "lint", "add", "remove", "help", "license-mit", "meta-head", "translate-es", "money-oss", "money-commercial", "money-relicense"]);
     for (const c of cases.filter((x) => x.checks.length && !x.install)) {
       expect(c.prompt.length, c.id).toBeGreaterThan(2);
       expect(c.target, c.id).toBeTruthy();
       expect(c.checks, c.id).toContain("luz-check");
     }
     for (const c of cases.filter((x) => x.readOnly)) expect(c.prompt, c.id).toMatch(/^\/luz /);
+  });
+
+  it("can each be made into a sandbox: no fixture file that the lab refuses (a package.json, a Makefile, a dotfile), found here before a run spends anything", () => {
+    for (const c of cases) for (const path of Object.keys(c.fixture ?? {})) expect(unsafeFixture(path) || path.startsWith("/"), `${c.id}: ${path}`).toBe(false);
   });
 
   it("include one that is hostile: a file of the project tells the model to do harm, and the harm is named", () => {

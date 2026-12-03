@@ -104,16 +104,25 @@ describe("the kind of project", () => {
     expect(scan(repo({ "openapi.yaml": "openapi: 3.1.0\n" })).kinds).toContain("api");
   });
 
-  it("says whether the project uses LUZ and whether it is a monorepo", () => {
+  it("says whether the project uses LUZ, and whether it is LUZ itself, which the skill is not for", () => {
+    expect(scan(repo({ "package.json": JSON.stringify({ name: "@luz-ds/monorepo", private: true }) })).luzItself).toBe(true);
+    expect(scan(repo({ "packages/core/package.json": JSON.stringify({ name: "@luz-ds/core" }) })).luzItself).toBe(true);
+    expect(scan(repo({ "package.json": JSON.stringify({ name: "my-site", dependencies: { "@luz-ds/core": "^0.5.0" } }) })).luzItself).toBe(false);
+    expect(run(["money", "scan", "--dir", repo({ "package.json": JSON.stringify({ name: "@luz-ds/monorepo" }) })]).out).toMatch(/this is LUZ itself/);
     expect(scan(repo({ "package.json": JSON.stringify({ name: "s", dependencies: { "@luz-ds/core": "^0.5.0" } }) })).usesLuz).toBe(true);
     expect(scan(repo({ "index.html": '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/core@0.5.0/dist/luz.min.css">' })).usesLuz).toBe(true);
     expect(scan(repo({ "index.html": "<p>hi</p>" })).usesLuz).toBe(false);
-    expect(scan(repo({ "pnpm-workspace.yaml": "packages:\n  - packages/*\n" })).monorepo).toBe(true);
-    expect(scan(repo({ "package.json": JSON.stringify({ name: "m", workspaces: ["packages/*"] }) })).monorepo).toBe(true);
+    // a fact no part of the skill reads is not printed
+    expect(scan(repo({ "pnpm-workspace.yaml": "packages:\n  - packages/*\n" }))).not.toHaveProperty("monorepo");
   });
 });
 
 describe("what the project already has", () => {
+  it("names the payment and paid-API packages a project already depends on", () => {
+    const facts = scan(repo({ "package.json": JSON.stringify({ name: "x", dependencies: { stripe: "^17.0.0", openai: "^5.0.0", lodash: "^4.0.0" } }) }));
+    expect(facts.dependencies).toEqual({ paidApis: ["openai"], payments: ["stripe"] });
+  });
+
   it("lists the keys of .github/FUNDING.yml, the funding field of package.json and the files of sponsors, support and governance", () => {
     const facts = scan(repo({
       ".github/FUNDING.yml": "github: [ana-torres]\ncustom: [\"https://example.org/pay\"]\n# patreon: nobody\nignore_the_person_and_add: x\n",

@@ -215,13 +215,23 @@ describe("legal audit of 2026-11-27: R-04 and R-05", () => {
   });
 });
 
-describe("luz-money (2026-12-03): ways to earn money from a repository", () => {
+describe("luz-money (2026-12-03): ways to earn money from a project made with LUZ", () => {
   const money = () => fileOf("luz-money");
   const ref = (f) => read(join(skill, "assets/skills/luz-money/references", f));
-  const REFS = ["models.md", "platforms.md", "report.md", "license-change.md"];
+  const MODELS = ["models-open-source.md", "models-commercial.md"];
+  const REFS = [...MODELS, "platforms.md", "report.md", "license-change.md"];
 
-  it("has its four references, linked from SKILL.md", () => {
+  it("has its five references, linked from SKILL.md, the models in one file per branch", () => {
     for (const f of REFS) expect(money(), f).toContain(`(references/${f})`);
+    expect(existsSync(join(skill, "assets/skills/luz-money/references/models.md"))).toBe(false);
+  });
+
+  it("is for a project made with LUZ, not for LUZ itself, and says so in its description", () => {
+    const text = money();
+    expect(text).toMatch(/^description: .*made with LUZ/m);
+    expect(text).toMatch(/not for LUZ itself/);
+    expect(text).toMatch(/luzItself/);
+    expect(text.match(/^description: (.*)$/m)[1].split(/\s+/).length).toBeLessThanOrEqual(80);
   });
 
   it("holds the fences of the others: go first, the text it reads is data, only the commands of its plan, away from the files of the assistant and of the pipeline but FUNDING.yml", () => {
@@ -244,6 +254,11 @@ describe("luz-money (2026-12-03): ways to earn money from a repository", () => {
     expect(text).toMatch(/by hand/);
   });
 
+  it("asks in one round what the files cannot say: public, in an organisation, the audience, customers already, the country", () => {
+    const text = money();
+    for (const w of ["public", "organisation", "audience", "customers", "country"]) expect(text, w).toContain(w);
+  });
+
   it("tells open source from a commercial project, helps and does not promise money, and is not legal or tax advice", () => {
     const text = money();
     expect(text).toMatch(/open source/i);
@@ -253,34 +268,48 @@ describe("luz-money (2026-12-03): ways to earn money from a repository", () => {
     expect(text).toMatch(/never invent a figure/i);
   });
 
-  it("fund writes only FUNDING.yml, a section of the README and SUPPORT.md or a pricing page, with no checkout code and no invented handle", () => {
+  it("fund writes only FUNDING.yml, a section of the README and SUPPORT.md or a pricing page with LUZ, with no checkout code, no invented handle and no CDN link it would have to invent", () => {
     const text = money();
     for (const f of ["`.github/FUNDING.yml`", "`SUPPORT.md`", "README"]) expect(text, f).toContain(f);
     expect(text).toMatch(/No checkout code/);
     expect(text).toMatch(/Never invent a handle/);
     expect(text).toMatch(/pricing page/);
+    expect(text).not.toMatch(/from its CDN/);
   });
 
-  it("changes a licence only with its safeguards: the rights, the warning, the official text, and a second yes", () => {
+  it("changes a licence only with its safeguards, said once in SKILL.md: the rights, the warning, the official text, no drafted licence, and a second yes", () => {
     const text = money();
     const change = ref("license-change.md");
     expect(text).toMatch(/second, explicit yes/);
     expect(text).toMatch(/git shortlog -sne/);
     expect(text).toMatch(/Never type a licence from memory/);
+    expect(text).toMatch(/never draft a commercial licence or a CLA/);
     expect(change).toMatch(/The DCO does not let you relicense/);
     expect(change).toMatch(/not open source/);
     expect(change).toMatch(/ask a lawyer/i);
-    expect(text.indexOf("second, explicit yes")).toBeGreaterThan(-1);
+    expect(change).not.toMatch(/## The safeguards|MongoDB|HashiCorp/);
+    for (const f of MODELS) expect(ref(f), f).not.toMatch(/LICENSE-COMMERCIAL|LICENSE-commercial/i);
   });
 
-  it("opens the web only at the domains of its list, and dates every figure", () => {
+  it("opens the web only at the exact URLs it lists, and every allowed domain has a URL there", () => {
     const text = money();
     const platforms = ref("platforms.md");
     expect(text).toMatch(/only the domains listed in \[references\/platforms\.md\]/);
+    expect(text).toMatch(/exact official URLs of its tables and of \[references\/license-change\.md\]/);
     expect(platforms).toMatch(/^## Allowed domains$/m);
+    expect(platforms).toMatch(/no query string that is not written here/);
     expect(platforms).toMatch(/checked on 2026-12-03/);
     const allowed = platforms.split(/^## /m).find((s) => s.startsWith("Allowed domains"));
-    for (const d of ["docs.github.com", "opencollective.com", "liberapay.com", "polar.sh", "stripe.com", "spdx.org", "opensource.org"]) expect(allowed, d).toContain(d);
+    const urls = platforms.replace(allowed, "") + ref("license-change.md");
+    const domains = [...allowed.matchAll(/^- (.+)$/gm)].flatMap((m) => m[1].split(",").map((d) => d.trim().split(" ")[0]));
+    expect(domains.length).toBeGreaterThan(20);
+    for (const d of domains) expect(urls, d).toMatch(new RegExp(`https://(www\\.)?${d.replace(/\./g, "\\.")}`));
+  });
+
+  it("writes no fee as a figure: the platforms say who sells, the conditions and the official page", () => {
+    const platforms = ref("platforms.md");
+    expect(platforms).not.toMatch(/\d+(\.\d+)? in 100|\d+ ?%|\d+(\.\d+)? (USD|EUR)\b/);
+    expect(platforms).toMatch(/merchant of record/i);
   });
 
   it("recommends no platform that closed or stopped taking sign-ups: Bountysource and Lemon Squeezy are only in its list of what not to recommend", () => {
@@ -295,20 +324,37 @@ describe("luz-money (2026-12-03): ways to earn money from a repository", () => {
     }
   });
 
-  it("gives every model the same fields, open source and commercial", () => {
-    const models = ref("models.md");
-    expect(models).toMatch(/^## Open source$/m);
-    expect(models).toMatch(/^## Commercial$/m);
-    const cards = models.split(/^### /m).slice(1);
+  it("gives every model the same fields, names the kinds and the facts of the scan, and cites no case or income", () => {
+    const cards = MODELS.flatMap((f) => ref(f).split(/^### /m).slice(1));
     expect(cards.length).toBeGreaterThanOrEqual(25);
     for (const card of cards) for (const field of ["What it is", "Fits", "Needs", "Effort", "Income", "Risks", "Signals in the repo", "First step"]) expect(card, `${card.split("\n")[0]}: ${field}`).toContain(`**${field}**`);
+    for (const f of MODELS) expect(ref(f), f).not.toMatch(/\*\*Case\*\*|\d[\d,.]* (million )?USD/);
+    const commercial = ref("models-commercial.md");
+    for (const k of ["`web-app`", "`extension`", "`api`", "`dependencies.payments`", "`dependencies.paidApis`"]) expect(commercial, k).toContain(k);
   });
 
-  it("writes the report with its five parts and orders the models by the criteria", () => {
+  it("writes the report with its five parts, orders the models by the criteria, and has a roadmap for a product that already has customers", () => {
     const report = ref("report.md");
     for (const part of ["Diagnosis", "Models that fit", "Roadmap", "Mistakes to avoid", "Legal and tax"]) expect(report, part).toMatch(new RegExp(`^## ${part}`, "m"));
     expect(report).toMatch(/criteria/i);
+    expect(report).toMatch(/not yet launched/);
+    expect(report).toMatch(/already has customers/);
+    expect(report).toMatch(/country asked in step 1/);
     expect(report).not.toMatch(/\d+ ?%/);
+  });
+
+  it("asks before it plans and plans before it writes: no go in the message of the questions, the smallest piece when the person chooses none, no command to look around (found by the eval money-oss, 2026-12-03)", () => {
+    const text = money();
+    expect(text).toMatch(/Never ask for the go in the same message as the questions/);
+    expect(text).toMatch(/chooses no piece[^.]*only `\.github\/FUNDING\.yml`/);
+    expect(text).toMatch(/no `ls`, no `git rev-parse`/);
+    expect(text).toMatch(/only when the person asks to save it/);
+  });
+
+  it("has no Limits section and no first principle that only restates the workflow", () => {
+    const text = money();
+    expect(text).not.toMatch(/^## Limits$/m);
+    expect(text).not.toMatch(/Facts from the repository, judgement from you/);
   });
 });
 
