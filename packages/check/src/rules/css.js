@@ -25,7 +25,8 @@ import { closest } from "../suggest.js";
 import { isEcho, toHex } from "./shared.js";
 import { withoutComments } from "./load.js";
 
-const NOISE = /"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|url\([^)]*\)/gi;
+// A string or url( that is never closed runs to the end of its line or of the value, so no start is scanned twice
+const NOISE = /"(?:\\[\s\S]?|[^"\\\n])*(?:"|$|(?=\n))|'(?:\\[\s\S]?|[^'\\\n])*(?:'|$|(?=\n))|url\([^)]*(?:\)|$)/gi;
 const COLOUR = /#[0-9a-f]{3,8}(?![\w-])|(?<![\w-])(?:(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color(?:-mix)?)\(|(?:white|black)(?![\w-]))/i;
 const SIZE_PROPERTY = /^(?:font-size|(?:row-|column-)?gap|border-radius|(?:margin|padding)(?:-[a-z-]+)?)$/;
 const LENGTH = /(?<![\w.-])[-+]?(?:\d+\.?\d*|\.\d+)(?:px|rem)(?![\w-])/gi;
