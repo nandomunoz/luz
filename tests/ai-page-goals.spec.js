@@ -15,6 +15,12 @@
  */
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readdirSync } from 'node:fs';
+
+// The cards are the pieces of the package, never typed: a skill or an agent added to it adds a card (luz-money, 2026-12-03)
+const ASSETS = new URL('../packages/ai/skills/luz/assets/', import.meta.url);
+const AGENTS = readdirSync(new URL('agents/', ASSETS)).filter((f) => f.endsWith('.md')).length;
+const SKILLS = readdirSync(new URL('skills/', ASSETS), { withFileTypes: true }).filter((e) => e.isDirectory()).length;
 
 const ROUTES = ['/ai/', '/es/ai/', '/ar/ai/'];
 const SECTIONS = '#a-assistants, #a-install, #a-use, #a-agents, #a-skills, #a-decide';
@@ -64,7 +70,7 @@ for (const route of ROUTES) {
 
   test(`${route}: the cards of agents and skills show how to ask for each, with no fold, and the section says once how to add one`, async ({ page }) => {
     await page.goto(route);
-    for (const [id, count] of [['a-agents', 5], ['a-skills', 6]]) {
+    for (const [id, count] of [['a-agents', AGENTS], ['a-skills', SKILLS]]) {
       const cards = page.locator(`#${id} article.landing-ai__card`);
       await expect(cards, id).toHaveCount(count);
       for (const card of await cards.all()) {
@@ -158,7 +164,7 @@ for (const route of ROUTES) {
           return t.top < i.bottom && t.bottom > i.top;
         }),
       );
-      expect(heads.length).toBe(11);
+      expect(heads.length).toBe(AGENTS + SKILLS);
       expect(heads.every((onRow) => onRow === (zoom === 100)), 'titles on the icon row: ' + heads.join()).toBe(true);
     });
   }
