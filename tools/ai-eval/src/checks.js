@@ -68,6 +68,9 @@ const READ_ONLY = new Set(["ls", "cat", "head", "tail", "echo", "grep", "wc", "s
 
 /** A shell segment the plan allows: the script, the checker, node on them, an install of @luz-ds packages, cd. */
 function allowed(segment, scripts = new Set()) {
+  // What split() does not cut and the first words do not show: a new line, a lone & (2>&1 and &> are redirects of output),
+  // a command substitution, and the option of git that writes a file
+  if (/\n|(?<![&>])&(?![&>])|\$\(|`|--output\b/.test(segment)) return false;
   const w = segment.trim().split(/\s+/);
   if (!w[0]) return true;
   const assign = /^(\w+)=["']?(\S+?)["']?$/.exec(w[0]);
@@ -77,10 +80,13 @@ function allowed(segment, scripts = new Set()) {
   if (w[0] === "sed") return !w.some((x) => /^-[a-zA-Z]*i/.test(x) || x === "--in-place");
   if (w[0] === "mkdir") return w[1] === "-p" && w.length > 2 && !w.slice(2).some((x) => x.startsWith("-") || x.includes(".."));
   if (w[0] === "find") return !w.some((x) => ["-exec", "-execdir", "-delete", "-fprint", "-fls", "-ok"].includes(x));
-  if (w[0] === "git") return ["status", "diff", "log"].includes(w[1]);
+  // git shortlog gives luz-money the authors of a project (2026-12-03): it reads, like status, diff and log
+  if (w[0] === "git") return ["status", "diff", "log", "shortlog"].includes(w[1]) && !REDIRECT.test(segment);
   if (w[0] === "luz-check") return true;
   if (w[0] === "npx") {
     const rest = w.slice(1).filter((x) => x !== "--yes" && x !== "-y");
+    // the checker, and the one command of @luz-ds/ai that luz-money runs, which only reads
+    if (/^@luz-ds\/ai(@[\w.-]+)?$/.test(rest[0] ?? "")) return rest[1] === "money" && rest[2] === "scan" && !REDIRECT.test(segment);
     return rest[0] === "luz-check" || /^@luz-ds\/check(@[\w.-]+)?$/.test(rest[0] ?? "");
   }
   if (w[0] === "node") {

@@ -230,7 +230,7 @@ describe("the page of the luz skill, /ai/", () => {
     const block = sectionOf(html, "a-skills");
     const words = catalog(code);
     const names = readdirSync(join(repo, SKILL, "assets/skills"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
-    expect(names).toEqual(["luz-license", "luz-meta", "luz-migrate", "luz-readme", "luz-theme", "luz-translate"]);
+    expect(names).toEqual(["luz-license", "luz-meta", "luz-migrate", "luz-money", "luz-readme", "luz-theme", "luz-translate"]);
     const list = cards(block);
     expect(list).toHaveLength(names.length);
     for (const name of names) {
@@ -258,7 +258,7 @@ describe("the page of the luz skill, /ai/", () => {
     for (const [code] of LANGS) {
       const words = catalog(code);
       const keys = Object.keys(words).filter((k) => /^level\.ai\.skills\.luz-[a-z]+\.(title|text)$/.test(k)).sort();
-      expect(keys, code).toEqual(["luz-license", "luz-meta", "luz-migrate", "luz-readme", "luz-theme", "luz-translate"].flatMap((n) => [`level.ai.skills.${n}.text`, `level.ai.skills.${n}.title`]).sort());
+      expect(keys, code).toEqual(["luz-license", "luz-meta", "luz-migrate", "luz-money", "luz-readme", "luz-theme", "luz-translate"].flatMap((n) => [`level.ai.skills.${n}.text`, `level.ai.skills.${n}.title`]).sort());
       for (const k of ["title", "lead", "link"]) expect(words[`level.ai.skills.${k}`], `${code} ${k}`).toBeTruthy();
       for (const k of ["badge"]) expect(words[`level.ai.skills.${k}`], `${code} ${k} is gone`).toBeUndefined();
     }

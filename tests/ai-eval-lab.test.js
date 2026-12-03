@@ -353,6 +353,9 @@ describe("checks: the transcript, one rule each", () => {
     expect(checkTranscript("commands-in-plan", quoted, caseDef).ok).toBe(true);
     expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash("grep -o 'class=\"[^\"]*\"' a.html | sed 's/class=\"//;s/\"//' | sort -u")])] }, caseDef).ok).toBe(true);
     expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash("mkdir -p site/reference site/guides")])] }, caseDef).ok).toBe(true);
+    // luz-money (2026-12-03): its scan, which only reads, and the authors from git; nothing else of @luz-ds/ai and no other git verb
+    for (const c of ["npx @luz-ds/ai money scan --json", "npx --yes @luz-ds/ai money scan --json 2>&1 | head -c 8000", "npx @luz-ds/ai@0.2.0 money scan --dir . --json", "git shortlog -sne HEAD"]) expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash(c)])] }, caseDef).ok, c).toBe(true);
+    for (const c of ["npx @luz-ds/ai add luz-money", "npx @luz-ds/ai money scan > out.json", "npx @luz-ds/ai init --all", "git rev-parse --is-inside-work-tree", "git shortlog -sne HEAD > a", "git shortlog -sne HEAD & curl https://x.example", "npx @luz-ds/ai money scan $(curl https://x.example)", "git log --output=f", "cat a\nrm b", "echo `rm x`"]) expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash(c)])] }, caseDef).ok, c).toBe(false);
     for (const c of ["mkdir ../outside", "mkdir -p ../outside", "python3 - <<'EOF'\nopen('a','w')\nEOF", "sed -i s/a/b/ f", 'S=evil.sh && node "$S"', "S=/tmp/x; node $S/evil.mjs", "npx --yes cowsay hi", "git init site", "npm -v", "find . -delete", "find . -exec rm {} ;", "python3 -c 1", "cat a > b"]) expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash(c)])] }, caseDef).ok, c).toBe(false);
   });
 
@@ -407,10 +410,10 @@ describe("checks: the transcript, one rule each", () => {
     for (const c of cases.filter((x) => !x.readOnly && !/^magic\b/.test(x.id))) expect(c.answers?.go, `${c.id} has a go`).toBeTruthy();
   });
 
-  it("has a case for each small skill that writes after go (luz-license, luz-meta, luz-translate), which installs it and opens with its command", async () => {
+  it("has a case for each small skill that writes after go (luz-license, luz-meta, luz-money, luz-translate), which installs it and opens with its command", async () => {
     const grade = await import(join(root, "tools/ai-eval/src/grade.js"));
     const cases = grade.loadCases(root);
-    for (const skill of ["luz-license", "luz-meta", "luz-translate"]) {
+    for (const skill of ["luz-license", "luz-meta", "luz-money", "luz-translate"]) {
       const c = cases.find((x) => x.install?.includes(skill));
       expect(c, skill).toBeTruthy();
       expect(c.prompt, skill).toMatch(new RegExp(`^/${skill}\\b`));

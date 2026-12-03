@@ -215,5 +215,6 @@
   "ai.agents.need.luz-migrate": "Un sitio que ya existe, pasado a LUZ página a página",
   "ai.agents.need.luz-translate": "Páginas o catálogos de textos en otro idioma, con un glosario y una traducción que una persona aún tiene que revisar",
   "ai.agents.need.luz-meta": "La cabecera de tus páginas y los ficheros de alrededor (descripción, tarjetas sociales, datos estructurados, robots.txt, sitemap) bien escritos",
-  "ai.agents.need.luz-license": "La licencia MIT y los avisos de trabajo de terceros junto a lo que publica tu proyecto"
+  "ai.agents.need.luz-license": "La licencia MIT y los avisos de trabajo de terceros junto a lo que publica tu proyecto",
+  "ai.agents.need.luz-money": "Formas de que tu proyecto gane dinero (patrocinios, soporte de pago, un modelo de negocio), con un informe y los ficheros que lo preparan"
 }

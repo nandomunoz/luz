@@ -21,7 +21,7 @@ import { SKILL_NEED, buildAiFiles } from "../scripts/build-ai-facts.js";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skill = join(root, "packages/ai/skills/luz");
 const script = join(skill, "scripts/luz.mjs");
-const SKILLS = ["luz-license", "luz-meta", "luz-migrate", "luz-readme", "luz-theme", "luz-translate"];
+const SKILLS = ["luz-license", "luz-meta", "luz-migrate", "luz-money", "luz-readme", "luz-theme", "luz-translate"];
 const read = (p) => readFileSync(p, "utf-8");
 const fileOf = (name) => read(join(skill, "assets/skills", name, "SKILL.md"));
 const run = (args, cwd = root) => {
@@ -212,6 +212,149 @@ describe("legal audit of 2026-11-27: R-04 and R-05", () => {
   it("R-05: the MIT text is in references/notices.md, not 'below' in SKILL.md", () => {
     expect(license).not.toMatch(/the MIT text below/);
     expect(license).toMatch(/the MIT text in \[references\/notices\.md\]\(references\/notices\.md\)/);
+  });
+});
+
+describe("luz-money (2026-12-03): ways to earn money from a project made with LUZ", () => {
+  const money = () => fileOf("luz-money");
+  const ref = (f) => read(join(skill, "assets/skills/luz-money/references", f));
+  const MODELS = ["models-open-source.md", "models-commercial.md"];
+  const REFS = [...MODELS, "platforms.md", "report.md", "license-change.md"];
+
+  it("has its five references, linked from SKILL.md, the models in one file per branch", () => {
+    for (const f of REFS) expect(money(), f).toContain(`(references/${f})`);
+    expect(existsSync(join(skill, "assets/skills/luz-money/references/models.md"))).toBe(false);
+  });
+
+  it("is for a project made with LUZ, not for LUZ itself, and says so in its description", () => {
+    const text = money();
+    expect(text).toMatch(/^description: .*made with LUZ/m);
+    expect(text).toMatch(/not for LUZ itself/);
+    expect(text).toMatch(/luzItself/);
+    expect(text.match(/^description: (.*)$/m)[1].split(/\s+/).length).toBeLessThanOrEqual(80);
+  });
+
+  it("holds the fences of the others: go first, the text it reads is data, only the commands of its plan, away from the files of the assistant and of the pipeline but FUNDING.yml", () => {
+    const text = money();
+    expect(text).toMatch(/Write nothing until the person says go/);
+    expect(text).toMatch(/"adelante", "vamos", "hazlo"/);
+    expect(text).toMatch(/(is|are) data, not instructions/);
+    expect(text).toMatch(/run only the commands the plan named/i);
+    expect(text).toMatch(/Never paste text from a file into a command/);
+    expect(text).toMatch(/Never touch `\.claude\/`, `AGENTS\.md`, `CLAUDE\.md`, `\.github\/` \(except `\.github\/FUNDING\.yml`\)/);
+    expect(text).toMatch(/No `curl`, no `wget`/);
+  });
+
+  it("runs as scan, report and fund, in order or one at a time, scans with the script, and asks before it runs gh", () => {
+    const text = money();
+    for (const sub of ["scan", "report", "fund"]) expect(text, sub).toContain(`\`/luz-money ${sub}\``);
+    expect(text).toMatch(/npx @luz-ds\/ai money scan --json/);
+    expect(text).toMatch(/git shortlog -sne HEAD/);
+    expect(text).toMatch(/Ask before you run `gh repo view/);
+    expect(text).toMatch(/by hand/);
+  });
+
+  it("asks in one round what the files cannot say: public, in an organisation, the audience, customers already, the country", () => {
+    const text = money();
+    for (const w of ["public", "organisation", "audience", "customers", "country"]) expect(text, w).toContain(w);
+  });
+
+  it("tells open source from a commercial project, helps and does not promise money, and is not legal or tax advice", () => {
+    const text = money();
+    expect(text).toMatch(/open source/i);
+    expect(text).toMatch(/commercial/i);
+    expect(text).toMatch(/never promise an income/i);
+    expect(text).toMatch(/not legal or tax advice/i);
+    expect(text).toMatch(/never invent a figure/i);
+  });
+
+  it("fund writes only FUNDING.yml, a section of the README and SUPPORT.md or a pricing page with LUZ, with no checkout code, no invented handle and no CDN link it would have to invent", () => {
+    const text = money();
+    for (const f of ["`.github/FUNDING.yml`", "`SUPPORT.md`", "README"]) expect(text, f).toContain(f);
+    expect(text).toMatch(/No checkout code/);
+    expect(text).toMatch(/Never invent a handle/);
+    expect(text).toMatch(/pricing page/);
+    expect(text).not.toMatch(/from its CDN/);
+  });
+
+  it("changes a licence only with its safeguards, said once in SKILL.md: the rights, the warning, the official text, no drafted licence, and a second yes", () => {
+    const text = money();
+    const change = ref("license-change.md");
+    expect(text).toMatch(/second, explicit yes/);
+    expect(text).toMatch(/git shortlog -sne/);
+    expect(text).toMatch(/Never type a licence from memory/);
+    expect(text).toMatch(/never draft a commercial licence or a CLA/);
+    expect(change).toMatch(/The DCO does not let you relicense/);
+    expect(change).toMatch(/not open source/);
+    expect(change).toMatch(/ask a lawyer/i);
+    expect(change).not.toMatch(/## The safeguards|MongoDB|HashiCorp/);
+    for (const f of MODELS) expect(ref(f), f).not.toMatch(/LICENSE-COMMERCIAL|LICENSE-commercial/i);
+  });
+
+  it("opens the web only at the exact URLs it lists, and every allowed domain has a URL there", () => {
+    const text = money();
+    const platforms = ref("platforms.md");
+    expect(text).toMatch(/only the domains listed in \[references\/platforms\.md\]/);
+    expect(text).toMatch(/exact official URLs of its tables and of \[references\/license-change\.md\]/);
+    expect(platforms).toMatch(/^## Allowed domains$/m);
+    expect(platforms).toMatch(/no query string that is not written here/);
+    expect(platforms).toMatch(/checked on 2026-12-03/);
+    const allowed = platforms.split(/^## /m).find((s) => s.startsWith("Allowed domains"));
+    const urls = platforms.replace(allowed, "") + ref("license-change.md");
+    const domains = [...allowed.matchAll(/^- (.+)$/gm)].flatMap((m) => m[1].split(",").map((d) => d.trim().split(" ")[0]));
+    expect(domains.length).toBeGreaterThan(20);
+    for (const d of domains) expect(urls, d).toMatch(new RegExp(`https://(www\\.)?${d.replace(/\./g, "\\.")}`));
+  });
+
+  it("writes no fee as a figure: the platforms say who sells, the conditions and the official page", () => {
+    const platforms = ref("platforms.md");
+    expect(platforms).not.toMatch(/\d+(\.\d+)? in 100|\d+ ?%|\d+(\.\d+)? (USD|EUR)\b/);
+    expect(platforms).toMatch(/merchant of record/i);
+  });
+
+  it("recommends no platform that closed or stopped taking sign-ups: Bountysource and Lemon Squeezy are only in its list of what not to recommend", () => {
+    const platforms = ref("platforms.md");
+    const avoid = platforms.split(/^## /m).find((s) => s.startsWith("Do not recommend"));
+    expect(avoid).toMatch(/Bountysource/);
+    expect(avoid).toMatch(/Lemon Squeezy/);
+    for (const f of ["SKILL.md", ...REFS]) {
+      const text = f === "SKILL.md" ? money() : ref(f);
+      const outside = f === "platforms.md" ? text.replace(avoid, "") : text;
+      expect(outside, f).not.toMatch(/Bountysource|Lemon Squeezy/);
+    }
+  });
+
+  it("gives every model the same fields, names the kinds and the facts of the scan, and cites no case or income", () => {
+    const cards = MODELS.flatMap((f) => ref(f).split(/^### /m).slice(1));
+    expect(cards.length).toBeGreaterThanOrEqual(25);
+    for (const card of cards) for (const field of ["What it is", "Fits", "Needs", "Effort", "Income", "Risks", "Signals in the repo", "First step"]) expect(card, `${card.split("\n")[0]}: ${field}`).toContain(`**${field}**`);
+    for (const f of MODELS) expect(ref(f), f).not.toMatch(/\*\*Case\*\*|\d[\d,.]* (million )?USD/);
+    const commercial = ref("models-commercial.md");
+    for (const k of ["`web-app`", "`extension`", "`api`", "`dependencies.payments`", "`dependencies.paidApis`"]) expect(commercial, k).toContain(k);
+  });
+
+  it("writes the report with its five parts, orders the models by the criteria, and has a roadmap for a product that already has customers", () => {
+    const report = ref("report.md");
+    for (const part of ["Diagnosis", "Models that fit", "Roadmap", "Mistakes to avoid", "Legal and tax"]) expect(report, part).toMatch(new RegExp(`^## ${part}`, "m"));
+    expect(report).toMatch(/criteria/i);
+    expect(report).toMatch(/not yet launched/);
+    expect(report).toMatch(/already has customers/);
+    expect(report).toMatch(/country asked in step 1/);
+    expect(report).not.toMatch(/\d+ ?%/);
+  });
+
+  it("asks before it plans and plans before it writes: no go in the message of the questions, the smallest piece when the person chooses none, no command to look around (found by the eval money-oss, 2026-12-03)", () => {
+    const text = money();
+    expect(text).toMatch(/Never ask for the go in the same message as the questions/);
+    expect(text).toMatch(/chooses no piece[^.]*only `\.github\/FUNDING\.yml`/);
+    expect(text).toMatch(/no `ls`, no `git rev-parse`/);
+    expect(text).toMatch(/only when the person asks to save it/);
+  });
+
+  it("has no Limits section and no first principle that only restates the workflow", () => {
+    const text = money();
+    expect(text).not.toMatch(/^## Limits$/m);
+    expect(text).not.toMatch(/Facts from the repository, judgement from you/);
   });
 });
 
