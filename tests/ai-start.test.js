@@ -767,7 +767,7 @@ describe("the agents of luz-ai", () => {
     expect(list("agent").map((a) => a.name)).toEqual(AGENTS);
     for (const a of AGENTS) expect(a, a).toMatch(/^luz-agent-[a-z]+$/);
     // The small skills live beside the agents, in their own folder, and are not agents (tests/ai-skills.test.js)
-    expect(readdirSync(join(assets, "skills")).sort()).toEqual(["luz-license", "luz-meta", "luz-migrate", "luz-readme", "luz-theme", "luz-translate"]);
+    expect(readdirSync(join(assets, "skills")).sort()).toEqual(["luz-license", "luz-meta", "luz-migrate", "luz-money", "luz-readme", "luz-theme", "luz-translate"]);
     const r = run(["lint", "--json", join(assets, "agents")]);
     expect(JSON.parse(r.out).problems).toEqual([]);
     expect(JSON.parse(r.out).checked.length).toBe(AGENTS.length);

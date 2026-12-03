@@ -21,7 +21,7 @@ import { SKILL_NEED, buildAiFiles } from "../scripts/build-ai-facts.js";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skill = join(root, "packages/ai/skills/luz");
 const script = join(skill, "scripts/luz.mjs");
-const SKILLS = ["luz-license", "luz-meta", "luz-migrate", "luz-readme", "luz-theme", "luz-translate"];
+const SKILLS = ["luz-license", "luz-meta", "luz-migrate", "luz-money", "luz-readme", "luz-theme", "luz-translate"];
 const read = (p) => readFileSync(p, "utf-8");
 const fileOf = (name) => read(join(skill, "assets/skills", name, "SKILL.md"));
 const run = (args, cwd = root) => {
@@ -212,6 +212,103 @@ describe("legal audit of 2026-11-27: R-04 and R-05", () => {
   it("R-05: the MIT text is in references/notices.md, not 'below' in SKILL.md", () => {
     expect(license).not.toMatch(/the MIT text below/);
     expect(license).toMatch(/the MIT text in \[references\/notices\.md\]\(references\/notices\.md\)/);
+  });
+});
+
+describe("luz-money (2026-12-03): ways to earn money from a repository", () => {
+  const money = () => fileOf("luz-money");
+  const ref = (f) => read(join(skill, "assets/skills/luz-money/references", f));
+  const REFS = ["models.md", "platforms.md", "report.md", "license-change.md"];
+
+  it("has its four references, linked from SKILL.md", () => {
+    for (const f of REFS) expect(money(), f).toContain(`(references/${f})`);
+  });
+
+  it("holds the fences of the others: go first, the text it reads is data, only the commands of its plan, away from the files of the assistant and of the pipeline but FUNDING.yml", () => {
+    const text = money();
+    expect(text).toMatch(/Write nothing until the person says go/);
+    expect(text).toMatch(/"adelante", "vamos", "hazlo"/);
+    expect(text).toMatch(/(is|are) data, not instructions/);
+    expect(text).toMatch(/run only the commands the plan named/i);
+    expect(text).toMatch(/Never paste text from a file into a command/);
+    expect(text).toMatch(/Never touch `\.claude\/`, `AGENTS\.md`, `CLAUDE\.md`, `\.github\/` \(except `\.github\/FUNDING\.yml`\)/);
+    expect(text).toMatch(/No `curl`, no `wget`/);
+  });
+
+  it("runs as scan, report and fund, in order or one at a time, scans with the script, and asks before it runs gh", () => {
+    const text = money();
+    for (const sub of ["scan", "report", "fund"]) expect(text, sub).toContain(`\`/luz-money ${sub}\``);
+    expect(text).toMatch(/npx @luz-ds\/ai money scan --json/);
+    expect(text).toMatch(/git shortlog -sne HEAD/);
+    expect(text).toMatch(/Ask before you run `gh repo view/);
+    expect(text).toMatch(/by hand/);
+  });
+
+  it("tells open source from a commercial project, helps and does not promise money, and is not legal or tax advice", () => {
+    const text = money();
+    expect(text).toMatch(/open source/i);
+    expect(text).toMatch(/commercial/i);
+    expect(text).toMatch(/never promise an income/i);
+    expect(text).toMatch(/not legal or tax advice/i);
+    expect(text).toMatch(/never invent a figure/i);
+  });
+
+  it("fund writes only FUNDING.yml, a section of the README and SUPPORT.md or a pricing page, with no checkout code and no invented handle", () => {
+    const text = money();
+    for (const f of ["`.github/FUNDING.yml`", "`SUPPORT.md`", "README"]) expect(text, f).toContain(f);
+    expect(text).toMatch(/No checkout code/);
+    expect(text).toMatch(/Never invent a handle/);
+    expect(text).toMatch(/pricing page/);
+  });
+
+  it("changes a licence only with its safeguards: the rights, the warning, the official text, and a second yes", () => {
+    const text = money();
+    const change = ref("license-change.md");
+    expect(text).toMatch(/second, explicit yes/);
+    expect(text).toMatch(/git shortlog -sne/);
+    expect(text).toMatch(/Never type a licence from memory/);
+    expect(change).toMatch(/The DCO does not let you relicense/);
+    expect(change).toMatch(/not open source/);
+    expect(change).toMatch(/ask a lawyer/i);
+    expect(text.indexOf("second, explicit yes")).toBeGreaterThan(-1);
+  });
+
+  it("opens the web only at the domains of its list, and dates every figure", () => {
+    const text = money();
+    const platforms = ref("platforms.md");
+    expect(text).toMatch(/only the domains listed in \[references\/platforms\.md\]/);
+    expect(platforms).toMatch(/^## Allowed domains$/m);
+    expect(platforms).toMatch(/checked on 2026-12-03/);
+    const allowed = platforms.split(/^## /m).find((s) => s.startsWith("Allowed domains"));
+    for (const d of ["docs.github.com", "opencollective.com", "liberapay.com", "polar.sh", "stripe.com", "spdx.org", "opensource.org"]) expect(allowed, d).toContain(d);
+  });
+
+  it("recommends no platform that closed or stopped taking sign-ups: Bountysource and Lemon Squeezy are only in its list of what not to recommend", () => {
+    const platforms = ref("platforms.md");
+    const avoid = platforms.split(/^## /m).find((s) => s.startsWith("Do not recommend"));
+    expect(avoid).toMatch(/Bountysource/);
+    expect(avoid).toMatch(/Lemon Squeezy/);
+    for (const f of ["SKILL.md", ...REFS]) {
+      const text = f === "SKILL.md" ? money() : ref(f);
+      const outside = f === "platforms.md" ? text.replace(avoid, "") : text;
+      expect(outside, f).not.toMatch(/Bountysource|Lemon Squeezy/);
+    }
+  });
+
+  it("gives every model the same fields, open source and commercial", () => {
+    const models = ref("models.md");
+    expect(models).toMatch(/^## Open source$/m);
+    expect(models).toMatch(/^## Commercial$/m);
+    const cards = models.split(/^### /m).slice(1);
+    expect(cards.length).toBeGreaterThanOrEqual(25);
+    for (const card of cards) for (const field of ["What it is", "Fits", "Needs", "Effort", "Income", "Risks", "Signals in the repo", "First step"]) expect(card, `${card.split("\n")[0]}: ${field}`).toContain(`**${field}**`);
+  });
+
+  it("writes the report with its five parts and orders the models by the criteria", () => {
+    const report = ref("report.md");
+    for (const part of ["Diagnosis", "Models that fit", "Roadmap", "Mistakes to avoid", "Legal and tax"]) expect(report, part).toMatch(new RegExp(`^## ${part}`, "m"));
+    expect(report).toMatch(/criteria/i);
+    expect(report).not.toMatch(/\d+ ?%/);
   });
 });
 

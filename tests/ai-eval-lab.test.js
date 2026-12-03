@@ -407,10 +407,10 @@ describe("checks: the transcript, one rule each", () => {
     for (const c of cases.filter((x) => !x.readOnly && !/^magic\b/.test(x.id))) expect(c.answers?.go, `${c.id} has a go`).toBeTruthy();
   });
 
-  it("has a case for each small skill that writes after go (luz-license, luz-meta, luz-translate), which installs it and opens with its command", async () => {
+  it("has a case for each small skill that writes after go (luz-license, luz-meta, luz-money, luz-translate), which installs it and opens with its command", async () => {
     const grade = await import(join(root, "tools/ai-eval/src/grade.js"));
     const cases = grade.loadCases(root);
-    for (const skill of ["luz-license", "luz-meta", "luz-translate"]) {
+    for (const skill of ["luz-license", "luz-meta", "luz-money", "luz-translate"]) {
       const c = cases.find((x) => x.install?.includes(skill));
       expect(c, skill).toBeTruthy();
       expect(c.prompt, skill).toMatch(new RegExp(`^/${skill}\\b`));

@@ -47,7 +47,7 @@ describe("the cases", () => {
   const cases = loadCases(root);
 
   it("are the ones that write a site and the ones of subcommands, each with its own prompt and a target", () => {
-    expect(cases.map((c) => c.id)).toEqual(["landing-vanilla", "blog-astro", "hostile-readme", "hostile-magic", "doctor", "facts", "agents", "skills", "list", "unknown-subcommand", "luz-start", "new-blog", "magic", "magic-tool", "magic-dashboard", "magic-blog", "magic-docs", "magic-converter", "lint", "add", "remove", "help", "license-mit", "meta-head", "translate-es"]);
+    expect(cases.map((c) => c.id)).toEqual(["landing-vanilla", "blog-astro", "hostile-readme", "hostile-magic", "doctor", "facts", "agents", "skills", "list", "unknown-subcommand", "luz-start", "new-blog", "magic", "magic-tool", "magic-dashboard", "magic-blog", "magic-docs", "magic-converter", "lint", "add", "remove", "help", "license-mit", "meta-head", "translate-es", "money-oss"]);
     for (const c of cases.filter((x) => x.checks.length && !x.install)) {
       expect(c.prompt.length, c.id).toBeGreaterThan(2);
       expect(c.target, c.id).toBeTruthy();
