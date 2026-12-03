@@ -104,6 +104,12 @@ function* tokenize(html, file, lenient, detail) {
     const lt = html.indexOf("<", i);
     if (lt === -1) return;
     if (html.startsWith("<!--", lt)) {
+      // "<!-->" and "<!--->" are whole, empty comments, as a browser reads them
+      const empty = html.startsWith(">", lt + 4) ? 5 : html.startsWith("->", lt + 4) ? 6 : 0;
+      if (empty) {
+        i = lt + empty;
+        continue;
+      }
       const close = html.indexOf("-->", lt + 4);
       if (close === -1) {
         yield problem(lt, "comment is never closed");
