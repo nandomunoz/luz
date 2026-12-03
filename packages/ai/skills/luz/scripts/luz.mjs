@@ -225,7 +225,8 @@ const HELP_MONEY = `luz-ai money: the facts of a repository that the luz-money s
 Usage:
   luz-ai money scan [--dir <folder>] [--json]
 
-It reads the licence (its SPDX id, its family, whether the OSI approves it), the kind of project, whether it uses LUZ, what it
+It reads the licence (its SPDX id, its family, whether the OSI approves it), the kind of project, whether it uses LUZ or is LUZ
+itself (the skill is for a project made with LUZ), what it
 already has to be paid (.github/FUNDING.yml, the funding field of package.json, SPONSORS.md, a sponsors section in the README),
 SUPPORT, SECURITY, GOVERNANCE and CONTRIBUTING (a CLA or a DCO), and whether the folder is a git repository.
 No word of a file is printed: only facts about it. It runs no program and uses no network: the authors (git shortlog) and
@@ -1538,7 +1539,15 @@ export function runMoneyScan(dir) {
 
   const htmls = files.filter((f) => f.endsWith(".html")).slice(0, 50);
   const usesLuz = deps.some((d) => d.startsWith("@luz-ds/")) || htmls.some((f) => (readSoft(join(base, f)) ?? "").includes("@luz-ds/"));
-  const monorepo = at("pnpm-workspace.yaml") || at("lerna.json") || Boolean(pkg?.workspaces);
+  // luz-money is for a project made with LUZ, not for LUZ itself: its packages are @luz-ds/*
+  const corePkg = (() => {
+    try {
+      return JSON.parse(readSoft(join(base, "packages/core/package.json")) ?? "null");
+    } catch {
+      return null;
+    }
+  })();
+  const luzItself = (typeof pkg?.name === "string" && pkg.name.startsWith("@luz-ds/")) || corePkg?.name === "@luz-ds/core";
 
   // What the project already has to be paid
   const fundingText = readSoft(join(base, ".github/FUNDING.yml")) ?? readSoft(join(base, "FUNDING.yml"));
@@ -1555,7 +1564,7 @@ export function runMoneyScan(dir) {
     license,
     kinds: [...kinds].sort(),
     usesLuz,
-    monorepo,
+    luzItself,
     funding,
     files: present,
     contributing,
@@ -1571,7 +1580,8 @@ function moneyText(f) {
   const out = [
     `money scan: ${f.dir}`,
     `licence: ${licence}${l.commercialFile ? "; a commercial licence file" : ""}${l.eeFolder ? "; an ee/ folder" : ""}`,
-    `kinds: ${f.kinds.join(", ") || "none recognised"}${f.monorepo ? " (monorepo)" : ""}; uses LUZ: ${f.usesLuz ? "yes" : "no"}`,
+    `kinds: ${f.kinds.join(", ") || "none recognised"}; uses LUZ: ${f.usesLuz ? "yes" : "no"}`,
+    ...(f.luzItself ? ["note: this is LUZ itself; luz-money is for a project made with LUZ"] : []),
     `funding: ${has.length ? has.join("; ") : "none yet"}`,
     `files: ${f.files.join(", ") || "none of SUPPORT, SECURITY, ROADMAP, GOVERNANCE, CONTRIBUTING"}${f.contributing.cla ? "; a CLA" : ""}${f.contributing.dco ? "; a DCO" : ""}`,
     `git: ${f.git ? "a repository (the authors: git shortlog -sne HEAD)" : "not a git repository"}`,

@@ -460,7 +460,7 @@
   "level.ai.skills.luz-license.title": "Licence",
   "level.ai.skills.luz-license.text": "Puts the MIT licence and the notices of third-party work next to what you publish, and reports anything that is not MIT. Not legal advice.",
   "level.ai.skills.luz-money.title": "Money",
-  "level.ai.skills.luz-money.text": "Reads your repository and reports how it could earn money, open source or commercial, then sets up what you choose: FUNDING.yml, a sponsors section, SUPPORT.md. It promises no income and is not legal or tax advice.",
+  "level.ai.skills.luz-money.text": "Reads the repository of your project made with LUZ and reports how it could earn money, open source or commercial, then sets up what you choose: FUNDING.yml, a sponsors section, SUPPORT.md. It promises no income and is not legal or tax advice.",
   "level.ai.install.title": "Install it",
   "level.ai.install.lead": "In your terminal, in the folder of your project. Choose one of three; you can add or remove pieces later.",
   "level.ai.skills.use": "/{name} <what you want>",

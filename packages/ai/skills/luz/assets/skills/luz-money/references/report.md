@@ -6,15 +6,15 @@ Write it in the person's language, plain and short. Every part says what it is b
 
 Four to six lines:
 
-- What the project is (the kinds of the scan) and who uses it (the person's answer).
+- What the project is (`kinds` of the scan) and who uses it (the person's answer).
 - The licence: its SPDX id, its family, and whether it is open source (OSI) or not. With no licence: say a public repository with no licence is not open source, and that `luz-license` or a lawyer can help choose one.
-- What it already has: `FUNDING.yml` and its keys, `SUPPORT.md`, a sponsors section, a CLA or a DCO.
+- What it already has: `funding`, `files`, `contributing`, `license.commercialFile` and `license.eeFolder` of the scan, and `dependencies.payments` (it already charges).
 - The history: commits, authors, how much of it is one person's work (it matters for relicensing and for burnout).
-- Traction (stars, forks), only when the person agreed and the skill ran `gh repo view`.
+- Traction: the audience the person measured, and the stars and forks only when they agreed to `gh repo view`.
 
 ## Models that fit
 
-A table, best fit first: model, why it fits this repository (the signal), effort, income (low, medium, high), recurring or once, main risk, first step. Take the models from [models.md](models.md): the open source section for an open source project, the commercial section otherwise, and services or courses for both when they fit.
+A table, best fit first: model, why it fits this repository (the signal), effort, income (low, medium, high), recurring or once, main risk, first step. Take the models from the file of the branch (SKILL.md, step 2).
 
 Order them by these criteria, from the scan and from the person's answers:
 
@@ -40,7 +40,9 @@ From simple to advanced. For open source:
 2. **With demand**: paid support or extras; a fiscal host when several people maintain it; a grant when a call fits.
 3. **At scale**: open core, a hosted service or long-term support, and only then a licence decision.
 
-For a commercial product, check before building:
+For a commercial product that already has customers: review the price and the plans against competitors, choose one channel to grow, and measure churn and retention before adding features.
+
+For a commercial product not yet launched, check before building:
 
 1. **Days 1 to 30, check**: define the problem and the buyer, talk to people who have it, a page with a waiting list, solve it by hand for one customer, and compare prices with competitors.
 2. **Days 31 to 60, a minimum and a pre-sale**: a very small version, demos to the people on the list, adjust the offer and the price, a paid pilot (charging something proves the will to pay).
@@ -65,7 +67,7 @@ Only the ones that apply to this repository:
 
 ## Legal and tax
 
-One line first: this is not legal or tax advice; it is what to review with an accountant or a lawyer before the first payment. Ask the country; for Spain or another EU country, list (with the official links of [platforms.md](platforms.md)):
+One line first: this is not legal or tax advice; it is what to review with an accountant or a lawyer before the first payment. Use the country asked in step 1; for Spain or another EU country, list (with the official links of [platforms.md](platforms.md)):
 
 - Registration of the activity with the tax office, and as self-employed when the activity is habitual.
 - What each income is: a gift with nothing in return, a service (a logo, support) or a digital sale. It changes the tax.
