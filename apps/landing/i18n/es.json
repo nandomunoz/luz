@@ -459,6 +459,8 @@
   "level.ai.skills.luz-meta.text": "Revisa la cabecera de tus páginas y escribe la descripción, las tarjetas sociales, los datos estructurados, robots.txt y el sitemap, sin prometer posicionamiento.",
   "level.ai.skills.luz-license.title": "Licencia",
   "level.ai.skills.luz-license.text": "Pone la licencia MIT y los avisos de trabajo de terceros junto a lo que publicas, e informa de todo lo que no sea MIT. No es asesoría legal.",
+  "level.ai.skills.luz-money.title": "Dinero",
+  "level.ai.skills.luz-money.text": "Lee tu repositorio e informa de cómo podría ganar dinero, sea open source o comercial, y prepara lo que elijas: FUNDING.yml, una sección de patrocinio, SUPPORT.md. No promete ingresos y no es asesoría legal ni fiscal.",
   "level.ai.install.title": "Instálalo",
   "level.ai.install.lead": "En tu terminal, en la carpeta de tu proyecto. Elige una de tres; después puedes añadir o quitar piezas.",
   "level.ai.skills.use": "/{name} <lo que quieres>",

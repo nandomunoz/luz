@@ -160,6 +160,7 @@ const SKILL_NEED = [
   ["Pages or catalogs of strings in another language, with a glossary and a translation a person still has to review", "luz-translate"],
   ["The head of the pages and the files around it (description, social cards, structured data, robots.txt, sitemap) written correctly", "luz-meta"],
   ["The MIT licence and the notices of third-party work next to what the project publishes", "luz-license"],
+  ["Ways for the project to earn money (sponsors, paid support, a business model), with a report and the files that set them up", "luz-money"],
 ];
 
 function skillsReference(root) {

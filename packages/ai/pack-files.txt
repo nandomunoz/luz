@@ -21,6 +21,11 @@ dist/skills/luz/assets/skills/luz-meta/references/head.md
 dist/skills/luz/assets/skills/luz-migrate/SKILL.md
 dist/skills/luz/assets/skills/luz-migrate/references/costs.md
 dist/skills/luz/assets/skills/luz-migrate/references/steps.md
+dist/skills/luz/assets/skills/luz-money/SKILL.md
+dist/skills/luz/assets/skills/luz-money/references/license-change.md
+dist/skills/luz/assets/skills/luz-money/references/models.md
+dist/skills/luz/assets/skills/luz-money/references/platforms.md
+dist/skills/luz/assets/skills/luz-money/references/report.md
 dist/skills/luz/assets/skills/luz-readme/SKILL.md
 dist/skills/luz/assets/skills/luz-readme/references/ai-tells.md
 dist/skills/luz/assets/skills/luz-readme/references/anatomy.md
