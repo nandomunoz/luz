@@ -170,7 +170,7 @@ describe("sandbox: the command and the folder of a run", () => {
   it("fixes the command: print mode, stream-json, no prompts, project settings only, a closed list of tools", async () => {
     const { claudeArgs } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku" });
-    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read,Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)", "--disallowedTools", "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**)"]);
+    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)", "--strict-mcp-config", "--disallowedTools", "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)"]);
     expect(claudeArgs({ prompt: "go", model: "haiku", resume: "S1" }).slice(-2)).toEqual(["--resume", "S1"]);
     for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh", "Bash(npx @luz-ds/ai *)", "Bash(npx *"]) expect(a.join(" ")).not.toContain(banned);
   });
@@ -178,7 +178,9 @@ describe("sandbox: the command and the folder of a run", () => {
   it("keeps a model out of the folders that could run code of its own: no Edit or Write of .claude/ or .git/, which the closed list of tools denies and git config cannot reach (security audit 2026-12-04)", async () => {
     const { claudeArgs, createSandbox } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku", tools: "Read,Grep" });
-    expect(a[a.indexOf("--disallowedTools") + 1]).toBe("Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**)");
+    expect(a[a.indexOf("--disallowedTools") + 1]).toBe("Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)");
+    // an .mcp.json a model writes is never started: -p does not wait for the approval of a server that is in the folder
+    expect(a).toContain("--strict-mcp-config");
     const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
     tmp.push(sb.dir, sb.configDir, sb.binDir);
     expect(sb.env.GIT_CONFIG_GLOBAL).toBe("/dev/null");
@@ -191,7 +193,9 @@ describe("sandbox: the command and the folder of a run", () => {
     expect(sb.env.LUZ_BROWSER).toBe("/nonexistent");    // the skill a run starts from is read-only: its script cannot be overwritten and run
     for (const f of ["SKILL.md", "scripts/luz.mjs"]) expect(statSync(join(sb.dir, ".claude/skills/luz", f)).mode & 0o222, f).toBe(0);
     // and so are its folders, so that a file cannot be replaced by renaming another over it; cleanup still removes everything
-    for (const d of [".claude", ".claude/skills", ".claude/skills/luz", ".claude/skills/luz/scripts"]) expect(statSync(join(sb.dir, d)).mode & 0o222, d).toBe(0);
+    for (const d of [".claude/skills/luz", ".claude/skills/luz/scripts"]) expect(statSync(join(sb.dir, d)).mode & 0o222, d).toBe(0);
+    // but .claude and .claude/skills stay open, so that the add and remove of a small skill or an agent keep working
+    for (const d of [".claude", ".claude/skills"]) expect(statSync(join(sb.dir, d)).mode & 0o200, d).toBe(0o200);
     sb.cleanup();
     expect(existsSync(sb.dir)).toBe(false);
   });
@@ -227,6 +231,23 @@ describe("sandbox: the command and the folder of a run", () => {
     sb.cleanup();
   });
 
+  it("lets the add and the remove of an agent and of a skill work in the folder of a run, since only the installed luz skill is read-only", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    const script = join(sb.dir, ".claude/skills/luz/scripts/luz.mjs");
+    const run = (...a) => spawnSync(process.execPath, [script, ...a, "--dir", sb.dir], { env: sb.env, encoding: "utf-8" });
+    for (const [add, name, where] of [["agent", "luz-agent-accessibility", ".claude/agents/luz-agent-accessibility.md"], ["skill", "luz-money", ".claude/skills/luz-money/SKILL.md"]]) {
+      const r = run(add, "add", name, ...(add === "agent" ? ["--for", "claude"] : []));
+      expect(r.status, r.stderr).toBe(0);
+      expect(existsSync(join(sb.dir, where)), where).toBe(true);
+      const gone = run("remove", name);
+      expect(gone.status, gone.stderr).toBe(0);
+      expect(existsSync(join(sb.dir, where)), where).toBe(false);
+    }
+    sb.cleanup();
+  });
+
   it("writes the paths of its npx into the script quoted, so a folder named with a quote or a dollar cannot add shell text", async () => {
     const { createSandbox } = await lab("sandbox.js");
     const odd = join(mk(), "it's $HOME `x`");
@@ -243,6 +264,9 @@ describe("sandbox: the command and the folder of a run", () => {
     const { claudeArgs } = await lab("sandbox.js");
     const rules = claudeArgs({ prompt: "/luz", model: "haiku" })[claudeArgs({ prompt: "/luz", model: "haiku" }).indexOf("--allowedTools") + 1].split(/,(?![^()]*\))/);
     expect(rules).toContain("Edit(./**)");
+    expect(rules).toContain("Read(./**)");
+    expect(rules).not.toContain("Read");
+    expect(rules).not.toContain("Bash(which *)");
     expect(rules).not.toContain("Write");
     expect(rules).not.toContain("Edit");
   });
