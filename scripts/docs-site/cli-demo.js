@@ -163,7 +163,7 @@ export function cliDemo({ say, root, escapeHtml }) {
   // One session per assistant of CLI_HANDS: its install, its command, its call of the skill, its folders and agents
   const sessionOf = ({ target, open, trigger, agents: agentsFor }) => [
     // Install the skill, then open the assistant and ask
-    cmd(`npx @luz-ds/ai init --target ${target}`),
+    cmd(`npx @luz-ds/ai@latest init --target ${target}`),
     // The title init prints in a terminal: the mark and the word in ASCII, read out as the word
     // (a <pre>, whose spaces the page's compaction keeps)
     `<div class="landing-cli__line landing-cli__line--banner"><pre class="landing-cli__art" aria-hidden="true">${esc(banner.join("\n"))}</pre><span class="u-sr-only">LUZ</span></div>`,
@@ -246,7 +246,7 @@ export function cliDemo({ say, root, escapeHtml }) {
     `<div class="landing-cli__bar"><span class="landing-cli__dots" aria-hidden="true"><span></span><span></span><span></span></span><code class="landing-cli__title">~/vejer-books</code><button class="luz-copy-btn" type="button" data-copy-from="home-ai-init" aria-label="${t("level.ai.copy.init")}" hidden>${t("see.copy")}</button></div>`,
     `<div class="landing-cli__screen" aria-live="polite">`,
     [
-      per2(([target]) => line("cmd", `${mark("$")}<code${target === "claude" ? ' id="home-ai-init"' : ""}>npx @luz-ds/ai init --target ${target}</code>`, `target=${target}`)),
+      per2(([target]) => line("cmd", `${mark("$")}<code${target === "claude" ? ' id="home-ai-init"' : ""}>npx @luz-ds/ai@latest init --target ${target}</code>`, `target=${target}`)),
       `<div class="landing-cli__line landing-cli__line--banner"><pre class="landing-cli__art" aria-hidden="true">${esc(banner.join("\n"))}</pre><span class="u-sr-only">LUZ</span></div>`,
       per2(([target]) => inits[target].map((l) => out(l, `target=${target}`)).join("\n")),
       per2(([target, open]) => cmd(esc(open), `target=${target}`)),

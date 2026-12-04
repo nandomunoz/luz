@@ -30,7 +30,7 @@ body:
     attributes:
       label: What you typed
       description: The `luz-ai init` line you ran, and what you typed in the assistant (for example `/luz new landing`).
-      placeholder: "npx @luz-ds/ai init --target codex, then $luz"
+      placeholder: "npx @luz-ds/ai@latest init --target codex, then $luz"
     validations:
       required: true
   - type: textarea
