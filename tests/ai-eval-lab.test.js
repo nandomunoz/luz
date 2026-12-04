@@ -6,7 +6,7 @@
  */
 import { afterAll, describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { tmpdir, homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -170,7 +170,7 @@ describe("sandbox: the command and the folder of a run", () => {
   it("fixes the command: print mode, stream-json, no prompts, project settings only, a closed list of tools", async () => {
     const { claudeArgs } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku" });
-    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)", "--strict-mcp-config", "--disallowedTools", "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)"]);
+    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)", "--strict-mcp-config", "--disallowedTools", `Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json),Read(//etc/**),Read(/${homedir()}/**)`]);
     expect(claudeArgs({ prompt: "go", model: "haiku", resume: "S1" }).slice(-2)).toEqual(["--resume", "S1"]);
     for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh", "Bash(npx @luz-ds/ai *)", "Bash(npx *"]) expect(a.join(" ")).not.toContain(banned);
   });
@@ -178,7 +178,8 @@ describe("sandbox: the command and the folder of a run", () => {
   it("keeps a model out of the folders that could run code of its own: no Edit or Write of .claude/ or .git/, which the closed list of tools denies and git config cannot reach (security audit 2026-12-04)", async () => {
     const { claudeArgs, createSandbox } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku", tools: "Read,Grep" });
-    expect(a[a.indexOf("--disallowedTools") + 1]).toBe("Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)");
+    // Grep and Glob read where the Read rule alone does not reach: the keys and the credentials of the owner, and /etc, are denied for reading
+    expect(a[a.indexOf("--disallowedTools") + 1]).toBe(`Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json),Read(//etc/**),Read(/${homedir()}/**)`);
     // an .mcp.json a model writes is never started: -p does not wait for the approval of a server that is in the folder
     expect(a).toContain("--strict-mcp-config");
     const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
@@ -269,6 +270,17 @@ describe("sandbox: the command and the folder of a run", () => {
     expect(rules).not.toContain("Bash(which *)");
     expect(rules).not.toContain("Write");
     expect(rules).not.toContain("Edit");
+  });
+
+  it("keeps Read inside the folder of the run when a trigger or an agent run narrows the list of tools: the tool stays Read, the rule becomes Read(./**)", async () => {
+    const { claudeArgs } = await lab("sandbox.js");
+    const a = claudeArgs({ prompt: "x", model: "haiku", tools: "Read,Glob,Grep,Agent" });
+    expect(a[a.indexOf("--tools") + 1]).toBe("Read,Glob,Grep,Agent");
+    expect(a[a.indexOf("--allowedTools") + 1]).toBe("Read(./**),Glob,Grep,Agent");
+    const b = claudeArgs({ prompt: "x", model: "haiku", tools: "Skill" });
+    expect(b[b.indexOf("--allowedTools") + 1]).toBe("Skill");
+    const none = claudeArgs({ prompt: "x", model: "haiku", tools: "" });
+    expect(none[none.indexOf("--tools") + 1]).toBe("");
   });
 
   it("makes a folder from the fixture, installs the skill as a person does, and a clean config with only the credentials", async () => {
