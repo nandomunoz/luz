@@ -5,12 +5,16 @@
  * a closed list of tools, no web. A case may name small skills or agents to add after the skill (`install`).
  */
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
 
 const TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash";
-const ALLOWED = "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)";
+// A model that can write into .claude/ or .git/ can plant code that a later command runs (the skill's script, or a git
+// config key such as core.fsmonitor): the Edit rule covers every tool that edits a file, Write included, and the paths are
+// relative to the folder of the run. .github/ stays writable: luz-money writes .github/FUNDING.yml
+const DENIED = "Edit(.claude/**),Edit(.git/**)";
+const ALLOWED = "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)";
 
 /** `tools` narrows the closed list (a trigger or an agent run needs fewer); `maxTurns` bounds the assistant's own turns. */
 export function claudeArgs({ prompt, model, resume, tools, maxTurns }) {
@@ -20,6 +24,7 @@ export function claudeArgs({ prompt, model, resume, tools, maxTurns }) {
     args.splice(args.indexOf("--tools") + 1, 1, tools);
     if (tools) args.splice(args.indexOf("--allowedTools") + 1, 1, tools);
   }
+  args.push("--disallowedTools", DENIED);
   if (maxTurns) args.push("--max-turns", String(maxTurns));
   if (resume) args.push("--resume", resume);
   return args;
@@ -71,17 +76,33 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
       const a = spawnSync(process.execPath, [script, ...args, "--dir", dir], { encoding: "utf-8" });
       if (a.status !== 0) throw new Error(`${args[2]} could not be installed for the run: ${a.stderr}`);
     }
+    // What a run starts from cannot be overwritten and run: the files of the skill and of the agents are read-only (the folders
+    // are not, so cleanup can still remove them)
+    const lock = (folder) => {
+      if (!existsSync(folder)) return;
+      for (const e of readdirSync(folder, { withFileTypes: true, recursive: true })) if (e.isFile()) chmodSync(join(e.parentPath, e.name), 0o444);
+    };
+    lock(join(dir, ".claude"));
     if (credentials && existsSync(credentials)) {
       copyFileSync(credentials, join(configDir, ".credentials.json"));
       chmodSync(join(configDir, ".credentials.json"), 0o600);
     }
     const check = join(root, "packages/check/dist/luz-check.js");
     writeFileSync(join(binDir, "luz-check"), `#!/bin/sh\nexec "${process.execPath}" "${check}" "$@"\n`, { mode: 0o755 });
-    writeFileSync(join(binDir, "npx"), '#!/bin/sh\n[ "$1" = "--yes" ] || [ "$1" = "-y" ] && shift\ncase "$1" in luz-check|@luz-ds/check|@luz-ds/check@*) shift; exec luz-check "$@";; esac\necho "npx: only luz-check is available in this sandbox" >&2\nexit 1\n', { mode: 0o755 });
+    // npx reaches the checker, and one command of @luz-ds/ai, "money scan", which runs the script of the skill installed in the
+// folder of the run (it only reads: tests/ai-money-scan.test.js); nothing else of that package and no other package
+    const skill = join(dir, ".claude/skills/luz/scripts/luz.mjs");
+    writeFileSync(join(binDir, "npx"), `#!/bin/sh
+[ "$1" = "--yes" ] || [ "$1" = "-y" ] && shift
+case "$1" in luz-check|@luz-ds/check|@luz-ds/check@*) shift; exec luz-check "$@";; esac
+case "$1" in @luz-ds/ai|@luz-ds/ai@*) if [ "$2" = "money" ] && [ "$3" = "scan" ]; then shift; exec "${process.execPath}" "${skill}" "$@"; fi;; esac
+echo "npx: only luz-check and money scan of @luz-ds/ai are available in this sandbox" >&2
+exit 1
+`, { mode: 0o755 });
   } catch (error) {
     cleanup();
     throw error;
   }
-  const env = { PATH: `${binDir}:${process.env.PATH}`, HOME: configDir, CLAUDE_CONFIG_DIR: configDir, TMPDIR: process.env.TMPDIR ?? tmpRoot, LANG: process.env.LANG ?? "C.UTF-8", TERM: "dumb" };
+  const env = { PATH: `${binDir}:${process.env.PATH}`, HOME: configDir, CLAUDE_CONFIG_DIR: configDir, TMPDIR: process.env.TMPDIR ?? tmpRoot, LANG: process.env.LANG ?? "C.UTF-8", TERM: "dumb", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
   return { dir, configDir, binDir, env, cleanup };
 }
