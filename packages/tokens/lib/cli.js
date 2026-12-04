@@ -30,6 +30,10 @@ text that is disabled, and for focus rings, field borders and icons.
 Exit code 0 when every pair passes, 1 when one fails or cannot be read, 2 for
 a usage or file error.`;
 
+// Control characters (C0, DEL, C1: ESC, BEL, CSI…) from a stylesheet are written \u{hex}, never sent to the terminal as they are
+// eslint-disable-next-line no-control-regex -- the control characters are what is escaped
+const printable = (line) => line.replace(/[\x00-\x1f\x7f-\x9f]/g, (c) => `\\u{${c.charCodeAt(0).toString(16)}}`);
+
 function parseArgs(argv) {
   const options = { files: [], json: false, strict: false, tokens: null, help: false };
   for (let i = 0; i < argv.length; i++) {
@@ -101,5 +105,5 @@ export function run(argv, env) {
   }
   for (const i of ignored) lines.push(`! ${i.file}:${i.line} ${i.selector} ignored: ${i.reason}`);
   lines.push(ok ? `✓ contrast: ${checked} pairs in ${modes.length} modes (${modes.join(", ")}) meet WCAG 2.x${warnings.length ? `, ${group(warnings).length} warnings` : ""}` : `✗ contrast: ${grouped.size} pairs fail (${failures.length} of ${checked} measurements)${unreadable.length ? `, ${unreadable.length} could not be read` : ""} in ${modes.join(", ")}`);
-  return { code: ok ? 0 : 1, stdout: `${lines.join("\n")}\n`, stderr: "" };
+  return { code: ok ? 0 : 1, stdout: `${lines.map(printable).join("\n")}\n`, stderr: "" };
 }

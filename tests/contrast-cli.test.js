@@ -87,6 +87,14 @@ describe.skipIf(!built)("luz-tokens check-contrast", () => {
     expect(f.overrides).toEqual([{ token: "--luz-text-secondary", value: "#999", file: "my.css", line: 2 }]);
   });
 
+  it("writes the control characters of a stylesheet as \\u{hex}, never to the terminal", () => {
+    const css = ":root {\n  --luz-text-secondary: #999;\n}\n.x\x1bpwned\x07 { --luz-text-primary: #000; }\n";
+    const result = check({ "esc.css": css });
+    // eslint-disable-next-line no-control-regex -- no control character but the newline reaches the terminal
+    expect(result.stdout).not.toMatch(/[\x00-\x09\x0b-\x1f\x7f-\x9f]/);
+    expect(result.stdout).toContain("\\u{1b}pwned\\u{7}");
+  });
+
   it("holds a focus ring and a field border to 3:1, as UI components", () => {
     const report = json({ "my.css": ":root { --luz-focus-ring: #eee; --luz-input-border: #ddd; }" });
     const kinds = new Set(report.failures.map((f) => f.kind));

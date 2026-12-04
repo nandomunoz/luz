@@ -585,3 +585,13 @@ describe("the notice of a translation that no person has reviewed (D16)", () => 
     expect(queryAll(parse(html, "en"), "div.docs-notice")).toEqual([]);
   });
 });
+
+describe("a comment closed by --!> in the parity of figures", () => {
+  it("hides only what a browser hides: the number after it is still an English figure the translation must keep", async () => {
+    const { parityProblems } = await docsI18nModule();
+    const english = { file: "en.html", body: "<p><!-- a --!>Costs 5<!-- b --></p>", bodyLine: 1 };
+    const missing = { file: "es.html", body: "<p>Cuesta</p>", bodyLine: 1 };
+    expect(parityProblems(english, missing).join("\n")).toMatch(/figure: the English page has the number "5"/);
+    expect(parityProblems(english, { file: "es.html", body: "<p>Cuesta 5</p>", bodyLine: 1 })).toEqual([]);
+  });
+});

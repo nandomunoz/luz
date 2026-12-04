@@ -991,7 +991,7 @@ const MARKER = /^([ \t]*)<!-- luz:ai ([a-z]+) -->[ \t]*$/gm;
 /** A scrollable, labelled luz-table: `columns` are the headers, `rows` arrays of cell HTML. */
 export function tableOf(label, columns, rows, lang = "", regionLabel = label) {
   const head = columns.map((c) => `<th scope="col">${c}</th>`).join("");
-  const body = rows.map((cells) => `<tr>${cells.map((cell, i) => `<td data-label="${columns[i]}"><div>${cell}</div></td>`).join("")}</tr>`);
+  const body = rows.map((cells) => `<tr>${cells.map((cell, i) => `<td data-label="${columns[i].replace(/"/g, "&quot;")}"><div>${cell}</div></td>`).join("")}</tr>`);
   return [
     `<div class="luz-table-wrap" role="region" aria-label="${escAttr(regionLabel)}" tabindex="0">`,
     `  <table class="luz-table"${lang}>`,

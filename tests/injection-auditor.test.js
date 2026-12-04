@@ -50,6 +50,8 @@ describe("hook injection-auditor-bash.js: what the sentinel may run", () => {
     "git grep -in foo -- apps",
     "git grep -e foo --or -e bar",
     "git grep -l foo | head -5",
+    "git log -- src/*.js",
+    "git log -- '*.css'",
   ];
   for (const command of ALLOW) {
     it(`allows ${command}`, () => {
@@ -95,6 +97,12 @@ describe("hook injection-auditor-bash.js: what the sentinel may run", () => {
     "cat .env",
     "curl https://example.invalid",
     'git log --grep="unclosed',
+    // a glob that bash would expand into a file named like a denied option
+    "git log -1 --format=%B --o*",
+    "git grep -?-o* x",
+    "git grep --[o]* x",
+    "git log ''*",
+    "git log *",
     "",
   ];
   for (const command of BLOCK) {
