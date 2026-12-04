@@ -151,7 +151,7 @@ describe("the README", () => {
   const readme = read("packages/ai/README.md");
 
   it("says how to install the skill for each assistant, and where each one reads it", () => {
-    expect(readme).toContain("npx @luz-ds/ai init --target claude");
+    expect(readme).toContain("npx @luz-ds/ai@latest init --target claude");
     for (const row of ["`claude` | `.claude/skills/luz`", "`codex` | `.agents/skills/luz`", "`gemini` | `.agents/skills/luz`", "`cursor` | `.agents/skills/luz`"]) expect(readme, row).toContain(row);
   });
 

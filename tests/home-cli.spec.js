@@ -113,7 +113,7 @@ for (const [route, lang] of HOME) {
     await open(page, route);
     await toUse(page, javaScriptEnabled);
     await expect(term(page)).toHaveAccessibleName(words['inside.l4.install.title']);
-    await expect(shown(page).first()).toHaveText('$ npx @luz-ds/ai init --target claude');
+    await expect(shown(page).first()).toHaveText('$ npx @luz-ds/ai@latest init --target claude');
     await expect(shown(page).last()).toContainText(words['level.ai.steps.2.ask']);
     for (const line of await shown(page).all()) await expect(line).toBeVisible();
     await expect(term(page).locator('[data-when="target=codex"]:not([hidden])')).toHaveCount(0);
@@ -131,10 +131,10 @@ for (const [route, lang] of HOME) {
     // The pause button is in the foot, beside the note
     await expect(term(page).locator('figcaption .landing-cli__pause')).toBeVisible();
     await expect(shown(page)).toHaveCount(1);
-    await expect(shown(page).first()).toHaveText('$ npx @luz-ds/ai init --target claude');
+    await expect(shown(page).first()).toHaveText('$ npx @luz-ds/ai@latest init --target claude');
     // The whole round, the pause at its end, then the second round: Codex
     await page.clock.runFor(12_000);
-    await expect(shown(page).first()).toHaveText('$ npx @luz-ds/ai init --target codex');
+    await expect(shown(page).first()).toHaveText('$ npx @luz-ds/ai@latest init --target codex');
     // Paused, it does not move
     await term(page).locator('.landing-cli__pause').click();
     const before = await shown(page).count();
@@ -147,7 +147,7 @@ for (const [route, lang] of HOME) {
     const tabs = page.locator('section#ai .landing-clitabs .luz-tab');
     const install = page.locator('section#ai #ai-install');
     await expect(tabs).toHaveText([words['inside.tab.install'], words['inside.tab.use']]);
-    await expect(install.locator('code#ai-npm')).toHaveText('npx @luz-ds/ai init');
+    await expect(install.locator('code#ai-npm')).toHaveText('npx @luz-ds/ai@latest init');
     await expect(install.locator('code#ai-commands')).toContainText('luz-ai new');
     await expect(install.locator('figure.landing-cli')).toHaveCount(0);
     if (!javaScriptEnabled) {
@@ -176,7 +176,7 @@ for (const [route, lang] of HOME) {
     await expect(copy).toBeVisible();
     await expect(copy).toHaveAccessibleName(words['level.ai.copy.init']);
     await copy.click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('npx @luz-ds/ai init --target claude');
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('npx @luz-ds/ai@latest init --target claude');
   });
 
   for (const scheme of /** @type {const} */ (['light', 'dark'])) {
@@ -230,7 +230,7 @@ for (const [route, lang] of SKILL) {
       await expect(skill.cli(page)).toHaveAttribute('dir', 'ltr');
       await expect(skill.cli(page)).toHaveAccessibleName(words['inside.l4.panel']);
       await expect(skill.cli(page)).toContainText(words['inside.cli.ask']);
-      await expect(skill.cli(page)).toContainText('npx @luz-ds/ai init --target claude');
+      await expect(skill.cli(page)).toContainText('npx @luz-ds/ai@latest init --target claude');
       await expect(skill.cli(page)).toContainText('luz-ai new');
       await expect(skill.cli(page)).toContainText('index.html');
       expect(await skill.cli(page).innerText(), 'only the default answers').not.toContain('index.astro');

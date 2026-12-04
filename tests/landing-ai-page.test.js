@@ -122,10 +122,10 @@ describe("the page of the luz skill, /ai/", () => {
       expect(o.html).toMatch(new RegExp(`<h3 class="landing-ai-option__title">${escape(words[`level.ai.install.${key}.title`])}</h3>`));
       expect(o.html).toContain(escape(words[`level.ai.install.${key}.text`]));
     }
-    expect(commandsOf(options[1].html)).toEqual(["npx @luz-ds/ai init --target claude --all"]);
-    expect(commandsOf(options[0].html)).toEqual(["npx @luz-ds/ai init --target claude"]);
+    expect(commandsOf(options[1].html)).toEqual(["npx @luz-ds/ai@latest init --target claude --all"]);
+    expect(commandsOf(options[0].html)).toEqual(["npx @luz-ds/ai@latest init --target claude"]);
     // Piece by piece: the minimum in the terminal, then a piece in the chat, and the way to the agents and the skills
-    expect(commandsOf(options[2].html)).toEqual(["npx @luz-ds/ai init --target claude", "/luz add luz-agent-ux"]);
+    expect(commandsOf(options[2].html)).toEqual(["npx @luz-ds/ai@latest init --target claude", "/luz add luz-agent-ux"]);
     expect(options[2].html).toContain('href="#a-agents"');
     expect(options[2].html).toContain('href="#a-skills"');
     for (const [, command] of block.matchAll(/npx @luz-ds\/ai ([a-z]+)/g)) expect(help(), command).toMatch(new RegExp(`^  ${command}\\b`, "m"));
