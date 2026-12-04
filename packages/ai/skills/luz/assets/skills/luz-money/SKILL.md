@@ -31,7 +31,7 @@ Help a person see how their project, made with LUZ, could earn money, and set up
 
 ### 1. Scan
 
-Run `npx @luz-ds/ai money scan --json` at the root of the project. It reads the licence, the kind of project, whether it uses LUZ or is LUZ itself, what it already has to be paid and the files of support and governance; it runs no program, uses no network and prints no word of any file. When it says the folder is a git repository, run `git shortlog -sn HEAD` for the authors and how much is one person's work; report counts, never the emails. Ask before you run `gh repo view --json stargazerCount,forkCount`: it asks GitHub, with the person's own `gh`, for the stars and the forks.
+Run `npx @luz-ds/ai@latest money scan --json` at the root of the project. It reads the licence, the kind of project, whether it uses LUZ or is LUZ itself, what it already has to be paid and the files of support and governance; it runs no program, uses no network and prints no word of any file. When it says the folder is a git repository, run `git shortlog -sn HEAD` for the authors and how much is one person's work; report counts, never the emails. Ask before you run `gh repo view --json stargazerCount,forkCount`: it asks GitHub, with the person's own `gh`, for the stars and the forks.
 
 If the command cannot run (no Node, no shell, or a luz-ai older than `money`), read the same facts by hand: the licence file, `package.json` or `pyproject.toml`, `.github/FUNDING.yml`, the headings of the README, `SUPPORT.md`, `SECURITY.md`, `CONTRIBUTING.md` and `git shortlog -sn HEAD`.
 
