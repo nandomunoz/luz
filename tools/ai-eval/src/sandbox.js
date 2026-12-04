@@ -7,7 +7,7 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 
 const TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash";
 // A model that can write into .claude/ or .git/ can plant code that a later command runs (the skill's script, or a git
@@ -29,9 +29,15 @@ const denied = () => [DENIED_EDIT, ...deniedReads()].join(",");
 const ALLOWED = "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)";
 
 /** `tools` narrows the closed list (a trigger or an agent run needs fewer); `maxTurns` bounds the assistant's own turns. */
-export function claudeArgs({ prompt, model, resume, tools, maxTurns }) {
+// The skill says to run its script by the path of its folder, and a model writes either the relative path or the absolute one of the
+// run: both are allowed, the absolute one for the exact folder of the run and only when it is a plain path (a comma, a bracket or a
+// space would split or widen the list of rules)
+const SCRIPT = "Bash(node .claude/skills/luz/scripts/luz.mjs *)";
+const allowedFor = (dir) => (typeof dir === "string" && isAbsolute(dir) && /^[\w./-]+$/.test(dir) ? ALLOWED.replace(SCRIPT, `${SCRIPT},Bash(node ${dir}/.claude/skills/luz/scripts/luz.mjs *)`) : ALLOWED);
+
+export function claudeArgs({ prompt, model, resume, tools, maxTurns, dir }) {
   if (typeof prompt !== "string" || !prompt || prompt.startsWith("-")) throw new Error(`the prompt is a text that does not start with "-" (${JSON.stringify(prompt)})`);
-  const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", TOOLS, "--allowedTools", ALLOWED];
+  const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", TOOLS, "--allowedTools", allowedFor(dir)];
   if (tools !== undefined) {
     args.splice(args.indexOf("--tools") + 1, 1, tools);
     // the tool stays Read, the rule is Read(./**): a run reads only in its own folder
