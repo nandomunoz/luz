@@ -16,7 +16,14 @@ const TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash";
 // that points to a repository somewhere else (gitdir: g). .github/ stays writable: luz-money writes .github/FUNDING.yml
 // An .mcp.json written by a model is started by the next turn (`-p` does not wait for the approval of a server): it is denied,
 // and --strict-mcp-config makes the run ignore any server that is not on the command
-const DENIED = "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)";
+const DENIED_EDIT = "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)";
+
+// Grep and Glob read where the Read rule alone does not reach (a probe returned /etc/passwd and listed /etc), so the keys and the
+// credentials of the owner (their home: the run has its own HOME, the real one is still on the disk) and /etc are denied for
+// reading. A run folder under the home is left alone: it is the one place a run may read
+const inside = (path, folder) => path === folder || path.startsWith(folder + sep);
+const deniedReads = (home = homedir()) => ["Read(//etc/**)", ...(inside(tmpdir(), home) ? [] : [`Read(/${home}/**)`])];
+const denied = () => [DENIED_EDIT, ...deniedReads()].join(",");
 // Read, Write and Edit only inside the folder of the run: a bare Write would reach the stubs of the PATH (the npx the run can
 // execute), the config folder and the rest of the disk, and a bare Read would reach the keys and the credentials of the owner
 const ALLOWED = "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)";
@@ -27,9 +34,10 @@ export function claudeArgs({ prompt, model, resume, tools, maxTurns }) {
   const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", TOOLS, "--allowedTools", ALLOWED];
   if (tools !== undefined) {
     args.splice(args.indexOf("--tools") + 1, 1, tools);
-    if (tools) args.splice(args.indexOf("--allowedTools") + 1, 1, tools);
+    // the tool stays Read, the rule is Read(./**): a run reads only in its own folder
+    if (tools) args.splice(args.indexOf("--allowedTools") + 1, 1, tools.split(",").map((t) => (t === "Read" ? "Read(./**)" : t)).join(","));
   }
-  args.push("--strict-mcp-config", "--disallowedTools", DENIED);
+  args.push("--strict-mcp-config", "--disallowedTools", denied());
   if (maxTurns) args.push("--max-turns", String(maxTurns));
   if (resume) args.push("--resume", resume);
   return args;
