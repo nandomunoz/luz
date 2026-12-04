@@ -283,6 +283,17 @@ describe("sandbox: the command and the folder of a run", () => {
     expect(none[none.indexOf("--tools") + 1]).toBe("");
   });
 
+  it("allows the installed skill's script by its absolute path too, the exact path of the run (the skill says to run it by the path of its folder, and a model uses either), and only for a plain path", async () => {
+    const { claudeArgs } = await lab("sandbox.js");
+    const allowed = (o) => { const a = claudeArgs({ prompt: "x", model: "haiku", ...o }); return a[a.indexOf("--allowedTools") + 1]; };
+    expect(allowed({})).not.toContain("Bash(node /");
+    expect(allowed({ dir: "/tmp/luz-lab-run-abc123" })).toContain("Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(node /tmp/luz-lab-run-abc123/.claude/skills/luz/scripts/luz.mjs *),");
+    // a folder with a comma, a bracket, a quote or a space would split or widen the list of rules: it is left out
+    for (const dir of ["/tmp/it's (x),y", "/tmp/a b", "/tmp/a*", "relative/dir", "/tmp/a,Bash(rm *)"]) expect(allowed({ dir }), dir).not.toContain("Bash(node /");
+    // a trigger or an agent run, which narrows the tools, never gets the script
+    expect(allowed({ dir: "/tmp/luz-lab-run-abc123", tools: "Skill" })).toBe("Skill");
+  });
+
   it("makes a folder from the fixture, installs the skill as a person does, and a clean config with only the credentials", async () => {
     const { createSandbox } = await lab("sandbox.js");
     const creds = join(mk(), "credentials.json");
@@ -426,6 +437,8 @@ describe("conversation: turns until the assistant has nothing left to ask", () =
     expect(c.turns.map((t) => t.user)).toEqual(["/luz new landing", "vanilla"]);
     expect(c.turns.map((t) => t.assistant)).toEqual(["Which stack?", "Plan. Say go."]);
     expect(calls[0]).toContain("/luz new landing");
+    // the conversation tells the command the folder of the run, so that the script is allowed by its absolute path too
+    expect(calls[0][calls[0].indexOf("--allowedTools") + 1]).toContain("Bash(node /x/.claude/skills/luz/scripts/luz.mjs *)");
     expect(calls[1].slice(-2)).toEqual(["--resume", "S1"]);
     expect(c.ended).toBe("done");
     expect(c.tokens.total).toBe(330);
