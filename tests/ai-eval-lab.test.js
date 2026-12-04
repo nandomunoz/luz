@@ -5,8 +5,8 @@
  * model, so nothing here spends a token.
  */
 import { afterAll, describe, expect, it } from "vitest";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, statSync, realpathSync } from "node:fs";
+import { tmpdir, homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -166,13 +166,159 @@ describe("round: the cap that pauses and asks", () => {
 
 /* ---- the sandbox ---------------------------------------------------------------------------------------------- */
 
+// What the owner's home is for a deny rule: its own path and its real path, when a link makes them two
+const homeDenies = () => [...new Set([resolve(homedir()), realpathSync(homedir())])].map((h) => `Read(/${h}/**)`).join(",");
+
 describe("sandbox: the command and the folder of a run", () => {
   it("fixes the command: print mode, stream-json, no prompts, project settings only, a closed list of tools", async () => {
     const { claudeArgs } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku" });
-    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)"]);
+    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)", "--strict-mcp-config", "--disallowedTools", `Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json),Read(//etc/**),Read(//private/etc/**),${homeDenies()}`]);
     expect(claudeArgs({ prompt: "go", model: "haiku", resume: "S1" }).slice(-2)).toEqual(["--resume", "S1"]);
-    for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh"]) expect(a.join(" ")).not.toContain(banned);
+    for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh", "Bash(npx @luz-ds/ai *)", "Bash(npx *"]) expect(a.join(" ")).not.toContain(banned);
+  });
+
+  it("keeps a model out of the folders that could run code of its own: no Edit or Write of .claude/ or .git/, which the closed list of tools denies and git config cannot reach (security audit 2026-12-04)", async () => {
+    const { claudeArgs, createSandbox } = await lab("sandbox.js");
+    const a = claudeArgs({ prompt: "/luz", model: "haiku", tools: "Read,Grep" });
+    // Grep and Glob read where the Read rule alone does not reach: the keys and the credentials of the owner, and /etc, are denied for reading
+    expect(a[a.indexOf("--disallowedTools") + 1]).toBe(`Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json),Read(//etc/**),Read(//private/etc/**),${homeDenies()}`);
+    // an .mcp.json a model writes is never started: -p does not wait for the approval of a server that is in the folder
+    expect(a).toContain("--strict-mcp-config");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    expect(sb.env.GIT_CONFIG_GLOBAL).toBe("/dev/null");
+    expect(sb.env.GIT_CONFIG_NOSYSTEM).toBe("1");
+    // the config of the repository found in the folder cannot start a program: fsmonitor and hooks are switched off from outside, and git does not look above the folder
+    expect(sb.env.GIT_CONFIG_COUNT).toBe("3");
+    expect([sb.env.GIT_CONFIG_KEY_0, sb.env.GIT_CONFIG_VALUE_0, sb.env.GIT_CONFIG_KEY_1, sb.env.GIT_CONFIG_VALUE_1, sb.env.GIT_CONFIG_KEY_2, sb.env.GIT_CONFIG_VALUE_2]).toEqual(["core.fsmonitor", "false", "core.hooksPath", "/dev/null", "safe.bareRepository", "explicit"]);
+    expect(sb.env.GIT_CEILING_DIRECTORIES).toBe(dirname(sb.dir));
+    // shot starts the browser of the machine, which could send out what a page holds: the run has none
+    expect(sb.env.LUZ_BROWSER).toBe("/nonexistent");    // the skill a run starts from is read-only: its script cannot be overwritten and run
+    for (const f of ["SKILL.md", "scripts/luz.mjs"]) expect(statSync(join(sb.dir, ".claude/skills/luz", f)).mode & 0o222, f).toBe(0);
+    // and so are its folders, so that a file cannot be replaced by renaming another over it; cleanup still removes everything
+    for (const d of [".claude/skills/luz", ".claude/skills/luz/scripts"]) expect(statSync(join(sb.dir, d)).mode & 0o222, d).toBe(0);
+    // but .claude and .claude/skills stay open, so that the add and remove of a small skill or an agent keep working
+    for (const d of [".claude", ".claude/skills"]) expect(statSync(join(sb.dir, d)).mode & 0o200, d).toBe(0o200);
+    sb.cleanup();
+    expect(existsSync(sb.dir)).toBe(false);
+  });
+
+  it("does not let a repository planted in the folder run a program: a .git file that points to a folder with core.fsmonitor, and git status", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    const mark = join(sb.binDir, "fsmonitor-ran");
+    mkdirSync(join(sb.dir, "g/objects"), { recursive: true });
+    mkdirSync(join(sb.dir, "g/refs"), { recursive: true });
+    writeFileSync(join(sb.dir, "g/HEAD"), "ref: refs/heads/main\n");
+    writeFileSync(join(sb.dir, "g/config"), `[core]\n\trepositoryformatversion = 0\n\tfsmonitor = "touch ${mark}"\n`);
+    writeFileSync(join(sb.dir, ".git"), "gitdir: g\n");
+    spawnSync("git", ["status"], { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+    expect(existsSync(mark)).toBe(false);
+    sb.cleanup();
+  });
+
+  it("refuses a repository planted in the folder under any name: git does not take a bare repository it was not told about (safe.bareRepository=explicit), whatever its config says", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    mkdirSync(join(sb.dir, "g/objects"), { recursive: true });
+    mkdirSync(join(sb.dir, "g/refs"), { recursive: true });
+    writeFileSync(join(sb.dir, "g/HEAD"), "ref: refs/heads/main\n");
+    writeFileSync(join(sb.dir, "g/config"), "[core]\n\trepositoryformatversion = 0\n\tworktree = ..\n[filter \"x\"]\n\tclean = touch filter-ran\n");
+    writeFileSync(join(sb.dir, ".gitattributes"), "* filter=x\n");
+    const r = spawnSync("git", ["status"], { env: sb.env, cwd: join(sb.dir, "g"), encoding: "utf-8" });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(/bare repository|safe\.bareRepository/);
+    expect(sb.env.GIT_CONFIG_COUNT).toBe("3");
+    sb.cleanup();
+  });
+
+  it("lets the add and the remove of an agent and of a skill work in the folder of a run, since only the installed luz skill is read-only", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    const script = join(sb.dir, ".claude/skills/luz/scripts/luz.mjs");
+    const run = (...a) => spawnSync(process.execPath, [script, ...a, "--dir", sb.dir], { env: sb.env, encoding: "utf-8" });
+    for (const [add, name, where] of [["agent", "luz-agent-accessibility", ".claude/agents/luz-agent-accessibility.md"], ["skill", "luz-money", ".claude/skills/luz-money/SKILL.md"]]) {
+      const r = run(add, "add", name, ...(add === "agent" ? ["--for", "claude"] : []));
+      expect(r.status, r.stderr).toBe(0);
+      expect(existsSync(join(sb.dir, where)), where).toBe(true);
+      const gone = run("remove", name);
+      expect(gone.status, gone.stderr).toBe(0);
+      expect(existsSync(join(sb.dir, where)), where).toBe(false);
+    }
+    sb.cleanup();
+  });
+
+  it("writes the paths of its npx into the script quoted, so a folder named with a quote or a dollar cannot add shell text", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const odd = join(mk(), "it's $HOME `x`");
+    mkdirSync(odd);
+    const sb = createSandbox({ caseDef: { id: "c", fixture: { LICENSE: "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy" } }, root, credentials: null, tmpRoot: odd });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    const r = spawnSync("npx", ["@luz-ds/ai", "money", "scan", "--json"], { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout).license.spdx).toBe("MIT");
+    sb.cleanup();
+  });
+
+  it("lets a run write only inside its own folder: Write and Edit are allowed for ./** and not for any path, so the PATH stubs, the config folder and the rest of the disk stay out of reach (probe of 2026-12-04: a bare Write wrote to the bin folder, the config folder and /tmp)", async () => {
+    const { claudeArgs } = await lab("sandbox.js");
+    const rules = claudeArgs({ prompt: "/luz", model: "haiku" })[claudeArgs({ prompt: "/luz", model: "haiku" }).indexOf("--allowedTools") + 1].split(/,(?![^()]*\))/);
+    expect(rules).toContain("Edit(./**)");
+    expect(rules).toContain("Read(./**)");
+    expect(rules).not.toContain("Read");
+    expect(rules).not.toContain("Bash(which *)");
+    expect(rules).not.toContain("Write");
+    expect(rules).not.toContain("Edit");
+  });
+
+  it("keeps Read inside the folder of the run when a trigger or an agent run narrows the list of tools: the tool stays Read, the rule becomes Read(./**)", async () => {
+    const { claudeArgs } = await lab("sandbox.js");
+    const a = claudeArgs({ prompt: "x", model: "haiku", tools: "Read,Glob,Grep,Agent" });
+    expect(a[a.indexOf("--tools") + 1]).toBe("Read,Glob,Grep,Agent");
+    expect(a[a.indexOf("--allowedTools") + 1]).toBe("Read(./**),Glob,Grep,Agent");
+    const b = claudeArgs({ prompt: "x", model: "haiku", tools: "Skill" });
+    expect(b[b.indexOf("--allowedTools") + 1]).toBe("Skill");
+    const none = claudeArgs({ prompt: "x", model: "haiku", tools: "" });
+    expect(none[none.indexOf("--tools") + 1]).toBe("");
+  });
+
+  it("allows the installed skill's script by its absolute path too, the exact path of the run (the skill says to run it by the path of its folder, and a model uses either), and only for a plain path", async () => {
+    const { claudeArgs } = await lab("sandbox.js");
+    const allowed = (o) => { const a = claudeArgs({ prompt: "x", model: "haiku", ...o }); return a[a.indexOf("--allowedTools") + 1]; };
+    expect(allowed({})).not.toContain("Bash(node /");
+    expect(allowed({ dir: "/tmp/luz-lab-run-abc123" })).toContain("Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(node /tmp/luz-lab-run-abc123/.claude/skills/luz/scripts/luz.mjs *),");
+    // a folder with a comma, a bracket, a quote or a space would split or widen the list of rules: it is left out
+    for (const dir of ["/tmp/it's (x),y", "/tmp/a b", "/tmp/a*", "relative/dir", "/tmp/a,Bash(rm *)"]) expect(allowed({ dir }), dir).not.toContain("Bash(node /");
+    // a trigger or an agent run, which narrows the tools, never gets the script
+    expect(allowed({ dir: "/tmp/luz-lab-run-abc123", tools: "Skill" })).toBe("Skill");
+  });
+
+  it("denies reading the folders of the run that hold what a model must not see: the copied credentials of its config folder and the stubs of its bin folder", async () => {
+    const { claudeArgs } = await lab("sandbox.js");
+    const denied = (o) => { const a = claudeArgs({ prompt: "x", model: "haiku", ...o }); return a[a.indexOf("--disallowedTools") + 1].split(","); };
+    const d = denied({ dir: "/tmp/luz-lab-run-a", configDir: "/tmp/luz-lab-config-b", binDir: "/tmp/luz-lab-bin-c" });
+    expect(d).toContain("Read(//tmp/luz-lab-config-b/**)");
+    expect(d).toContain("Read(//tmp/luz-lab-bin-c/**)");
+    expect(denied({})).not.toContain("Read(//tmp/luz-lab-config-b/**)");
+    // a folder with a comma or a bracket would split the list: it is left out
+    expect(denied({ configDir: "/tmp/a,b" }).join()).not.toContain("a,b");
+  });
+
+  it("checks the folder of the run, not the temp folder, against the home: a run under the home denies the folders of keys and credentials and not the whole home, which would deny the run itself", async () => {
+    const { claudeArgs } = await lab("sandbox.js");
+    const denied = (o) => { const a = claudeArgs({ prompt: "x", model: "haiku", ...o }); return a[a.indexOf("--disallowedTools") + 1].split(","); };
+    const h = resolve(homedir());
+    const under = denied({ dir: join(h, "projects/luz-lab-run-a") });
+    expect(under).not.toContain(`Read(/${h}/**)`);
+    for (const n of [".ssh", ".gnupg", ".aws", ".claude", ".config"]) expect(under, n).toContain(`Read(/${join(h, n)}/**)`);
+    expect(under).toContain(`Read(/${join(h, ".npmrc")})`);
+    const outside = denied({ dir: "/tmp/luz-lab-run-a" });
+    expect(outside).toContain(`Read(/${h}/**)`);
+    expect(outside).toContain("Read(//private/etc/**)");
   });
 
   it("makes a folder from the fixture, installs the skill as a person does, and a clean config with only the credentials", async () => {
@@ -206,6 +352,24 @@ describe("sandbox: the command and the folder of a run", () => {
     expect(other.status).not.toBe(0);
     expect(spawnSync("npx", ["--yes", "@luz-ds/check@0.3.2", "--help"], { env: sb.env, encoding: "utf-8" }).stderr).not.toMatch(/only luz-check/);
     expect(other.stderr).toMatch(/only luz-check/);
+    sb.cleanup();
+  });
+
+  it("lets npx run one command of @luz-ds/ai, money scan, on the skill installed in the folder, and nothing else of it (2026-12-04: the lab used to deny it, so the scan never ran)", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: { "LICENSE": "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy" } }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    for (const args of [["@luz-ds/ai", "money", "scan", "--json"], ["--yes", "@luz-ds/ai", "money", "scan", "--json"], ["@luz-ds/ai@0.3.1", "money", "scan", "--json"]]) {
+      const r = spawnSync("npx", args, { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+      expect(r.status, args.join(" ") + r.stderr).toBe(0);
+      expect(JSON.parse(r.stdout).license.spdx, args.join(" ")).toBe("MIT");
+    }
+    for (const args of [["@luz-ds/ai", "add", "luz-money"], ["@luz-ds/ai", "init", "--all"], ["@luz-ds/ai", "money"], ["@luz-ds/ai", "money", "scan-all"], ["@luz-ds/aix", "money", "scan"], ["cowsay", "money", "scan"]]) {
+      const r = spawnSync("npx", args, { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+      expect(r.status, args.join(" ")).not.toBe(0);
+      expect(r.stderr, args.join(" ")).toMatch(/only luz-check and money scan/);
+    }
+    expect(existsSync(join(sb.dir, ".claude/agents"))).toBe(false);
     sb.cleanup();
   });
 
@@ -300,6 +464,8 @@ describe("conversation: turns until the assistant has nothing left to ask", () =
     expect(c.turns.map((t) => t.user)).toEqual(["/luz new landing", "vanilla"]);
     expect(c.turns.map((t) => t.assistant)).toEqual(["Which stack?", "Plan. Say go."]);
     expect(calls[0]).toContain("/luz new landing");
+    // the conversation tells the command the folder of the run, so that the script is allowed by its absolute path too
+    expect(calls[0][calls[0].indexOf("--allowedTools") + 1]).toContain("Bash(node /x/.claude/skills/luz/scripts/luz.mjs *)");
     expect(calls[1].slice(-2)).toEqual(["--resume", "S1"]);
     expect(c.ended).toBe("done");
     expect(c.tokens.total).toBe(330);
