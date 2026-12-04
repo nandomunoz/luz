@@ -1410,11 +1410,12 @@ function initText({ dryRun, places, files, notes, next }) {
 
 const MONEY_SKIP = new Set(["node_modules", ".git", "dist", "build", "vendor", "coverage", "target", "__pycache__", ".venv", "venv", ".next", ".nuxt"]);
 const LICENSE_TESTS = [
-  ["AGPL-3.0", /GNU AFFERO GENERAL PUBLIC LICENSE/i],
-  ["LGPL-3.0", /GNU LESSER GENERAL PUBLIC LICENSE\s+Version 3/i],
-  ["LGPL-2.1", /GNU LESSER GENERAL PUBLIC LICENSE\s+Version 2\.1/i],
-  ["GPL-3.0", /GNU GENERAL PUBLIC LICENSE\s+Version 3/i],
-  ["GPL-2.0", /GNU GENERAL PUBLIC LICENSE\s+Version 2/i],
+  // The GNU licences are told by their title, at the start of a line: the text of the GPL names the Affero licence in its section 13
+  ["AGPL-3.0", /^\s*GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3/im],
+  ["LGPL-3.0", /^\s*GNU LESSER GENERAL PUBLIC LICENSE\s+Version 3/im],
+  ["LGPL-2.1", /^\s*GNU LESSER GENERAL PUBLIC LICENSE\s+Version 2\.1/im],
+  ["GPL-3.0", /^\s*GNU GENERAL PUBLIC LICENSE\s+Version 3/im],
+  ["GPL-2.0", /^\s*GNU GENERAL PUBLIC LICENSE\s+Version 2/im],
   ["MPL-2.0", /Mozilla Public License,? Version 2\.0/i],
   ["Apache-2.0", /Apache License\s+Version 2\.0/i],
   ["BUSL-1.1", /Business Source License 1\.1/i],
@@ -1584,7 +1585,7 @@ function moneyText(f) {
     ...(f.luzItself ? ["note: this is LUZ itself; luz-money is for a project made with LUZ"] : []),
     `funding: ${has.length ? has.join("; ") : "none yet"}`,
     `files: ${f.files.join(", ") || "none of SUPPORT, SECURITY, ROADMAP, GOVERNANCE, CONTRIBUTING"}${f.contributing.cla ? "; a CLA" : ""}${f.contributing.dco ? "; a DCO" : ""}`,
-    `git: ${f.git ? "a repository (the authors: git shortlog -sne HEAD)" : "not a git repository"}`,
+    `git: ${f.git ? "a repository (the authors: git shortlog -sn HEAD)" : "not a git repository"}`,
     "next: the luz-money skill reads these facts with --json and writes the report",
   ];
   return `${out.join("\n")}\n`;

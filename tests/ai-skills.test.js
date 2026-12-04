@@ -249,7 +249,8 @@ describe("luz-money (2026-12-03): ways to earn money from a project made with LU
     const text = money();
     for (const sub of ["scan", "report", "fund"]) expect(text, sub).toContain(`\`/luz-money ${sub}\``);
     expect(text).toMatch(/npx @luz-ds\/ai money scan --json/);
-    expect(text).toMatch(/git shortlog -sne HEAD/);
+    expect(text).toMatch(/git shortlog -sn HEAD/);
+    expect(text).not.toMatch(/shortlog -sne/);
     expect(text).toMatch(/Ask before you run `gh repo view/);
     expect(text).toMatch(/by hand/);
   });
@@ -281,7 +282,7 @@ describe("luz-money (2026-12-03): ways to earn money from a project made with LU
     const text = money();
     const change = ref("license-change.md");
     expect(text).toMatch(/second, explicit yes/);
-    expect(text).toMatch(/git shortlog -sne/);
+    expect(text).toMatch(/git shortlog -sn\b/);
     expect(text).toMatch(/Never type a licence from memory/);
     expect(text).toMatch(/never draft a commercial licence or a CLA/);
     expect(change).toMatch(/The DCO does not let you relicense/);
@@ -327,7 +328,7 @@ describe("luz-money (2026-12-03): ways to earn money from a project made with LU
   it("gives every model the same fields, names the kinds and the facts of the scan, and cites no case or income", () => {
     const cards = MODELS.flatMap((f) => ref(f).split(/^### /m).slice(1));
     expect(cards.length).toBeGreaterThanOrEqual(25);
-    for (const card of cards) for (const field of ["What it is", "Fits", "Needs", "Effort", "Income", "Risks", "Signals in the repo", "First step"]) expect(card, `${card.split("\n")[0]}: ${field}`).toContain(`**${field}**`);
+    for (const card of cards) for (const field of ["What it is", "Fits", "Needs", "Effort", "Income potential", "Risks", "Signals in the repo", "First step"]) expect(card, `${card.split("\n")[0]}: ${field}`).toContain(`**${field}**`);
     for (const f of MODELS) expect(ref(f), f).not.toMatch(/\*\*Case\*\*|\d[\d,.]* (million )?USD/);
     const commercial = ref("models-commercial.md");
     for (const k of ["`web-app`", "`extension`", "`api`", "`dependencies.payments`", "`dependencies.paidApis`"]) expect(commercial, k).toContain(k);
@@ -348,7 +349,41 @@ describe("luz-money (2026-12-03): ways to earn money from a project made with LU
     expect(text).toMatch(/Never ask for the go in the same message as the questions/);
     expect(text).toMatch(/chooses no piece[^.]*only `\.github\/FUNDING\.yml`/);
     expect(text).toMatch(/no `ls`, no `git rev-parse`/);
+    expect(text).toMatch(/asked only about a licence[^.]*nothing to set up/);
     expect(text).toMatch(/only when the person asks to save it/);
+  });
+
+  it("legal audit of 2026-12-04: an income level is an indication and not a forecast, a tax treatment is never said as a fact, and the page it writes carries no promise the person did not make", () => {
+    const text = money();
+    for (const f of MODELS) {
+      expect(ref(f), f).toMatch(/\*\*Income potential\*\* is an indication[^.]*not a forecast/);
+      expect(ref(f), f).not.toMatch(/- \*\*Income\*\*:/);
+    }
+    expect(ref("report.md")).toMatch(/not a forecast/);
+    expect(ref("models-open-source.md")).not.toMatch(/tax treatment of a gift with nothing in return is unclear|a logo is an advertising service/);
+    expect(ref("models-open-source.md")).toMatch(/may be treated as an advertising service/);
+    expect(ref("report.md")).not.toMatch(/Selling a logo as a "donation": it is a service/);
+    expect(ref("report.md")).toMatch(/ask an accountant/);
+    expect(text).toMatch(/\*\*Never invent a promise\.\*\*/);
+    expect(text).toMatch(/response times, guarantees, refund or withdrawal terms/);
+    expect(text).toMatch(/`TODO:`/);
+    expect(text).toMatch(/who the seller is/);
+    expect(text).toMatch(/drafted by an AI/);
+    expect(text).toMatch(/none of it is legal or tax advice/);
+    expect(text).toMatch(/responsible for what they publish/);
+  });
+
+  it("legal audit of 2026-12-04: a row of platforms.md says only what its page says, and what it says of a closed service is a fact with its source, never a charge", () => {
+    const platforms = ref("platforms.md");
+    const row = (name) => platforms.split("\n").find((l) => l.startsWith(`| ${name} |`));
+    expect(row("GitHub Sponsors")).not.toMatch(/Stripe Connect|fiscal host can only/);
+    expect(row("GitHub Sponsors")).toMatch(/unverified/);
+    expect(row("Opire (bounties)")).not.toMatch(/disagree/);
+    expect(row("Opire (bounties)")).toMatch(/terms say/);
+    const avoid = platforms.split(/^## /m).find((s) => s.startsWith("Do not recommend"));
+    expect(avoid).toMatch(/public reports/);
+    expect(avoid).toMatch(/lemonsqueezy\.com\/pricing, read 2026-12-04/);
+    for (const f of ["SKILL.md", ...REFS]) expect(f === "SKILL.md" ? money() : ref(f), f).not.toMatch(/criminal|prison|\bCEO\b/i);
   });
 
   it("has no Limits section and no first principle that only restates the workflow", () => {

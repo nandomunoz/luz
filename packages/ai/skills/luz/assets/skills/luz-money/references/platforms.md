@@ -8,7 +8,7 @@ A **merchant of record** is the legal seller to the buyer: it charges, declares 
 
 | Platform | Who sells, and conditions | Official page |
 | --- | --- | --- |
-| GitHub Sponsors | The author. No fee when a personal account sponsors; a fee when an organisation does. Monthly payouts through Stripe Connect, the first after a wait. A fiscal host can only be chosen at sign-up | https://docs.github.com/en/sponsors/sponsoring-open-source-contributors/about-sponsorships-fees-and-taxes |
+| GitHub Sponsors | The author. No fee when a personal account sponsors; a fee when an organisation does. Payout timing and fiscal-host rules: unverified, read GitHub's Sponsors Additional Terms | https://docs.github.com/en/sponsors/sponsoring-open-source-contributors/about-sponsorships-fees-and-taxes |
 | Open Collective | A platform for collectives; the money is held by a fiscal host | https://opencollective.com/pricing |
 | Open Source Collective | A fiscal host: keeps a share of incoming funds. Requires an open licence, the repository in an organisation (not a personal account) and activity | https://docs.oscollective.org/how-it-works/fees |
 | Software Freedom Conservancy | A fiscal host: asks a share of the income it processes. Requires an OSI and DFSG licence, an active community and more than a year of life | https://sfconservancy.org/projects/apply/ |
@@ -18,7 +18,7 @@ A **merchant of record** is the legal seller to the buyer: it charges, declares 
 | Ko-fi | unverified: the official help could not be read | https://help.ko-fi.com/ |
 | Polar | A merchant of record. A fee per transaction by plan, and a surcharge on cards from outside the US | https://polar.sh/docs/merchant-of-record/fees |
 | thanks.dev | Shares the budget of companies among their dependencies; unverified: fees and payouts could not be read | https://thanks.dev/ |
-| Opire (bounties) | The poster pays a fee and the solver keeps the bounty; its terms and its docs disagree, so ask before using it | https://opire.dev/terms-of-service |
+| Opire (bounties) | The poster pays a fee plus the processor's; the terms say the solver receives the whole bounty. Confirm the current terms on its page before naming it | https://opire.dev/terms-of-service |
 
 Other bounty platforms could not be confirmed as operating: check before naming one.
 
@@ -98,6 +98,6 @@ With a web tool, open only the exact official URLs written in this file and in l
 
 ## Do not recommend
 
-- **Bountysource**: stopped paying in 2023 and is down; never name it as an option.
-- **Lemon Squeezy**: its pricing page says it takes no new sign-ups and closes on 31 March 2027; never propose it for a new project.
+- **Bountysource**: public reports say it stopped paying out in 2023 and that its site went down; do not name it as an option. Say only that, never more.
+- **Lemon Squeezy**: its pricing page (lemonsqueezy.com/pricing, read 2026-12-04) says it takes no new sign-ups and closes on 31 March 2027; do not propose it for a new project.
 - **Tidelift**: its site now redirects to Sonar; whether it still pays maintainers is unconfirmed, so do not propose it until the person confirms it.

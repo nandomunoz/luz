@@ -14,6 +14,8 @@ Four to six lines:
 
 ## Models that fit
 
+Say once, above the table: the ranking and the income levels are a judgement from the scan and the person's answers, not a forecast; there are no figures behind them, and many projects earn little or nothing from these models.
+
 A table, best fit first: model, why it fits this repository (the signal), effort, income (low, medium, high), recurring or once, main risk, first step. Take the models from the file of the branch (SKILL.md, step 2).
 
 Order them by these criteria, from the scan and from the person's answers:
@@ -57,7 +59,7 @@ Only the ones that apply to this repository:
 - Expecting money from `FUNDING.yml` alone, with no audience and no explicit ask.
 - A free edition so limited that nobody adopts it; hiding prices behind "contact us"; charging for the basics.
 - Changing to a licence that is not open source without the rights of every contributor; calling BUSL, FSL or SSPL open source; confusing a DCO with a CLA.
-- Selling a logo as a "donation": it is a service.
+- Calling a logo placement a "donation": it may be treated as a service (an invoice and its tax); ask an accountant.
 - Choosing a platform without checking that it still operates, or quoting a fee with no date.
 - Response times one person cannot keep.
 - Selling "lifetime" access to something that costs a server per user.
@@ -69,8 +71,8 @@ Only the ones that apply to this repository:
 
 One line first: this is not legal or tax advice; it is what to review with an accountant or a lawyer before the first payment. Use the country asked in step 1; for Spain or another EU country, list (with the official links of [platforms.md](platforms.md)):
 
-- Registration of the activity with the tax office, and as self-employed when the activity is habitual.
-- What each income is: a gift with nothing in return, a service (a logo, support) or a digital sale. It changes the tax.
+- Registration of the activity with the tax office and, in Spain, as self-employed when the activity is habitual (ask whether yours is).
+- What each income is: a gift with nothing in return, a service (a logo, support) or a digital sale. It may change the tax; how it is treated depends on the country: ask an accountant.
 - Invoicing, and VAT on digital sales to consumers in other EU countries (the One Stop Shop); who the seller is (the author, or a merchant of record).
 - The reports platforms send to the tax office (DAC7).
 - The tax forms platforms ask for (GitHub asks for one and may hold payouts).
