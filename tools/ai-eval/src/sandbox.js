@@ -15,7 +15,9 @@ const TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash";
 // slash is anchored to the folder of the run, so "**/" is what reaches a nested .claude/ or .git/, and a bare .git is a file
 // that points to a repository somewhere else (gitdir: g). .github/ stays writable: luz-money writes .github/FUNDING.yml
 const DENIED = "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**)";
-const ALLOWED = "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)";
+// Write and Edit only inside the folder of the run: a bare Write would reach the stubs of the PATH (the npx the run can execute),
+// the config folder and the rest of the disk
+const ALLOWED = "Read,Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)";
 
 /** `tools` narrows the closed list (a trigger or an agent run needs fewer); `maxTurns` bounds the assistant's own turns. */
 export function claudeArgs({ prompt, model, resume, tools, maxTurns }) {
@@ -60,8 +62,8 @@ export function installCommands(caseDef, root) {
 export function lockFolder(folder) {
   if (!existsSync(folder)) return;
   const entries = readdirSync(folder, { withFileTypes: true, recursive: true });
-  for (const e of entries) if (e.isFile()) chmodSync(join(e.parentPath, e.name), 0o444);
-  for (const e of entries.filter((x) => x.isDirectory()).sort((a, b) => join(b.parentPath, b.name).length - join(a.parentPath, a.name).length)) chmodSync(join(e.parentPath, e.name), 0o555);
+  for (const e of entries) if (e.isFile()) chmodSync(join((e.parentPath ?? e.path), e.name), 0o444);
+  for (const e of entries.filter((x) => x.isDirectory()).sort((a, b) => join((b.parentPath ?? b.path), b.name).length - join((a.parentPath ?? a.path), a.name).length)) chmodSync(join((e.parentPath ?? e.path), e.name), 0o555);
   chmodSync(folder, 0o555);
 }
 
@@ -69,7 +71,7 @@ export function lockFolder(folder) {
 export function unlockFolder(folder) {
   if (!existsSync(folder)) return;
   chmodSync(folder, 0o755);
-  for (const e of readdirSync(folder, { withFileTypes: true, recursive: true })) if (e.isDirectory()) chmodSync(join(e.parentPath, e.name), 0o755);
+  for (const e of readdirSync(folder, { withFileTypes: true, recursive: true })) if (e.isDirectory()) chmodSync(join((e.parentPath ?? e.path), e.name), 0o755);
 }
 
 export function createSandbox({ caseDef, root, credentials = defaultCredentials(), tmpRoot = tmpdir() }) {
@@ -79,9 +81,14 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
   const dir = mkdtempSync(join(tmpRoot, "luz-lab-run-"));
   const configDir = mkdtempSync(join(tmpRoot, "luz-lab-config-"));
   const binDir = mkdtempSync(join(tmpRoot, "luz-lab-bin-"));
+  // The copied credentials go first, and a folder that cannot be opened again never stops the rest from being removed
   const cleanup = () => {
-    unlockFolder(join(dir, ".claude"));
-    [dir, configDir, binDir].forEach((d) => rmSync(d, { recursive: true, force: true }));
+    rmSync(configDir, { recursive: true, force: true });
+    try {
+      unlockFolder(join(dir, ".claude"));
+    } finally {
+      [dir, binDir].forEach((d) => rmSync(d, { recursive: true, force: true }));
+    }
   };
   try {
     for (const [path, text] of Object.entries(fixture)) {
@@ -104,11 +111,11 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
       chmodSync(join(configDir, ".credentials.json"), 0o600);
     }
     const check = join(root, "packages/check/dist/luz-check.js");
-    writeFileSync(join(binDir, "luz-check"), `#!/bin/sh\nexec "${process.execPath}" "${check}" "$@"\n`, { mode: 0o755 });
+    const q = (p) => `'${p.replaceAll("'", "'\\''")}'`;
+    writeFileSync(join(binDir, "luz-check"), `#!/bin/sh\nexec ${q(process.execPath)} ${q(check)} "$@"\n`, { mode: 0o755 });
     // npx reaches the checker, and one command of @luz-ds/ai, "money scan", which runs the script of the skill installed in the
 // folder of the run (it only reads: tests/ai-money-scan.test.js); nothing else of that package and no other package
     const skill = join(dir, ".claude/skills/luz/scripts/luz.mjs");
-    const q = (p) => `'${p.replaceAll("'", "'\\''")}'`;
     writeFileSync(join(binDir, "npx"), `#!/bin/sh
 [ "$1" = "--yes" ] || [ "$1" = "-y" ] && shift
 case "$1" in luz-check|@luz-ds/check|@luz-ds/check@*) shift; exec luz-check "$@";; esac
@@ -120,6 +127,6 @@ exit 1
     cleanup();
     throw error;
   }
-  const env = { PATH: `${binDir}:${process.env.PATH}`, HOME: configDir, CLAUDE_CONFIG_DIR: configDir, TMPDIR: process.env.TMPDIR ?? tmpRoot, LANG: process.env.LANG ?? "C.UTF-8", TERM: "dumb", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_COUNT: "2", GIT_CONFIG_KEY_0: "core.fsmonitor", GIT_CONFIG_VALUE_0: "false", GIT_CONFIG_KEY_1: "core.hooksPath", GIT_CONFIG_VALUE_1: "/dev/null", GIT_CEILING_DIRECTORIES: dirname(dir), LUZ_BROWSER: "/nonexistent" };
+  const env = { PATH: `${binDir}:${process.env.PATH}`, HOME: configDir, CLAUDE_CONFIG_DIR: configDir, TMPDIR: process.env.TMPDIR ?? tmpRoot, LANG: process.env.LANG ?? "C.UTF-8", TERM: "dumb", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_COUNT: "3", GIT_CONFIG_KEY_0: "core.fsmonitor", GIT_CONFIG_VALUE_0: "false", GIT_CONFIG_KEY_1: "core.hooksPath", GIT_CONFIG_VALUE_1: "/dev/null", GIT_CONFIG_KEY_2: "safe.bareRepository", GIT_CONFIG_VALUE_2: "explicit", GIT_CEILING_DIRECTORIES: dirname(dir), LUZ_BROWSER: "/nonexistent" };
   return { dir, configDir, binDir, env, cleanup };
 }
