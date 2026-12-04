@@ -31,7 +31,7 @@ export async function runConversation({ caseDef, sandbox, model, claude = spawnC
   const convo = { turns: [], tokens: add({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 }), costUsd: 0, rate: null, unscripted: [], ended: null, sessionId: null };
   let user = caseDef.prompt;
   for (let n = 0; n < maxTurns; n += 1) {
-    const r = await claude(claudeArgs({ prompt: user, model, resume: convo.sessionId, dir: sandbox.dir }), { cwd: sandbox.dir, env: sandbox.env });
+    const r = await claude(claudeArgs({ prompt: user, model, resume: convo.sessionId, dir: sandbox.dir, configDir: sandbox.configDir, binDir: sandbox.binDir }), { cwd: sandbox.dir, env: sandbox.env });
     const s = parseStream(r.stdout ?? "");
     if (r.status !== 0 && !s.text && !s.toolUses.length) {
       convo.ended = "error";

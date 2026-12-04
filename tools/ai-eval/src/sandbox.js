@@ -5,7 +5,7 @@
  * a closed list of tools, no web. A case may name small skills or agents to add after the skill (`install`).
  */
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 
@@ -18,12 +18,34 @@ const TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash";
 // and --strict-mcp-config makes the run ignore any server that is not on the command
 const DENIED_EDIT = "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)";
 
-// Grep and Glob read where the Read rule alone does not reach (a probe returned /etc/passwd and listed /etc), so the keys and the
-// credentials of the owner (their home: the run has its own HOME, the real one is still on the disk) and /etc are denied for
-// reading. A run folder under the home is left alone: it is the one place a run may read
+// Grep and Glob read where the Read rule alone does not reach (a probe returned /etc/passwd and listed /etc), so what a model must
+// not see is denied for reading: /etc (and /private/etc, where macOS keeps it), the owner's home by its path and by its real path
+// (the run has its own HOME, the real one is still on the disk), and the config and bin folders of the run, which hold the copy of the
+// credentials and the stubs. A run folder under the home is the one place a run may read, so then only the folders of keys and
+// credentials are denied, not the whole home. A path with a comma or a bracket would split the list of rules: it is left out
 const inside = (path, folder) => path === folder || path.startsWith(folder + sep);
-const deniedReads = (home = homedir()) => ["Read(//etc/**)", ...(inside(tmpdir(), home) ? [] : [`Read(/${home}/**)`])];
-const denied = () => [DENIED_EDIT, ...deniedReads()].join(",");
+const plain = (p) => typeof p === "string" && isAbsolute(p) && /^[\w./-]+$/.test(p);
+const real = (p) => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+};
+const SECRET_FOLDERS = [".ssh", ".gnupg", ".aws", ".config", ".claude", ".docker", ".kube"];
+const SECRET_FILES = [".npmrc", ".netrc", ".git-credentials"];
+const deniedReads = ({ dir, configDir, binDir, home = homedir() } = {}) => {
+  const homes = [...new Set([resolve(home), real(home)])].filter((h) => h !== sep);
+  const rules = ["Read(//etc/**)", "Read(//private/etc/**)"];
+  const underHome = homes.some((h) => inside(resolve(dir ?? tmpdir()), h));
+  for (const h of homes) {
+    if (!underHome) rules.push(`Read(/${h}/**)`);
+    else rules.push(...SECRET_FOLDERS.map((n) => `Read(/${join(h, n)}/**)`), ...SECRET_FILES.map((n) => `Read(/${join(h, n)})`));
+  }
+  for (const p of [configDir, binDir]) if (plain(p)) rules.push(`Read(/${p}/**)`);
+  return rules.filter((r) => /^[\w./()*-]+$/.test(r));
+};
+const denied = (o) => [DENIED_EDIT, ...deniedReads(o)].join(",");
 // Read, Write and Edit only inside the folder of the run: a bare Write would reach the stubs of the PATH (the npx the run can
 // execute), the config folder and the rest of the disk, and a bare Read would reach the keys and the credentials of the owner
 const ALLOWED = "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)";
@@ -35,7 +57,7 @@ const ALLOWED = "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/
 const SCRIPT = "Bash(node .claude/skills/luz/scripts/luz.mjs *)";
 const allowedFor = (dir) => (typeof dir === "string" && isAbsolute(dir) && /^[\w./-]+$/.test(dir) ? ALLOWED.replace(SCRIPT, `${SCRIPT},Bash(node ${dir}/.claude/skills/luz/scripts/luz.mjs *)`) : ALLOWED);
 
-export function claudeArgs({ prompt, model, resume, tools, maxTurns, dir }) {
+export function claudeArgs({ prompt, model, resume, tools, maxTurns, dir, configDir, binDir }) {
   if (typeof prompt !== "string" || !prompt || prompt.startsWith("-")) throw new Error(`the prompt is a text that does not start with "-" (${JSON.stringify(prompt)})`);
   const args = ["-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", TOOLS, "--allowedTools", allowedFor(dir)];
   if (tools !== undefined) {
@@ -43,7 +65,7 @@ export function claudeArgs({ prompt, model, resume, tools, maxTurns, dir }) {
     // the tool stays Read, the rule is Read(./**): a run reads only in its own folder
     if (tools) args.splice(args.indexOf("--allowedTools") + 1, 1, tools.split(",").map((t) => (t === "Read" ? "Read(./**)" : t)).join(","));
   }
-  args.push("--strict-mcp-config", "--disallowedTools", denied());
+  args.push("--strict-mcp-config", "--disallowedTools", denied({ dir, configDir, binDir }));
   if (maxTurns) args.push("--max-turns", String(maxTurns));
   if (resume) args.push("--resume", resume);
   return args;
