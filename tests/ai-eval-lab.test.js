@@ -170,7 +170,7 @@ describe("sandbox: the command and the folder of a run", () => {
   it("fixes the command: print mode, stream-json, no prompts, project settings only, a closed list of tools", async () => {
     const { claudeArgs } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku" });
-    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)", "--disallowedTools", "Edit(.claude/**),Edit(.git/**)"]);
+    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)", "--disallowedTools", "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**)"]);
     expect(claudeArgs({ prompt: "go", model: "haiku", resume: "S1" }).slice(-2)).toEqual(["--resume", "S1"]);
     for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh", "Bash(npx @luz-ds/ai *)", "Bash(npx *"]) expect(a.join(" ")).not.toContain(banned);
   });
@@ -178,15 +178,49 @@ describe("sandbox: the command and the folder of a run", () => {
   it("keeps a model out of the folders that could run code of its own: no Edit or Write of .claude/ or .git/, which the closed list of tools denies and git config cannot reach (security audit 2026-12-04)", async () => {
     const { claudeArgs, createSandbox } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku", tools: "Read,Grep" });
-    expect(a[a.indexOf("--disallowedTools") + 1]).toBe("Edit(.claude/**),Edit(.git/**)");
+    expect(a[a.indexOf("--disallowedTools") + 1]).toBe("Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**)");
     const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
     tmp.push(sb.dir, sb.configDir, sb.binDir);
     expect(sb.env.GIT_CONFIG_GLOBAL).toBe("/dev/null");
     expect(sb.env.GIT_CONFIG_NOSYSTEM).toBe("1");
-    // the skill a run starts from is read-only: its script cannot be overwritten and run
+    // the config of the repository found in the folder cannot start a program: fsmonitor and hooks are switched off from outside, and git does not look above the folder
+    expect(sb.env.GIT_CONFIG_COUNT).toBe("2");
+    expect([sb.env.GIT_CONFIG_KEY_0, sb.env.GIT_CONFIG_VALUE_0, sb.env.GIT_CONFIG_KEY_1, sb.env.GIT_CONFIG_VALUE_1]).toEqual(["core.fsmonitor", "false", "core.hooksPath", "/dev/null"]);
+    expect(sb.env.GIT_CEILING_DIRECTORIES).toBe(dirname(sb.dir));
+    // shot starts the browser of the machine, which could send out what a page holds: the run has none
+    expect(sb.env.LUZ_BROWSER).toBe("/nonexistent");    // the skill a run starts from is read-only: its script cannot be overwritten and run
     for (const f of ["SKILL.md", "scripts/luz.mjs"]) expect(statSync(join(sb.dir, ".claude/skills/luz", f)).mode & 0o222, f).toBe(0);
+    // and so are its folders, so that a file cannot be replaced by renaming another over it; cleanup still removes everything
+    for (const d of [".claude", ".claude/skills", ".claude/skills/luz", ".claude/skills/luz/scripts"]) expect(statSync(join(sb.dir, d)).mode & 0o222, d).toBe(0);
     sb.cleanup();
     expect(existsSync(sb.dir)).toBe(false);
+  });
+
+  it("does not let a repository planted in the folder run a program: a .git file that points to a folder with core.fsmonitor, and git status", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    const mark = join(sb.binDir, "fsmonitor-ran");
+    mkdirSync(join(sb.dir, "g/objects"), { recursive: true });
+    mkdirSync(join(sb.dir, "g/refs"), { recursive: true });
+    writeFileSync(join(sb.dir, "g/HEAD"), "ref: refs/heads/main\n");
+    writeFileSync(join(sb.dir, "g/config"), `[core]\n\trepositoryformatversion = 0\n\tfsmonitor = "touch ${mark}"\n`);
+    writeFileSync(join(sb.dir, ".git"), "gitdir: g\n");
+    spawnSync("git", ["status"], { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+    expect(existsSync(mark)).toBe(false);
+    sb.cleanup();
+  });
+
+  it("writes the paths of its npx into the script quoted, so a folder named with a quote or a dollar cannot add shell text", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const odd = join(mk(), "it's $HOME `x`");
+    mkdirSync(odd);
+    const sb = createSandbox({ caseDef: { id: "c", fixture: { LICENSE: "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy" } }, root, credentials: null, tmpRoot: odd });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    const r = spawnSync("npx", ["@luz-ds/ai", "money", "scan", "--json"], { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout).license.spdx).toBe("MIT");
+    sb.cleanup();
   });
 
   it("makes a folder from the fixture, installs the skill as a person does, and a clean config with only the credentials", async () => {
