@@ -125,18 +125,18 @@ LUZ is not affiliated with Anthropic, OpenAI, Google or Anysphere (Cursor). Clau
 <!-- luz:ai-agents:start -->
 ## For AI agents
 
-`@luz-ds/ai` 0.2.0 is in beta: any release may break anything. Read the breaking changes below before you update, and use only what the files under "Read first" list.
+`@luz-ds/ai` 0.3.0 is in beta: any release may break anything. Read the breaking changes below before you update, and use only what the files under "Read first" list.
 
 ### Breaking changes
 
-No breaking changes in 0.2.0.
+No breaking changes in 0.3.0.
 
 Older versions: https://github.com/nandomunoz/luz/blob/main/packages/ai/CHANGELOG.md
 
 ### Read first
 
 1. `README.md` in this package: what the command does and its exit codes.
-2. `npx @luz-ds/ai@0.2.0 --help`: the command's options, from the version you run.
+2. `npx @luz-ds/ai@0.3.0 --help`: the command's options, from the version you run.
 3. https://luzds.com/llms.txt: the index of the documentation, short enough for a small context.
 4. https://luzds.com/llms-full.txt: the same pages in full.
 5. https://luzds.com/examples/: one standalone page of markup for each component and pattern.

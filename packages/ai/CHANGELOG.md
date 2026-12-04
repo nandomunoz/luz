@@ -1,5 +1,19 @@
 # @luz-ds/ai
 
+## 0.3.0
+
+### Minor Changes
+
+- 85b76f6: New small skill `luz-money`: it reads a repository and reports the ways it could earn money, for an open source project (sponsors, paid support, open core, a hosted service, grants, funding by dependents) and for a commercial one (subscription, pay-once licence, digital products, services), ranked by how well each fits, with a roadmap, the mistakes to avoid and what to review with an accountant. Then it sets up what the person chooses after their go: `.github/FUNDING.yml`, a sponsors section in the README, `SUPPORT.md` or a pricing page. It promises no income and is not legal or tax advice. Add it with `/luz add luz-money`.
+  
+  New command `luz-ai money scan`: the facts the skill reads (the licence and whether the OSI approves it, the kind of project, whether it uses LUZ, what it already has to be paid, a CLA or a DCO, whether the folder is a git repository). It reads files only, runs no program, uses no network and prints no word of any file. The skill runs `git shortlog` for the authors, and `gh repo view` for the stars only when the person agrees.
+
+### Patch Changes
+
+- 517678e: `luz-money` is for a project made with LUZ, not for LUZ itself (`money scan` says `luzItself`, and the skill stops). It asks its questions before the report and the plan, never asks for the go in the same message, and writes only `.github/FUNDING.yml` when the person chooses no piece. It loads less: the models are two files, one per branch, with no case or income figure; the platforms say who sells, the conditions and the official page, with no fee that ages; the licence safeguards are said once. A first step no longer asks to write a commercial licence, and the pricing page is made with LUZ, as the other pages of the project.
+- f6faffc: `luz-money`, after a legal review: `money scan` no longer reads a GPL-3.0 licence as AGPL-3.0 (the GNU licences are told by their title); the income of a model is an indication and not a forecast, and the report says so; a tax treatment is no longer said as a fact; the skill never invents a promise (response times, guarantees, refund terms) in `SUPPORT.md` or a pricing page and leaves a `TODO:`; it says its files were drafted by an AI and that the person answers for what they publish; a row of `platforms.md` says only what its page says; and the authors are counted with `git shortlog -sn`, so no e-mail of a contributor reaches the assistant.
+- 21d0c65: `luz-agent-seogeo` reviews the metadata of sharing as a point of its own: Open Graph, the image (1200 x 630, JPEG or PNG, with width, height and alt), `og:url` against the canonical, `og:locale`, `twitter:card`, the lengths of the title and the description, and that every tag is in the HTML the server sends, for Facebook, LinkedIn, WhatsApp, X, Telegram, Slack and the other networks that read them. `luz-meta` writes them from the same new section of its `references/head.md` ("Sharing: what each network reads"), and asks the person for the image and the Twitter handles instead of inventing them.
+
 ## 0.2.0
 
 ### Minor Changes
