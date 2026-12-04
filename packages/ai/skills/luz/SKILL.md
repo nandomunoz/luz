@@ -48,7 +48,7 @@ The person may run this skill as `/luz`, or as `/luz` and one subcommand. The su
 - `/luz add` or `/luz remove` with a name that is neither an agent nor a skill: show `agents` and `skills`, and ask which one. Show `remove <name> --dry-run` first and run it after the person says "go": it deletes only what luz-ai wrote, and never the `luz` skill itself. Run `remove` with `--force` only if the person typed it: without it a file they changed stays.
 - `/luz --help` is `/luz help`.
 - An unknown subcommand: show this table and ask what the person wants. Never guess one (R8).
-- `init` (`npx @luz-ds/ai init --target <assistant>`) is a terminal command that installs the skill, and `init --all` also the agents and the small skills: it is not a subcommand.
+- `init` (`npx @luz-ds/ai@latest init --target <assistant>`) is a terminal command that installs the skill, and `init --all` also the agents and the small skills: it is not a subcommand.
 
 ## Magic
 

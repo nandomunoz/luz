@@ -7,10 +7,10 @@ The luz skill for AI assistants. It asks what you want to make with LUZ, writes 
 ## Use it
 
 ```bash
-npx @luz-ds/ai init --target claude
+npx @luz-ds/ai@latest init --target claude
 ```
 
-That puts the skill in your project, where your assistant reads it. It is the minimum: only `/luz`. To put everything (the skill, the five agents and the small skills) add `--all`: `npx @luz-ds/ai init --target claude --all`. To take one piece away, `npx @luz-ds/ai remove <name>`, and to see what you have, `npx @luz-ds/ai list`. Type `/luz` (`$luz` in Codex), or tell the assistant what you want to make: "a landing page for my booking app, with LUZ". It asks the rest in a few questions, shows you the plan, and writes nothing until you say go.
+That puts the skill in your project, where your assistant reads it. Write `@latest`: npx keeps the copy it fetched the first time and runs it again for a name with no version, so a person who tried luz-ai before would get an old one, without the newest skills. It is the minimum: only `/luz`. To put everything (the skill, the five agents and the small skills) add `--all`: `npx @luz-ds/ai@latest init --target claude --all`. To take one piece away, `npx @luz-ds/ai@latest remove <name>`, and to see what you have, `npx @luz-ds/ai@latest list`. Type `/luz` (`$luz` in Codex), or tell the assistant what you want to make: "a landing page for my booking app, with LUZ". It asks the rest in a few questions, shows you the plan, and writes nothing until you say go.
 
 | `--target` | Writes | Read by |
 | --- | --- | --- |
@@ -80,17 +80,17 @@ A skill is a folder of one task that your assistant uses on its own once you add
 The skill's one executable is the command `luz-ai`. The skill runs it for you, and you can run it yourself.
 
 ```bash
-npx @luz-ds/ai new --name "Acme" --kind landing --stack vanilla --target ./acme --dry-run
-npx @luz-ds/ai agents
-npx @luz-ds/ai add luz-agent-accessibility --for claude,codex --dry-run
-npx @luz-ds/ai skills
-npx @luz-ds/ai add luz-readme --dry-run
-npx @luz-ds/ai init --target claude --all --dry-run
-npx @luz-ds/ai list
-npx @luz-ds/ai remove luz-agent-optimiza --dry-run
-npx @luz-ds/ai doctor
-npx @luz-ds/ai lint .claude
-npx @luz-ds/ai shot --target ./acme
+npx @luz-ds/ai@latest new --name "Acme" --kind landing --stack vanilla --target ./acme --dry-run
+npx @luz-ds/ai@latest agents
+npx @luz-ds/ai@latest add luz-agent-accessibility --for claude,codex --dry-run
+npx @luz-ds/ai@latest skills
+npx @luz-ds/ai@latest add luz-readme --dry-run
+npx @luz-ds/ai@latest init --target claude --all --dry-run
+npx @luz-ds/ai@latest list
+npx @luz-ds/ai@latest remove luz-agent-optimiza --dry-run
+npx @luz-ds/ai@latest doctor
+npx @luz-ds/ai@latest lint .claude
+npx @luz-ds/ai@latest shot --target ./acme
 ```
 
 | Command | What it does |

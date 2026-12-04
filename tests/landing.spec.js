@@ -752,7 +752,7 @@ test.describe('Landing page', () => {
         const cli = page.locator('#ai figure.landing-cli--install');
         // In the tab Use, closed at first with JavaScript: its name and text are read from the markup
         await expect(cli).toHaveAttribute('aria-label', words['inside.l4.install.title']);
-        expect(await cli.textContent()).toContain('npx @luz-ds/ai init --target claude');
+        expect(await cli.textContent()).toContain('npx @luz-ds/ai@latest init --target claude');
         await expect(page.locator('#ai .landing-kind, #ai [data-prompt-open], #ai a[href^="/prompts/"]')).toHaveCount(0);
         // The note sits under the panel of the tabs, beside nothing: the badge and the link to the docs
         const note = page.locator('#ai .landing-clitabs + .landing-cli__note');

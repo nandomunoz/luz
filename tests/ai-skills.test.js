@@ -248,7 +248,8 @@ describe("luz-money (2026-12-03): ways to earn money from a project made with LU
   it("runs as scan, report and fund, in order or one at a time, scans with the script, and asks before it runs gh", () => {
     const text = money();
     for (const sub of ["scan", "report", "fund"]) expect(text, sub).toContain(`\`/luz-money ${sub}\``);
-    expect(text).toMatch(/npx @luz-ds\/ai money scan --json/);
+    expect(text).toMatch(/npx @luz-ds\/ai@latest money scan --json/);
+    expect(text).not.toMatch(/npx @luz-ds\/ai money scan/);
     expect(text).toMatch(/git shortlog -sn HEAD/);
     expect(text).not.toMatch(/shortlog -sne/);
     expect(text).toMatch(/Ask before you run `gh repo view/);

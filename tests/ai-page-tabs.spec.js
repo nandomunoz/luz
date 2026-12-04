@@ -41,13 +41,13 @@ for (const [route, lang] of SKILL) {
     const tabs = panel(page).locator('.luz-tabs .luz-tab');
     await expect(tabs).toHaveText([words['inside.tab.install'], words['level.ai.tab.claude'], words['level.ai.tab.codex'], words['level.ai.tab.cursor']]);
     expect(await tabs.evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(['#hero-install', '#hero-claude', '#hero-codex', '#hero-cursor']);
-    await expect(pane(page, 'install').locator('pre code').first()).toHaveText('npx @luz-ds/ai init');
+    await expect(pane(page, 'install').locator('pre code').first()).toHaveText('npx @luz-ds/ai@latest init');
     // the second block is the install commands: everything for one assistant, then list, add and remove one agent
     await expect(pane(page, 'install').locator('pre code').nth(1)).toHaveText([
-      'npx @luz-ds/ai init --target claude --all',
-      'npx @luz-ds/ai list',
-      'npx @luz-ds/ai add luz-agent-ux',
-      'npx @luz-ds/ai remove luz-agent-ux',
+      'npx @luz-ds/ai@latest init --target claude --all',
+      'npx @luz-ds/ai@latest list',
+      'npx @luz-ds/ai@latest add luz-agent-ux',
+      'npx @luz-ds/ai@latest remove luz-agent-ux',
     ].join('\n'));
     await expect(pane(page, 'install').locator('.luz-copy-btn')).toHaveCount(1);
     if (javaScriptEnabled) {
@@ -64,7 +64,7 @@ for (const [route, lang] of SKILL) {
       const cli = pane(page, id).locator('figure.landing-cli[data-landing-cli=""]');
       await expect(cli).toHaveCount(1);
       const said = await cli.locator('.landing-cli__screen').evaluate((el) => el.textContent);
-      expect(said).toContain(`npx @luz-ds/ai init --target ${id}`);
+      expect(said).toContain(`npx @luz-ds/ai@latest init --target ${id}`);
       expect(said).toContain(`$ ${open}`);
       expect(said).toContain(words['inside.cli.ask'].replace('/luz', trigger));
       if (agents) {

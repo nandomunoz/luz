@@ -2,7 +2,7 @@
 title: Los agentes y las skills de /luz
 description: Los agentes y las skills pequeñas que /luz puede añadir a un proyecto: accesibilidad, diseño y UX, velocidad, SEO y GEO, legal y privacidad; un README, un tema y una migración.
 keywords: agente, subagente, skill, readme, tema, migrar, accesibilidad, ux, rendimiento, core web vitals, seo, geo, legal, privacidad, luz-agent, luz-ai
-source: c293c8c02af4
+source: be3f71ebd30b
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="choose">
@@ -52,8 +52,8 @@ reviewed: false
           <span class="docs-snippet__lang">Shell</span>
           <button class="luz-copy-btn" type="button" data-copy-from="code-agents-shell" aria-label="Copiar el comando">Copiar</button>
         </div>
-        <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="El comando en una terminal"><code id="code-agents-shell">npx @luz-ds/ai agent add luz-agent-accessibility --for claude</code></pre>
+        <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="El comando en una terminal"><code id="code-agents-shell">npx @luz-ds/ai@latest agent add luz-agent-accessibility --for claude</code></pre>
       </div>
       <p><code>--for</code> admite <code>claude</code>, <code>gemini</code> o <code>codex</code>: el comando escribe el agente en la carpeta que lee cada uno. Una skill se escribe como la misma carpeta en <code>.agents/skills/luz-readme</code> y en <code>.claude/skills/luz-readme</code> (para luz-readme), y no necesita <code>--for</code>. Un agente que cambia código aún no se escribe para Gemini CLI. <a href="/docs/ai/commands/#cmd-add">El comando <code>/luz add</code></a> muestra una conversación entera.</p>
-      <p>Para añadir una skill, escribe <code>/luz add luz-readme</code> en el chat o ejecuta <code>npx @luz-ds/ai skill add luz-readme</code> en una terminal.</p>
+      <p>Para añadir una skill, escribe <code>/luz add luz-readme</code> en el chat o ejecuta <code>npx @luz-ds/ai@latest skill add luz-readme</code> en una terminal.</p>
     </section>

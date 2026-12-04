@@ -60,7 +60,7 @@ describe("the template of level 4 and the terminal the generator writes", () => 
     const calls = { claude: "/luz", codex: "$luz", cursor: "/luz" };
     for (const [target, html] of Object.entries(sessions)) {
       const text = said(html);
-      expect(text, target).toContain(`npx @luz-ds/ai init --target ${target}`);
+      expect(text, target).toContain(`npx @luz-ds/ai@latest init --target ${target}`);
       expect(text, target).toContain(`$ ${opens[target]} `);
       expect(text, target).toContain(catalogs.en["inside.cli.ask"].replace("/luz", calls[target]));
       // What init prints for it, from its own dry run
@@ -91,7 +91,7 @@ describe("the template of level 4 and the terminal the generator writes", () => 
     const calls = { claude: "/luz", codex: "$luz", gemini: "/luz", cursor: "/luz" };
     for (const target of Object.keys(opens)) {
       const lines = linesFor(target);
-      expect(lines[0].text, target).toBe(`$ npx @luz-ds/ai init --target ${target}`);
+      expect(lines[0].text, target).toBe(`$ npx @luz-ds/ai@latest init --target ${target}`);
       expect(lines.at(-2).text, target).toBe(`$ ${opens[target]}`);
       expect(lines.at(-1).text, target).toBe(`› ${catalogs.en["level.ai.steps.2.ask"].replace("/luz", calls[target])}`);
       // What init prints for it, from its own dry run: the first line and the "next:"
@@ -100,7 +100,7 @@ describe("the template of level 4 and the terminal the generator writes", () => 
       // Claude Code's round is the one shown without JavaScript; the others are hidden
       for (const line of lines) expect(line.hidden, `${target}: ${line.text}`).toBe(target !== "claude");
     }
-    expect(install).toMatch(/<code id="home-ai-init">npx @luz-ds\/ai init --target claude<\/code>/);
+    expect(install).toMatch(/<code id="home-ai-init">npx @luz-ds\/ai@latest init --target claude<\/code>/);
     expect(install).toMatch(/<button class="luz-copy-btn" type="button" data-copy-from="home-ai-init" aria-label="[^"]+" hidden>/);
     // A loop: a button pauses it (WCAG 2.2.2), hidden until the script shows it; nothing to answer
     expect(install).toMatch(/<button class="luz-btn luz-btn--ghost luz-btn--sm landing-cli__pause" type="button" hidden>/);
@@ -155,7 +155,7 @@ describe("the template of level 4 and the terminal the generator writes", () => 
   it("runs only the commands the skill has: init, the assistant, luz-ai's own and the check it prints", () => {
     const help = execFileSync(process.execPath, [SCRIPT, "--help"], { encoding: "utf-8" });
     const cmds = [...terminal.matchAll(/<span class="landing-cli__mark" aria-hidden="true">\$<\/span> <code>([^<]*)<\/code>/g)].map((m) => unescape(m[1]));
-    expect(cmds[0]).toBe("npx @luz-ds/ai init --target claude");
+    expect(cmds[0]).toBe("npx @luz-ds/ai@latest init --target claude");
     expect(cmds[1]).toBe("claude");
     for (const cmd of cmds.slice(2)) {
       if (cmd.startsWith("luz-ai ")) expect(help, cmd).toMatch(new RegExp(`^  ${cmd.split(" ")[1]}\\b`, "m"));
@@ -180,7 +180,7 @@ describe("the template of level 4 and the terminal the generator writes", () => 
     const art = /<div class="landing-cli__line landing-cli__line--banner"><pre class="landing-cli__art" aria-hidden="true">([\s\S]*?)<\/pre><span class="u-sr-only">LUZ<\/span><\/div>/.exec(terminal);
     expect(art, "the title, hidden from a screen reader, with the word for it").not.toBeNull();
     expect(unescape(art[1])).toBe(banner.join("\n"));
-    expect(terminal.indexOf("landing-cli__line--banner")).toBeGreaterThan(terminal.indexOf("npx @luz-ds/ai init --target claude"));
+    expect(terminal.indexOf("landing-cli__line--banner")).toBeGreaterThan(terminal.indexOf("npx @luz-ds/ai@latest init --target claude"));
     expect(terminal.indexOf("landing-cli__line--banner")).toBeLessThan(terminal.indexOf("init: wrote"));
   });
 
@@ -237,7 +237,7 @@ describe("the home's two tabs (owner, 2026-11-25): Install, npm and the usual co
       ["inside.install.npm", "ai-npm", "ai-npm"],
       ["inside.l4.commands", null, "ai-commands"],
     ]);
-    expect(blocks[0].code).toBe("npx @luz-ds/ai init");
+    expect(blocks[0].code).toBe("npx @luz-ds/ai@latest init");
     expect(install, "no CDN: the skill is not linked from a page").not.toMatch(/cdn|jsdelivr/i);
     // Each usual command is one the skill has (its --help), or the check
     const help = execFileSync(process.execPath, [SCRIPT, "--help"], { encoding: "utf-8" });
