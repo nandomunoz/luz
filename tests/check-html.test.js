@@ -327,3 +327,23 @@ describe("one tokenizer: the docs generator imports it", () => {
     expect(source).not.toMatch(/function\s+decodeEntities\b/);
   });
 });
+
+describe("the empty comments <!--> and <!--->", () => {
+  it("end where a browser ends them, so the markup after them is read", () => {
+    for (const comment of ["<!-->", "<!--->"]) {
+      const out = [...tags(`<p>${comment}<script src="x.js"></script></p>`, "f.html")];
+      expect(out.map((t) => `${t.type}:${t.name}`), comment).toEqual(["start:p", "start:script", "end:script", "end:p"]);
+    }
+    expect([...tags("<!---->\n<p></p>", "f.html")].map((t) => t.name)).toEqual(["p", "p"]);
+  });
+});
+
+describe("tableOf of the docs site", () => {
+  it("writes a header with a double quote into data-label as &quot;", async () => {
+    const { tableOf } = await import("../scripts/docs-site/ai.js");
+    const html = tableOf("T", ['Say "hi" onmouseover=x'], [["cell"]]);
+    expect(html).toContain('data-label="Say &quot;hi&quot; onmouseover=x"');
+    const td = [...tags(html, "t.html")].find((t) => t.name === "td");
+    expect([...td.attrs.keys()]).toEqual(["data-label"]);
+  });
+});

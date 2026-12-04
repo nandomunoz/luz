@@ -466,6 +466,8 @@ describe("the CSS warnings cost one pass: a file of 1 MB reads in under a second
     ["{", "{".repeat(SIZE)],
     ["var(", ".a{b:" + "var(".repeat(SIZE / 4) + "}"],
     ["!important", ".a{b:c" + " !important".repeat(SIZE / 11) + "}"],
+    ["a string never closed", ".a{b:\"" + '\\"'.repeat(SIZE / 2) + "}"],
+    ["url( never closed", ".a{b:" + "url(".repeat(SIZE / 4) + "}"],
   ])("1 MB of %s", (name, text) => {
     expect(snapshot.error).toBeNull();
     const result = timed(text);
