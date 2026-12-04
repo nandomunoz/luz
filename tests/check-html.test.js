@@ -338,6 +338,18 @@ describe("the empty comments <!--> and <!--->", () => {
   });
 });
 
+describe("a comment closed by --!>", () => {
+  it("ends where a browser ends it (HTML spec: incorrectly-closed-comment), so the markup after it is read", () => {
+    const out = [...tags('<p><!-- a --!><script src="x.js"></script><!-- b --></p>', "f.html")];
+    expect(out.map((t) => `${t.type}:${t.name}`)).toEqual(["start:p", "start:script", "end:script", "end:p"]);
+    // the first of --> and --!> closes it, in whatever order they come
+    const both = [...tags('<p><!-- a --><script></script><!-- b --!><i></i></p>', "f.html")];
+    expect(both.map((t) => `${t.type}:${t.name}`)).toEqual(["start:p", "start:script", "end:script", "start:i", "end:i", "end:p"]);
+    // one that never closes is still a problem
+    expect(() => [...tags("<p><!-- a --! ", "f.html")]).toThrow(/comment is never closed/);
+  });
+});
+
 describe("tableOf of the docs site", () => {
   it("writes a header with a double quote into data-label as &quot;", async () => {
     const { tableOf } = await import("../scripts/docs-site/ai.js");
