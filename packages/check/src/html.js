@@ -110,12 +110,15 @@ function* tokenize(html, file, lenient, detail) {
         i = lt + empty;
         continue;
       }
-      const close = html.indexOf("-->", lt + 4);
+      // A browser ends a comment at --> and also at --!> (HTML spec: incorrectly-closed-comment): the first of the two
+      const plain = html.indexOf("-->", lt + 4);
+      const bang = html.indexOf("--!>", lt + 4);
+      const close = plain === -1 ? bang : bang === -1 ? plain : Math.min(plain, bang);
       if (close === -1) {
         yield problem(lt, "comment is never closed");
         return;
       }
-      i = close + 3;
+      i = close + (close === bang ? 4 : 3);
       continue;
     }
     if (html[lt + 1] === "!" || html[lt + 1] === "?") {

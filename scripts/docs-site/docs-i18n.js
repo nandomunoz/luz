@@ -458,7 +458,7 @@ function factsOf(body, file) {
   const lineOf = (index) => body.slice(0, index).split("\n").length;
   const text = (to) => {
     if (inCode || hidden) return;
-    const raw = body.slice(last, to).replace(/<!--(?:-?>|[^]*?-->)/g, "");
+    const raw = body.slice(last, to).replace(/<!--(?:-?>|[^]*?--!?>)/g, "");
     const normal = decodeEntities(raw)
       .replace(/[٠-٩۰-۹٫٬]/g, (c) => ARABIC_DIGITS[c])
       .replace(GROUPED, (group) => group.replace(/[ \u00a0\u202f]/g, ","));
