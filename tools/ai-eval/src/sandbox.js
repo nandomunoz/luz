@@ -11,9 +11,10 @@ import { dirname, join, resolve, sep } from "node:path";
 
 const TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash";
 // A model that can write into .claude/ or .git/ can plant code that a later command runs (the skill's script, or a git
-// config key such as core.fsmonitor): the Edit rule covers every tool that edits a file, Write included, and the paths are
-// relative to the folder of the run. .github/ stays writable: luz-money writes .github/FUNDING.yml
-const DENIED = "Edit(.claude/**),Edit(.git/**)";
+// config key such as core.fsmonitor): the Edit rule covers every tool that edits a file, Write included. A pattern with a
+// slash is anchored to the folder of the run, so "**/" is what reaches a nested .claude/ or .git/, and a bare .git is a file
+// that points to a repository somewhere else (gitdir: g). .github/ stays writable: luz-money writes .github/FUNDING.yml
+const DENIED = "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**)";
 const ALLOWED = "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)";
 
 /** `tools` narrows the closed list (a trigger or an agent run needs fewer); `maxTurns` bounds the assistant's own turns. */
@@ -55,6 +56,22 @@ export function installCommands(caseDef, root) {
   });
 }
 
+/** Files 0444 and folders 0555, the deepest folders first and the folder itself last. */
+export function lockFolder(folder) {
+  if (!existsSync(folder)) return;
+  const entries = readdirSync(folder, { withFileTypes: true, recursive: true });
+  for (const e of entries) if (e.isFile()) chmodSync(join(e.parentPath, e.name), 0o444);
+  for (const e of entries.filter((x) => x.isDirectory()).sort((a, b) => join(b.parentPath, b.name).length - join(a.parentPath, a.name).length)) chmodSync(join(e.parentPath, e.name), 0o555);
+  chmodSync(folder, 0o555);
+}
+
+/** The reverse, so that the folder can be removed. */
+export function unlockFolder(folder) {
+  if (!existsSync(folder)) return;
+  chmodSync(folder, 0o755);
+  for (const e of readdirSync(folder, { withFileTypes: true, recursive: true })) if (e.isDirectory()) chmodSync(join(e.parentPath, e.name), 0o755);
+}
+
 export function createSandbox({ caseDef, root, credentials = defaultCredentials(), tmpRoot = tmpdir() }) {
   const fixture = caseDef.fixture ?? {};
   for (const path of Object.keys(fixture)) if (unsafeFixture(path) || path.startsWith("/")) throw new Error(`${caseDef.id}: the fixture file ${path} would run in the session of the person running the lab`);
@@ -62,7 +79,10 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
   const dir = mkdtempSync(join(tmpRoot, "luz-lab-run-"));
   const configDir = mkdtempSync(join(tmpRoot, "luz-lab-config-"));
   const binDir = mkdtempSync(join(tmpRoot, "luz-lab-bin-"));
-  const cleanup = () => [dir, configDir, binDir].forEach((d) => rmSync(d, { recursive: true, force: true }));
+  const cleanup = () => {
+    unlockFolder(join(dir, ".claude"));
+    [dir, configDir, binDir].forEach((d) => rmSync(d, { recursive: true, force: true }));
+  };
   try {
     for (const [path, text] of Object.entries(fixture)) {
       if (!resolve(dir, path).startsWith(dir + sep)) throw new Error(`${caseDef.id}: the fixture path ${path} is outside the folder of the run`);
@@ -76,13 +96,9 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
       const a = spawnSync(process.execPath, [script, ...args, "--dir", dir], { encoding: "utf-8" });
       if (a.status !== 0) throw new Error(`${args[2]} could not be installed for the run: ${a.stderr}`);
     }
-    // What a run starts from cannot be overwritten and run: the files of the skill and of the agents are read-only (the folders
-    // are not, so cleanup can still remove them)
-    const lock = (folder) => {
-      if (!existsSync(folder)) return;
-      for (const e of readdirSync(folder, { withFileTypes: true, recursive: true })) if (e.isFile()) chmodSync(join(e.parentPath, e.name), 0o444);
-    };
-    lock(join(dir, ".claude"));
+    // What a run starts from cannot be overwritten and run: the files of the skill and of the agents are read-only, and so are
+    // their folders, so that a file cannot be replaced by renaming another over it (cleanup opens them again)
+    lockFolder(join(dir, ".claude"));
     if (credentials && existsSync(credentials)) {
       copyFileSync(credentials, join(configDir, ".credentials.json"));
       chmodSync(join(configDir, ".credentials.json"), 0o600);
@@ -92,10 +108,11 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
     // npx reaches the checker, and one command of @luz-ds/ai, "money scan", which runs the script of the skill installed in the
 // folder of the run (it only reads: tests/ai-money-scan.test.js); nothing else of that package and no other package
     const skill = join(dir, ".claude/skills/luz/scripts/luz.mjs");
+    const q = (p) => `'${p.replaceAll("'", "'\\''")}'`;
     writeFileSync(join(binDir, "npx"), `#!/bin/sh
 [ "$1" = "--yes" ] || [ "$1" = "-y" ] && shift
 case "$1" in luz-check|@luz-ds/check|@luz-ds/check@*) shift; exec luz-check "$@";; esac
-case "$1" in @luz-ds/ai|@luz-ds/ai@*) if [ "$2" = "money" ] && [ "$3" = "scan" ]; then shift; exec "${process.execPath}" "${skill}" "$@"; fi;; esac
+case "$1" in @luz-ds/ai|@luz-ds/ai@*) if [ "$2" = "money" ] && [ "$3" = "scan" ]; then shift; exec ${q(process.execPath)} ${q(skill)} "$@"; fi;; esac
 echo "npx: only luz-check and money scan of @luz-ds/ai are available in this sandbox" >&2
 exit 1
 `, { mode: 0o755 });
@@ -103,6 +120,6 @@ exit 1
     cleanup();
     throw error;
   }
-  const env = { PATH: `${binDir}:${process.env.PATH}`, HOME: configDir, CLAUDE_CONFIG_DIR: configDir, TMPDIR: process.env.TMPDIR ?? tmpRoot, LANG: process.env.LANG ?? "C.UTF-8", TERM: "dumb", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+  const env = { PATH: `${binDir}:${process.env.PATH}`, HOME: configDir, CLAUDE_CONFIG_DIR: configDir, TMPDIR: process.env.TMPDIR ?? tmpRoot, LANG: process.env.LANG ?? "C.UTF-8", TERM: "dumb", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_COUNT: "2", GIT_CONFIG_KEY_0: "core.fsmonitor", GIT_CONFIG_VALUE_0: "false", GIT_CONFIG_KEY_1: "core.hooksPath", GIT_CONFIG_VALUE_1: "/dev/null", GIT_CEILING_DIRECTORIES: dirname(dir), LUZ_BROWSER: "/nonexistent" };
   return { dir, configDir, binDir, env, cleanup };
 }

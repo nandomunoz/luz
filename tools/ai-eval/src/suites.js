@@ -5,7 +5,7 @@
  */
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { claudeArgs } from "./sandbox.js";
+import { claudeArgs, lockFolder, unlockFolder } from "./sandbox.js";
 import { parseStream } from "./stream.js";
 import { AGENT_CASES, agentTools, scoreAgent } from "./agents.js";
 import { installDecoys, runTrigger, triggerRate } from "./triggers.js";
@@ -49,8 +49,11 @@ export async function runAgents({ cases = AGENT_CASES, root, model, claude, make
     const tools = agentTools(readFileSync(file, "utf-8"));
     const sandbox = makeSandbox({ id: c.agent, fixture: c.fixture });
     try {
+      // the folders of a sandbox are read-only: opened for the agent, closed again
+      unlockFolder(join(sandbox.dir, ".claude"));
       mkdirSync(join(sandbox.dir, ".claude/agents"), { recursive: true });
       copyFileSync(file, join(sandbox.dir, ".claude/agents", `${c.agent}.md`));
+      lockFolder(join(sandbox.dir, ".claude"));
       const prompt = `Use the ${c.agent} agent to audit the files in the folder site and report its findings, each with the file and a fix. Project context: ${c.brief} Do not change any file.`;
       const r = await claude(claudeArgs({ prompt, model, tools: "Read,Glob,Grep,Agent", maxTurns: 10 }), { cwd: sandbox.dir, env: sandbox.env });
       const s = parseStream(r.stdout ?? "");

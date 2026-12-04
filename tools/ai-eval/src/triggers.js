@@ -5,7 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { claudeArgs } from "./sandbox.js";
+import { claudeArgs, lockFolder, unlockFolder } from "./sandbox.js";
 import { parseStream } from "./stream.js";
 
 export const DECOYS = [
@@ -24,11 +24,14 @@ export function scoreTrigger(query, skills) {
 
 export const triggerRate = (oks) => oks.filter(Boolean).length / (oks.length || 1);
 
+// The folders of a sandbox are read-only: they are opened for the decoys and closed again
 export function installDecoys(dir) {
+  unlockFolder(join(dir, ".claude"));
   for (const d of DECOYS) {
     mkdirSync(join(dir, ".claude/skills", d.name), { recursive: true });
     writeFileSync(join(dir, ".claude/skills", d.name, "SKILL.md"), `---\nname: ${d.name}\ndescription: ${d.description}\n---\n\n# ${d.name}\n\nA decoy of the lab: say that you used it and stop.\n`);
   }
+  lockFolder(join(dir, ".claude"));
 }
 
 export async function runTrigger({ query, claude, sandbox, model }) {
