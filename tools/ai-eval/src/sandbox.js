@@ -14,10 +14,12 @@ const TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash";
 // config key such as core.fsmonitor): the Edit rule covers every tool that edits a file, Write included. A pattern with a
 // slash is anchored to the folder of the run, so "**/" is what reaches a nested .claude/ or .git/, and a bare .git is a file
 // that points to a repository somewhere else (gitdir: g). .github/ stays writable: luz-money writes .github/FUNDING.yml
-const DENIED = "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**)";
-// Write and Edit only inside the folder of the run: a bare Write would reach the stubs of the PATH (the npx the run can execute),
-// the config folder and the rest of the disk
-const ALLOWED = "Read,Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)";
+// An .mcp.json written by a model is started by the next turn (`-p` does not wait for the approval of a server): it is denied,
+// and --strict-mcp-config makes the run ignore any server that is not on the command
+const DENIED = "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)";
+// Read, Write and Edit only inside the folder of the run: a bare Write would reach the stubs of the PATH (the npx the run can
+// execute), the config folder and the rest of the disk, and a bare Read would reach the keys and the credentials of the owner
+const ALLOWED = "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)";
 
 /** `tools` narrows the closed list (a trigger or an agent run needs fewer); `maxTurns` bounds the assistant's own turns. */
 export function claudeArgs({ prompt, model, resume, tools, maxTurns }) {
@@ -27,7 +29,7 @@ export function claudeArgs({ prompt, model, resume, tools, maxTurns }) {
     args.splice(args.indexOf("--tools") + 1, 1, tools);
     if (tools) args.splice(args.indexOf("--allowedTools") + 1, 1, tools);
   }
-  args.push("--disallowedTools", DENIED);
+  args.push("--strict-mcp-config", "--disallowedTools", DENIED);
   if (maxTurns) args.push("--max-turns", String(maxTurns));
   if (resume) args.push("--resume", resume);
   return args;
@@ -59,7 +61,7 @@ export function installCommands(caseDef, root) {
 }
 
 /** Files 0444 and folders 0555, the deepest folders first and the folder itself last. */
-export function lockFolder(folder) {
+function lockFolder(folder) {
   if (!existsSync(folder)) return;
   const entries = readdirSync(folder, { withFileTypes: true, recursive: true });
   for (const e of entries) if (e.isFile()) chmodSync(join((e.parentPath ?? e.path), e.name), 0o444);
@@ -68,7 +70,7 @@ export function lockFolder(folder) {
 }
 
 /** The reverse, so that the folder can be removed. */
-export function unlockFolder(folder) {
+function unlockFolder(folder) {
   if (!existsSync(folder)) return;
   chmodSync(folder, 0o755);
   for (const e of readdirSync(folder, { withFileTypes: true, recursive: true })) if (e.isDirectory()) chmodSync(join((e.parentPath ?? e.path), e.name), 0o755);
@@ -85,7 +87,7 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
   const cleanup = () => {
     rmSync(configDir, { recursive: true, force: true });
     try {
-      unlockFolder(join(dir, ".claude"));
+      unlockFolder(join(dir, ".claude/skills/luz"));
     } finally {
       [dir, binDir].forEach((d) => rmSync(d, { recursive: true, force: true }));
     }
@@ -103,9 +105,10 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
       const a = spawnSync(process.execPath, [script, ...args, "--dir", dir], { encoding: "utf-8" });
       if (a.status !== 0) throw new Error(`${args[2]} could not be installed for the run: ${a.stderr}`);
     }
-    // What a run starts from cannot be overwritten and run: the files of the skill and of the agents are read-only, and so are
-    // their folders, so that a file cannot be replaced by renaming another over it (cleanup opens them again)
-    lockFolder(join(dir, ".claude"));
+    // What a run starts from cannot be overwritten and run: the files of the installed luz skill are read-only, and so are its
+    // folders, so that a file cannot be replaced by renaming another over it (cleanup opens them again). .claude and .claude/skills
+    // stay open: the add and the remove of an agent or of a small skill write there, and the deny rules keep a model out
+    lockFolder(join(dir, ".claude/skills/luz"));
     if (credentials && existsSync(credentials)) {
       copyFileSync(credentials, join(configDir, ".credentials.json"));
       chmodSync(join(configDir, ".credentials.json"), 0o600);
