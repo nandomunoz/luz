@@ -170,9 +170,23 @@ describe("sandbox: the command and the folder of a run", () => {
   it("fixes the command: print mode, stream-json, no prompts, project settings only, a closed list of tools", async () => {
     const { claudeArgs } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku" });
-    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)"]);
+    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read,Write,Edit,Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(ls *),Bash(cat *),Bash(head *),Bash(tail *),Bash(grep *),Bash(echo *),Bash(wc *),Bash(mkdir -p *),Bash(which *),Bash(cd *),Bash(git status *)", "--disallowedTools", "Edit(.claude/**),Edit(.git/**)"]);
     expect(claudeArgs({ prompt: "go", model: "haiku", resume: "S1" }).slice(-2)).toEqual(["--resume", "S1"]);
-    for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh"]) expect(a.join(" ")).not.toContain(banned);
+    for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh", "Bash(npx @luz-ds/ai *)", "Bash(npx *"]) expect(a.join(" ")).not.toContain(banned);
+  });
+
+  it("keeps a model out of the folders that could run code of its own: no Edit or Write of .claude/ or .git/, which the closed list of tools denies and git config cannot reach (security audit 2026-12-04)", async () => {
+    const { claudeArgs, createSandbox } = await lab("sandbox.js");
+    const a = claudeArgs({ prompt: "/luz", model: "haiku", tools: "Read,Grep" });
+    expect(a[a.indexOf("--disallowedTools") + 1]).toBe("Edit(.claude/**),Edit(.git/**)");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    expect(sb.env.GIT_CONFIG_GLOBAL).toBe("/dev/null");
+    expect(sb.env.GIT_CONFIG_NOSYSTEM).toBe("1");
+    // the skill a run starts from is read-only: its script cannot be overwritten and run
+    for (const f of ["SKILL.md", "scripts/luz.mjs"]) expect(statSync(join(sb.dir, ".claude/skills/luz", f)).mode & 0o222, f).toBe(0);
+    sb.cleanup();
+    expect(existsSync(sb.dir)).toBe(false);
   });
 
   it("makes a folder from the fixture, installs the skill as a person does, and a clean config with only the credentials", async () => {
@@ -206,6 +220,24 @@ describe("sandbox: the command and the folder of a run", () => {
     expect(other.status).not.toBe(0);
     expect(spawnSync("npx", ["--yes", "@luz-ds/check@0.3.2", "--help"], { env: sb.env, encoding: "utf-8" }).stderr).not.toMatch(/only luz-check/);
     expect(other.stderr).toMatch(/only luz-check/);
+    sb.cleanup();
+  });
+
+  it("lets npx run one command of @luz-ds/ai, money scan, on the skill installed in the folder, and nothing else of it (2026-12-04: the lab used to deny it, so the scan never ran)", async () => {
+    const { createSandbox } = await lab("sandbox.js");
+    const sb = createSandbox({ caseDef: { id: "c", fixture: { "LICENSE": "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy" } }, root, credentials: null });
+    tmp.push(sb.dir, sb.configDir, sb.binDir);
+    for (const args of [["@luz-ds/ai", "money", "scan", "--json"], ["--yes", "@luz-ds/ai", "money", "scan", "--json"], ["@luz-ds/ai@0.3.1", "money", "scan", "--json"]]) {
+      const r = spawnSync("npx", args, { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+      expect(r.status, args.join(" ") + r.stderr).toBe(0);
+      expect(JSON.parse(r.stdout).license.spdx, args.join(" ")).toBe("MIT");
+    }
+    for (const args of [["@luz-ds/ai", "add", "luz-money"], ["@luz-ds/ai", "init", "--all"], ["@luz-ds/ai", "money"], ["@luz-ds/ai", "money", "scan-all"], ["@luz-ds/aix", "money", "scan"], ["cowsay", "money", "scan"]]) {
+      const r = spawnSync("npx", args, { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+      expect(r.status, args.join(" ")).not.toBe(0);
+      expect(r.stderr, args.join(" ")).toMatch(/only luz-check and money scan/);
+    }
+    expect(existsSync(join(sb.dir, ".claude/agents"))).toBe(false);
     sb.cleanup();
   });
 
