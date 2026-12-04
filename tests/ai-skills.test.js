@@ -377,13 +377,30 @@ describe("luz-money (2026-12-03): ways to earn money from a project made with LU
     const platforms = ref("platforms.md");
     const row = (name) => platforms.split("\n").find((l) => l.startsWith(`| ${name} |`));
     expect(row("GitHub Sponsors")).not.toMatch(/Stripe Connect|fiscal host can only/);
-    expect(row("GitHub Sponsors")).toMatch(/unverified/);
+    expect(row("GitHub Sponsors")).toMatch(/not confirmed/);
     expect(row("Opire (bounties)")).not.toMatch(/disagree/);
     expect(row("Opire (bounties)")).toMatch(/terms say/);
     const avoid = platforms.split(/^## /m).find((s) => s.startsWith("Do not recommend"));
     expect(avoid).toMatch(/public reports/);
     expect(avoid).toMatch(/lemonsqueezy\.com\/pricing, read 2026-12-04/);
     for (const f of ["SKILL.md", ...REFS]) expect(f === "SKILL.md" ? money() : ref(f), f).not.toMatch(/criminal|prison|\bCEO\b/i);
+  });
+
+  it("verified against the official pages on 2026-12-04: Spain is a supported business location of Stripe Managed Payments, GitHub's payouts are in its Additional Terms, the Sovereign Tech Fund takes applications on its own platform, and the Modelo 238 of DAC7 has its page", () => {
+    const platforms = ref("platforms.md");
+    const row = (name) => platforms.split("\n").find((l) => l.startsWith(`| ${name} |`));
+    expect(row("Stripe Managed Payments")).toMatch(/Spain is a supported business location/);
+    expect(row("Stripe Managed Payments")).not.toMatch(/unverified/);
+    expect(row("Stripe Managed Payments")).toMatch(/digital products/);
+    expect(row("GitHub Sponsors")).toMatch(/Sponsors Additional Terms/);
+    expect(row("GitHub Sponsors")).toMatch(/do not mention fiscal hosts/);
+    expect(row("Sovereign Tech Fund")).toMatch(/only through its application platform/);
+    expect(row("Sovereign Tech Fund")).not.toMatch(/unverified/);
+    expect(platforms).toMatch(/Modelo 238[^\n]*https:\/\/sede\.agenciatributaria\.gob\.es\/Sede\/procedimientoini\/GI52\.shtml/);
+    // what no page could confirm stays marked, and with no figure
+    expect(row("Ko-fi")).toMatch(/unverified/);
+    expect(row("thanks.dev")).toMatch(/unverified/);
+    expect(platforms).not.toMatch(/\d+ ?%|\d+(\.\d+)? (USD|EUR)\b/);
   });
 
   it("has no Limits section and no first principle that only restates the workflow", () => {
