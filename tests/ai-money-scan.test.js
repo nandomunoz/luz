@@ -19,6 +19,9 @@ afterAll(() => tmp.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 const MIT = "MIT License\n\nCopyright (c) 2026 Ana Torres\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction.\n";
 const GPL3 = "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n";
+// The real text of the GPL-3.0 names the GNU Affero General Public License in its section 13: it is still GPL-3.0
+const GPL3_FULL = "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n\n  13. Use with the GNU Affero General Public License.\n\n  Notwithstanding any other provision of this License, you have permission to link or combine any covered work with a work licensed under version 3 of the GNU Affero General Public License into a single combined work.\n";
+const LGPL3 = "                   GNU LESSER GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n\n  This version of the GNU Lesser General Public License incorporates the terms and conditions of version 3 of the GNU General Public License.\n";
 const AGPL3 = "                    GNU AFFERO GENERAL PUBLIC LICENSE\n                       Version 3, 19 November 2007\n";
 const BUSL = "Business Source License 1.1\n\nParameters\n\nLicensor: Acme\n";
 const APACHE = "                                 Apache License\n                           Version 2.0, January 2004\n";
@@ -61,6 +64,8 @@ describe("the licence", () => {
       [GPL3, "GPL-3.0", "copyleft", true],
       [AGPL3, "AGPL-3.0", "copyleft", true],
       [BUSL, "BUSL-1.1", "source-available", false],
+      [GPL3_FULL, "GPL-3.0", "copyleft", true],
+      [LGPL3, "LGPL-3.0", "weak-copyleft", true],
     ];
     for (const [text, spdx, family, osi] of cases) {
       const facts = scan(repo({ LICENSE: text }));
