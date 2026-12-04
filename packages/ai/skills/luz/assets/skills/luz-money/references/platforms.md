@@ -8,7 +8,7 @@ A **merchant of record** is the legal seller to the buyer: it charges, declares 
 
 | Platform | Who sells, and conditions | Official page |
 | --- | --- | --- |
-| GitHub Sponsors | The author. No fee when a personal account sponsors; a fee when an organisation does. Payout timing and fiscal-host rules: unverified, read GitHub's Sponsors Additional Terms | https://docs.github.com/en/sponsors/sponsoring-open-source-contributors/about-sponsorships-fees-and-taxes |
+| GitHub Sponsors | The author. No fee when a personal account sponsors; a fee when an organisation does. Payouts are monthly after a first wait, as GitHub's Sponsors Additional Terms say (https://docs.github.com/en/site-policy/github-terms/github-sponsors-additional-terms); those terms do not mention fiscal hosts, so say that the fiscal-host rule is not confirmed | https://docs.github.com/en/sponsors/sponsoring-open-source-contributors/about-sponsorships-fees-and-taxes |
 | Open Collective | A platform for collectives; the money is held by a fiscal host | https://opencollective.com/pricing |
 | Open Source Collective | A fiscal host: keeps a share of incoming funds. Requires an open licence, the repository in an organisation (not a personal account) and activity | https://docs.oscollective.org/how-it-works/fees |
 | Software Freedom Conservancy | A fiscal host: asks a share of the income it processes. Requires an OSI and DFSG licence, an active community and more than a year of life | https://sfconservancy.org/projects/apply/ |
@@ -32,7 +32,7 @@ Other bounty platforms could not be confirmed as operating: check before naming 
 | Platform | Merchant of record | Conditions | Official page |
 | --- | --- | --- | --- |
 | Stripe | No | Card fees by region, currency conversion extra; Billing and Tax are separate products | https://stripe.com/es/pricing |
-| Stripe Managed Payments | Yes | On top of processing, after an eligibility review; whether Spain is eligible is unverified | https://stripe.com/managed-payments |
+| Stripe Managed Payments | Yes | On top of processing, after an eligibility review. Spain is a supported business location (Stripe's eligibility page, read 2026-12-04); it supports digital products only, and Stripe decides access case by case | https://stripe.com/managed-payments |
 | Paddle | Yes | A fee per transaction | https://www.paddle.com/pricing |
 | Polar | Yes | See above | https://polar.sh/docs/merchant-of-record/fees |
 | Gumroad | Yes (handles taxes since 1 January 2025) | A fee per direct sale, a larger one on sales through its Discover | https://gumroad.com/pricing |
@@ -64,7 +64,7 @@ Other bounty platforms could not be confirmed as operating: check before naming 
 | --- | --- | --- |
 | NLnet | Open internet projects, in calls every two months | https://nlnet.nl/propose/ |
 | NGI (Next Generation Internet) | EU open calls run by several partners | https://ngi.eu/opencalls/ |
-| Sovereign Tech Fund | Maintenance of open digital infrastructure, for larger pieces of work; whether applications are open now is unverified | https://www.sovereign.tech/programs/fund |
+| Sovereign Tech Fund | Maintenance of open digital infrastructure, for larger pieces of work; applications go only through its application platform, so whether they are open now is read there | https://www.sovereign.tech/programs/fund |
 | GitHub Secure Open Source Fund | Security work on a project | https://github.com/open-source/github-secure-open-source-fund |
 | Open Source Pledge | Companies pledge a yearly amount per developer to maintainers | https://opensourcepledge.com/ |
 | ecosyste.ms Funds | Money shared by use in an ecosystem | https://funds.ecosyste.ms/ |
@@ -77,7 +77,8 @@ Calls open and close: say the date.
 - Your Europe, cross-border VAT: https://europa.eu/youreurope/business/taxation/vat/cross-border-vat/index_en.htm
 - Your Europe, selling online to consumers (information, withdrawal): https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/ecommerce-distance-selling/index_en.htm
 - Your Europe, data protection: https://europa.eu/youreurope/business/dealing-with-customers/data-protection/data-protection-gdpr/index_en.htm
-- Spain, Agencia Tributaria (registration, invoicing, DAC7 reports of platforms): https://sede.agenciatributaria.gob.es/
+- Spain, Agencia Tributaria (registration, invoicing): https://sede.agenciatributaria.gob.es/
+- Spain, Modelo 238, the DAC7 information return of platform operators (read 2026-12-04): https://sede.agenciatributaria.gob.es/Sede/procedimientoini/GI52.shtml
 - Spain, Seguridad Social (self-employed registration): https://portal.seg-social.gob.es/
 - Spain, the law on intellectual property (who owns code written as an employee): https://www.boe.es/buscar/act.php?id=BOE-A-1996-8930
 
