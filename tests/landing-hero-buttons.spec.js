@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * The two buttons of the home's hero, in `.o-actions`, in this order of the source and of the screen: "Get started
- * with AI" (primary, `.landing-hero__ai`, to the prompts, #ai, with a robot icon that adds no name) and "Read the docs"
+ * with AI" (primary, `.landing-hero__ai`, to the page of the skill, luzds.com/ai/ (owner, 2026-12-01), with a robot icon that adds no name) and "Read the docs"
  * (outline, to /docs/). They are anchors: they work with no script. Since the tunnel hero (owner, 2026-11-26) there is
  * no "Get started" any more, and so no deviation of the visual order: on a phone (768 px and below) they are one
  * column of full-width buttons, the AI one on top; wider, one row, the AI one at the inline start, also in Arabic.
@@ -33,9 +33,9 @@ test.describe('the hero buttons', () => {
       await expect(buttons(page)).toHaveText([words['hero.start-ai'], words['hero.docs']]);
     });
 
-    test(`${route}: they go to the prompts and to the docs, and the prompts are on the page`, async ({ page }) => {
+    test(`${route}: they go to the page of the skill, /ai/ of the language, and to the docs`, async ({ page }) => {
       await page.goto(route);
-      await expect(buttons(page).nth(0)).toHaveAttribute('href', '#ai');
+      await expect(buttons(page).nth(0)).toHaveAttribute('href', `${route}ai/`);
       await expect(buttons(page).nth(1)).toHaveAttribute('href', /\/docs\/$/);
       await expect(page.locator('#ai')).toHaveCount(1);
     });
@@ -56,12 +56,12 @@ test.describe('the hero buttons', () => {
       await expect(buttons(page).nth(1).locator('svg')).toHaveCount(0);
     });
 
-    test(`${route}: the AI button lands on the prompts section from the keyboard, with no script`, async ({ page }) => {
+    test(`${route}: the AI button opens the page of the skill from the keyboard, with no script`, async ({ page }) => {
       await page.goto(route);
       await buttons(page).nth(0).focus();
       await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(/#ai$/);
-      await expect(page.locator('#ai')).toBeInViewport();
+      await expect(page).toHaveURL(new RegExp(`${route}ai/$`));
+      await expect(page.locator('h1')).toBeVisible();
     });
 
     test(`${route}: Tab goes through the buttons in the order of the DOM, at any width`, async ({ page }) => {

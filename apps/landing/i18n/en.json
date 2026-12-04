@@ -215,6 +215,7 @@
   "users.toolbar": "Toolbar AEM: a Chrome extension for Adobe Experience Manager",
   "users.chrome-ai": "Chrome Local AI: demos of the AI built into Chrome",
   "users.kong": "kong.sole: styles for the browser console",
+  "users.mockdata": "MockData: fake data for QA, from IDs and IBANs to profiles of 14 countries",
   "faq.eyebrow": "Questions",
   "faq.title": "Frequently asked <span class=\"landing-mark\">questions</span>",
   "faq.lead": "Short answers to what people ask about LUZ: what it is and how to use it.",

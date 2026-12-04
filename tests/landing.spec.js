@@ -481,12 +481,12 @@ test.describe('Landing page', () => {
       await expect(hero.locator('.luz-hero__eyebrow')).toHaveCount(0);
       await expect(hero.locator('.landing-built')).toHaveCount(0);
 
-      // Two actions: Get started with AI (the primary one) to the prompts, then the docs
+      // Two actions: Get started with AI (the primary one) to the page of the skill, /ai/, then the docs
       // (the buttons themselves are in tests/landing-hero-buttons.spec.js)
       await expect(hero.locator('a.luz-btn')).toHaveCount(2);
       const primary = hero.locator('a.luz-btn--primary');
       await expect(primary).toHaveText('Get started with AI');
-      await expect(primary).toHaveAttribute('href', '#ai');
+      await expect(primary).toHaveAttribute('href', '/ai/');
       await expect(primary).toBeInViewport();
       const outline = hero.locator('a.luz-btn--outline');
       await expect(outline).toHaveText(['Read the docs']);

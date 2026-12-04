@@ -215,6 +215,7 @@
   "users.toolbar": "Toolbar AEM: extensión de Chrome para Adobe Experience Manager",
   "users.chrome-ai": "Chrome Local AI: demos de la IA integrada en Chrome",
   "users.kong": "kong.sole: estilos para la consola del navegador",
+  "users.mockdata": "MockData: datos ficticios para QA, de DNI e IBAN a perfiles de 14 países",
   "faq.eyebrow": "Preguntas",
   "faq.title": "Preguntas <span class=\"landing-mark\">frecuentes</span>",
   "faq.lead": "Respuestas cortas a lo que se pregunta sobre LUZ: qué es y cómo se usa.",
