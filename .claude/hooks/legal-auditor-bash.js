@@ -66,6 +66,10 @@ function parse(command) {
       stages.push([]);
     } else if (/[;&<>()`$\\{}]/.test(ch)) {
       return null;
+    } else if (/[*?[]/.test(ch) && (word === '' || word.startsWith('-'))) {
+      // bash expands an unquoted glob after this check: one that can match a
+      // file named like an option (--output=…) would smuggle that flag in
+      return null;
     } else {
       word += ch;
       has = true;
