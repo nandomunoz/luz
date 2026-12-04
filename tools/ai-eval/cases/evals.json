@@ -807,7 +807,8 @@
         "goal": "Grow to a living for both of us.",
         "accounts": "We already charge with Stripe.",
         "country": "Spain.",
-        "where": "Only the report, here in the chat. Write no file.",
+        "pieces": "None for now: only the report here in the chat, no files, no pricing page, no SUPPORT.md.",
+        "more": "Nothing more for now, thank you.",
         "go": "go"
       }
     },
@@ -845,6 +846,8 @@
         "public": "The repository is public, on my personal account.",
         "country": "Spain.",
         "git": "There is no git history in this folder.",
+        "pieces": "None for now: I only want to know about the licence. Write no file, no FUNDING.yml and no SUPPORT.md.",
+        "more": "Nothing more for now, thank you.",
         "go": "go"
       }
     }
