@@ -100,7 +100,7 @@ describe("the template of level 4 and the terminal the generator writes", () => 
       // Claude Code's round is the one shown without JavaScript; the others are hidden
       for (const line of lines) expect(line.hidden, `${target}: ${line.text}`).toBe(target !== "claude");
     }
-    expect(install).toMatch(/<code id="home-ai-init">npx @luz-ds\/ai init --target claude<\/code>/);
+    expect(install).toMatch(/<code id="home-ai-init">npx @luz-ds\/ai@latest init --target claude<\/code>/);
     expect(install).toMatch(/<button class="luz-copy-btn" type="button" data-copy-from="home-ai-init" aria-label="[^"]+" hidden>/);
     // A loop: a button pauses it (WCAG 2.2.2), hidden until the script shows it; nothing to answer
     expect(install).toMatch(/<button class="luz-btn luz-btn--ghost luz-btn--sm landing-cli__pause" type="button" hidden>/);

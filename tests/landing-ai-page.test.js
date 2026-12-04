@@ -128,7 +128,9 @@ describe("the page of the luz skill, /ai/", () => {
     expect(commandsOf(options[2].html)).toEqual(["npx @luz-ds/ai@latest init --target claude", "/luz add luz-agent-ux"]);
     expect(options[2].html).toContain('href="#a-agents"');
     expect(options[2].html).toContain('href="#a-skills"');
-    for (const [, command] of block.matchAll(/npx @luz-ds\/ai ([a-z]+)/g)) expect(help(), command).toMatch(new RegExp(`^  ${command}\\b`, "m"));
+    const named = [...block.matchAll(/npx @luz-ds\/ai@latest ([a-z]+)/g)];
+    expect(named.length, "the commands of the block are found").toBeGreaterThan(0);
+    for (const [, command] of named) expect(help(), command).toMatch(new RegExp(`^  ${command}\\b`, "m"));
     // Every command is a line that copies itself, as on the cards (owner, 2026-11-26), under a label; no bar with a copy button
     expect(block.match(/<div class="landing-ai-option__cmd"><p class="landing-ai__label">[^<]+<\/p><p class="landing-ai__ask" data-copy=/g)).toHaveLength(4);
     expect(block).not.toContain("luz-copy-btn");
