@@ -427,7 +427,7 @@ function parseToml(text, problems) {
 function checkToml(file) {
   const problems = [];
   const add = (rule, message, line) => problems.push({ rule, message, ...(line ? { line } : {}) });
-  const text = readFileSync(file, "utf-8");
+  const text = readText(file);
   const hidden = text.split(/\r?\n/).findIndex((l) => HIDDEN.test(l));
   if (hidden !== -1) add("chars/hidden", "a hidden, zero-width or bidi control character: text a reader does not see but a model reads", hidden + 1);
   const data = parseToml(text, problems);
@@ -450,7 +450,7 @@ function checkToml(file) {
 function checkOpenai(file) {
   const problems = [];
   const add = (rule, message, line) => problems.push({ rule, message, sub: "agents/openai.yaml", ...(line ? { line } : {}) });
-  const text = readFileSync(file, "utf-8");
+  const text = readText(file);
   const lines = text.split(/\r?\n/);
   const hidden = lines.findIndex((l) => HIDDEN.test(l));
   if (hidden !== -1) add("chars/hidden", "a hidden, zero-width or bidi control character", hidden + 1);
@@ -473,7 +473,7 @@ function checkFile(file, kind, target) {
   if (kind === "codex") return checkToml(file);
   const problems = [];
   const add = (rule, message, line) => problems.push({ rule, message, ...(line ? { line } : {}) });
-  const text = readFileSync(file, "utf-8");
+  const text = readText(file);
   const lines = text.split(/\r?\n/);
   const hidden = lines.findIndex((l) => HIDDEN.test(l));
   if (hidden !== -1) add("chars/hidden", "a hidden, zero-width or bidi control character: text a reader does not see but a model reads", hidden + 1);
@@ -525,7 +525,7 @@ function checkFile(file, kind, target) {
       else if (statSync(path).isFile() && path.endsWith(".md")) {
         // One level deep: a reference does not send the model on to another reference
         // A link to a file SKILL.md names too hides nothing: the model can reach it from SKILL.md
-        const inner = referencesIn(readFileSync(path, "utf-8").split(/\r?\n/)).filter(([r]) => r.endsWith(".md") && existsSync(resolve(dirname(path), r)) && !named.has(resolve(dirname(path), r)));
+        const inner = referencesIn(readText(path).split(/\r?\n/)).filter(([r]) => r.endsWith(".md") && existsSync(resolve(dirname(path), r)) && !named.has(resolve(dirname(path), r)));
         if (inner.length) add("reference/chain", `${ref} points on to ${inner[0][0]}, which SKILL.md does not name: name every reference from SKILL.md, one level deep`, line);
       }
     }
@@ -569,6 +569,8 @@ function runCheck(paths, base, forced) {
     for (const { file, kind } of discover(place)) {
       if (seen.has(file)) continue;
       seen.add(file);
+      const outside = outsideRoot([file]);
+      if (outside) throw new Error(outside);
       const target = forced ?? (file.split(sep).includes(".claude") ? "claude" : "portable");
       const shown = relative(base, file) || file;
       checked.push(shown);
@@ -610,7 +612,7 @@ function runDoctor(dir) {
   const pkgFile = join(dir, "package.json");
   if (existsSync(pkgFile)) {
     try {
-      const pkg = JSON.parse(readFileSync(pkgFile, "utf-8"));
+      const pkg = JSON.parse(readText(pkgFile));
       luz = Object.fromEntries(Object.entries({ ...pkg.devDependencies, ...pkg.dependencies }).filter(([n]) => n.startsWith("@luz-ds/")));
     } catch {
       warnings.push("package.json is not valid JSON: the @luz-ds packages were not read");
@@ -623,7 +625,8 @@ function runDoctor(dir) {
     if (size > LIMITS.agentsMdBytes) warnings.push(`AGENTS.md is ${size} bytes; Codex reads at most ${LIMITS.agentsMdBytes} by default, so the end of it may not be read`);
   }
   // A skill is written as a copy in two places: the copies must stay the same
-  const tree = (root) => new Map(readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => [relative(root, join(e.parentPath, e.name)), readFileSync(join(e.parentPath, e.name), "utf-8")]));
+  // the files of the project are read through readText (LUZ_AI_ROOT); the script's own files, wherever it is installed, are not
+  const tree = (root, read = readText) => new Map(readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => [relative(root, join(e.parentPath, e.name)), read(join(e.parentPath, e.name))]));
   const [first, second] = SKILL_PLACES.map((p) => join(dir, p));
   if (existsSync(first) && existsSync(second) && !isLink(first) && !isLink(second)) {
     for (const entry of readdirSync(first, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(second, e.name)) && !isLink(join(second, e.name)))) {
@@ -639,7 +642,7 @@ function runDoctor(dir) {
   for (const place of SKILL_PLACES) {
     const copy = join(dir, place, SELF);
     if (!existsSync(copy) || isLink(copy) || realpathSync(copy) === realpathSync(own)) continue;
-    const mine = carried(tree(own));
+    const mine = carried(tree(own, (p) => readFileSync(p, "utf-8")));
     const theirs = carried(tree(copy));
     // A name of the project's copy is written only when it is plain (no hidden character, no line break)
     const differ = [...new Set([...mine.keys(), ...theirs.keys()])].filter((k) => mine.get(k) !== theirs.get(k)).map((k) => k.split(sep).join("/")).filter((k) => /^[\w./-]{1,120}$/.test(k)).sort();
@@ -815,7 +818,7 @@ async function runShot(values) {
   }
   if (values.out && existsSync(resolve(values.out))) return { error: `${resolve(values.out)} exists: shot writes only into a folder that does not exist yet` };
   // A browser installed as a snap sees only the home folder, not the temporary folder of the machine
-  const out = values.out ? resolve(values.out) : mkdtempSync(join(/[\\/]snap[\\/]/.test(browser) ? homedir() : tmpdir(), "luz-shot-"));
+  const out = values.out ? resolve(values.out) : mkdtempSync(join(ROOT ?? (/[\\/]snap[\\/]/.test(browser) ? homedir() : tmpdir()), "luz-shot-"));
   if (values.out) mkdirSync(out);
   report.out = out;
   const server = await serveSite(site, relative(realpathSync(site), realpathSync(file)), click);
@@ -1186,7 +1189,7 @@ function filesOf(folder) {
 function changedFolder(folder, packaged) {
   return packaged.some(({ rel, content }) => {
     const file = join(folder, ...rel.split("/"));
-    return !isFile(file) || readFileSync(file, "utf-8") !== content;
+    return !isFile(file) || readText(file) !== content;
   });
 }
 
@@ -1276,7 +1279,7 @@ function planRemove(dir, name, force) {
         notes.push(`${rel} is not a file: left as it is`);
         continue;
       }
-      const text = readFileSync(file, "utf-8");
+      const text = readText(file);
       // The name must be the one of its front matter (or the top key of a Codex file), not a line somewhere in its body
       const ours = rel.endsWith(".toml") ? new RegExp(`^name = "${name}"$`, "m").test(text.split("developer_instructions")[0]) : new RegExp(`^name: ${name}$`, "m").test(frontOf(text));
       if (!ours) notes.push(`${rel} is not luz-ai's (its name is not ${name}): left as it is`);
@@ -1297,7 +1300,7 @@ function planRemove(dir, name, force) {
         if (!packaged.has(rel)) continue;
         const file = join(folder, ...rel.split("/"));
         // A file the person changed after luz-ai wrote it is theirs now: it stays unless --force says so
-        if (!force && readFileSync(file, "utf-8") !== packaged.get(rel)) notes.push(`${place}/${name}/${rel} was changed after luz-ai wrote it: left in place (--force removes it)`);
+        if (!force && readText(file) !== packaged.get(rel)) notes.push(`${place}/${name}/${rel} was changed after luz-ai wrote it: left in place (--force removes it)`);
         else files.push(`${place}/${name}/${rel}`);
       }
     }
@@ -1473,7 +1476,7 @@ function moneyWalk(base, max = 4000, depth = 4) {
 const readSoft = (path) => {
   try {
     if (lstatSync(path).isSymbolicLink()) return null;
-    return readFileSync(path, "utf-8");
+    return readText(path);
   } catch {
     return null;
   }
@@ -1593,7 +1596,6 @@ function moneyText(f) {
 
 // ---- main -----------------------------------------------------------------------------------------------------
 
-/** A wrong use: the message first, and the table of commands only when the command itself is wrong. */
 /** The real path of a path that may not exist yet: the real path of its nearest part that exists, and the rest as given. */
 function realOf(path) {
   const rest = [];
@@ -1607,14 +1609,9 @@ function realOf(path) {
 
 /** Null when LUZ_AI_ROOT is unset or every path is inside it; else the message. A link that leads nowhere counts as outside. */
 function outsideRoot(paths) {
-  const named = process.env.LUZ_AI_ROOT;
-  if (!named) return null;
-  let base;
-  try {
-    base = realpathSync(named);
-  } catch {
-    return `LUZ_AI_ROOT (${named}) was not found: nothing was read or written`;
-  }
+  if (ROOT === null) return null;
+  if (ROOT === undefined) return `LUZ_AI_ROOT (${process.env.LUZ_AI_ROOT}) was not found: nothing was read or written`;
+  const base = ROOT;
   for (const p of paths) {
     let real = null;
     try {
@@ -1625,6 +1622,24 @@ function outsideRoot(paths) {
   return null;
 }
 
+// The folder LUZ_AI_ROOT names, by its real path: null when unset, undefined when it does not exist
+const ROOT = (() => {
+  if (!process.env.LUZ_AI_ROOT) return null;
+  try {
+    return realpathSync(process.env.LUZ_AI_ROOT);
+  } catch {
+    return undefined;
+  }
+})();
+
+/** A file of the project, read as text; under LUZ_AI_ROOT, one whose real path is outside it is never read. */
+function readText(path) {
+  const outside = outsideRoot([path]);
+  if (outside) throw new Error(outside);
+  return readFileSync(path, "utf-8");
+}
+
+/** A wrong use: the message first, and the table of commands only when the command itself is wrong. */
 function usage(message, table = false) {
   process.stderr.write(`luz-ai: ${message}\n${table ? `\n${HELP}` : "\nRun luz-ai <command> --help for its options.\n"}`);
   return 2;
