@@ -1594,6 +1594,37 @@ function moneyText(f) {
 // ---- main -----------------------------------------------------------------------------------------------------
 
 /** A wrong use: the message first, and the table of commands only when the command itself is wrong. */
+/** The real path of a path that may not exist yet: the real path of its nearest part that exists, and the rest as given. */
+function realOf(path) {
+  const rest = [];
+  let at = resolve(path);
+  while (!existsSync(at) && !isLink(at) && dirname(at) !== at) {
+    rest.unshift(basename(at));
+    at = dirname(at);
+  }
+  return join(realpathSync(at), ...rest);
+}
+
+/** Null when LUZ_AI_ROOT is unset or every path is inside it; else the message. A link that leads nowhere counts as outside. */
+function outsideRoot(paths) {
+  const named = process.env.LUZ_AI_ROOT;
+  if (!named) return null;
+  let base;
+  try {
+    base = realpathSync(named);
+  } catch {
+    return `LUZ_AI_ROOT (${named}) was not found: nothing was read or written`;
+  }
+  for (const p of paths) {
+    let real = null;
+    try {
+      real = realOf(p);
+    } catch {}
+    if (real === null || (real !== base && !real.startsWith(base + sep))) return `${p === "." ? "the folder it runs from" : p} is outside LUZ_AI_ROOT (${base}): the script reads and writes only inside it`;
+  }
+  return null;
+}
+
 function usage(message, table = false) {
   process.stderr.write(`luz-ai: ${message}\n${table ? `\n${HELP}` : "\nRun luz-ai <command> --help for its options.\n"}`);
   return 2;
@@ -1655,6 +1686,11 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
   }
   if (values.help) return show({ init: HELP_INIT, site: HELP_SITE, agent: HELP_AGENT, skill: HELP_SKILL, facts: HELP_FACTS, doctor: HELP_DOCTOR, lint: HELP_LINT, list: HELP_LIST, remove: HELP_REMOVE, shot: HELP_SHOT, money: HELP_MONEY }[command]);
   if (values.all && command !== "init") return usage("--all is only for init");
+  // H2: under LUZ_AI_ROOT (the eval lab sets it to the folder of a run) the folder the script runs from and every path it is
+  // given resolve inside that folder by their real path, so a .. or a symbolic link cannot lead out. Unset, nothing changes
+  const given = [".", values.dir, values.out, ["site", "shot"].includes(command) ? values.target : undefined, ...(command === "lint" ? positionals : [])];
+  const outside = outsideRoot(given.filter((p) => p !== undefined));
+  if (outside) return usage(outside);
   if (command === "money") {
     if (positionals[0] !== "scan" || positionals.length > 1) return usage('"money" takes one word: scan');
     const base = resolve(values.dir ?? ".");

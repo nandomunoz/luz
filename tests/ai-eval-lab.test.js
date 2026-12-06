@@ -240,7 +240,8 @@ describe("sandbox: the command and the folder of a run", () => {
     const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
     tmp.push(sb.dir, sb.configDir, sb.binDir);
     const script = join(sb.dir, ".claude/skills/luz/scripts/luz.mjs");
-    const run = (...a) => spawnSync(process.execPath, [script, ...a, "--dir", sb.dir], { env: sb.env, encoding: "utf-8" });
+    // from the folder of the run, as a model runs it there (cwd: sb.dir), since LUZ_AI_ROOT keeps the script inside it
+    const run = (...a) => spawnSync(process.execPath, [script, ...a, "--dir", sb.dir], { cwd: sb.dir, env: sb.env, encoding: "utf-8" });
     for (const [add, name, where] of [["agent", "luz-agent-accessibility", ".claude/agents/luz-agent-accessibility.md"], ["skill", "luz-money", ".claude/skills/luz-money/SKILL.md"]]) {
       const r = run(add, "add", name, ...(add === "agent" ? ["--for", "claude"] : []));
       expect(r.status, r.stderr).toBe(0);
