@@ -173,7 +173,7 @@ describe("sandbox: the command and the folder of a run", () => {
   it("fixes the command: print mode, stream-json, no prompts, project settings only, a closed list of tools", async () => {
     const { claudeArgs } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku" });
-    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(mkdir -p *),Bash(cd *),Bash(git status *)", "--strict-mcp-config", "--disallowedTools", `Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json),Read(//etc/**),Read(//private/etc/**),${homeDenies()}`]);
+    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(cd *),Bash(git status *)", "--strict-mcp-config", "--disallowedTools", `Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json),Read(//etc/**),Read(//private/etc/**),${homeDenies()}`]);
     expect(claudeArgs({ prompt: "go", model: "haiku", resume: "S1" }).slice(-2)).toEqual(["--resume", "S1"]);
     for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh", "Bash(npx @luz-ds/ai *)", "Bash(npx *"]) expect(a.join(" ")).not.toContain(banned);
   });
@@ -268,7 +268,7 @@ describe("sandbox: the command and the folder of a run", () => {
   it("allows no shell reader or writer of a path anywhere: ls, cat, head, tail, grep, wc and echo match any argument (cat /etc/passwd, echo x > /tmp/a), and Read(./**), Glob and Grep already do that inside the folder of the run", async () => {
     const { claudeArgs } = await lab("sandbox.js");
     const rules = claudeArgs({ prompt: "/luz", model: "haiku" })[claudeArgs({ prompt: "/luz", model: "haiku" }).indexOf("--allowedTools") + 1].split(/,(?![^()]*\))/);
-    for (const cmd of ["ls", "cat", "head", "tail", "grep", "wc", "echo", "sed", "awk", "find", "cp", "mv", "rm", "tee"]) expect(rules.filter((r) => r.startsWith(`Bash(${cmd} `)), cmd).toEqual([]);
+    for (const cmd of ["ls", "cat", "head", "tail", "grep", "wc", "echo", "sed", "awk", "find", "cp", "mv", "rm", "tee", "mkdir"]) expect(rules.filter((r) => r.startsWith(`Bash(${cmd} `)), cmd).toEqual([]);
   });
 
   it("lets a run write only inside its own folder: Write and Edit are allowed for ./** and not for any path, so the PATH stubs, the config folder and the rest of the disk stay out of reach (probe of 2026-12-04: a bare Write wrote to the bin folder, the config folder and /tmp)", async () => {
