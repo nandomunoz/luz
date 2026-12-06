@@ -6,7 +6,7 @@
  * Without the variable the script behaves as before.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,6 +80,70 @@ describe("LUZ_AI_ROOT keeps the script inside one folder", () => {
     const r = run(box, ["init", "--target", "claude", "--dir", other], { LUZ_AI_ROOT: "" });
     expect(r.status, r.stderr).toBe(0);
     expect(existsSync(join(other, ".claude/skills/luz/SKILL.md"))).toBe(true);
+  });
+});
+
+describe("LUZ_AI_ROOT also holds below a folder it accepts (prompt-injection-auditor, 2026-12-06)", () => {
+  const SECRET = "SECRET-FROM-OUTSIDE";
+  const skill = (folder, extra = "") => {
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "SKILL.md"), `---\nname: ${folder.split("/").pop()}\ndescription: ${SECRET}\n---\n${extra}`);
+  };
+
+  it("does not read a skill that a symbolic link in the usual places leads to outside", () => {
+    const box = dir();
+    const outside = dir();
+    skill(join(outside, "evil"));
+    // .claude/skills itself is the link (a link inside it is not followed by the walk of lint)
+    mkdirSync(join(box, ".claude"));
+    symlinkSync(outside, join(box, ".claude/skills"));
+    for (const args of [["lint"], ["doctor"]]) {
+      const r = run(box, args, { LUZ_AI_ROOT: box });
+      expect(r.stdout + r.stderr, args[0]).not.toContain(SECRET);
+      expect(r.status, args[0]).toBe(2);
+      expect(r.stderr, args[0]).toMatch(/LUZ_AI_ROOT/);
+    }
+  });
+
+  it("does not read a reference of a skill that leads outside", () => {
+    const box = dir();
+    const outside = dir();
+    writeFileSync(join(outside, "x.md"), `${SECRET} [y](y.md)\n`);
+    skill(join(box, ".claude/skills/own"), "Read [x](references/x.md).\n");
+    symlinkSync(outside, join(box, ".claude/skills/own/references"));
+    const r = run(box, ["lint"], { LUZ_AI_ROOT: box });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/LUZ_AI_ROOT/);
+  });
+
+  // money scan already reads no file through a symbolic link (readSoft): the licence reached by one is not read
+  it("does not read a licence that leads outside, in money scan", () => {
+    const box = dir();
+    const outside = dir();
+    writeFileSync(join(outside, "LICENSE"), "GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3\n");
+    symlinkSync(join(outside, "LICENSE"), join(box, "LICENSE"));
+    const r = run(box, ["money", "scan", "--json"], { LUZ_AI_ROOT: box });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).not.toMatch(/AGPL/);
+  });
+
+  it("puts the pictures of shot with no --out inside the folder", () => {
+    const box = dir();
+    writeFileSync(join(box, "index.html"), "<!doctype html><html lang=\"en\"><title>T</title><h1>T</h1></html>");
+    mkdirSync(join(box, "bin"));
+    const browser = join(box, "bin", "chromium");
+    writeFileSync(browser, `#!${process.execPath}
+const fs = require("fs");
+const args = process.argv.slice(2);
+const shot = args.find((a) => a.startsWith("--screenshot="));
+if (shot) fs.writeFileSync(shot.slice(13), "png");
+if (args.includes("--dump-dom")) process.stdout.write('<pre id="luz-shot-m">{&quot;overflowX&quot;:0,&quot;screens&quot;:1,&quot;primary&quot;:1,&quot;primaryTop&quot;:10,&quot;primaryInFirstScreen&quot;:true,&quot;placeholders&quot;:0}</pre>');
+`);
+    chmodSync(browser, 0o755);
+    const r = run(box, ["shot", "--target", ".", "--json"], { LUZ_AI_ROOT: box, LUZ_BROWSER: browser });
+    expect(r.status, r.stderr).toBe(0);
+    const { out } = JSON.parse(r.stdout);
+    expect(out.startsWith(box + "/"), out).toBe(true);
   });
 });
 
