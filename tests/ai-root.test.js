@@ -147,6 +147,39 @@ if (args.includes("--dump-dom")) process.stdout.write('<pre id="luz-shot-m">{&qu
   });
 });
 
+describe("LUZ_AI_ROOT also holds for what is only looked at (leftovers of #239, prompt-injection-auditor 2026-12-06)", () => {
+  it("shows no size of an AGENTS.md that is a link out, in doctor", () => {
+    const box = dir();
+    const outside = dir();
+    writeFileSync(join(outside, "big.md"), "x".repeat(40000));
+    symlinkSync(join(outside, "big.md"), join(box, "AGENTS.md"));
+    const r = run(box, ["doctor"], { LUZ_AI_ROOT: box });
+    expect(r.stdout + r.stderr).not.toMatch(/40000/);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/LUZ_AI_ROOT/);
+  });
+
+  it("does not even look at a reference that is a link out, or at a usual place that is one", () => {
+    const box = dir();
+    const outside = dir();
+    writeFileSync(join(outside, "x.txt"), "secret");
+    mkdirSync(join(box, ".claude/skills/own/references"), { recursive: true });
+    writeFileSync(join(box, ".claude/skills/own/SKILL.md"), "---\nname: own\ndescription: d\n---\nRead [x](references/x.txt).\n");
+    symlinkSync(join(outside, "x.txt"), join(box, ".claude/skills/own/references/x.txt"));
+    const ref = run(box, ["lint"], { LUZ_AI_ROOT: box });
+    expect(ref.status, ref.stdout).toBe(2);
+    expect(ref.stderr).toMatch(/LUZ_AI_ROOT/);
+
+    const box2 = dir();
+    const empty = dir();
+    mkdirSync(join(box2, ".agents"));
+    symlinkSync(empty, join(box2, ".agents/skills"));
+    const place = run(box2, ["lint"], { LUZ_AI_ROOT: box2 });
+    expect(place.status, place.stdout).toBe(2);
+    expect(place.stderr).toMatch(/LUZ_AI_ROOT/);
+  });
+});
+
 describe("the eval lab sets LUZ_AI_ROOT to the folder of the run", () => {
   it("is in the environment a run gets", () => {
     const sb = createSandbox({ caseDef: { id: "root", fixture: {} }, root, credentials: null });

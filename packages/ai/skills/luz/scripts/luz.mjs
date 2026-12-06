@@ -521,6 +521,7 @@ function checkFile(file, kind, target) {
       const path = resolve(base, ref);
       const line = parts.bodyStart + i;
       if (path !== base && !path.startsWith(base + sep)) add("reference/outside", `${ref} is outside the skill folder`, line);
+      else if (outsideRoot([path])) throw new Error(outsideRoot([path]));
       else if (!existsSync(path)) add("reference/missing", `${ref} does not exist`, line);
       else if (statSync(path).isFile() && path.endsWith(".md")) {
         // One level deep: a reference does not send the model on to another reference
@@ -566,6 +567,8 @@ function runCheck(paths, base, forced) {
   // not in a list is a warning that names it, never a failure
   const warnings = [];
   for (const place of places) {
+    const outsidePlace = outsideRoot([place]);
+    if (outsidePlace) throw new Error(outsidePlace);
     for (const { file, kind } of discover(place)) {
       if (seen.has(file)) continue;
       seen.add(file);
@@ -621,6 +624,8 @@ function runDoctor(dir) {
   const assistants = [".claude", ".agents", ".codex", ".gemini", ".cursor", "AGENTS.md", "CLAUDE.md"].filter((n) => existsSync(join(dir, n)));
   const agentsMd = join(dir, "AGENTS.md");
   if (existsSync(agentsMd)) {
+    const outside = outsideRoot([agentsMd]);
+    if (outside) throw new Error(outside);
     const size = statSync(agentsMd).size;
     if (size > LIMITS.agentsMdBytes) warnings.push(`AGENTS.md is ${size} bytes; Codex reads at most ${LIMITS.agentsMdBytes} by default, so the end of it may not be read`);
   }
