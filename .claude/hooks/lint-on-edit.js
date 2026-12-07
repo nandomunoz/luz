@@ -8,7 +8,8 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
-const JS = /^(packages|apps|scripts|tests)\/.+\.js$|^[^/]+\.config\.js$/;
+// Not a `*.config.js`: ESLint and stylelint load them, so linting one that was just written would run it
+const JS = /^(packages|apps|scripts|tests)\/.+\.js$/;
 const CSS = /^(packages|apps)\/.+\.css$/;
 const SKIP = /(^|\/)(dist|node_modules)\/|^docs\//;
 const MAX_LINES = 30;
@@ -28,7 +29,7 @@ process.stdin.on('end', () => {
   const rel = path.relative(root, path.resolve(input.cwd || root, file)).split(path.sep).join('/');
   if (rel.startsWith('..') || SKIP.test(rel)) process.exit(0);
 
-  const tool = JS.test(rel) ? 'eslint' : CSS.test(rel) ? 'stylelint' : null;
+  const tool = JS.test(rel) && !/\.config\.js$/.test(rel) ? 'eslint' : CSS.test(rel) ? 'stylelint' : null;
   if (!tool) process.exit(0);
 
   const bin = path.join(root, 'node_modules', '.bin', tool);

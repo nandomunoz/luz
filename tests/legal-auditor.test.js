@@ -94,8 +94,8 @@ describe("hook legal-auditor-bash.js: other agents are left alone", () => {
   it("allows rm -rf x for a call with no agent_type", () => {
     expect(bash("rm -rf x", undefined).status).toBe(0);
   });
-  it("exits 0 on invalid stdin JSON", () => {
-    expect(run("{not json").status).toBe(0);
+  it("exits 2 on invalid stdin JSON: a hook that cannot read its input does not let a command through", () => {
+    expect(run("{not json").status).toBe(2);
   });
 });
 

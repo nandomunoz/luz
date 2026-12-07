@@ -111,7 +111,9 @@ process.stdin.on('end', () => {
   try {
     input = JSON.parse(raw);
   } catch {
-    process.exit(0);
+    // Fail closed: a hook that cannot read its input cannot tell who is asking, so it lets nothing through
+    process.stderr.write('Blocked: the hook could not read its input (not JSON), so it cannot tell which agent runs this command.\n');
+    process.exit(2);
   }
   if (input.agent_type !== AGENT) process.exit(0);
   const command = input.tool_input?.command;
