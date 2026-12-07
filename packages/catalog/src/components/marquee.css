@@ -9,7 +9,9 @@
 	 seam. A ul child is a row of phrases with a small star between them (the
 	 star is decorative and has no text alternative to read).
 
-	 It stops while the pointer is over it or something in it has the focus.
+	 It stops while the pointer is over it or something in it has the focus, and
+	 while a checkbox with data-luz-marquee-pause written right before it is checked
+	 (the way to pause it by touch and by keyboard).
 	 Under reduced motion and on paper it does not move at all: it is the
 	 first copy alone, wrapped and centred, with no fade. --luz-marquee-duration
 	 is how long one loop takes (40s): give a longer list more time, so it
@@ -76,7 +78,8 @@
 	animation-name: luz-marquee-run-rtl;
 }
 
-:where(luz-marquee:hover > *, luz-marquee:focus-within > *) {
+/* A checkbox with data-luz-marquee-pause, written right before the tag (or before its label, then the tag), pauses that one while checked: no script, and a label the reader can see (WCAG 2.2.2) */
+:where(luz-marquee:hover > *, luz-marquee:focus-within > *, [data-luz-marquee-pause]:checked + luz-marquee > *, [data-luz-marquee-pause]:checked + label + luz-marquee > *) {
 	animation-play-state: paused;
 }
 

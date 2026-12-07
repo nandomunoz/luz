@@ -55,7 +55,7 @@ toc: h2,h3
           <p class="docs-demo__note">Each marquee stops while the pointer is over it or something in it has the focus, and it stays still when the reader asks for reduced motion. LUZ ships no logos: the marks here are drawn for the example, and the names are made up.</p>
           </div>
           <h2 id="known-issues">Known issues</h2>
-          <p>On a touch screen there is no hover, so nothing stops the marquee except focusing a link. WCAG 2.2 success criterion 2.2.2 (Pause, Stop, Hide, level A) asks for a way to pause moving content that lasts more than five seconds, and the marquee has no button: it is not met there. A marquee only suits a decoration whose content is also somewhere else on the page.</p>
+          <p>On a touch screen there is no hover, so only a pause control stops the marquee there. WCAG 2.2 success criterion 2.2.2 (Pause, Stop, Hide, level A) asks for a way to pause moving content that lasts more than five seconds. The tag has no button of its own: write a checkbox with <code>data-luz-marquee-pause</code> and its label right before the tag (the label may sit between them), and the marquee stops while it is checked, with no script. A marquee with no such control does not meet 2.2.2 on a touch screen or by keyboard. A marquee only suits a decoration whose content is also somewhere else on the page.</p>
           <p>A marquee should hold nothing the reader must read once and cannot return to: a price, a deadline, a warning.</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Marquee documentation">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
@@ -116,6 +116,7 @@ toc: h2,h3
                   <tr><td data-label="Tag, child or property"><div><code>&lt;ul&gt;</code></div></td><td data-label="Effect"><div>A child that is a list is a row of short phrases, in the primary text colour, with a small decorative star between them</div></td></tr>
                   <tr><td data-label="Tag, child or property"><div><code>&lt;luz-showcase&gt;</code></div></td><td data-label="Effect"><div>A child that is another tag keeps its own look: a row of links with a logo and a name, which moves as one line</div></td></tr>
                   <tr><td data-label="Tag, child or property"><div><code>aria-hidden="true"</code></div></td><td data-label="Effect"><div>On the second child, the copy. It is hidden from assistive technology and, under reduced motion and on paper, not shown. A link in it has <code>tabindex="-1"</code></div></td></tr>
+                  <tr><td data-label="Tag, child or property"><div><code>[data-luz-marquee-pause]</code></div></td><td data-label="Effect"><div>A checkbox written right before the tag, or before its label and then the tag. While it is checked that marquee stands still: the pause control of WCAG 2.2.2, by touch and by keyboard. It needs a visible label</div></td></tr>
                   <tr><td data-label="Tag, child or property"><div><code>--luz-marquee-duration</code></div></td><td data-label="Effect"><div>On the tag, how long one loop takes. The default is 40 s, which is <code>calc(var(--luz-duration-lazy) * 50)</code>. A longer list needs more time, so it moves at the same speed</div></td></tr>
                 </tbody>
               </table>
