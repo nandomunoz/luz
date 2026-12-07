@@ -1,10 +1,10 @@
 {
   "versions": {
-    "tokens": "0.6.1",
-    "core": "0.6.1",
-    "catalog": "0.6.1",
-    "check": "0.5.1",
-    "ai": "0.3.4"
+    "tokens": "0.6.2",
+    "core": "0.6.2",
+    "catalog": "0.6.2",
+    "check": "0.5.2",
+    "ai": "0.3.5"
   },
   "kinds": [
     "landing",

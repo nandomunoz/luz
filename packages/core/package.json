@@ -1,6 +1,6 @@
 {
   "name": "@luz-ds/core",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "LUZ Design System — CSS components and vanilla JS behaviors",
   "license": "MIT",
   "type": "module",

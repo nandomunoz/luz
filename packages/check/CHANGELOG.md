@@ -1,5 +1,14 @@
 # @luz-ds/check
 
+## 0.5.2
+
+### Patch Changes
+
+- b342419: `<luz-marquee>` can be paused with no script (WCAG 2.2.2): a checkbox with `data-luz-marquee-pause` written right before the tag, or before its label and then the tag, stops that marquee while it is checked. Without it the marquee works as before. `@luz-ds/check` ships the refreshed catalog manifest.
+- ddd523b: The block "For AI agents" of every README tells an agent to add the accessibility reviewer with `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists), instead of a redirect into `.claude/agents/`, which overwrote a file that was already there without a word.
+- 0f3867a: `sideEffects` lists the boot scripts (`theme-boot.js` of core, `theme-time-boot.js` of catalog) and their `.min.js`: they run when they load, so a bundler that reads the field no longer drops an import of them and the colour mode is kept. `@luz-ds/check` takes the new snapshot of the manifests.
+- 54263b3: The tooltip wraps (WCAG 1.4.10): a long tip is at most 40ch wide and never wider than the viewport, a short one stays on one line. `@luz-ds/check` ships the refreshed core manifest.
+
 ## 0.5.1
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @luz-ds/core
 
+## 0.6.2
+
+### Patch Changes
+
+- ddd523b: The block "For AI agents" of every README tells an agent to add the accessibility reviewer with `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists), instead of a redirect into `.claude/agents/`, which overwrote a file that was already there without a word.
+- 0f3867a: `sideEffects` lists the boot scripts (`theme-boot.js` of core, `theme-time-boot.js` of catalog) and their `.min.js`: they run when they load, so a bundler that reads the field no longer drops an import of them and the colour mode is kept. `@luz-ds/check` takes the new snapshot of the manifests.
+- 54263b3: The tooltip wraps (WCAG 1.4.10): a long tip is at most 40ch wide and never wider than the viewport, a short one stays on one line. `@luz-ds/check` ships the refreshed core manifest.
+
 ## 0.6.1
 
 No changes in this release.

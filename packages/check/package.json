@@ -1,6 +1,6 @@
 {
   "name": "@luz-ds/check",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "LUZ Design System — a command line that reads your HTML and CSS and says which LUZ classes, elements, load order and theme colours are wrong, offline",
   "license": "MIT",
   "type": "module",
