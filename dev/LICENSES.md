@@ -10,6 +10,7 @@ Every package here is a development-only tool (build, lint, test) of the reposit
 | --- | --- | --- | --- |
 | @axe-core/playwright | 4.14.0 | MPL-2.0 | . |
 | @changesets/cli | 3.1.0 | MIT | . |
+| @eslint/js | 9.39.5 | MIT | . |
 | @playwright/test | 1.65.1 | Apache-2.0 | . |
 | @types/node | 22.20.5 | MIT | . |
 | ajv | 8.20.0 | MIT | . |
