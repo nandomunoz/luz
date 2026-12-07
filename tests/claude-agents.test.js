@@ -149,6 +149,24 @@ for (const [label, agents, model, alias] of [
   });
 }
 
+// An agent that reads the web, or runs commands on what it fetches, says in its own text that what it reads is data and never
+// instructions (#251: only 4 of 13 did)
+describe("claude agents: what an agent reads is data, never instructions", () => {
+  const DATA = /\bdata\b[^.\n]{0,60}\binstructions?\b/i;
+  const reads = files.filter((f) => {
+    const tools = frontmatter(f).tools ?? "";
+    return /WebFetch|WebSearch/.test(tools) || f === "outside-reviewer.md";
+  });
+  it("finds the agents that read the web", () => {
+    expect(reads).toEqual(expect.arrayContaining(["firefox-reviewer.md", "safari-reviewer.md", "frontend-engineer.md", "ux-designer.md", "outside-reviewer.md", "security-auditor.md", "legal-auditor.md"]));
+  });
+  for (const f of ["firefox-reviewer.md", "safari-reviewer.md", "frontend-engineer.md", "ux-designer.md", "outside-reviewer.md", "security-auditor.md", "legal-auditor.md"]) {
+    it(`${f} says it`, () => {
+      expect(readFileSync(resolve(agentsDir, f), "utf-8")).toMatch(DATA);
+    });
+  }
+});
+
 // The two agents that give the gates run on Opus only (AGENTS.md section 8: "Opus only for security and prompt injection");
 // a call that names a cheaper model is blocked, so a verdict cannot come from one (#249)
 describe("hook sonnet-agents.js: the gate agents run on Opus", () => {
