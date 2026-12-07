@@ -65,8 +65,13 @@ jobs:
         with:
           node-version: 22
 
-      - name: Audit (high and above)
-        run: pnpm audit --audit-level=high
+      - name: Audit the workspace (moderate and above)
+        run: pnpm audit --audit-level=moderate
+
+      # Its own package, outside the workspace: pnpm does not read its lockfile
+      - name: Audit the screen-reader package (moderate and above)
+        working-directory: tests/screen-readers
+        run: npm audit --audit-level=moderate
 
   build-and-test:
     name: Build, unit tests & tarball contract
