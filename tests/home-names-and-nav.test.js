@@ -5,8 +5,8 @@
  *    link to #ai is named after its section, not "What is inside".
  *  - #262: a `pre[role=region]` has a name of its own (axe landmark-unique), and the manifesto's language switch is inside
  *    a landmark (axe region).
- *  - #264: the skill has one name in the three languages ("the /luz skill"), the title says "assistant", not "model", and
- *    the stat that counts the targets of `init` counts compatible assistants.
+ *  - #264: the skill has one name in the three languages ("the /luz skill"), and the stat that counts the targets of
+ *    `init` counts compatible assistants. The title stays "LUZ in your AI model" (owner, 2026-11-26: tests/home-cli.test.js).
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -73,9 +73,6 @@ describe("the skill has one name (#264)", () => {
       for (const key of KEYS.filter((k) => k !== "inside.l4.title")) expect(c[key], `${code}: ${key}`).toContain("/luz");
     });
 
-    it(`${code}: the title says assistant, not model`, () => {
-      expect(catalog(code)["inside.l4.title"]).not.toMatch(/\bmodel\b|modelo|نموذج/i);
-    });
   }
 
   it("counts compatible assistants, not ways to install it", () => {
