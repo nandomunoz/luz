@@ -1,5 +1,13 @@
 # @luz-ds/ai
 
+## 0.3.5
+
+### Patch Changes
+
+- 147bb83: Two neutral lines after a legal review: `luz-money` says that contributions made under MIT are not a contributor licence agreement and that a change of licence then stops and asks a lawyer, and the presets of the four kinds of site say to ask the person what a lawyer should review when the page has a form, prices, comments, accounts or a script from another origin, and not to write legal text.
+- ddd523b: The block "For AI agents" of every README tells an agent to add the accessibility reviewer with `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists), instead of a redirect into `.claude/agents/`, which overwrote a file that was already there without a word.
+- 6307db0: The first round of `/luz` also asks the name of the site and the folder to write it in, which the later steps and `site new --name` already relied on.
+
 ## 0.3.4
 
 ### Patch Changes

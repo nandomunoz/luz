@@ -54,20 +54,20 @@ Each package gets fixes in its latest minor only; an older minor is replaced by 
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.6.1/dist/luz-tokens.min.css"
+  href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.6.2/dist/luz-tokens.min.css"
   integrity="sha384-<hash>"
   crossorigin="anonymous"
 />
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/luz.min.css"
+  href="https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.2/dist/luz.min.css"
   integrity="sha384-<hash>"
   crossorigin="anonymous"
 />
 
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/components/search.min.css"
+  href="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/components/search.min.css"
   integrity="sha384-<hash>"
   crossorigin="anonymous"
 />
@@ -77,31 +77,31 @@ Each package gets fixes in its latest minor only; an older minor is replaced by 
 <script type="importmap">
 {
   "integrity": {
-    "https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/midi.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/table-sort.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/theme-mode.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/i18n-es.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/search.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/cookie-consent.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/theme-time.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/theme-time-bar.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/timeline.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/embed.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/chart.min.js": "sha384-<hash>",
-    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/sidebar.min.js": "sha384-<hash>"
+    "https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.2/dist/midi.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.2/dist/table-sort.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.2/dist/theme-mode.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.2/dist/i18n-es.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/search.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/cookie-consent.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/theme-time.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/theme-time-bar.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/timeline.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/embed.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/chart.min.js": "sha384-<hash>",
+    "https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/sidebar.min.js": "sha384-<hash>"
   }
 }
 </script>
 
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/luz.min.js"
+  src="https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.2/dist/luz.min.js"
   integrity="sha384-<hash>"
   crossorigin="anonymous"
 ></script>
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/catalog.min.js"
+  src="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/catalog.min.js"
   integrity="sha384-<hash>"
   crossorigin="anonymous"
 ></script>
@@ -110,7 +110,7 @@ Each package gets fixes in its latest minor only; an older minor is replaced by 
      checks nothing outside Chromium -->
 <link
   rel="modulepreload"
-  href="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.1/dist/search.min.js"
+  href="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.6.2/dist/search.min.js"
   crossorigin="anonymous"
 />
 ```
@@ -139,7 +139,7 @@ Content-Security-Policy:
 LUZ's chunks, the language files among them, are loaded by a dynamic `import()` from the entry. A CSP that allows scripts by hash or nonce, without `'strict-dynamic'`, blocks that `import()`: the language chunk does not load, and the page falls back to English, with one console warning. Add `'strict-dynamic'`, or allow the origin of the files as above. A language file is a module of the same origin as the entry and runs with its authority; the build writes it from a validated JSON file, so the bytes a contributor wrote are never the module.
 
 3. **Use specific versions** (not latest):
-- ✅ Good: `@luz-ds/core@0.6.1`
+- ✅ Good: `@luz-ds/core@0.6.2`
 - ❌ Avoid: `@luz-ds/core@latest`
 
 ### When Installing from npm
