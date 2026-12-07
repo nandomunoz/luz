@@ -2,28 +2,9 @@
 title: Trabajar con IA
 description: Qué puede leer un agente de programación con IA, cómo comprobar lo que ha escrito y qué revisor de accesibilidad puedes darle.
 keywords: llms.txt, agente, Claude, Copilot, Cursor, manifiesto, comprobación
-source: ba51a5864127
+source: 0e6a5e8cf52b
 reviewed: false
 -->
-    <section class="docs-block" aria-labelledby="start">
-      <h2 class="docs-chapter__title" id="start">Dale LUZ a tu agente</h2>
-      <p class="docs-lead">LUZ usa HTML y CSS sin más, así que un agente de programación con IA puede escribirlo si conoce los nombres de clase disponibles. Pega este prompt en tu agente.</p>
-      <p>Indica al agente los archivos que aparecen abajo y le pide que ejecute el comprobador sobre lo que ha escrito. En <a href="#limits">Lo que no hace</a> se explica qué no comprueba.</p>
-      <div class="docs-snippet">
-        <div class="docs-snippet__bar">
-          <span class="docs-snippet__lang">Prompt</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-prompt" aria-label="Copy the prompt">Copy</button>
-        </div>
-        <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="Prompt for your agent"><code id="code-prompt">Use LUZ for the markup. Read https://luzds.com/llms.txt first and use only the classes in each package's classes.json. After you write HTML or CSS, run `npx @luz-ds/check@0.5.1` on the files and fix every finding before you answer.</code></pre>
-      </div>
-    </section>
-
-    <section class="docs-block" aria-labelledby="start-site">
-      <h2 class="docs-chapter__title" id="start-site">Empezar un sitio</h2>
-      <p class="docs-lead">Para un sitio nuevo, o para pasar uno a LUZ, escribe <code>/luz new</code> seguido de una landing page, un blog, una app o un sitio de documentación. La skill te pregunta por el proyecto en rondas cortas, te enseña el plan y no escribe nada hasta que dices "go".</p>
-      <p>Para un tipo de sitio concreto, su página tiene las recetas de sus partes para copiar a mano: una <a href="/docs/ai/landing/">landing page</a>, un <a href="/docs/ai/blog/">blog o un periódico</a>, una <a href="/docs/ai/app/">aplicación web</a> o un <a href="/docs/ai/docs/">sitio de documentación</a>.</p>
-    </section>
-
     <section class="docs-block" aria-labelledby="skill">
       <h2 class="docs-chapter__title" id="skill">Instalar /luz</h2>
       <p class="docs-lead">Escribe <code>/luz</code> (<code>$luz</code> en Codex; con <code>agents-md</code>, dilo con palabras). <a href="/docs/ai/commands/">Todos los comandos</a>.</p>
@@ -36,6 +17,12 @@ reviewed: false
       </div>
       <p>Destinos: <code>claude</code>, <code>codex</code>, <code>gemini</code>, <code>cursor</code>. <code>init</code> escribe la carpeta que lee cada uno y <code>/luz</code> para Gemini CLI y Cursor.</p>
       <p>Un agente añadido se detiene y pregunta por un campo que quede como <code>[ADAPT: …]</code>.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="start-site">
+      <h2 class="docs-chapter__title" id="start-site">Empezar un sitio</h2>
+      <p class="docs-lead">Para un sitio nuevo, o para pasar uno a LUZ, escribe <code>/luz new</code> seguido de una landing page, un blog, una app o un sitio de documentación. La skill te pregunta por el proyecto en rondas cortas, te enseña el plan y no escribe nada hasta que dices "go".</p>
+      <p>Para un tipo de sitio concreto, su página tiene las recetas de sus partes para copiar a mano: una <a href="/docs/ai/landing/">landing page</a>, un <a href="/docs/ai/blog/">blog o un periódico</a>, una <a href="/docs/ai/app/">aplicación web</a> o un <a href="/docs/ai/docs/">sitio de documentación</a>.</p>
     </section>
 
     <section class="docs-block" aria-labelledby="files">
@@ -179,6 +166,19 @@ npx @luz-ds/check@0.5.1 src --json</code></pre>
         <li><strong>No usa tecnología de asistencia.</strong> No abre páginas ni ejecuta scripts, y no observa cómo se representa una página, así que no sustituye una prueba con teclado y lector de pantalla.</li>
       </ul>
       <p>El archivo también está en el paquete como <code>@luz-ds/check/agents/accessibility.md</code>, para que un paso de compilación lo copie.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="start">
+      <h2 class="docs-chapter__title" id="start">Sin la skill</h2>
+      <p class="docs-lead">LUZ usa HTML y CSS sin más, así que un agente de programación con IA puede escribirlo si conoce los nombres de clase disponibles. Si no instalas /luz, pega este prompt en tu agente.</p>
+      <p>Indica al agente los archivos que aparecen abajo y le pide que ejecute el comprobador sobre lo que ha escrito. En <a href="#limits">Lo que no hace</a> se explica qué no comprueba.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">Prompt</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-prompt" aria-label="Copy the prompt">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="Prompt for your agent"><code id="code-prompt">Use LUZ for the markup. Read https://luzds.com/llms.txt first and use only the classes in each package's classes.json. After you write HTML or CSS, run `npx @luz-ds/check@0.5.1` on the files and fix every finding before you answer.</code></pre>
+      </div>
     </section>
 
     <section class="docs-block" aria-labelledby="limits">
