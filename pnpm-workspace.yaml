@@ -2,3 +2,7 @@ packages:
   - 'packages/*'
   - 'apps/*'
   - 'tools/*'
+
+# A release must be a week old (in minutes) before any install takes it, as Dependabot waits (cooldown: 7 days):
+# a version pulled within days of a compromise is never installed by a manual `pnpm add`
+minimumReleaseAge: 10080
