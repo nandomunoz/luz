@@ -35,7 +35,7 @@ describe("the copy buttons of the Spanish docs", () => {
         const name = /aria-label="([^"]*)"/.exec(button)?.[1] ?? visible;
         expect(name.toLowerCase(), button).toContain(visible.toLowerCase());
       }
-    });
+    }, 120000); // the first one builds the whole site, which takes longer than 5 s on a loaded runner
   }
 
   it("leaves the English pages as they are", () => {
