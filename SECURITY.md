@@ -28,8 +28,17 @@ Thank you for helping keep LUZ secure!
 
 ## Supported Versions
 
-| Version | Status | Support Until | Security Fixes |
-|---------|--------|---------------|----------------|
+| Package | Version that gets security fixes | Status |
+|---------|----------------------------------|--------|
+| `@luz-ds/tokens` | 0.6.x | ✅ Active |
+| `@luz-ds/core` | 0.6.x | ✅ Active |
+| `@luz-ds/catalog` | 0.6.x | ✅ Active |
+| `@luz-ds/check` | 0.5.x | ✅ Active |
+| `@luz-ds/ai` | 0.3.x | ✅ Active |
+
+Each package gets fixes in its latest minor only; an older minor is replaced by the next one. `tokens`, `core` and `catalog` share one version; `check` and `ai` have their own. The tables keep step with the `package.json` files (`tests/stale-statements.test.js`).
+
+---------|--------|---------------|----------------|
 | **0.3.x** | ✅ Active | Current | Yes |
 | 0.2.x | ❌ Replaced | Superseded by 0.3.0 (2026-10-31) | No |
 | 0.1.x | ❌ Replaced | Superseded by 0.2.0 (2026-10-24) | No |
