@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUZ catalog: the marquee with a pause control</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/marquee.css">
+</head>
+<body>
+  <!-- tests/marquee.spec.js, "a pause control". No script: a checkbox with data-luz-marquee-pause, written before the tag
+       (anywhere before it among its siblings), stops the marquee while it is checked (WCAG 2.2.2). #loose has no control. -->
+  <main id="main">
+    <h1>Marquee with a pause control</h1>
+    <input type="checkbox" id="pause-ticker" data-luz-marquee-pause>
+    <label for="pause-ticker">Pause the ticker</label>
+  <luz-marquee id="ticker">
+    <ul>
+      <li>Zero dependencies</li>
+      <li>Native first</li>
+      <li>Accessible, always</li>
+    </ul>
+    <ul aria-hidden="true">
+      <li>Zero dependencies</li>
+      <li>Native first</li>
+      <li>Accessible, always</li>
+    </ul>
+  </luz-marquee>
+    <h2>Another one, with no control</h2>
+  <luz-marquee id="loose">
+    <ul>
+      <li>Zero dependencies</li>
+      <li>Native first</li>
+      <li>Accessible, always</li>
+    </ul>
+    <ul aria-hidden="true">
+      <li>Zero dependencies</li>
+      <li>Native first</li>
+      <li>Accessible, always</li>
+    </ul>
+  </luz-marquee>
+  </main>
+</body>
+</html>

@@ -226,9 +226,9 @@ describe("catalog after F8: nine `<luz-*>` elements, the 22 patterns of the four
     });
   });
 
-  it("`sideEffects` is the component stylesheets and the files that define or load an element", () => {
+  it("`sideEffects` is the component stylesheets, the files that define or load an element and the boot script (#248)", () => {
     expect([...manifest.sideEffects].sort()).toEqual(
-      ["./dist/components/*.css", "./dist/catalog.js", "./dist/catalog.min.js", "./dist/search.js", "./dist/search.min.js", "./dist/cookie-consent.js", "./dist/cookie-consent.min.js", "./dist/theme-time.js", "./dist/theme-time.min.js", "./dist/theme-time-bar.js", "./dist/theme-time-bar.min.js", "./dist/timeline.js", "./dist/timeline.min.js", "./dist/embed.js", "./dist/embed.min.js", "./dist/chart.js", "./dist/chart.min.js"].sort(),
+      ["./dist/components/*.css", "./dist/catalog.js", "./dist/catalog.min.js", "./dist/search.js", "./dist/search.min.js", "./dist/cookie-consent.js", "./dist/cookie-consent.min.js", "./dist/theme-time.js", "./dist/theme-time.min.js", "./dist/theme-time-bar.js", "./dist/theme-time-bar.min.js", "./dist/theme-time-boot.js", "./dist/theme-time-boot.min.js", "./dist/timeline.js", "./dist/timeline.min.js", "./dist/embed.js", "./dist/embed.min.js", "./dist/chart.js", "./dist/chart.min.js"].sort(),
     );
   });
 

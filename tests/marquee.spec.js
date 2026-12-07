@@ -496,3 +496,38 @@ test.describe('marquee: axe', () => {
     });
   }
 });
+
+test.describe('a pause control (WCAG 2.2.2): a checkbox before the tag, no script', () => {
+  const PAUSE_FIXTURE = '/tests/fixtures/marquee-pause.html';
+
+  test('checking it stops that marquee and unchecking it runs it again; a marquee with no control keeps going', async ({ page }) => {
+    await page.goto(PAUSE_FIXTURE);
+    await expect.poll(() => states(page, 'ticker')).toEqual(['running', 'running']);
+    await page.getByLabel('Pause the ticker').check();
+    await expect.poll(() => states(page, 'ticker')).toEqual(['paused', 'paused']);
+    expect(await states(page, 'loose'), 'the other marquee keeps going').toEqual(['running', 'running']);
+    await page.getByLabel('Pause the ticker').uncheck();
+    await expect.poll(() => states(page, 'ticker')).toEqual(['running', 'running']);
+  });
+
+  test('the keyboard does it: Tab reaches the checkbox, Space checks it, and the pause outlasts the pointer leaving', async ({ page }) => {
+    await page.goto(PAUSE_FIXTURE);
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Pause the ticker')).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.getByLabel('Pause the ticker')).toBeChecked();
+    await page.mouse.move(0, 0);
+    await expect.poll(() => states(page, 'ticker')).toEqual(['paused', 'paused']);
+    const stopped = (await box(page.locator('#ticker li').first())).left;
+    await page.waitForTimeout(250);
+    expect((await box(page.locator('#ticker li').first())).left, 'it does not move while paused').toBe(stopped);
+  });
+
+  test('the checkbox has its visible label and no axe violation', async ({ page }) => {
+    test.skip(test.info().project.use.javaScriptEnabled === false, 'axe needs script');
+    await page.goto(PAUSE_FIXTURE);
+    await expect(page.getByRole('checkbox', { name: 'Pause the ticker' })).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  });
+});

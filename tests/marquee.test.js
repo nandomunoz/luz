@@ -103,6 +103,11 @@ describe("marquee.css: the tag and what is inside it, all in :where()", () => {
     expect(text).toMatch(/luz-marquee:dir\(rtl\) > \*\)/);
     expect(text).toMatch(/luz-marquee:hover > \*/);
     expect(text).toMatch(/luz-marquee:focus-within > \*/);
+    // The pause control (WCAG 2.2.2): a checkbox before the tag, checked, stops it, with no script
+    // Only the marquee right after the checkbox (and its label): a later one is not paused by it
+    expect(text).toMatch(/\[data-luz-marquee-pause\]:checked \+ luz-marquee > \*/);
+    expect(text).toMatch(/\[data-luz-marquee-pause\]:checked \+ label \+ luz-marquee > \*\)/);
+    expect(text).not.toMatch(/\[data-luz-marquee-pause\]:checked ~/);
     // selectorsOf blanks a quoted value: [aria-hidden="true"] reads [aria-hidden=""]
     expect(text).toMatch(/luz-marquee > \[aria-hidden=""\]\)/);
   });
@@ -182,7 +187,7 @@ describe("marquee.css: the motion", () => {
   });
 
   it("stops while the pointer is over the host or something in it has the focus", () => {
-    const paused = ruleBody(css, ":where(luz-marquee:hover > *, luz-marquee:focus-within > *)");
+    const paused = ruleBody(css, ":where(luz-marquee:hover > *, luz-marquee:focus-within > *, [data-luz-marquee-pause]:checked + luz-marquee > *, [data-luz-marquee-pause]:checked + label + luz-marquee > *)");
     expect(paused).toMatch(/animation-play-state:\s*paused/);
   });
 

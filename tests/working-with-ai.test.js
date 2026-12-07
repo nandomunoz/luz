@@ -18,7 +18,9 @@
  *                    beside gallery, a-z and snippets) and renderPage() writes
  *                    the two generated tables into their sections.
  *     the h2s        ids and titles, in this order (ux-designer):
- *                      start  Give your agent LUZ
+ *                      (since 2026-12-07 the order is skill, start-site, files, check, rules, agent, start, limits;
+ *                       start is "Without the skill", the prompt)
+ *                      start  Without the skill
  *                      files  What an agent can read
  *                      check  Check what an agent wrote
  *                      rules  What check blocks and what it warns about
@@ -97,9 +99,10 @@ import { columnOf, linksOf, preOf, readPage, repo, sectionsOf, sentencesOf, tabl
 
 const ROUTE = "/docs/ai/";
 const PAGE_FILE = "apps/docs/pages/ai/index.html";
-const IDS = ["start", "start-site", "skill", "files", "check", "rules", "agent", "limits"];
+// The way in is the skill (AGENTS.md): install it, start a site, and only after the checker and the reviewer the prompt for an agent without it
+const IDS = ["skill", "start-site", "files", "check", "rules", "agent", "start", "limits"];
 const TITLES = {
-  start: "Give your agent LUZ",
+  start: "Without the skill",
   "start-site": "Start a site",
   skill: "Install /luz",
   files: "What an agent can read",
@@ -249,7 +252,7 @@ describe("the page: seven h2, in the order and with the titles of the ux answer"
   });
 });
 
-describe("start: Give your agent LUZ", () => {
+describe("start: Without the skill", () => {
   const snippetOf = () => {
     const html = section("start");
     const found = [...tags(html, ROUTE)].filter((t) => t.type === "start");

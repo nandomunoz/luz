@@ -148,7 +148,7 @@ for (const [route, lang] of HOME) {
     const install = page.locator('section#ai #ai-install');
     await expect(tabs).toHaveText([words['inside.tab.install'], words['inside.tab.use']]);
     await expect(install.locator('code#ai-npm')).toHaveText('npx @luz-ds/ai@latest init');
-    await expect(install.locator('code#ai-commands')).toContainText('luz-ai new');
+    await expect(install.locator('code#ai-commands')).toContainText('npx @luz-ds/ai@latest new');
     await expect(install.locator('figure.landing-cli')).toHaveCount(0);
     if (!javaScriptEnabled) {
       await expect(install).toBeVisible();

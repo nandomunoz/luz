@@ -1,5 +1,5 @@
 {
-  "$comment": "min+gzip budgets in bytes (raw bytes where compression is none), from PRINCIPLES.md section 8. `max` is a red line and never goes up: if a file does not fit, optimise or remove something. A row with `warn: true` (the docs pages, llms.txt and llms-full.txt, the five prompts, the debug page; owner, 2026-11-02) only warns over its `max`: the numbers stay as the targets to optimise, and nothing fails. Above `ideal` the check warns; below `floor` it warns that something is probably missing.",
+  "$comment": "min+gzip budgets in bytes (raw bytes where compression is none), from PRINCIPLES.md section 8. `max` is a red line and never goes up: if a file does not fit, optimise or remove something. A row with `warn: true` (the docs pages, llms.txt and llms-full.txt, the debug page; owner, 2026-11-02) only warns over its `max`: the numbers stay as the targets to optimise, and nothing fails. Above `ideal` the check warns; below `floor` it warns that something is probably missing.",
   "budgets": [
     { "name": "tokens CSS", "file": "packages/tokens/dist/luz-tokens.min.css", "floor": 1024, "ideal": 3072, "max": 5120 },
     { "name": "core CSS", "file": "packages/core/dist/luz.min.css", "ideal": 8960, "max": 11776 },

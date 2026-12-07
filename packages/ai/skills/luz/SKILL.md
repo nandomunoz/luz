@@ -85,7 +85,8 @@ Add `--help` to any of them. `--json` gives one JSON object.
    - the stack, from `facts`: the ones marked "by hand" get no page of their own, so the plain page is written and its markup is moved by hand (read `references/stacks.md` for where each one loads LUZ);
    - the brand: LUZ's default look, or its own theme;
    - the languages, and whether one is written right to left;
-   - the kind of site: landing page, blog, app or documentation.
+   - the kind of site: landing page, blog, app or documentation;
+   - the name of the site, and the folder to write it in (one that does not exist yet; `./<name-as-slug>` if the person has no preference).
 3. **Second round: the kind.** Read the file of the kind chosen in `references/kinds/` (`landing.md`, `blog.md`, `app.md` or `docs.md`) and ask what it lists. Do not ask which parts of LUZ to use: decide that with `references/levels.md`.
 4. **Show the plan** and wait for "go" (R2): the decisions, each file and what goes in it, and the commands you will run, the check included.
 5. **Write the starter page** (R3, R9). Run `site new --dry-run` and then `site new` with the same flags, and `--target` set to the folder the person named (never the script's default folder: if they named none, ask in the first round). If the stack has no page of its own, write it as plain HTML and move the markup as `references/stacks.md` says.

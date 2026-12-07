@@ -239,7 +239,7 @@ This package needs `@luz-ds/tokens` and `@luz-ds/core` loaded first.
 
 ### Check what you write
 
-Run `npx @luz-ds/check@0.5.1 <files>` on every HTML and CSS file you write, and fix what it reports. To copy the accessibility reviewer into the project, ask the person first; with their yes, run `npx @luz-ds/check@0.5.1 agent > .claude/agents/luz-agent-accessibility.md`.
+Run `npx @luz-ds/check@0.5.1 <files>` on every HTML and CSS file you write, and fix what it reports. To add the accessibility reviewer to the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists).
 
 <!-- luz:ai-agents:end -->
 

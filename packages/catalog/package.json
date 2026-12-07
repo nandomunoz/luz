@@ -58,6 +58,8 @@
     "./dist/theme-time.min.js",
     "./dist/theme-time-bar.js",
     "./dist/theme-time-bar.min.js",
+    "./dist/theme-time-boot.js",
+    "./dist/theme-time-boot.min.js",
     "./dist/timeline.js",
     "./dist/timeline.min.js",
     "./dist/embed.js",

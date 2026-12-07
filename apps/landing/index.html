@@ -54,8 +54,12 @@
       <span class="luz-sidebar__section-label" id="nav-on-page">{{t:nav.on-page}}</span>
       <ul class="page-nav__list" aria-labelledby="nav-on-page">
         <li><a class="luz-sidebar__link" href="#who">{{t:who.title}}</a></li>
-        <li><a class="luz-sidebar__link" href="#ai">{{t:inside.eyebrow}}</a></li>
+        <li><a class="luz-sidebar__link" href="#ai">{{t:nav.ai}}</a></li>
+        <li><a class="luz-sidebar__link" href="#tokens">{{t:nav.tokens}}</a></li>
+        <li><a class="luz-sidebar__link" href="#core">{{t:nav.core}}</a></li>
+        <li><a class="luz-sidebar__link" href="#catalog">{{t:nav.catalog}}</a></li>
         <li><a class="luz-sidebar__link" href="#faq">{{t:faq.eyebrow}}</a></li>
+        <li><a class="luz-sidebar__link" href="#users">{{t:users.title}}</a></li>
       </ul>
     </div>
 
@@ -165,15 +169,15 @@
                   <span class="landing-install__label">{{t:inside.install.npm}}</span>
                   <button class="luz-copy-btn" type="button" data-copy-from="ai-npm" aria-label="{{t:inside.copy.npm}}" hidden>{{t:see.copy}}</button>
                 </div>
-                <pre class="luz-code-block" data-lang="bash" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.npm}}"><code id="ai-npm">npx @luz-ds/ai@latest init</code></pre>
+                <pre class="luz-code-block" data-lang="bash" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.npm}} · @luz-ds/ai"><code id="ai-npm">npx @luz-ds/ai@latest init</code></pre>
               </div>
               <div class="landing-install">
                 <div class="landing-install__bar">
                   <span class="landing-install__label">{{t:inside.l4.commands}}</span>
                 </div>
-                <pre class="luz-code-block" data-lang="shell" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.l4.commands}}"><code id="ai-commands">luz-ai new --kind landing
-luz-ai add luz-agent-accessibility
-luz-ai doctor
+                <pre class="luz-code-block" data-lang="shell" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.l4.commands}}"><code id="ai-commands">npx @luz-ds/ai@latest new --name Acme --kind landing --stack vanilla --target ./acme
+npx @luz-ds/ai@latest add luz-agent-accessibility --for claude
+npx @luz-ds/ai@latest doctor
 npx @luz-ds/check</code></pre>
               </div>
             </div>
@@ -209,21 +213,21 @@ npx @luz-ds/check</code></pre>
               <span class="landing-install__label">{{t:inside.install.npm}}</span>
               <button class="luz-copy-btn" type="button" data-copy-from="tokens-npm" aria-label="{{t:inside.copy.npm}}" hidden>{{t:see.copy}}</button>
             </div>
-            <pre class="luz-code-block" data-lang="bash" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.npm}}"><code id="tokens-npm">npm install @luz-ds/tokens</code></pre>
+            <pre class="luz-code-block" data-lang="bash" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.npm}} · @luz-ds/tokens"><code id="tokens-npm">npm install @luz-ds/tokens</code></pre>
           </div>
           <div class="landing-install">
             <div class="landing-install__bar">
               <span class="landing-install__label">{{t:inside.install.cdn}}</span>
               <button class="luz-copy-btn" type="button" data-copy-from="tokens-cdn" aria-label="{{t:inside.copy.cdn}}" hidden>{{t:see.copy}}</button>
             </div>
-            <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.cdn}}"><code id="tokens-cdn">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@{{version}}/dist/luz-tokens.min.css"></code></pre>
+            <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.cdn}} · @luz-ds/tokens"><code id="tokens-cdn">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@{{version}}/dist/luz-tokens.min.css"></code></pre>
           </div>
         </div>
         <div class="luz-tabpanel landing-panel__pane landing-panel__pane--list" id="tokens-list">
           {{list1}}
         </div>
         <div class="luz-tabpanel landing-panel__pane" id="tokens-code">
-          <pre class="luz-code-block" data-lang="css" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.tab.code}}"><code id="tokens-code-code">.cta {
+          <pre class="luz-code-block" data-lang="css" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.tab.code}} · @luz-ds/tokens"><code id="tokens-code-code">.cta {
   background: var(--luz-brand-fill);
   color: var(--luz-text-on-fill);
 }
@@ -262,14 +266,14 @@ a {
               <span class="landing-install__label">{{t:inside.install.npm}}</span>
               <button class="luz-copy-btn" type="button" data-copy-from="core-npm" aria-label="{{t:inside.copy.npm}}" hidden>{{t:see.copy}}</button>
             </div>
-            <pre class="luz-code-block" data-lang="bash" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.npm}}"><code id="core-npm">npm install @luz-ds/tokens @luz-ds/core</code></pre>
+            <pre class="luz-code-block" data-lang="bash" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.npm}} · @luz-ds/core"><code id="core-npm">npm install @luz-ds/tokens @luz-ds/core</code></pre>
           </div>
           <div class="landing-install">
             <div class="landing-install__bar">
               <span class="landing-install__label">{{t:inside.install.cdn}}</span>
               <button class="luz-copy-btn" type="button" data-copy-from="core-cdn" aria-label="{{t:inside.copy.cdn}}" hidden>{{t:see.copy}}</button>
             </div>
-            <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.cdn}}"><code id="core-cdn">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@{{version}}/dist/luz-tokens.min.css">
+            <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.cdn}} · @luz-ds/core"><code id="core-cdn">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@{{version}}/dist/luz-tokens.min.css">
 &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/core@{{version}}/dist/luz.min.css">
 &lt;script type="module" src="https://cdn.jsdelivr.net/npm/@luz-ds/core@{{version}}/dist/luz.min.js">&lt;/script></code></pre>
           </div>
@@ -278,7 +282,7 @@ a {
           {{list2}}
         </div>
         <div class="luz-tabpanel landing-panel__pane" id="core-code">
-          <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.tab.code}}"><code id="core-code-code">&lt;div class="luz-field">
+          <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.tab.code}} · @luz-ds/core"><code id="core-code-code">&lt;div class="luz-field">
   &lt;label class="luz-field__label" for="f-name">Project name&lt;/label>
   &lt;input class="luz-input" id="f-name" type="text" aria-describedby="f-name-help">
   &lt;div class="luz-field__helper" id="f-name-help">Shown on the dashboard.&lt;/div>
@@ -316,14 +320,14 @@ a {
               <span class="landing-install__label">{{t:inside.install.npm}}</span>
               <button class="luz-copy-btn" type="button" data-copy-from="catalog-npm" aria-label="{{t:inside.copy.npm}}" hidden>{{t:see.copy}}</button>
             </div>
-            <pre class="luz-code-block" data-lang="bash" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.npm}}"><code id="catalog-npm">npm install @luz-ds/tokens @luz-ds/core @luz-ds/catalog</code></pre>
+            <pre class="luz-code-block" data-lang="bash" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.npm}} · @luz-ds/catalog"><code id="catalog-npm">npm install @luz-ds/tokens @luz-ds/core @luz-ds/catalog</code></pre>
           </div>
           <div class="landing-install">
             <div class="landing-install__bar">
               <span class="landing-install__label">{{t:inside.install.cdn}}</span>
               <button class="luz-copy-btn" type="button" data-copy-from="catalog-cdn" aria-label="{{t:inside.copy.cdn}}" hidden>{{t:see.copy}}</button>
             </div>
-            <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.cdn}}"><code id="catalog-cdn">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@{{version}}/dist/luz-tokens.min.css">
+            <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.install.cdn}} · @luz-ds/catalog"><code id="catalog-cdn">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@{{version}}/dist/luz-tokens.min.css">
 &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/core@{{version}}/dist/luz.min.css">
 &lt;!-- One link per catalog component the page uses: here the search -->
 &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@{{version}}/dist/components/search.min.css">
@@ -335,7 +339,7 @@ a {
           {{list3}}
         </div>
         <div class="luz-tabpanel landing-panel__pane" id="catalog-code">
-          <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.tab.code}}"><code id="catalog-code-code">&lt;luz-search>
+          <pre class="luz-code-block" data-lang="html" dir="ltr" tabindex="0" role="region" aria-label="{{t:inside.tab.code}} · @luz-ds/catalog"><code id="catalog-code-code">&lt;luz-search>
   &lt;a class="luz-search__fallback" href="/docs/a-z/" data-luz-search-fallback>A–Z&lt;/a>
   &lt;button class="luz-search__trigger" type="button" data-luz-search-open hidden>Search&lt;/button>
   &lt;dialog class="luz-modal luz-search" id="luz-search"
