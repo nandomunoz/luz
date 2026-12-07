@@ -149,6 +149,24 @@ for (const [label, agents, model, alias] of [
   });
 }
 
+// The two agents that give the gates run on Opus only (AGENTS.md section 8: "Opus only for security and prompt injection");
+// a call that names a cheaper model is blocked, so a verdict cannot come from one (#249)
+describe("hook sonnet-agents.js: the gate agents run on Opus", () => {
+  const call = (subagent_type, m) => run(sonnetHook, { tool_input: { subagent_type, ...(m ? { model: m } : {}) } });
+  for (const name of ["prompt-injection-auditor", "security-auditor"]) {
+    for (const wrong of ["sonnet", "haiku", "claude-sonnet-5-5", "claude-haiku-5-5"]) {
+      it(`blocks ${name} with model ${wrong}`, () => {
+        expect(call(name, wrong).status).toBe(2);
+      });
+    }
+    it(`allows ${name} without a model, with opus and with claude-opus-5-5`, () => {
+      expect(call(name).status).toBe(0);
+      expect(call(name, "opus").status).toBe(0);
+      expect(call(name, "claude-opus-5-5").status).toBe(0);
+    });
+  }
+});
+
 describe("hook sonnet-agents.js: other agents", () => {
   it("allows frontend-engineer with model opus", () => {
     expect(run(sonnetHook, { tool_input: { subagent_type: "frontend-engineer", model: "opus" } }).status).toBe(0);
