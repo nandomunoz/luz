@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Tooltip
 description: Añade una indicación breve a un control al pasar el puntero o enfocarlo; nunca contiene información esencial.
-source: 41082d32b104
+source: 1c49f08a07d4
 reviewed: false
 -->
     <div class="docs-component" id="c-tooltip">
@@ -46,7 +46,7 @@ reviewed: false
                 </thead>
                 <tbody>
                   <tr><td data-label="Clase"><div><code>.luz-tooltip</code></div></td><td data-label="Qué hace"><div>Envuelve el control y el tooltip, y muestra este al pasar el puntero o al enfocar un elemento de su interior.</div></td></tr>
-                  <tr><td data-label="Clase"><div><code>.luz-tooltip__text</code></div></td><td data-label="Qué hace"><div>El tooltip: una línea sobre la superficie intensa, con sombra</div></td></tr>
+                  <tr><td data-label="Clase"><div><code>.luz-tooltip__text</code></div></td><td data-label="Qué hace"><div>El tooltip: una línea si es breve, con salto a los 40ch (y nunca más ancho que la pantalla) si es largo, sobre la superficie intensa, con sombra</div></td></tr>
                 </tbody>
               </table>
             </div>
@@ -55,7 +55,7 @@ reviewed: false
             <ul>
               <li>Permanece abierto mientras el puntero se mueve del control al tooltip.</li>
               <li>Aparece y desaparece gradualmente durante <code>--luz-duration-fast</code>, y se muestra de inmediato cuando se reduce el movimiento.</li>
-              <li>El tooltip no admite saltos de línea: mantenlo breve o podría desbordarse en una pantalla estrecha.</li>
+              <li>Un tooltip largo salta de línea a los 40ch o al ancho de la pantalla, lo que sea menor. Mantenlo breve igualmente: un tooltip es una pista, no un párrafo.</li>
               <li><strong>Mejora progresiva:</strong> en los navegadores compatibles con el posicionamiento de anclajes CSS (Chrome y Edge 125, Safari 26, Firefox 147: disponible recientemente, pero aún no de forma generalizada), el tooltip se ancla a su control (<code>anchor-scope</code> y los desplazamientos de <code>anchor()</code>) y cambia de lado para colocarse debajo si no hay espacio encima. Fuera de un contenedor de tamaño, deja de quedar recortado por un antecesor que oculte el desbordamiento; dentro de uno, como el contenedor de una tabla o un reproductor, se coloca y recorta según ese cuadro, como antes. En los demás navegadores permanece arriba, como antes: las reglas están dentro de <code>@supports</code>, sin script.</li>
             </ul>
             <h3 id="no-js">Sin JavaScript</h3>

@@ -23,7 +23,8 @@
   font-family: var(--luz-font-sans);
   font-size: var(--luz-text-sm);
   padding: var(--luz-space-2xs) var(--luz-space-xs);
-  white-space: nowrap;
+  inline-size: max-content;
+  max-inline-size: min(40ch, calc(100vw - 2rem));
   visibility: hidden;
   opacity: 0;
   transition: opacity var(--luz-duration-fast),

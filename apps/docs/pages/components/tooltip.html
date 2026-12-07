@@ -48,7 +48,7 @@ toc: h2,h3
                 </thead>
                 <tbody>
                   <tr><td data-label="Class"><div><code>.luz-tooltip</code></div></td><td data-label="What it does"><div>Wraps the control and the tip, and opens the tip on hover and on focus inside</div></td></tr>
-                  <tr><td data-label="Class"><div><code>.luz-tooltip__text</code></div></td><td data-label="What it does"><div>The tip: one line, on the strong surface, with a shadow</div></td></tr>
+                  <tr><td data-label="Class"><div><code>.luz-tooltip__text</code></div></td><td data-label="What it does"><div>The tip: one line when it is short, wrapping at 40ch (and never wider than the screen) when it is long, on the strong surface, with a shadow</div></td></tr>
                 </tbody>
               </table>
             </div>
@@ -57,7 +57,7 @@ toc: h2,h3
             <ul>
               <li>It stays open while the pointer moves from the control onto the tip.</li>
               <li>It fades in and out over <code>--luz-duration-fast</code>, and appears at once under reduced motion.</li>
-              <li>The tip does not wrap: keep it short, or it can overflow a narrow screen.</li>
+              <li>A long tip wraps at 40ch or the width of the screen, whichever is less. Keep it short anyway: a tip is a hint, not a paragraph.</li>
               <li><strong>Enhancement:</strong> in browsers with CSS anchor positioning (Chrome and Edge 125, Safari 26, Firefox 147: Newly available, not yet Widely available), the tip is anchored to its own control (<code>anchor-scope</code> and <code>anchor()</code> insets) and flips below it when there is no room above. Outside a size container it is no longer clipped by an ancestor that hides overflow; inside one, such as a table wrapper or a player, it is placed and clipped by that box, as before. In other browsers it stays above, as before: the rules sit inside <code>@supports</code>, with no script.</li>
             </ul>
             <h3 id="no-js">Without JavaScript</h3>
