@@ -214,6 +214,18 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 **Exceptions:** none.
 
+### DR-17 A layout changes at a breakpoint of the scale
+
+**Rule:** a width query uses a step of the breakpoint scale and no other width. The two sides of one step are written one pixel apart (the narrow side reaches the step, the wide side starts one pixel after it), so the two never apply at once and never leave a gap. A query on height is not a breakpoint: it asks whether there is room for a thing, and it takes the number of lines the thing needs.
+
+**Why:** a media query cannot read a custom property, so the number is typed; keeping it to the scale makes every component change layout at the same widths, and a page that has several of them does not reflow at six different places.
+
+**Tokens:** `--luz-mq-sm`, `--luz-mq-md`, `--luz-mq-lg`, `--luz-mq-xl`.
+
+**Look at:** is every width in the query a step of the scale, or one pixel off it? Does a new component change layout at the same width as its neighbours? Is a width that is not a step explained here?
+
+**Exceptions:** the language switcher folds its list below the narrowest phone, a width under the smallest step; the page rail and the docs layout open between the medium and the large step, where a sidebar and a rail fit but a desktop width is not needed (proposed 2026-12-07). `tests/breakpoint-convention.test.js` reads every width query of core and catalog and fails on any other width; a width added here is added there with its file.
+
 ## Open
 
 Deviations from the rules above that are a mistake and not yet fixed, with the component and the rule.
