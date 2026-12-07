@@ -30,7 +30,7 @@ const MODES = ['light', 'dark', 'high-contrast'];
 /** The ids of the sections of the home, in the order of the page (owner, 2026-11-27): the four levels are four sections, the AI one first. */
 const SECTIONS = ['hero', 'who', 'ai', 'tokens', 'core', 'catalog', 'faq', 'users'];
 /** The sections of the drawer's "On this page", in the order of the page: the ones with a head of their own. */
-const DRAWER = ['who', 'ai', 'faq'];
+const DRAWER = ['who', 'ai', 'tokens', 'core', 'catalog', 'faq', 'users'];
 const ROUTES = [
   ['/', 'en'],
   ['/es/', 'es'],
