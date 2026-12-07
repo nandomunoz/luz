@@ -74,6 +74,7 @@
   "snippets.way-heading.cdn": "From a CDN, with integrity hashes",
   "snippets.heading": "{kind}: {way}",
   "snippets.copy": "Copy",
+  "snippets.copy-code": "Copy the code",
   "snippets.label-bundler": "Bundler",
   "snippets.label-html": "HTML",
   "snippets.label-shell": "Shell",

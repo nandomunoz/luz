@@ -1495,6 +1495,28 @@ function markDemos(html, file, dir) {
 }
 
 /**
+ * The copy buttons of a translated page say their word and their name in the
+ * language: a translation that kept the English "Copy" (or an `aria-label`
+ * that starts with it) gets the strings of the language, so a screen reader
+ * does not announce English (WCAG 3.1.2) and the name still holds the visible
+ * word (2.5.3). A button the translation already put in its language is left
+ * as written.
+ */
+function localizeCopyButtons(html, t) {
+  const word = t("snippets.copy");
+  const name = t("snippets.copy-code");
+  return html.replace(/<button\b[^>]*\bluz-copy-btn\b[^>]*>[^<]*<\/button>/g, (button) =>
+    button
+      .replace(/aria-label="Copy\b[^"]*"/, () => `aria-label="${escapeHtml(name)}"`)
+      .replace(/>Copy<\/button>$/, () => `>${escapeHtml(word)}</button>`)
+      // A name that starts with a form of the verb the button does not show ("Copia el comando" on "Copiar") starts with the word
+      .replace(/aria-label="([^"\s]{4,})(?=[\s"])/, (match, first) =>
+        word.toLowerCase().startsWith(first.toLowerCase()) && first.length < word.length ? `aria-label="${escapeHtml(word)}` : match,
+      ),
+  );
+}
+
+/**
  * Render a page: its layout, with the partials, the generated blocks and the
  * page fragment. `options.root` is the {{root}} value (relative in the pages
  * build, the site's path on the not-found page).
@@ -1528,7 +1550,7 @@ function renderPageIn(page, site, options) {
   const placed = block ? filled.replace(GENERATED_MARKER, () => block) : filled.replace(/\n?[ \t]*<!-- luz:generated -->/, "");
   const unmarked = breakClassNames(marked ? placed.replaceAll(GENERATED_MARKER, "") : filled);
   // A translated page keeps its demos in English: each says so, and an RTL page keeps them left to right
-  const content = site.locale && !page.fallback ? markDemos(unmarked, page.file, site.locale.dir) : unmarked;
+  const content = site.locale && !page.fallback ? localizeCopyButtons(markDemos(unmarked, page.file, site.locale.dir), t) : unmarked;
   const generated = marked ? "" : block;
   const toc = renderToc(page, `${content}\n${generated}`, t, site);
   const layout = reader.layout(page.meta.layout);
