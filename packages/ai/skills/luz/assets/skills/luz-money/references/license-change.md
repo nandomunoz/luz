@@ -12,6 +12,7 @@ Read this before any model that needs one: a dual licence, AGPL to protect a hos
 
 - To relicense, every holder of rights in the code must agree, or a contributor licence agreement (CLA) must already grant that right.
 - **The DCO does not let you relicense.** The Developer Certificate of Origin only certifies that a contributor may submit the work under the licence of the project; it grants no right to change it (https://developercertificate.org/).
+- Contributions made under MIT are not a CLA. Whether they allow a change of licence is a question for a lawyer: stop and ask.
 - Code written as an employee or for a client may belong to them: ask.
 - Check first: a CLA or a DCO in `CONTRIBUTING.md`, copyright headers, third-party code inside the repository.
 

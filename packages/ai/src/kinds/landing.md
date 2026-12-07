@@ -8,6 +8,8 @@ A landing page presents one thing (a product, an event, a person) and leads the 
 4. The header: the name only, or the name with links and the colour mode switcher.
 5. Any form, and where its data goes. LUZ styles the form; it does not send it.
 
+If the page has a form, prices, comments, accounts or a script from another origin, ask the person what a lawyer should review (the list is in `references/reviewers.md`, "Legal pages"); write no legal text yourself.
+
 Write nothing the person did not give you: no review, rating, client logo, usage counter, price or privacy claim. Where a landing page would show social proof, show facts the page can prove: figures about the product itself, its limits, and what it does with the visitor's data, said first ("When there is no social proof" in `references/design.md`). A mock-up may carry sample content only when it is marked as sample. What must be found or cited (the title, the headline, the offer) is text in the HTML, never painted by a script.
 
 Start from this skeleton. `luz-nav-toggle` needs `{{nav-toggle-css}}`.
