@@ -364,13 +364,16 @@ describe("renderAiSection({ name, manifest, changelog, siteUrl })", () => {
   it("says how to run the check and how to copy the accessibility reviewer", () => {
     const block = render("core", CORE, FIRST_RELEASE);
     expect(block).toMatch(/npx @luz-ds\/check /);
-    expect(block).toMatch(/npx @luz-ds\/check agent/);
+    expect(block).toMatch(/npx @luz-ds\/ai@latest add luz-agent-accessibility --for claude/);
   });
 
   // Writing into .claude/agents/ changes the person's set-up: the block never tells an agent to do it unasked (security audit 2026-12-01)
   it("tells an agent to ask the person before it writes the reviewer into .claude/agents/", () => {
     const block = render("core", CORE, FIRST_RELEASE);
-    expect(block).toMatch(/ask the person first[^\n]*npx @luz-ds\/check\S* agent > \.claude\/agents\//);
+    expect(block).toMatch(/ask the person first[^\n]*npx @luz-ds\/ai@latest add luz-agent-accessibility --for claude/);
+    // a redirect (> .claude/agents/…) overwrites a file that is there without a word; `add` never does, and `--dry-run` shows it first (#252)
+    expect(block).not.toMatch(/ agent > \.claude\//);
+    expect(block).toMatch(/--dry-run/);
   });
 
   it("states no count and nothing that needs dist/ to be built", () => {
