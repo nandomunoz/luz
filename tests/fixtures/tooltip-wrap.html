@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUZ core: a tooltip that wraps</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+</head>
+<body>
+  <!-- tests/tooltip-wrap.spec.js. A short tip stays on one line; a long one wraps inside the viewport (WCAG 1.4.10). -->
+  <main id="main">
+    <h1>Tooltip</h1>
+    <p style="text-align: center">
+      <span class="luz-tooltip">
+        <button class="luz-btn luz-btn--outline" type="button" id="short" aria-describedby="tip-short">Archive</button>
+        <span class="luz-tooltip__text" role="tooltip" id="tip-short">Hides the project</span>
+      </span>
+    </p>
+    <p style="text-align: center">
+      <span class="luz-tooltip">
+        <button class="luz-btn luz-btn--outline" type="button" id="long" aria-describedby="tip-long">Delete</button>
+        <span class="luz-tooltip__text" role="tooltip" id="tip-long">Deleting the project removes its pages, its files, its history and every invitation you have sent, and nobody can bring them back afterwards</span>
+      </span>
+    </p>
+  </main>
+</body>
+</html>
