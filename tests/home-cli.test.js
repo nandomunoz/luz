@@ -245,8 +245,9 @@ describe("the home's two tabs (owner, 2026-11-25): Install, npm and the usual co
     expect(commands.length).toBeGreaterThanOrEqual(3);
     for (const command of commands) {
       if (command.startsWith("npx @luz-ds/check")) continue;
-      const [bin, name] = command.split(" ");
-      expect(bin, command).toBe("luz-ai");
+      // npx @luz-ds/ai@latest <command> …: the bin luz-ai is not on a PATH (#247)
+      expect(command.startsWith("npx @luz-ds/ai@latest "), command).toBe(true);
+      const name = command.split(" ")[2];
       expect(help, command).toMatch(new RegExp(`^ {2}${name}\\b`, "m"));
     }
     for (const lang of LANGS) {
