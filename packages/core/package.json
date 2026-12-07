@@ -59,7 +59,9 @@
     "./dist/luz.js",
     "./dist/luz.min.js",
     "./dist/theme-mode.js",
-    "./dist/theme-mode.min.js"
+    "./dist/theme-mode.min.js",
+    "./dist/theme-boot.js",
+    "./dist/theme-boot.min.js"
   ],
   "publishConfig": {
     "access": "public"
