@@ -17,7 +17,7 @@
 }
 
 .luz-alert__icon {
-  flex-shrink: 0;
+  flex: none;
   margin-block-start: var(--luz-space-3xs);
   font-size: var(--luz-text-base);
 }

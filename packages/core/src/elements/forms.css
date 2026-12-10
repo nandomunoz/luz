@@ -33,7 +33,7 @@
   border: 1px solid transparent;
   border-radius: var(--luz-radius-md);
   cursor: pointer;
-  min-height: var(--luz-control-lg);
+  min-block-size: var(--luz-control-lg);
   padding: var(--luz-space-2xs) var(--luz-space-lg);
   background: var(--luz-surface-strong);
   color: var(--luz-text-primary);
@@ -83,10 +83,10 @@
 
 :where(:is(textarea, input:is(:not([type]), [type="text"], [type="email"], [type="password"], [type="search"], [type="tel"], [type="url"], [type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"])):not([class*="luz-"]), .luz-input) {
   display: block;
-  width: 100%;
-  height: var(--luz-control-lg);
+  inline-size: 100%;
+  block-size: var(--luz-control-lg);
   background: var(--luz-input-bg);
-  border: none;
+  border: 0;
   border-block-end: 1px solid var(--luz-input-border);
   color: var(--luz-text-primary);
   font-family: var(--luz-font-sans);
@@ -96,9 +96,9 @@
 }
 
 :where(textarea:not([class*="luz-"])) {
-  height: auto;
+  block-size: auto;
   padding: var(--luz-space-xs) var(--luz-space-sm);
-  min-height: 80px;
+  min-block-size: 80px;
   resize: vertical;
 }
 
@@ -163,7 +163,7 @@
   margin: 0;
   padding-block: var(--luz-space-2xs);
   padding-inline: var(--luz-space-sm) var(--luz-space-xl);
-  border: none;
+  border: 0;
   border-block-end: 1px solid var(--luz-input-border);
   border-radius: 0;
   background-color: var(--luz-input-bg);

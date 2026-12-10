@@ -10,7 +10,7 @@
   display: grid;
   grid-template-columns: var(--luz-sidebar-width) 1fr;
   grid-template-rows: 1fr auto;
-  min-height: 100vh;
+  min-block-size: 100vh;
 }
 
 /* Main content area fills second column. The page scrolls, not this box (the
@@ -19,7 +19,7 @@
 .o-main {
   grid-column: 2;
   grid-row: 1;
-  min-width: 0;
+  min-inline-size: 0;
 }
 
 /* Footer spans full width at bottom */
@@ -51,16 +51,16 @@
    it to its content. */
 .o-container {
   inline-size: 100%;
-  max-width: var(--luz-content-max);
+  max-inline-size: var(--luz-content-max);
   margin-inline: auto;
   padding: var(--luz-space-xl);
-  padding-bottom: var(--luz-space-3xl);
+  padding-block-end: var(--luz-space-3xl);
 }
 
 @media (max-width: 640px) {
   .o-container {
     padding: var(--luz-space-md);
-    padding-bottom: var(--luz-space-2xl);
+    padding-block-end: var(--luz-space-2xl);
   }
 }
 
@@ -197,5 +197,5 @@
 
 .o-media__body {
   flex: 1;
-  min-width: 0;
+  min-inline-size: 0;
 }

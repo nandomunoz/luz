@@ -95,7 +95,7 @@
 .luz-input[type="file"]::file-selector-button {
   background: var(--luz-surface-strong);
   color: var(--luz-text-primary);
-  border: none;
+  border: 0;
   border-radius: var(--luz-radius-md);
   padding: var(--luz-space-2xs) var(--luz-space-sm);
   font-size: var(--luz-text-sm);
@@ -154,7 +154,7 @@
   background: transparent;
   cursor: pointer;
   position: relative;
-  flex-shrink: 0;
+  flex: none;
   transition: border-color var(--luz-duration-fast),
     background var(--luz-duration-fast);
 }
@@ -173,7 +173,7 @@
   content: "";
   position: absolute;
   inset-inline-start: 4px;
-  top: 1px;
+  inset-block-start: 1px;
   inline-size: 6px;
   block-size: 10px;
   /* Check glyph drawn with two borders, then rotated: physical on purpose, a
@@ -191,7 +191,7 @@
   content: "";
   position: absolute;
   inset-inline-start: 3px;
-  top: 3px;
+  inset-block-start: 3px;
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;

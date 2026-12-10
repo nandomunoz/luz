@@ -110,8 +110,10 @@
    125, Safari 26, Firefox 147: Newly available, not yet Widely available):
    the panel opens under its button, at its start edge, and flips above when
    there is no room below. Same parts as the tooltip: anchor-name,
-   anchor-scope, position-anchor, anchor() and position-try-fallbacks. */
-@supports selector(:popover-open) and (anchor-name: --luz-dropdown) and (inset-block-start: anchor(end)) {
+   anchor-scope, position-anchor, anchor() and position-try-fallbacks. Every
+   browser with anchor positioning has the popover API, so the condition does
+   not test it again. */
+@supports (anchor-name: --luz-dropdown) and (inset-block-start: anchor(end)) {
   /* Each dropdown sees only its own button */
   .luz-dropdown {
     anchor-scope: --luz-dropdown;
