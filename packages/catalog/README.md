@@ -185,6 +185,7 @@ import '@luz-ds/catalog/components/hero.css'
 | Landing page, blog or newspaper | `site-footer.css` | `.luz-site-footer` | [site-footer](https://luzds.com/docs/catalog/site-footer/) |
 | Landing page | `glow.css` | `.luz-glow` | none |
 | Any site | `social.css` | `.luz-social` (`--icons`) | [social](https://luzds.com/docs/catalog/social/) |
+| Any site | `choice.css` | `.luz-choice` (`--full`) | [choice](https://luzds.com/docs/catalog/choice/) |
 | Blog or newspaper | `masthead.css` | `.luz-masthead` | [masthead](https://luzds.com/docs/catalog/masthead/) |
 | Blog or newspaper | `page-header.css` | `.luz-page-header` | [page-header](https://luzds.com/docs/catalog/page-header/) |
 | Blog or newspaper | `article-header.css` | `.luz-article-header` | [article-header](https://luzds.com/docs/catalog/article-header/) |

@@ -1,0 +1,204 @@
+<!-- luz:page
+title: Elección segmentada
+description: Una opción entre pocas, como una fila de fichas: un control segmentado o un conjunto de filtros, hecho con un fieldset de botones de opción nativos que se parte en líneas en vez de desplazarse.
+fits: un ajuste o un filtro con de dos a siete opciones cortas, como la apariencia de una página, una densidad o el tema de una lista
+keywords: control segmentado, fichas de filtro, grupo de radios, grupo de alternancia, selector de opción, píldoras, cambio de vista
+source: 9a4d8afbd24f
+reviewed: false
+-->
+    <div class="docs-component" id="p-choice">
+          <h2 id="example">Ejemplo</h2>
+          <p>Un grupo de botones de opción dibujado como fichas. La seleccionada va rellena y más pesada. Usa las flechas para moverte entre las opciones; estrecha la ventana y las opciones pasan a la línea siguiente.</p>
+          <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage o-stack">
+            <fieldset class="luz-choice">
+              <legend>Appearance</legend>
+              <label><input type="radio" name="choice-demo-appearance" value="auto" checked><span>Auto</span></label>
+              <label><input type="radio" name="choice-demo-appearance" value="light"><span>Light</span></label>
+              <label><input type="radio" name="choice-demo-appearance" value="dark"><span>Dark</span></label>
+              <label><input type="radio" name="choice-demo-appearance" value="contrast"><span>High contrast</span></label>
+            </fieldset>
+            <fieldset class="luz-choice luz-choice--full">
+              <legend>Density</legend>
+              <label><input type="radio" name="choice-demo-density" value="compact"><span>Compact</span></label>
+              <label><input type="radio" name="choice-demo-density" value="normal" checked><span>Normal</span></label>
+              <label><input type="radio" name="choice-demo-density" value="roomy"><span>Roomy</span></label>
+            </fieldset>
+            <fieldset class="luz-choice">
+              <legend>Show posts about</legend>
+              <label><input type="radio" name="choice-demo-topic" value="all" checked><span>All topics</span></label>
+              <label><input type="radio" name="choice-demo-topic" value="accessibility"><span>Accessibility</span></label>
+              <label><input type="radio" name="choice-demo-topic" value="performance"><span>Performance</span></label>
+              <label><input type="radio" name="choice-demo-topic" value="typography"><span>Typography</span></label>
+              <label><input type="radio" name="choice-demo-topic" value="archive" disabled><span>Archive</span></label>
+            </fieldset>
+          </div>
+          </div>
+                    <h2 id="known-issues">Problemas conocidos</h2>
+          <p>La opción seleccionada es más pesada que las demás, así que en una fila de opciones que toman su propio ancho la fila puede moverse unos píxeles cuando cambia la elección. <code>.luz-choice--full</code> da el mismo ancho a todas las opciones y no se mueve.</p>
+          <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de la elección segmentada">
+            <a class="luz-tab" href="#code-panel" data-docs-view="code">Código</a>
+            <a class="luz-tab" href="#design-panel" data-docs-view="design">Diseño</a>
+          </nav>
+          <div class="luz-tabpanel docs-view" id="code-panel">
+            <h2 class="docs-view__title" id="code">Código</h2>
+            <h3 id="markup">Copia el marcado</h3>
+            <p>Enlaza <code>components/choice.css</code> de <code>@luz-ds/catalog</code> después de core. El grupo es un <code>&lt;fieldset&gt;</code> con su nombre en una <code>&lt;legend&gt;</code>; cada opción es una <code>&lt;label&gt;</code> que contiene un botón de opción y, justo después, un <code>&lt;span&gt;</code> con el texto:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-choice" aria-label="Copiar el marcado de la elección">Copiar</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Marcado de la elección"><code id="code-choice">&lt;fieldset class=&quot;luz-choice&quot;&gt;
+  &lt;legend&gt;Appearance&lt;/legend&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;auto&quot; checked&gt;&lt;span&gt;Auto&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;light&quot;&gt;&lt;span&gt;Light&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;dark&quot;&gt;&lt;span&gt;Dark&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+            </div>
+            <p>Para repartir el ancho a partes iguales, añade <code>luz-choice--full</code>:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-choice-full" aria-label="Copiar el marcado de la elección a todo el ancho">Copiar</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Marcado de la elección a todo el ancho"><code id="code-choice-full">&lt;fieldset class=&quot;luz-choice luz-choice--full&quot;&gt;
+  &lt;legend&gt;Density&lt;/legend&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;density&quot; value=&quot;compact&quot;&gt;&lt;span&gt;Compact&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;density&quot; value=&quot;normal&quot; checked&gt;&lt;span&gt;Normal&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;density&quot; value=&quot;roomy&quot;&gt;&lt;span&gt;Roomy&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+            </div>
+            <h3 id="variants">Variantes y opciones</h3>
+            <p>Un modificador. La leyenda, las etiquetas, los botones de opción y los span son elementos normales: no necesitan clase.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Clases de la elección" tabindex="0">
+              <table class="luz-table">
+                <thead>
+                  <tr><th scope="col">Clase</th><th scope="col">Qué hace</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Clase"><div><code>.luz-choice</code></div></td><td data-label="Qué hace"><div>El bloque, sobre un <code>&lt;fieldset&gt;</code>: una fila de opciones que se parte, con la leyenda encima</div></td></tr>
+                  <tr><td data-label="Clase"><div><code>.luz-choice--full</code></div></td><td data-label="Qué hace"><div>Cada opción toma la misma parte de la fila, hasta el ancho de su palabra más larga; por debajo de eso se parte</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="how">Cómo funciona</h3>
+            <p>CSS de <code>components/choice.css</code> de <code>@luz-ds/catalog</code> sobre botones de opción nativos. Sin JavaScript.</p>
+            <ul>
+              <li>El botón de opción es el control: guarda el estado, el nombre, las flechas y el valor del formulario. Se extiende sobre su etiqueta, transparente, así que un puntero y un dedo encuentran el control real; nunca es <code>display: none</code>.</li>
+              <li>La caja es el <code>&lt;span&gt;</code> que sigue al botón de opción, así que el estado seleccionado es <code>input:checked + span</code>: deja el span justo después del input.</li>
+              <li>La opción seleccionada se distingue por su relleno, el color de la marca, y por su peso, así que no depende solo del color.</li>
+              <li>Las opciones miden al menos 44px de alto y pasan a la línea siguiente, nunca se desplazan en horizontal, así que ninguna se corta a 320px ni con un zoom del 400%. Una etiqueta larga se parte dentro de su opción.</li>
+              <li>Una opción desactivada tiene el color de texto desactivado y un borde discontinuo. <code>&lt;fieldset disabled&gt;</code> desactiva el grupo entero.</li>
+              <li>El puntero encima lleva una opción a la superficie de hover; la seleccionada conserva su relleno.</li>
+              <li>En colores forzados la opción seleccionada es <code>Highlight</code> con <code>HighlightText</code>. En papel, donde no se imprime un relleno, recibe un borde más grueso.</li>
+              <li>Lo que hace la elección es cosa tuya: envía el formulario, o lee el botón de opción en un script o con <code>:has(:checked)</code>. El patrón solo la dibuja.</li>
+            </ul>
+            <h3 id="no-js">Sin JavaScript</h3>
+            <p>No cambia nada: es CSS sobre botones de opción nativos. El navegador guarda la elección y la envía con el formulario, y las flechas funcionan. Una página que filtra una lista al cambiar la elección necesita su propio script o un formulario que se envía, igual que sin este patrón.</p>
+            <h3 id="keyboard">Teclado y ARIA</h3>
+            <ul>
+              <li><strong>Tab:</strong> entra en el grupo por la opción seleccionada, o por la primera si no hay ninguna, y sale con el Tab siguiente.</li>
+              <li><strong>Flechas:</strong> pasan a la opción anterior o a la siguiente y la seleccionan, dando la vuelta en los extremos. Qué flecha avanza depende de la dirección de la página.</li>
+              <li><strong>Espacio:</strong> selecciona la opción con el foco cuando no está seleccionada.</li>
+              <li><strong>ARIA:</strong> nada que añadir. El fieldset es un grupo con el nombre de su leyenda, y cada botón de opción dice su nombre, su lugar en el grupo y si está seleccionado.</li>
+            </ul>
+            <p class="docs-view__xref"><a href="#contrast">Contraste y foco</a> están en la pestaña Diseño.</p>
+          </div>
+          <div class="luz-tabpanel docs-view" id="design-panel">
+            <h2 class="docs-view__title" id="design">Diseño</h2>
+            <h3 id="when">Cuándo usarla</h3>
+            <p>Úsala cuando quien visita elige exactamente una entre pocas opciones cortas y conviene verlas todas a la vez.</p>
+            <ul>
+              <li>Un ajuste con de dos a siete opciones: la apariencia de la página, una densidad, una unidad, un periodo.</li>
+              <li>Un filtro sobre una lista, con una opción para todo.</li>
+              <li>Una elección hecha dentro de un formulario, que se envía con él.</li>
+            </ul>
+            <h3 id="when-not">Cuándo no usarla</h3>
+            <p>No la uses para ir a otra página, ni para elegir más de una.</p>
+            <ul>
+              <li>Las vistas de la misma página son <a href="/docs/components/tabs/">pestañas</a>; los enlaces a otras páginas van en la <a href="/docs/catalog/navbar/">barra de navegación</a>.</li>
+              <li>Varias opciones a la vez son casillas de verificación, en un <a href="/docs/components/form-choice/">grupo de casillas</a>.</li>
+              <li>Más de siete opciones, o largas, son un <a href="/docs/components/form-choice/">select o una lista de botones de opción</a>.</li>
+              <li>Una acción que ocurre al instante es un <a href="/docs/components/button/">botón</a>, no una elección.</li>
+            </ul>
+            <h3 id="do-dont">Qué hacer y qué no</h3>
+            <div class="luz-do-dont">
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Sí</strong> Usa botones de opción nativos en un fieldset: el navegador guarda el estado, las flechas y el valor del formulario.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Botones de opción en un fieldset"><code>&lt;fieldset class=&quot;luz-choice&quot;&gt;
+  &lt;legend&gt;Appearance&lt;/legend&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;auto&quot; checked&gt;&lt;span&gt;Auto&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;dark&quot;&gt;&lt;span&gt;Dark&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">No</strong> Dibujar las opciones como botones con <code>role="radio"</code>, o como botones que alternan <code>aria-pressed</code>: existe un botón de opción nativo, y habría que reconstruir sus teclas y su estado.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Botones con un rol radio"><code>&lt;div class=&quot;luz-choice&quot; role=&quot;radiogroup&quot;&gt;
+  &lt;button role=&quot;radio&quot; aria-checked=&quot;true&quot;&gt;Auto&lt;/button&gt;
+  &lt;button role=&quot;radio&quot; aria-checked=&quot;false&quot;&gt;Dark&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Sí</strong> Nombra el grupo con una leyenda, para que un lector de pantalla diga para qué son las opciones.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Un grupo con leyenda"><code>&lt;fieldset class=&quot;luz-choice&quot;&gt;
+  &lt;legend&gt;Show posts about&lt;/legend&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;topic&quot; value=&quot;all&quot; checked&gt;&lt;span&gt;All&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;topic&quot; value=&quot;design&quot;&gt;&lt;span&gt;Design&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">No</strong> Dejar el grupo sin nombre: «All» y «Design» no dicen qué filtran.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Un grupo sin leyenda"><code>&lt;fieldset class=&quot;luz-choice&quot;&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;topic&quot; value=&quot;all&quot; checked&gt;&lt;span&gt;All&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;topic&quot; value=&quot;design&quot;&gt;&lt;span&gt;Design&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+              </figure>
+            </div>
+            <h3 id="content">Redactar el contenido</h3>
+            <p>La leyenda dice qué se elige, con un sustantivo o una frase corta («Apariencia», «Mostrar entradas sobre»). Cada opción es una palabra o dos.</p>
+            <ul>
+              <li>Las opciones son los valores mismos («Claro», «Oscuro»), no verbos: elegir una no es una acción.</li>
+              <li>Mantén las opciones paralelas y en un orden fijo; pon primero la más amplia («Todos los temas»).</li>
+              <li>Una sola palabra por opción: si un filtro es «Accesibilidad» aquí, no es «A11y» en otro sitio.</li>
+              <li>Mantén cada opción lo bastante corta para leerse en una línea a 320px.</li>
+            </ul>
+            <h3 id="contrast">Contraste y foco</h3>
+            <p>Las opciones van sobre la superficie de la página. La seleccionada es el relleno de la marca con su color de texto.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Contraste de la elección en cada modo" tabindex="0">
+              <table class="luz-table docs-contrast">
+                <thead>
+                  <tr><th scope="col">Parte</th><th scope="col">Color sobre fondo</th><th scope="col">Claro</th><th scope="col">Oscuro</th><th scope="col">Alto contraste</th><th scope="col">Necesita</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Parte"><div>Texto de la opción</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-primary</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>15.8:1</div></td><td data-label="Oscuro"><div>15.1:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Texto de la opción con el puntero encima</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-primary</code> sobre <code>--luz-surface-hover</code></div></td><td data-label="Claro"><div>14.4:1</div></td><td data-label="Oscuro"><div>12.6:1</div></td><td data-label="Alto contraste"><div>20.1:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Leyenda</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-secondary</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>6.2:1</div></td><td data-label="Oscuro"><div>7.5:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Texto de la opción seleccionada</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-on-fill</code> sobre <code>--luz-brand-fill</code></div></td><td data-label="Claro"><div>6.0:1</div></td><td data-label="Oscuro"><div>4.9:1</div></td><td data-label="Alto contraste"><div>14.1:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Relleno de la opción seleccionada</div></td><td data-label="Color sobre fondo"><div><code>--luz-brand-fill</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5.6:1</div></td><td data-label="Oscuro"><div>3.5:1</div></td><td data-label="Alto contraste"><div>14.1:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Borde de la opción</div></td><td data-label="Color sobre fondo"><div><code>--luz-input-border</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>3.7:1</div></td><td data-label="Oscuro"><div>4.2:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Anillo de foco</div></td><td data-label="Color sobre fondo"><div><code>--luz-focus-ring</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5.6:1</div></td><td data-label="Oscuro"><div>7.7:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Texto de una opción desactivada</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-disabled</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>3.5:1</div></td><td data-label="Oscuro"><div>4.2:1</div></td><td data-label="Alto contraste"><div>5.3:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Texto de la opción seleccionada y desactivada</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-disabled</code> sobre <code>--luz-surface-strong</code></div></td><td data-label="Claro"><div>3.0:1</div></td><td data-label="Oscuro"><div>3.0:1</div></td><td data-label="Alto contraste"><div>4.6:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo, redondeado hacia abajo. Los requisitos son los mínimos de WCAG 2.2 AA: 4,5:1 para el texto y 3:1 para los anillos de foco, los bordes y los iconos.</p>
+            <ul>
+              <li><strong>Foco:</strong> el anillo se dibuja alrededor de la opción que tiene el foco, 2 px de <code>--luz-focus-ring</code> separados de su borde, como en cada control.</li>
+              <li><strong>No solo por el color:</strong> la opción seleccionada también es más pesada, y una desactivada tiene un borde discontinuo.</li>
+              <li><strong>Colores forzados:</strong> la opción seleccionada es <code>Highlight</code> con <code>HighlightText</code>, y una desactivada <code>GrayText</code>.</li>
+              <li><strong>Táctil:</strong> cada opción mide al menos 44px de alto.</li>
+            </ul>
+            <h3 id="tokens">Tokens que usa</h3>
+            <p>Los 18 tokens que usan las reglas de <code>.luz-choice</code> de <code>components/choice.css</code> del catálogo, agrupados por familia. Cada familia enlaza a su página, donde figuran los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <dl class="docs-uses">
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><code>--luz-brand-fill</code>, <code>--luz-focus-ring</code>, <code>--luz-input-border</code>, <code>--luz-surface-hover</code>, <code>--luz-surface-strong</code>, <code>--luz-text-disabled</code>, <code>--luz-text-on-fill</code>, <code>--luz-text-primary</code>, <code>--luz-text-secondary</code></dd></div>
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-xs</code></dd></div>
+              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
+              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-fast</code></dd></div>
+            </dl>
+            <p class="docs-view__xref"><a href="#keyboard">Teclado y ARIA</a> están en la pestaña Código.</p>
+          </div>
+    </div>

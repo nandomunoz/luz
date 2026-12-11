@@ -1,0 +1,208 @@
+<!-- luz:page
+title: Segmented choice
+description: One option out of a few, as a row of chips: a segmented control or a set of filters, made of a fieldset of native radio buttons that wraps instead of scrolling.
+area: catalog
+order: 44
+group: content
+fits-kinds: app, landing
+fits: a setting or a filter with two to seven short options, such as the appearance of a page, a density or the topic of a list
+files: components/choice.css
+keywords: segmented control, filter chips, radio group, toggle group, option picker, pills, view switch
+toc: h2,h3
+-->
+    <div class="docs-component" id="p-choice">
+          <h2 id="example">Example</h2>
+          <p>A group of radio buttons drawn as chips. The selected one is filled and heavier. Use the arrow keys to move between the options; narrow the window and the options wrap onto the next line.</p>
+          <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage o-stack">
+            <fieldset class="luz-choice">
+              <legend>Appearance</legend>
+              <label><input type="radio" name="choice-demo-appearance" value="auto" checked><span>Auto</span></label>
+              <label><input type="radio" name="choice-demo-appearance" value="light"><span>Light</span></label>
+              <label><input type="radio" name="choice-demo-appearance" value="dark"><span>Dark</span></label>
+              <label><input type="radio" name="choice-demo-appearance" value="contrast"><span>High contrast</span></label>
+            </fieldset>
+            <fieldset class="luz-choice luz-choice--full">
+              <legend>Density</legend>
+              <label><input type="radio" name="choice-demo-density" value="compact"><span>Compact</span></label>
+              <label><input type="radio" name="choice-demo-density" value="normal" checked><span>Normal</span></label>
+              <label><input type="radio" name="choice-demo-density" value="roomy"><span>Roomy</span></label>
+            </fieldset>
+            <fieldset class="luz-choice">
+              <legend>Show posts about</legend>
+              <label><input type="radio" name="choice-demo-topic" value="all" checked><span>All topics</span></label>
+              <label><input type="radio" name="choice-demo-topic" value="accessibility"><span>Accessibility</span></label>
+              <label><input type="radio" name="choice-demo-topic" value="performance"><span>Performance</span></label>
+              <label><input type="radio" name="choice-demo-topic" value="typography"><span>Typography</span></label>
+              <label><input type="radio" name="choice-demo-topic" value="archive" disabled><span>Archive</span></label>
+            </fieldset>
+          </div>
+          </div>
+          <h2 id="known-issues">Known issues</h2>
+          <p>The selected option is heavier than the others, so in a row of options that take their own width the row can move by a few pixels when the choice changes. <code>.luz-choice--full</code> gives every option the same width and does not move.</p>
+          <nav class="luz-tabs docs-view-tabs" aria-label="Segmented choice documentation">
+            <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
+            <a class="luz-tab" href="#design-panel" data-docs-view="design">Design</a>
+          </nav>
+          <div class="luz-tabpanel docs-view" id="code-panel">
+            <h2 class="docs-view__title" id="code">Code</h2>
+            <h3 id="markup">Copy the markup</h3>
+            <p>Link <code>components/choice.css</code> of <code>@luz-ds/catalog</code> after core. The group is a <code>&lt;fieldset&gt;</code> with its name in a <code>&lt;legend&gt;</code>; each option is a <code>&lt;label&gt;</code> that holds a radio button and, right after it, a <code>&lt;span&gt;</code> with the text:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-choice" aria-label="Copy the choice markup">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Choice markup"><code id="code-choice">&lt;fieldset class=&quot;luz-choice&quot;&gt;
+  &lt;legend&gt;Appearance&lt;/legend&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;auto&quot; checked&gt;&lt;span&gt;Auto&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;light&quot;&gt;&lt;span&gt;Light&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;dark&quot;&gt;&lt;span&gt;Dark&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+            </div>
+            <p>To share the width equally, add <code>luz-choice--full</code>:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-choice-full" aria-label="Copy the full-width choice markup">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Full-width choice markup"><code id="code-choice-full">&lt;fieldset class=&quot;luz-choice luz-choice--full&quot;&gt;
+  &lt;legend&gt;Density&lt;/legend&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;density&quot; value=&quot;compact&quot;&gt;&lt;span&gt;Compact&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;density&quot; value=&quot;normal&quot; checked&gt;&lt;span&gt;Normal&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;density&quot; value=&quot;roomy&quot;&gt;&lt;span&gt;Roomy&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+            </div>
+            <h3 id="variants">Variants and options</h3>
+            <p>One modifier. The legend, the labels, the radios and the spans are plain elements: they need no class.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Choice classes" tabindex="0">
+              <table class="luz-table">
+                <thead>
+                  <tr><th scope="col">Class</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Class"><div><code>.luz-choice</code></div></td><td data-label="What it does"><div>The block, on a <code>&lt;fieldset&gt;</code>: a row of options that wraps, with the legend above it</div></td></tr>
+                  <tr><td data-label="Class"><div><code>.luz-choice--full</code></div></td><td data-label="What it does"><div>Every option takes the same share of the row, down to the width of its longest word; below that it wraps</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="how">How it works</h3>
+            <p>CSS from <code>components/choice.css</code> of <code>@luz-ds/catalog</code> over native radio buttons. No JavaScript.</p>
+            <ul>
+              <li>The radio button is the control: it keeps the state, the name, the arrow keys and the form value. It lies over its label, see-through, so a pointer and a finger meet the real control; it is never <code>display: none</code>.</li>
+              <li>The box is the <code>&lt;span&gt;</code> after the radio, so the selected state is <code>input:checked + span</code>: keep the span right after the input.</li>
+              <li>The selected option is told by its fill, the brand colour, and by its weight, so it does not rest on colour alone.</li>
+              <li>Options are at least 44px high and wrap onto the next line, never scroll sideways, so none is cut at 320px or at 400% zoom. A long label wraps inside its option.</li>
+              <li>A disabled option has the disabled text colour and a dashed edge. <code>&lt;fieldset disabled&gt;</code> disables the whole group.</li>
+              <li>Hover steps an option to the hover surface; the selected one keeps its fill.</li>
+              <li>In forced colors the selected option is <code>Highlight</code> with <code>HighlightText</code>. On paper, where a fill is not printed, it gets a heavier edge.</li>
+              <li>What the choice does is yours: send the form, or read the radio in a script or with <code>:has(:checked)</code>. The pattern only draws it.</li>
+            </ul>
+            <h3 id="no-js">Without JavaScript</h3>
+            <p>Nothing changes: it is CSS over native radio buttons. The choice is kept by the browser and sent with the form, and the arrow keys work. A page that filters a list as the choice changes needs its own script or a form that is sent, which is the same without this pattern.</p>
+            <h3 id="keyboard">Keyboard and ARIA</h3>
+            <ul>
+              <li><strong>Tab:</strong> enters the group on the selected option, or on the first one when none is selected, and leaves it on the next Tab.</li>
+              <li><strong>Arrow keys:</strong> move to the previous or the next option and select it, going round at the ends. Which arrow goes forward follows the direction of the page.</li>
+              <li><strong>Space:</strong> selects the focused option when it is not selected.</li>
+              <li><strong>ARIA:</strong> none to add. The fieldset is a group named by its legend, and each radio says its name, its place in the group and whether it is selected.</li>
+            </ul>
+            <p class="docs-view__xref"><a href="#contrast">Contrast and focus</a> are in the Design tab.</p>
+          </div>
+          <div class="luz-tabpanel docs-view" id="design-panel">
+            <h2 class="docs-view__title" id="design">Design</h2>
+            <h3 id="when">When to use</h3>
+            <p>Use it when the visitor picks exactly one of a few short options and all of them should be seen at once.</p>
+            <ul>
+              <li>A setting with two to seven options: the appearance of the page, a density, a unit, a period.</li>
+              <li>A filter above a list, with an option for everything.</li>
+              <li>A choice made inside a form, which is sent with it.</li>
+            </ul>
+            <h3 id="when-not">When not to use</h3>
+            <p>Do not use it to go to another page, or to pick more than one.</p>
+            <ul>
+              <li>Views of the same page are <a href="/docs/components/tabs/">tabs</a>; links to other pages are the <a href="/docs/catalog/navbar/">navbar</a>.</li>
+              <li>Several options at once are checkboxes, in a <a href="/docs/components/form-choice/">group of checkboxes</a>.</li>
+              <li>More than seven options, or long ones, are a <a href="/docs/components/form-choice/">select or a list of radio buttons</a>.</li>
+              <li>An action that happens at once is a <a href="/docs/components/button/">button</a>, not a choice.</li>
+            </ul>
+            <h3 id="do-dont">Do and don't</h3>
+            <div class="luz-do-dont">
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Do</strong> Use native radio buttons in a fieldset: the browser keeps the state, the arrow keys and the form value.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Radio buttons in a fieldset"><code>&lt;fieldset class=&quot;luz-choice&quot;&gt;
+  &lt;legend&gt;Appearance&lt;/legend&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;auto&quot; checked&gt;&lt;span&gt;Auto&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;appearance&quot; value=&quot;dark&quot;&gt;&lt;span&gt;Dark&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Draw the options as buttons with <code>role="radio"</code>, or as buttons that toggle <code>aria-pressed</code>: a native radio exists, and you would have to rebuild its keys and its state.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Buttons with a radio role"><code>&lt;div class=&quot;luz-choice&quot; role=&quot;radiogroup&quot;&gt;
+  &lt;button role=&quot;radio&quot; aria-checked=&quot;true&quot;&gt;Auto&lt;/button&gt;
+  &lt;button role=&quot;radio&quot; aria-checked=&quot;false&quot;&gt;Dark&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Do</strong> Name the group with a legend, so a screen reader says what the options are for.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="A group with a legend"><code>&lt;fieldset class=&quot;luz-choice&quot;&gt;
+  &lt;legend&gt;Show posts about&lt;/legend&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;topic&quot; value=&quot;all&quot; checked&gt;&lt;span&gt;All&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;topic&quot; value=&quot;design&quot;&gt;&lt;span&gt;Design&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Leave the group without a name: "All" and "Design" say nothing about what they filter.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="A group without a legend"><code>&lt;fieldset class=&quot;luz-choice&quot;&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;topic&quot; value=&quot;all&quot; checked&gt;&lt;span&gt;All&lt;/span&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;topic&quot; value=&quot;design&quot;&gt;&lt;span&gt;Design&lt;/span&gt;&lt;/label&gt;
+&lt;/fieldset&gt;</code></pre>
+              </figure>
+            </div>
+            <h3 id="content">Writing the content</h3>
+            <p>The legend says what is being chosen, as a noun or a short phrase ("Appearance", "Show posts about"). Each option is a word or two.</p>
+            <ul>
+              <li>Options are the values themselves ("Light", "Dark"), not verbs: choosing one is not an action.</li>
+              <li>Keep the options parallel and in a fixed order; put the broadest first ("All topics").</li>
+              <li>One wording per option: if a filter is "Accessibility" here, it is not "A11y" elsewhere.</li>
+              <li>Keep each option short enough to read on one line at 320px.</li>
+            </ul>
+            <h3 id="contrast">Contrast and focus</h3>
+            <p>The options sit on the page surface. The selected one is the brand fill with its text colour.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Choice contrast in each mode" tabindex="0">
+              <table class="luz-table docs-contrast">
+                <thead>
+                  <tr><th scope="col">Part</th><th scope="col">Colour on background</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">High contrast</th><th scope="col">Needs</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Part"><div>Option text</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>15.8:1</div></td><td data-label="Dark"><div>15.1:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Option text, hovered</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-hover</code></div></td><td data-label="Light"><div>14.4:1</div></td><td data-label="Dark"><div>12.6:1</div></td><td data-label="High contrast"><div>20.1:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Legend</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>6.2:1</div></td><td data-label="Dark"><div>7.5:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Selected option text</div></td><td data-label="Colour on background"><div><code>--luz-text-on-fill</code> on <code>--luz-brand-fill</code></div></td><td data-label="Light"><div>6.0:1</div></td><td data-label="Dark"><div>4.9:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Selected option fill</div></td><td data-label="Colour on background"><div><code>--luz-brand-fill</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>3.5:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Option edge</div></td><td data-label="Colour on background"><div><code>--luz-input-border</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>3.7:1</div></td><td data-label="Dark"><div>4.2:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Focus ring</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Disabled option text</div></td><td data-label="Colour on background"><div><code>--luz-text-disabled</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>3.5:1</div></td><td data-label="Dark"><div>4.2:1</div></td><td data-label="High contrast"><div>5.3:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Disabled selected option text</div></td><td data-label="Colour on background"><div><code>--luz-text-disabled</code> on <code>--luz-surface-strong</code></div></td><td data-label="Light"><div>3.0:1</div></td><td data-label="Dark"><div>3.0:1</div></td><td data-label="High contrast"><div>4.6:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for focus rings, borders and icons.</p>
+            <ul>
+              <li><strong>Focus:</strong> the ring is drawn round the option that holds the focus, 2 px of <code>--luz-focus-ring</code> offset from its edge, as on every control.</li>
+              <li><strong>Not by colour alone:</strong> the selected option is also heavier, and a disabled one has a dashed edge.</li>
+              <li><strong>Forced colors:</strong> the selected option is <code>Highlight</code> with <code>HighlightText</code>, a disabled one <code>GrayText</code>.</li>
+              <li><strong>Touch:</strong> every option is at least 44px high.</li>
+            </ul>
+            <h3 id="tokens">Tokens it uses</h3>
+            <p>The 18 tokens that the <code>.luz-choice</code> rules of catalog’s <code>components/choice.css</code> read, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
+            <dl class="docs-uses">
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><code>--luz-brand-fill</code>, <code>--luz-focus-ring</code>, <code>--luz-input-border</code>, <code>--luz-surface-hover</code>, <code>--luz-surface-strong</code>, <code>--luz-text-disabled</code>, <code>--luz-text-on-fill</code>, <code>--luz-text-primary</code>, <code>--luz-text-secondary</code></dd></div>
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-xs</code></dd></div>
+              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
+              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-fast</code></dd></div>
+            </dl>
+            <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+          </div>
+    </div>

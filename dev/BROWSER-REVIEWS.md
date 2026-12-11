@@ -22,6 +22,7 @@ One row is one `needs-browser-review` issue: the issue repeats the Scope, the Fi
 | Tooltip layer and centring | `packages/core/src/components/tooltip.css` | With anchor positioning, `justify-self: anchor-center` keeps the tip inside the viewport near an edge, above a sticky sidebar, also in RTL and when it flips below | Safari, Firefox |
 | Submenu chevron and panel | `packages/catalog/src/components/submenu.css` | Chevron turns when open, the panel sits a small gap below the summary, rows have a hover surface | Safari, Firefox |
 | Language switch chevron and menu | `packages/catalog/src/components/lang-switch.css` | Chevron turns when the popover is open (`:has(+ :popover-open)`), menu spacing and radius; the list stays under a header that wraps to two rows (`max()` of the header end and the button end) | Safari, Firefox |
+| Segmented choice (`.luz-choice`): a fieldset of native radio buttons drawn as chips | `packages/catalog/src/components/choice.css`, its card in `scripts/docs-site/catalog-blocks/content.js` | The radio lies over its label (`position: absolute; inset: 0; opacity: 0`) and takes the pointer and the touch; the selected option is `input:checked + span` (brand fill, heavier weight); the focus ring is drawn round the span on `input:focus-visible + span`; `--full` shares the row with `flex: 1 1 0` and `min-inline-size: min-content` (no word is broken, rows wrap below that); disabled has a dashed edge; forced colours `Highlight` and `GrayText`; print gives the selected option a 2px edge; RTL | Safari, Firefox |
 
 ## Closed
 
