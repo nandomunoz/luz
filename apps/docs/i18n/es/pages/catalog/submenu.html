@@ -3,12 +3,12 @@ title: Submenú
 description: Agrupa algunos enlaces de una cabecera bajo un mismo botón para que la fila de enlaces siga siendo corta.
 fits: cuando una cabecera tiene más enlaces de los que caben en una fila
 keywords: menú desplegable, menú de navegación, megamenú, navegación anidada
-source: 4e52badd936a
+source: c9fc8637f846
 reviewed: false
 -->
     <div class="docs-component" id="p-submenu">
           <h2 id="example">Ejemplo</h2>
-          <p>La cabecera de una bodega con dos submenús: Vinos y Sobre nosotros.</p>
+          <p>La cabecera de una bodega con dos submenús: Vinos, cuyos enlaces tienen una descripción bajo el título, y Sobre nosotros, cuyos enlaces no la tienen.</p>
           <div class="docs-example" data-docs-specimen>
           <div class="docs-demo__stage">
             <header class="luz-site-header">
@@ -25,9 +25,18 @@ reviewed: false
                         <details name="submenu-demo">
                           <summary>Wines</summary>
                           <ul>
-                            <li><a class="luz-navbar__link" href="#example">Red wines</a></li>
-                            <li><a class="luz-navbar__link" href="#example">White wines</a></li>
-                            <li><a class="luz-navbar__link" href="#example">Sweet wines</a></li>
+                            <li><a class="luz-navbar__link" href="#example">
+                              <strong>Red wines</strong>
+                              <span>Oak-aged, from Tempranillo</span>
+                            </a></li>
+                            <li><a class="luz-navbar__link" href="#example">
+                              <strong>White wines</strong>
+                              <span>Young and fresh, from Verdejo</span>
+                            </a></li>
+                            <li><a class="luz-navbar__link" href="#example">
+                              <strong>Sweet wines</strong>
+                              <span>Late harvest, for dessert</span>
+                            </a></li>
                           </ul>
                         </details>
                       </luz-submenu>
@@ -49,7 +58,7 @@ reviewed: false
               </div>
             </header>
           </div>
-          <p class="docs-demo__note">Press Wines or About us. From 769 px of window width each opens a box under its button; at 768 px and below the links are in the menu, and each group opens in place, under its button.</p>
+          <p class="docs-demo__note">Press Wines or About us. From 769 px of window width each opens a box under its button; at 768 px and below the links are in the menu, and each group opens in place, under its button. The links of Wines show a title and a description; the ones of About us are plain.</p>
           </div>
           <h2 id="known-issues">Problemas conocidos</h2>
           <p>Un submenú es un <code>&lt;details&gt;</code> nativo, que no tiene tecla Esc ni se cierra al hacer clic en otro lugar: se cierra al volver a pulsar su botón o al abrir otro (en los navegadores que admiten <code>name</code> en <code>&lt;details&gt;</code>: Chrome y Edge 120, Safari 17.2 y Firefox 130; en los anteriores pueden quedar varios abiertos a la vez). A partir de 769 px, un cuadro abierto queda por encima de la parte superior de la página hasta que se cierre y, si sigues pulsando Tab, un enlace de la página que hay detrás puede quedar oculto (criterio de éxito 2.4.11 de WCAG 2.2, foco no oculto).</p>
@@ -76,8 +85,20 @@ reviewed: false
         &lt;details name=&quot;site-menu&quot;&gt;
           &lt;summary&gt;Wines&lt;/summary&gt;
           &lt;ul&gt;
-            &lt;li&gt;&lt;a class=&quot;luz-navbar__link&quot; href=&quot;/wines/red/&quot;&gt;Red wines&lt;/a&gt;&lt;/li&gt;
-            &lt;li&gt;&lt;a class=&quot;luz-navbar__link&quot; href=&quot;/wines/white/&quot;&gt;White wines&lt;/a&gt;&lt;/li&gt;
+            &lt;!-- A link may have a description: a strong, then a span (or a small).
+                 Give one to every link of the group, or to none. --&gt;
+            &lt;li&gt;
+              &lt;a class=&quot;luz-navbar__link&quot; href=&quot;/wines/red/&quot;&gt;
+                &lt;strong&gt;Red wines&lt;/strong&gt;
+                &lt;span&gt;Oak-aged, from Tempranillo&lt;/span&gt;
+              &lt;/a&gt;
+            &lt;/li&gt;
+            &lt;li&gt;
+              &lt;a class=&quot;luz-navbar__link&quot; href=&quot;/wines/white/&quot;&gt;
+                &lt;strong&gt;White wines&lt;/strong&gt;
+                &lt;span&gt;Young and fresh, from Verdejo&lt;/span&gt;
+              &lt;/a&gt;
+            &lt;/li&gt;
           &lt;/ul&gt;
         &lt;/details&gt;
       &lt;/luz-submenu&gt;
@@ -87,7 +108,7 @@ reviewed: false
 &lt;/nav&gt;</code></pre>
             </div>
             <h3 id="variants">Variantes y opciones</h3>
-            <p>No hay variantes. Los atributos son los del navegador.</p>
+            <p>No hay variantes. Los atributos son los del navegador; la descripción es una opción de los enlaces.</p>
             <div class="luz-table-wrap" role="region" aria-label="Etiqueta y atributos del submenú" tabindex="0">
               <table class="luz-table">
                 <thead>
@@ -95,6 +116,7 @@ reviewed: false
                 </thead>
                 <tbody>
                   <tr><td data-label="Etiqueta o atributo"><div><code>&lt;luz-submenu&gt;</code></div></td><td data-label="Efecto"><div>Rodea el <code>&lt;details&gt;</code> con <code>display: contents</code>: no dibuja ningún cuadro ni añade un rol. El <code>&lt;summary&gt;</code> tiene el aspecto de los enlaces de al lado, con un chevrón; la lista de enlaces queda indentada debajo y, a partir de 769 px, aparece un cuadro también debajo.</div></td></tr>
+                  <tr><td data-label="Etiqueta o atributo"><div><code>&lt;strong&gt;</code> y después <code>&lt;span&gt;</code> o <code>&lt;small&gt;</code>, dentro de un enlace</div></td><td data-label="Efecto"><div>Opcional. El título, en negrita, y debajo una descripción un paso más pequeña, en el color secundario. El enlace mantiene al menos sus 44 px de alto. Da una descripción a todos los enlaces de un grupo o a ninguno</div></td></tr>
                   <tr><td data-label="Etiqueta o atributo"><div><code>name</code></div></td><td data-label="Efecto"><div>El mismo valor en todos los submenús de la cabecera: al abrir uno, se cierran los demás. Los navegadores que no lo admiten los dejan abiertos.</div></td></tr>
                   <tr><td data-label="Etiqueta o atributo"><div><code>open</code></div></td><td data-label="Efecto"><div>Lo establece el navegador. No lo escribas en el marcado: un submenú abierto en todas las páginas las ocultaría.</div></td></tr>
                 </tbody>
@@ -108,6 +130,7 @@ reviewed: false
               <li>A partir de 769 px, cuando los enlaces de la cabecera están en una fila, se abren en un cuadro debajo del botón, por encima de la página, sin desplazarla. El cuadro del último elemento se abre hacia el inicio de la fila para que quepa en la ventana, en ambas direcciones de escritura.</li>
               <li>El chevrón es el <code>::after</code> del summary, el <code>--luz-icon-chevron</code> de los tokens como máscara pintada con el color del texto, como en el desplegable y el acordeón del núcleo. No tiene texto: el estado es el que expone el navegador. Gira para apuntar hacia arriba mientras el grupo está abierto.</li>
               <li>Desde 769 px, la caja queda un paso pequeño por debajo de su botón, con el mismo relleno, las mismas filas y el mismo borde que el desplegable del núcleo: cada enlace es una fila con superficie al pasar el puntero.</li>
+              <li>Un enlace con descripción es un enlace de dos líneas: el título y, debajo, la descripción, ambos al inicio de la línea. La fila mantiene el relleno del cuadro y la superficie al pasar el puntero, y toda la fila es el objetivo. La descripción se distingue del título por el grosor y el tamaño, no solo por el color. Es una sola columna: un grupo con muchos enlaces es una página, no un cuadro más grande (consulta Cuándo no usarlo).</li>
               <li>No usa la API de popover: un popover aparece en la capa superior, así que no podría abrirse dentro del menú.</li>
             </ul>
             <h3 id="no-js">Sin JavaScript</h3>
@@ -116,7 +139,7 @@ reviewed: false
             <ul>
               <li><strong>Orden:</strong> un submenú cerrado ocupa una parada: su botón. Cuando está abierto, sus enlaces aparecen justo después y, a continuación, el siguiente elemento de la cabecera.</li>
               <li><strong>Teclas:</strong> Enter o Espacio en el botón lo abre y lo cierra; el foco permanece en el botón. Tab y Shift+Tab recorren los enlaces. Esc no hace nada en un submenú (consulta Problemas conocidos); en el menú de la cabecera a 768 px o menos, lo cierra y devuelve el foco al botón del menú.</li>
-              <li><strong>Nombres:</strong> el nombre del botón es su texto. El navegador expone el estado expandido de <code>&lt;summary&gt;</code>: no escribas <code>aria-expanded</code>, <code>role="menu"</code> ni <code>role="menuitem"</code>; son enlaces de un punto de referencia de navegación, no un menú de aplicación.</li>
+              <li><strong>Nombres:</strong> el nombre de un enlace con descripción es el título y la descripción, leídos juntos: mantén la descripción corta y nunca la única vez que se dice el nombre de la página. El nombre del botón es su texto. El navegador expone el estado expandido de <code>&lt;summary&gt;</code>: no escribas <code>aria-expanded</code>, <code>role="menu"</code> ni <code>role="menuitem"</code>; son enlaces de un punto de referencia de navegación, no un menú de aplicación.</li>
               <li><strong>Página actual:</strong> pon <code>aria-current="page"</code> en el enlace de la página, también dentro del submenú.</li>
             </ul>
             <p class="docs-view__xref"><a href="#contrast">Contraste y foco</a> están en la pestaña Diseño.</p>
@@ -177,6 +200,58 @@ reviewed: false
                   </nav>
                 </div>
               </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Sí</strong> Escribe una descripción que añada lo que el título no dice, en una línea corta, para todos los enlaces del grupo.</figcaption>
+                <div class="luz-do-dont__stage" inert aria-hidden="true">
+                  <nav class="luz-navbar">
+                    <ul class="luz-navbar__list">
+                      <li>
+                        <luz-submenu>
+                          <details open>
+                            <summary>Wines</summary>
+                            <ul>
+                              <li><a class="luz-navbar__link" href="#example">
+                                <strong>Red wines</strong>
+                                <span>Oak-aged, from Tempranillo</span>
+                              </a></li>
+                              <li><a class="luz-navbar__link" href="#example">
+                                <strong>White wines</strong>
+                                <span>Young and fresh, from Verdejo</span>
+                              </a></li>
+                            </ul>
+                          </details>
+                        </luz-submenu>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">No</strong> Repitas el título ni escribas un párrafo: una descripción que dice lo mismo, o que ocupa tres líneas, hace que una lista de enlaces sea tan lenta de leer como una página.</figcaption>
+                <div class="luz-do-dont__stage" inert aria-hidden="true">
+                  <nav class="luz-navbar">
+                    <ul class="luz-navbar__list">
+                      <li>
+                        <luz-submenu>
+                          <details open>
+                            <summary>Wines</summary>
+                            <ul>
+                              <li><a class="luz-navbar__link" href="#example">
+                                <strong>Red wines</strong>
+                                <span>Our red wines</span>
+                              </a></li>
+                              <li><a class="luz-navbar__link" href="#example">
+                                <strong>White wines</strong>
+                                <span>Here you will find all of our white wines, from the youngest to those aged for years, with notes on each one</span>
+                              </a></li>
+                            </ul>
+                          </details>
+                        </luz-submenu>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </figure>
             </div>
             <h3 id="content">Redacción del contenido</h3>
             <p>Nombra el grupo con una o dos palabras, en estilo de frase, que indiquen qué contiene: «Vinos», «Sobre nosotros».</p>
@@ -184,6 +259,13 @@ reviewed: false
               <li>Nombra cada enlace según la página que abre, para que tenga sentido fuera del grupo: «Vinos tintos», no «Tintos».</li>
               <li>No conviertas también el nombre del grupo en una página: el botón abre el grupo, no lleva a ningún sitio. Si el grupo tiene una página de presentación, ponla como primer enlace: «Todos los vinos».</li>
               <li>Mantén los mismos grupos y en el mismo orden en todas las páginas.</li>
+            </ul>
+            <p>La descripción es opcional. Escríbela cuando los títulos de un grupo no bastan para distinguir las páginas, como en un menú de herramientas o de tipos de producto.</p>
+            <ul>
+              <li>Una línea corta, de unos 40 caracteres, en estilo de frase y sin punto final: «Envejecido en roble, de Tempranillo».</li>
+              <li>Di qué contiene la página que no diga el título, nunca el título otra vez: «Vinos tintos», no «Nuestros vinos tintos».</li>
+              <li>Da una descripción a todos los enlaces de un grupo o a ninguno: un grupo donde unos enlaces la tienen y otros no parece sin terminar.</li>
+              <li>Ni enlaces, ni botones, ni más marcado que texto: la fila entera ya es el enlace.</li>
             </ul>
             <h3 id="contrast">Contraste y foco</h3>
             <p>El botón y los enlaces de la fila aparecen sobre la página; a partir de 769 px, el cuadro tiene una superficie elevada, un borde y una sombra.</p>
@@ -197,6 +279,9 @@ reviewed: false
                   <tr><td data-label="Parte"><div>Botón al pasar el puntero o abierto</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>15.8:1</div></td><td data-label="Oscuro"><div>15.1:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Enlace del cuadro, a partir de 769 px</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>6.4:1</div></td><td data-label="Oscuro"><div>6.9:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Enlace del cuadro al pasar el puntero</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>16.5:1</div></td><td data-label="Oscuro"><div>14.0:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Descripción en el cuadro, a partir de 769 px</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>6.4:1</div></td><td data-label="Oscuro"><div>6.9:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Descripción en un enlace al pasar el puntero</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface-hover</code></div></td><td data-label="Claro"><div>5.6:1</div></td><td data-label="Oscuro"><div>6.2:1</div></td><td data-label="Alto contraste"><div>18.4:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Descripción en el menú, a 768 px o menos</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>6.2:1</div></td><td data-label="Oscuro"><div>7.5:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Anillo de foco del botón</div></td><td data-label="Color sobre el fondo"><div><code>--luz-focus-ring</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5.6:1</div></td><td data-label="Oscuro"><div>7.7:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Anillo de foco de un enlace del cuadro</div></td><td data-label="Color sobre el fondo"><div><code>--luz-focus-ring</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>5.9:1</div></td><td data-label="Oscuro"><div>7.2:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
                 </tbody>
@@ -206,14 +291,15 @@ reviewed: false
             <ul>
               <li><strong>Foco:</strong> contorno de 2 px de core con <code>--luz-focus-ring</code>, a 2 px del botón y de cada enlace.</li>
               <li>Al abrirse, el chevrón apunta hacia arriba y el texto del botón se oscurece: el estado nunca se indica solo con el color.</li>
-              <li>El enlace de la página actual aparece subrayado, como en la fila.</li>
+              <li>El enlace de la página actual aparece subrayado, como en la fila. Con descripción, el subrayado recorre las dos líneas del enlace.</li>
+              <li>La descripción se distingue del título por el grosor y el tamaño además del color: en colores forzados y en escala de grises sigue siendo la línea más pequeña y más ligera.</li>
             </ul>
             <h3 id="tokens">Tokens que utiliza</h3>
-            <p>Los 20 tokens que leen, por familia, las reglas de <code>components/submenu.css</code> del catálogo. Los enlaces del componente son los de la <a href="/docs/catalog/navbar/">barra de navegación</a> de catalog. Cada familia enlaza a su página, donde están los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <p>Los 21 tokens que leen, por familia, las reglas de <code>components/submenu.css</code> del catálogo. Los enlaces del componente son los de la <a href="/docs/catalog/navbar/">barra de navegación</a> de catalog. Cada familia enlaza a su página, donde están los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
             <dl class="docs-uses">
               <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
               <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code>, <code>--luz-space-xl</code>, <code>--luz-space-xs</code></dd></div>
-              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
               <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>

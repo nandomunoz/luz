@@ -2709,14 +2709,15 @@ h2.docs-demo__title {
 }
 
 /* The Submenu example: from 769px a submenu opens over what follows it, so
-   the stage keeps room for the tallest one (three 44px links) */
+   the stage keeps room for the tallest one (three links of two lines each) */
 @media (min-width: 769px) {
   .docs-demo__stage:has(luz-submenu) {
-    padding-block-end: calc(3 * var(--luz-control-lg) + var(--luz-space-lg));
+    padding-block-end: calc(5 * var(--luz-control-lg) + var(--luz-space-lg));
   }
 }
 
 /* Do and don't of the submenu: the open box is drawn in place, in its frame */
 .luz-do-dont__stage luz-submenu > details > ul {
   position: static;
+  max-inline-size: 100%;
 }
