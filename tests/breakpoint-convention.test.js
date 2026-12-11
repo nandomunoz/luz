@@ -31,10 +31,12 @@ for (const file of [...cssUnder("packages/core/src"), ...cssUnder("packages/cata
   for (const m of css.matchAll(/@media\s+([^{]+)\{/g)) for (const width of widths(m[1])) uses.push({ file, query: m[1].trim(), width });
 }
 
-// The widths that are off the scale today: the language switcher folds below the narrowest phone, and the page rail
+// The widths that are off the scale today: the language switcher folds below the narrowest phone and waits for 400 px to
+// show its chevron (a 375 px bar has 18 px to spare), and the page rail
 // and the docs layout open at 60rem, between the medium and the large step
 const OFF_SCALE = new Map([
   [359, "catalog/src/components/lang-switch.css"],
+  [399, "catalog/src/components/lang-switch.css"],
   [960, "catalog/src/components/page-rail.css"],
 ]);
 
