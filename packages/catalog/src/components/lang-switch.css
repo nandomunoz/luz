@@ -50,10 +50,6 @@
 		padding-inline: 0;
 	}
 
-	.luz-lang-switch__button::after {
-		display: none;
-	}
-
 	.luz-lang-switch__name {
 		position: absolute;
 		inline-size: 1px;
@@ -87,6 +83,15 @@
 
 .luz-lang-switch__button:has(+ :popover-open)::after {
 	rotate: 180deg;
+}
+
+/* On a phone the bar has 18px to spare at 375px (the brand, the name, the
+   login link) and the chevron takes more: it waits for a wider window, so
+   the header keeps its one row. The button still opens the list. */
+@media (max-width: 399px) {
+	.luz-lang-switch__button::after {
+		display: none;
+	}
 }
 
 .luz-lang-switch__button:focus-visible {
