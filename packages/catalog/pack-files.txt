@@ -87,6 +87,8 @@ dist/components/stat.css
 dist/components/stat.min.css
 dist/components/submenu.css
 dist/components/submenu.min.css
+dist/components/tabbar.css
+dist/components/tabbar.min.css
 dist/components/terminal.css
 dist/components/terminal.min.css
 dist/components/theme-time.css

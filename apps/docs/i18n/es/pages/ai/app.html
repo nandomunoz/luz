@@ -2,7 +2,7 @@
 title: Aplicación web
 description: Una aplicación web: recetas para su estructura con barra lateral, su cabecera y su panel de control.
 keywords: aplicación web, app, administración, backoffice, saas
-source: e6d7b5a8bf02
+source: 980801c3bd9c
 reviewed: false
 -->
     <div class="docs-block" id="k-app">
@@ -12,6 +12,7 @@ reviewed: false
         <p>La página entera: el enlace para saltar al contenido y, después, la <a href="/docs/catalog/sidebar/">barra lateral</a> de catalog junto a <code>.o-main</code>, que contiene la cabecera y la vista. <code>.o-shell</code> coloca la barra lateral en una columna a partir de 769 px de ventana y, por debajo, la convierte en un cajón que abre el botón de menú, sin script. Los patrones de <a href="/docs/ai/app/">App</a> van dentro.</p>
         <p>La estructura es la página entera, así que no tiene un ejemplo dentro de esta: esta página está construida sobre ella. Estrecha la ventana por debajo de 769 px y la barra lateral pasa a ser un cajón tras el botón de menú.</p>
         <p>El script de catalog, si lo cargas, marca el enlace actual de la barra lateral y cierra el cajón cuando se sigue un enlace.</p>
+        <p>En un móvil, las secciones principales pueden ir también al pie de la ventana, como una <a href="/docs/catalog/tabbar/">barra de pestañas</a>: el último hijo de <code>&lt;body&gt;</code>, con un <code>aria-label</code> propio para que no repita el de la barra lateral.</p>
         <div class="docs-snippet">
           <div class="docs-snippet__bar">
             <span class="docs-snippet__lang">HTML</span>

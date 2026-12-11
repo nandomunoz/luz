@@ -568,6 +568,14 @@ h3.docs-subhead {
   inset-inline-end: var(--luz-space-lg);
 }
 
+/* A stage that holds a tab bar: the bar is hidden above 768px and sticks to the
+   bottom of the window, so here it is shown at every width and stays in the
+   flow, inside the example */
+.docs-stage__tabbar > .luz-tabbar {
+  display: flex;
+  position: static;
+}
+
 /* Contrast tables: the ratios line up */
 .docs-contrast td:nth-child(n + 3) {
   font-variant-numeric: tabular-nums;
