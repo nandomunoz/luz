@@ -932,7 +932,10 @@ describe("the LUZ docs site", () => {
     expect(endOf(rendered.get("/docs/get-started/faq/")).prev?.[0]).toBe("/docs/get-started/how-luz-is-built/");
     expect(endOf(rendered.get("/docs/get-started/faq/")).next?.[0]).toBe("/docs/ai/");
     expect(endOf(rendered.get("/docs/html/")).prev?.[0]).toMatch(/^\/docs\/catalog\//);
-    expect(endOf(rendered.get("/docs/components/")).prev?.[0]).toMatch(/^\/docs\/tokens\//);
+    // Themes (the opt-in theme oslo) sits between Tokens and Core: the page before Core is the last of Themes
+    expect(rendered.has("/docs/themes/"), "the Themes area has its index").toBe(true);
+    expect(endOf(rendered.get("/docs/themes/")).prev?.[0]).toMatch(/^\/docs\/tokens\//);
+    expect(endOf(rendered.get("/docs/components/")).prev?.[0]).toBe("/docs/themes/oslo/");
     expect(endOf(rendered.get("/docs/accessibility/")).prev?.[0]).toMatch(/^\/docs\/html\//);
     expect(endOf(rendered.get("/docs/catalog/")).prev?.[0]).toMatch(/^\/docs\/components\//);
   });

@@ -508,8 +508,8 @@ describe("the pages of the 28 patterns, at /docs/catalog/<block>/", () => {
 });
 
 describe("the four areas of the packages are gone from the docs", () => {
-  it("site.json has get-started, ai, tokens, components, catalog, html and accessibility, and no landing, cms, app or documentation", () => {
-    expect(repoSite.areas.map((a) => a.id)).toEqual(["get-started", "ai", "tokens", "components", "catalog", "html", "accessibility"]);
+  it("site.json has get-started, ai, tokens, themes, components, catalog, html and accessibility, and no landing, cms, app or documentation", () => {
+    expect(repoSite.areas.map((a) => a.id)).toEqual(["get-started", "ai", "tokens", "themes", "components", "catalog", "html", "accessibility"]);
     for (const old of ["landing", "cms", "app", "documentation"]) expect(repoSite.areas.find((a) => a.id === old), old).toBeUndefined();
   });
 

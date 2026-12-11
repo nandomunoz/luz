@@ -95,8 +95,10 @@ describe("budgets.json and PRINCIPLES.md section 8", () => {
   });
 
   it("keeps the rows of tokens and core in the order they were, with the ceilings they had: nothing went up", () => {
-    expect(budgets.slice(0, 6).map((b) => [b.name, b.max])).toEqual([
+    expect(budgets.slice(0, 7).map((b) => [b.name, b.max])).toEqual([
       ["tokens CSS", 5120],
+      // The opt-in theme oslo has a row of its own and a ceiling of its own (3 KiB); it is not part of the 5 KiB of the tokens file
+      ["tokens theme: oslo (packages/tokens/dist/themes/oslo.min.css, opt-in)", 3072],
       ["core CSS", 11776],
       ["core conditional CSS (luz.css with the reset and the elements inside [data-luz])", 11776],
       ["core JS (entry, lazy chunks excluded)", 8192],
@@ -128,6 +130,8 @@ describe("the AI-ready rows of budgets.json and PRINCIPLES.md section 8", () => 
   /** The ceilings of tokens, core and the docs page: RL-17, never raised, never removed. Catalog has none (owner, 2026-11-02). */
   const BEFORE = [
     ["tokens CSS", 5 * KiB],
+    // The opt-in theme oslo (packages/tokens/dist/themes/oslo.min.css, two tones by three modes): a row of its own, ideal 2.25 KiB, ceiling 3 KiB
+    ["tokens theme: oslo (packages/tokens/dist/themes/oslo.min.css, opt-in)", 3 * KiB],
     // F7: the four layout components left core, and its ceiling went down with them (15 KiB to 11.5 KiB); a ceiling that only goes down
     ["core CSS", 11.5 * KiB],
     // The classless file went into luz.css (the bare elements need no attribute); luz.conditional.css, the same sheet with the reset and the elements inside [data-luz], takes its place with the ceiling of core CSS
@@ -193,6 +197,19 @@ describe("the AI-ready rows of budgets.json and PRINCIPLES.md section 8", () => 
     const hard = budgets.filter((b) => /^(tokens CSS|core |check CLI)/.test(b.name));
     expect(hard.length).toBeGreaterThanOrEqual(10);
     for (const row of hard) expect(row, row.name).not.toHaveProperty("warn");
+  });
+
+  it("budgets the opt-in theme oslo by a row of its own, min+gzip: ideal 2.25 KiB, ceiling 3 KiB, a hard limit, in the table of PRINCIPLES.md too", () => {
+    const row = budgets.find((b) => /^tokens theme: oslo/.test(b.name));
+    expect(row, "a row for the theme oslo").toBeTruthy();
+    expect(row).toEqual({ name: row.name, file: "packages/tokens/dist/themes/oslo.min.css", ideal: 2.25 * KiB, max: 3 * KiB });
+    // right after the tokens row, in the file and in the table
+    expect(budgets.indexOf(row)).toBe(1);
+    const cells = table[1];
+    expect(cells[0]).toMatch(/oslo/);
+    expect(cells[0]).toContain("themes/oslo.min.css");
+    expect(kib(cells.at(-1))).toBe(3 * KiB);
+    expect(kib(cells[2])).toBe(2.25 * KiB);
   });
 
   it("budgets the check CLI bundle, gzipped: ideal 36 KiB, ceiling 40 KiB", () => {

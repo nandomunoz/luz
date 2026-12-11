@@ -239,7 +239,7 @@ test.describe('the four areas of the packages that are gone are not served', () 
     const hrefs = await page.locator('nav.luz-docs-nav a').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
     expect(hrefs.filter((href) => /^\/docs\/(landing|cms|app|documentation)\//.test(href))).toEqual([]);
     // The HTML elements have no area link: they are a group in the fold of Catalog (tests/docs-nav-nested.test.js)
-    await expect(page.locator('a.docs-nav__area')).toHaveText(['Get started', 'AI', 'Tokens', 'Core', 'Catalog', 'Accessibility']);
+    await expect(page.locator('a.docs-nav__area')).toHaveText(['Get started', 'AI', 'Tokens', 'Themes', 'Core', 'Catalog', 'Accessibility']);
   });
 
   test('the files of the four packages are not served', async ({ request }) => {

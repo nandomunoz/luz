@@ -9,6 +9,8 @@
  *     composited over the page as in check-contrast.js;
  *   - tokensUsedBy(page, { only }): the --luz-* tokens the component's own CSS reads (`only`: a RegExp, or any object with test(selector), just the rules
  *     whose selector matches it: the controls of one family of a page of controls);
+ *   - themeScope(theme, tone, mode), resolveThemeColor and themeContrast: the same for a theme the tokens package
+ *     ships (oslo), in one tone and one mode, read from packages/tokens/src/themes/<theme>.css as the browser reads it;
  *   - familyOf(token): the token page that documents it.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -77,6 +79,76 @@ export function contrast(mode, fg, bg) {
 
 /** A ratio as the pages print it: rounded down to one decimal, so a printed "4.5" always passes 4.5. */
 export const formatRatio = format;
+
+/* ---- A theme of the tokens package, in a tone and a mode ------------------- */
+
+/**
+ * The themes the tokens package ships (packages/tokens/src/themes/<name>.css), read as the browser reads them: the
+ * blocks of a theme are `[data-theme="oslo"]` (its default mode, and its first tone), `[data-theme="oslo"][data-mode=…]`,
+ * and the same with `[data-tone="…"]` for a tone that layers over the first one. A selector of a block matches a page
+ * with a theme, a tone and a mode when each attribute it names is the page's; the higher specificity wins, then the
+ * later block. What the theme leaves out takes the value of semantic.css's light block, because a page with
+ * `data-theme="oslo"` matches none of the `[data-theme="dark"]` blocks. The no-JavaScript selectors (`:is(:root…:has(…))`)
+ * are not read here: their tests read them as text and in a browser.
+ */
+const themeSources = new Map();
+function themeBlocks(theme) {
+  if (themeSources.has(theme)) return themeSources.get(theme);
+  const path = `packages/tokens/src/themes/${theme}.css`;
+  const out = [];
+  let order = 0;
+  // A theme that does not exist has no block: the test that asks for it fails on that, not on a missing file
+  for (const { selector, body } of existsSync(`${repo}${path}`) ? rules(read(path)) : []) {
+    const props = Object.fromEntries([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+    for (const one of selector.split(/,(?![^([]*[)\]])/).map((x) => x.trim())) {
+      const m = one.match(/^\[data-theme="([\w-]+)"\](?:\[data-tone="([\w-]+)"\])?(?:\[data-mode="([\w-]+)"\])?$/);
+      if (!m || m[1] !== theme) continue;
+      out.push({ tone: m[2] ?? null, mode: m[3] ?? null, specificity: 1 + (m[2] ? 1 : 0) + (m[3] ? 1 : 0), order: order++, props });
+    }
+  }
+  themeSources.set(theme, out);
+  return out;
+}
+
+/** The tones a shipped theme names, its default first ("azul"), as the order of its blocks gives them. */
+export const themeTones = (theme) => ["azul", ...new Set(themeBlocks(theme).map((b) => b.tone).filter((tone) => tone && tone !== "azul"))];
+
+/**
+ * Every custom property of a shipped theme on a page with that theme, tone (null: no data-tone) and mode
+ * (null: no data-mode), over the tokens of the light mode.
+ */
+export function themeScope(theme, tone, mode) {
+  const matching = themeBlocks(theme)
+    .filter((b) => (b.tone === null || b.tone === tone) && (b.mode === null || b.mode === mode))
+    .sort((a, b) => a.specificity - b.specificity || a.order - b.order);
+  return Object.assign({}, scope.light, ...matching.map((b) => b.props));
+}
+
+/** The names the theme's own blocks set on a page with that tone and mode: a token it leaves to Vejer is not in it, even when it would resolve. */
+export function themeDeclared(theme, tone, mode) {
+  return new Set(themeBlocks(theme).filter((b) => (b.tone === null || b.tone === tone) && (b.mode === null || b.mode === mode)).flatMap((b) => Object.keys(b.props)));
+}
+
+/** Every name a colour token has in the primitives and in the theme, for a resolver (`createResolver`) of packages/tokens/lib/contrast.js. */
+export const themeValues = (theme, tone, mode) => ({ ...primitives, ...themeScope(theme, tone, mode) });
+
+/** The literal value of a colour token of a shipped theme in a tone and a mode (#rrggbb, rgba(…)). */
+export function resolveThemeColor(theme, tone, mode, token) {
+  const values = themeScope(theme, tone, mode);
+  const name = token.startsWith("--") ? token : `--luz-${token}`;
+  const raw = values[name] ?? primitives[name];
+  if (raw === undefined) throw new Error(`${theme}/${tone}/${mode}: ${name} is not a colour token`);
+  const ref = raw.match(/^var\((--[\w-]+)\)$/)?.[1];
+  return ref ? resolveThemeColor(theme, tone, mode, ref) : raw;
+}
+
+/** The contrast ratio of a foreground token on a background spec ("a > b": a over b, over the page), in a theme, a tone and a mode. */
+export function themeContrast(theme, tone, mode, fg, bg) {
+  const colour = (token) => parse(resolveThemeColor(theme, tone, mode, token));
+  let back = colour("surface-page");
+  for (const layer of bg.split(">").map((s) => colour(s.trim())).reverse()) back = over(layer, back);
+  return ratio(over(colour(fg), back), back);
+}
 
 /* ---- The tokens a component reads ---------------------------------------- */
 
