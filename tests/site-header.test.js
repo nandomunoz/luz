@@ -316,7 +316,8 @@ describe("the language list's stylesheet (packages/catalog/src/components/lang-s
     expect(supports).toMatch(/anchor-name:\s*--luz-lang-switch/);
     expect(supports).toMatch(/position-anchor:\s*--luz-lang-switch/);
     expect(supports).toMatch(/inset-inline-end:\s*anchor\(end\)/);
-    expect(supports).toMatch(/inset-block-start:\s*calc\(anchor\(bottom\)\s*\+/);
+    // never above --luz-lang-switch-top, so a header that wraps keeps the list under it
+    expect(supports).toMatch(/inset-block-start:\s*max\(var\(--luz-lang-switch-top\),\s*calc\(anchor\(bottom\)\s*\+\s*var\(--luz-space-2xs\)\)\)/);
   });
 
   it("underlines no row, the current one or one under the pointer", () => {

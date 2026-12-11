@@ -103,10 +103,23 @@ test.describe('Select', () => {
     await withoutBaseSelect(page);
     const select = page.locator('#sl-country');
     const { 'background-image': image, color } = await style(select, ['background-image', 'color']);
-    // The arrow is gradients in currentcolor, so it resolves to the text color
-    expect(image).toContain('linear-gradient');
+    // The arrow is a gradient in currentcolor, so it resolves to the text color
+    expect(image).toContain('conic-gradient');
     expect(image).toContain(color);
     await expect(page.locator('.luz-select-wrap')).toHaveCount(0);
+  });
+
+  test('draws the arrow as one triangle with no notch: one gradient in one box, mirrored in right-to-left text', async ({ page }) => {
+    await withoutBaseSelect(page);
+    const select = page.locator('#sl-country');
+    for (const dir of ['ltr', 'rtl']) {
+      await page.evaluate((d) => (document.documentElement.dir = d), dir);
+      const s = await style(select, ['background-image', 'background-position', 'background-size']);
+      expect(s['background-image'].match(/conic-gradient\(/g), `${dir}: one gradient`).toHaveLength(1);
+      expect(s['background-image'], `${dir}: no second gradient to leave a notch`).not.toContain('linear-gradient');
+      expect(s['background-position'], `${dir}: one position`).not.toContain(',');
+      expect(s['background-size'], `${dir}: one size`).not.toContain(',');
+    }
   });
 
   test('shows a keyboard focus ring and a thicker border', async ({ page }) => {
@@ -129,7 +142,7 @@ test.describe('Select', () => {
     const s = await style(select, ['background-image', 'border-bottom-style', 'border-bottom-width', 'border-bottom-color', 'color', 'background-color']);
     expect(s['border-bottom-style']).toBe('solid');
     expect(Number.parseFloat(s['border-bottom-width'])).toBeGreaterThanOrEqual(1);
-    expect(s['background-image']).toContain('linear-gradient');
+    expect(s['background-image']).toContain('conic-gradient');
     // Border, arrow and text take the system colors, which differ from the field
     expect(s['border-bottom-color']).not.toBe(s['background-color']);
     expect(s.color).not.toBe(s['background-color']);
@@ -179,7 +192,7 @@ test.describe('Select', () => {
     expect(image).toBe(supported ? 'none' : image);
     expect(await withoutBaseSelect(page)).toBeGreaterThan(0);
     const bare = await style(page.locator('#sl-country'), ['background-image', 'appearance']);
-    expect(bare['background-image']).toContain('linear-gradient');
+    expect(bare['background-image']).toContain('conic-gradient');
     expect(bare.appearance).toBe('none');
   });
 });

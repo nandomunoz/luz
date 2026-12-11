@@ -209,6 +209,7 @@ const FAMILIES = [
   ["Typography", "/docs/tokens/typography/", (t) => /^--luz-(font-|type-(base|ratio)$|text-(xs|sm|base|md|lg|xl|2xl|3xl|4xl|control|body)$|leading-|weight-)/.test(t)],
   ["Radius", "/docs/tokens/radius/", (t) => t.startsWith("--luz-radius-")],
   ["Shadows", "/docs/tokens/shadows/", (t) => t.startsWith("--luz-shadow-")],
+  ["Icons", "/docs/tokens/icons/", (t) => t.startsWith("--luz-icon-")],
   ["Motion", "/docs/tokens/motion/", (t) => /^--luz-(duration|easing)-/.test(t)],
   ["Layers", "/docs/tokens/layers/", (t) => t.startsWith("--luz-z-")],
   ["Layout and breakpoints", "/docs/tokens/layout/", (t) => /^--luz-(mq-|content-max|sidebar-width|scrollbar-size|bar-h)/.test(t)],

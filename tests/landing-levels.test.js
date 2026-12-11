@@ -95,11 +95,11 @@ describe("the pages of the three levels", () => {
     const css = read("apps/landing/landing.css");
     const BLOCKS = [
       ["color", ["primitives", "semantic"]],
-      ["scales", ["spacing", "typography", "radius", "shadows"]],
+      ["scales", ["spacing", "typography", "radius", "shadows", "icons"]],
       ["motion", ["motion"]],
       ["breakpoints", ["breakpoints"]],
     ];
-    const DOCS = { primitives: "palette", semantic: "color", spacing: "spacing", typography: "typography", radius: "radius", shadows: "shadows", motion: "motion", breakpoints: "layout" };
+    const DOCS = { primitives: "palette", semantic: "color", spacing: "spacing", typography: "typography", radius: "radius", shadows: "shadows", icons: "icons", motion: "motion", breakpoints: "layout" };
     /** A section by its id, from its opening tag to the next section (or the end of the main). */
     const sectionOf = (html, id) => {
       const start = html.search(new RegExp(`<section\\b[^>]*\\sid="${id}"`));
