@@ -1,6 +1,6 @@
 <!-- luz:page
 title: Make your own theme
-description: LUZ ships one look in three color modes. A theme of your own is a file of semantic tokens: start from the template, check it, load it.
+description: LUZ's default look, Vejer, has three color modes, and oslo is a second one to opt in to. A theme of your own is a file of semantic tokens: start from the template, check it, load it.
 area: tokens
 order: 13
 group: families
@@ -10,7 +10,7 @@ files: themes/_template.css
       <h2 id="what">What a theme is</h2>
       <p>A <strong>color mode</strong> says how light or dark the page is: <code>light</code>, <code>dark</code> or <code>high-contrast</code>. A <strong>theme</strong> is a whole identity: colors, and optionally the fonts, radii and shadows. Every theme has the three modes.</p>
       <ul>
-        <li>LUZ ships <strong>one look</strong>, Vejer, in the three modes. It is the default: with no attribute the page follows the system, dark, high contrast or light.</li>
+        <li>LUZ ships <strong>one look by default</strong>, Vejer, in the three modes: with no attribute the page follows the system, dark, high contrast or light. <a href="/docs/themes/oslo/">Oslo</a> is a second look, a file you opt in to.</li>
         <li>A theme of your own overrides <strong>semantic tokens</strong> only. It never changes a primitive, and it never touches a component's CSS.</li>
         <li>You name it with <code>data-theme</code> and pick its mode with <code>data-mode</code>.</li>
         <li>Overriding tokens and making a theme are the same thing: a theme is a named set of overrides, with a mode for each of its looks.</li>

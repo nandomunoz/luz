@@ -2,7 +2,7 @@
 title: Elección
 description: Elegir entre opciones que el lector ve: casilla de verificación, botón de opción, interruptor y selector.
 keywords: casilla de verificación, botón de opción, interruptor, selector, lista desplegable
-source: 9ff718dfb48f
+source: df530533d3db
 reviewed: false
 -->
     <div class="docs-component" id="c-form-choice">
@@ -353,7 +353,7 @@ reviewed: false
             <li><code>&lt;optgroup label&gt;</code>: un conjunto de opciones con nombre.</li>
           </ul>
           <h4 id="select-how">Cómo funciona</h4>
-          <p>Un <code>&lt;select&gt;</code> nativo estilizado por <code>components/select.css</code> en dos capas: la caja cerrada en todos los navegadores y la lista abierta dentro de <code>@supports (appearance: base-select)</code>. La flecha sigue el color del texto y pasa a la izquierda en texto de derecha a izquierda.</p>
+          <p>Un <code>&lt;select&gt;</code> nativo estilizado por <code>components/select.css</code> en dos capas: la caja cerrada en todos los navegadores y la lista abierta dentro de <code>@supports (appearance: base-select)</code>. La flecha sigue el color del texto y pasa a la izquierda en texto de derecha a izquierda. Un <code>select</code> sin clase conserva su triángulo; con <code>.luz-select</code>, donde el navegador admite <code>appearance: base-select</code>, el icono del navegador pasa a ser el chevron del desplegable y del acordeón (el <code>--luz-icon-chevron</code> de los tokens, una máscara pintada con el color del texto), que apunta hacia arriba mientras la lista está abierta, y la lista se abre un paso pequeño por debajo de la caja, con el relleno, las filas y el borde del desplegable del núcleo.</p>
           <h4 id="select-no-js">Sin JavaScript</h4>
           <p>No cambia nada: el selector es un elemento nativo y LUZ no le añade ningún script.</p>
           <h4 id="select-keyboard">Teclado y ARIA</h4>
@@ -437,14 +437,15 @@ reviewed: false
           <li><strong>Objetivo táctil:</strong> toda la fila, casilla y etiqueta, recibe el clic.</li>
         </ul>
         <h2 id="choice-tokens">Tokens de la elección</h2>
-        <p>Los 27 tokens que leen las reglas de estos controles, por familia de tokens. Cada familia enlaza a su página, con los valores de todos los modos.</p>
+        <p>Los 30 tokens que leen las reglas de estos controles, por familia de tokens. Cada familia enlaza a su página, con los valores de todos los modos.</p>
         <dl class="docs-uses">
-          <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-brand-fill"><code>--luz-brand-fill</code></a>, <a href="/docs/tokens/color/#luz-brand-primary"><code>--luz-brand-primary</code></a>, <a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-input-bg"><code>--luz-input-bg</code></a>, <a href="/docs/tokens/color/#luz-input-border"><code>--luz-input-border</code></a>, <a href="/docs/tokens/color/#luz-outline"><code>--luz-outline</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-muted"><code>--luz-surface-muted</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-on-fill"><code>--luz-text-on-fill</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a></dd></div>
-          <div><dt><a href="/docs/tokens/spacing/">Espaciado y tamaños</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-control-md</code>, <code>--luz-space-2xs</code>, <code>--luz-space-3xs</code>, <code>--luz-space-sm</code>, <code>--luz-space-xl</code>, <code>--luz-space-xs</code></dd></div>
-          <div><dt><a href="/docs/tokens/typography/">Tipografía</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-control</code>, <code>--luz-text-md</code></dd></div>
-          <div><dt><a href="/docs/tokens/radius/">Radio</a></dt><dd><code>--luz-radius-full</code>, <code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
-          <div><dt><a href="/docs/tokens/shadows/">Sombras</a></dt><dd><code>--luz-shadow-md</code></dd></div>
-          <div><dt><a href="/docs/tokens/motion/">Movimiento</a></dt><dd><code>--luz-duration-fast</code></dd></div>
+          <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-brand-fill"><code>--luz-brand-fill</code></a>, <a href="/docs/tokens/color/#luz-brand-primary"><code>--luz-brand-primary</code></a>, <a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-input-bg"><code>--luz-input-bg</code></a>, <a href="/docs/tokens/color/#luz-input-border"><code>--luz-input-border</code></a>, <a href="/docs/tokens/color/#luz-outline"><code>--luz-outline</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-on-fill"><code>--luz-text-on-fill</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a></dd></div>
+          <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-control-md</code>, <code>--luz-space-2xs</code>, <code>--luz-space-sm</code>, <code>--luz-space-xl</code>, <code>--luz-space-xs</code></dd></div>
+          <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-control</code>, <code>--luz-text-md</code></dd></div>
+          <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-full</code>, <code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
+          <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
+          <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+          <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-duration-fast</code>, <code>--luz-easing-standard</code></dd></div>
         </dl>
       </div>
 
@@ -454,5 +455,6 @@ reviewed: false
         <li>La caja cerrada es igual en todas partes; la lista que se abre desde ella la dibuja el navegador o el sistema operativo.</li>
         <li>Donde se admite <code>appearance: base-select</code> (Chrome y Edge 135 y posteriores, Safari 27 y posteriores), la lista toma los colores, la forma y el espaciado de LUZ. Firefox muestra los suyos.</li>
         <li>En los teléfonos se abre el selector del propio sistema, y LUZ no puede darle estilo.</li>
+        <li><strong>Content Security Policy.</strong> Con <code>appearance: base-select</code>, el chevron de <code>.luz-select</code> es un SVG en una URL <code>data:</code> (<code>--luz-icon-chevron</code>), dibujado como máscara. Con una Content-Security-Policy cuyo <code>img-src</code> no permite <code>data:</code>, el navegador lo bloquea y no se dibuja el chevron: el select sigue funcionando, y el navegador sigue indicando si está abierto. Añade <code>data:</code> a <code>img-src</code> para mostrarlo.</li>
       </ul>
     </div>

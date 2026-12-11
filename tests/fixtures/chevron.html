@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUZ: the one chevron of a control that opens</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/submenu.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/lang-switch.css">
+  <style>
+    body { padding: 24px; }
+    /* The list of the language switch opens under its button wherever the button is: no header here */
+    luz-lang-switch { --luz-lang-switch-top: 0px; }
+    section { margin-block-end: 160px; }
+  </style>
+</head>
+<body>
+  <main id="page">
+    <h1>One chevron</h1>
+
+    <!-- No script at all: the popovers and the details open by themselves -->
+    <section>
+      <div class="luz-dropdown" id="dd">
+        <button class="luz-btn luz-btn--secondary" type="button" popovertarget="dd-menu" id="dd-btn">Actions</button>
+        <div class="luz-dropdown__menu" id="dd-menu" popover>
+          <ul class="luz-dropdown__list">
+            <li><a class="luz-dropdown__item" href="#edited">Edit</a></li>
+            <li><button class="luz-dropdown__item" type="button">Duplicate</button></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <label for="sel">Country</label>
+      <select class="luz-select" id="sel">
+        <option value="es">Spain</option>
+        <option value="fr">France</option>
+        <option value="pt">Portugal</option>
+      </select>
+    </section>
+
+    <section>
+      <ul style="list-style: none; display: flex; gap: 24px; padding: 0">
+        <li>
+          <luz-submenu>
+            <details id="sub" name="chevron-sub">
+              <summary id="sub-sum">Wines</summary>
+              <ul id="sub-list">
+                <li><a id="sub-link" href="#red">Red wines</a></li>
+                <li><a href="#white">White wines</a></li>
+              </ul>
+            </details>
+          </luz-submenu>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <luz-lang-switch id="ls">
+        <button class="luz-lang-switch__button" id="ls-btn" type="button" popovertarget="ls-menu"><span class="u-sr-only">Language: </span><span class="luz-lang-switch__name" id="ls-name">English</span></button>
+        <nav class="luz-lang-switch__menu" id="ls-menu" popover aria-labelledby="ls-title">
+          <p class="luz-lang-switch__title" id="ls-title">Language</p>
+          <ul class="luz-lang-switch__list">
+            <li><a class="luz-lang-switch__link" id="ls-en" href="#top" hreflang="en" lang="en" aria-current="page">English</a></li>
+            <li><a class="luz-lang-switch__link" id="ls-es" href="#top" hreflang="es" lang="es">Español</a></li>
+          </ul>
+        </nav>
+      </luz-lang-switch>
+    </section>
+
+    <p id="edited">Edited</p>
+  </main>
+</body>
+</html>

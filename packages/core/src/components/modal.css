@@ -47,7 +47,7 @@
   min-inline-size: var(--luz-control-sm);
   min-block-size: var(--luz-control-sm);
   background: none;
-  border: none;
+  border: 0;
   cursor: pointer;
   padding: var(--luz-space-2xs);
   color: var(--luz-text-secondary);

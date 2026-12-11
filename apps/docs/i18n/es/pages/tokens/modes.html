@@ -2,7 +2,7 @@
 title: Modos de color y temas
 description: Cambia entre claro, oscuro y alto contraste con un solo atributo, o crea tu propio aspecto.
 keywords: modo oscuro, prefers-color-scheme
-source: b701abf1f746
+source: c1a375204730
 reviewed: false
 -->
     <div class="docs-block" id="t-modes">
@@ -65,11 +65,11 @@ reviewed: false
 
     <section class="docs-block docs-chapter" id="themes" aria-labelledby="themes-title">
       <h2 class="docs-chapter__title" id="themes-title">Modos y temas</h2>
-      <p class="docs-lead">Un modo de color cambia la claridad u oscuridad de la página; un tema cambia toda su identidad. LUZ incluye un aspecto en tres modos. Tu propio tema se aplica sobre él.</p>
+      <p class="docs-lead">Un modo de color cambia la claridad u oscuridad de la página; un tema cambia toda su identidad. LUZ incluye un aspecto predeterminado, Vejer, en tres modos, y otro opcional, oslo. Tu propio tema se aplica sobre ellos.</p>
       <ul>
         <li>Los tokens incluyen los tres modos: <code class="luz-code-inline">data-theme="light"</code>, <code class="luz-code-inline">"dark"</code> y <code class="luz-code-inline">"high-contrast"</code>. Si la página no nombra un modo, sigue al dispositivo: oscuro si el sistema es oscuro, alto contraste si pide más contraste y claro en los demás casos. <a href="#switching">Deja que cada persona elija</a>, o nombra un modo y ese manda. Para que una página siga clara, pon <code class="luz-code-inline">data-theme="light"</code> en <code class="luz-code-inline">&lt;html&gt;</code>.</li>
         <li>El aspecto predeterminado es Vejer, inspirado en Vejer de la Frontera. Es el valor de los tokens, no un archivo que se carga: ET Book para el texto corrido y los encabezados, superficies blancas y de arenisca, texto negro hierro, enlaces y acciones azul cielo, y todos los enlaces subrayados.</li>
-        <li>LUZ no incluye ningún archivo de tema. <a href="/docs/tokens/themes/">Crea el tuyo</a>: copia la plantilla, cambia lo que necesites y compruébalo.</li>
+        <li>El único archivo de tema que incluye LUZ es oslo, que activas tú: consulta <a href="/docs/themes/">Temas</a>. <a href="/docs/tokens/themes/">Crea el tuyo</a>: copia la plantilla, cambia lo que necesites y compruébalo.</li>
       </ul>
       <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Mode examples"><code>&lt;html data-theme=&quot;dark&quot;&gt;
 &lt;html data-theme=&quot;high-contrast&quot;&gt;

@@ -128,6 +128,11 @@ describe.skipIf(!built)("DTCG export (packages/tokens/dist/luz-tokens.dtcg.json)
     // compared by evaluating the formula, with the round() block over the plain chain
     const scope = Object.fromEntries(css.filter((b) => b.selector === ":root").flatMap((b) => [...b.decls]));
     for (const [prop, value] of primitives) {
+      // An icon is a mask in a data: URL: DTCG has no type for an image, so the export leaves it out
+      if (prop.startsWith("--luz-icon-")) {
+        expect(at(json.primitives, pathOf(prop)), prop).toBeUndefined();
+        continue;
+      }
       const token = at(json.primitives, pathOf(prop));
       expect(token, prop).toBeTruthy();
       // A role that is another primitive (--luz-font-body: var(--luz-font-serif)) is an alias of it:

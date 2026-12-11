@@ -227,8 +227,15 @@ test.describe('bare text fields, textarea, select: complete, from the tokens', (
         const css = await read(page, '#sel', ['appearance', 'display', 'background-image', 'padding-left', 'padding-right', 'border-top-width', 'border-bottom-width', 'border-bottom-color', 'background-color', 'color', 'font-family', 'cursor']);
         expect(css.appearance).toBe('none');
         expect(css.display).toBe('block');
-        // The arrow is two gradients in currentcolor: it follows the text colour
-        expect(css['background-image']).toContain('linear-gradient');
+        // The arrow is one gradient in currentcolor: it follows the text colour
+        expect(css['background-image']).toContain('conic-gradient');
+        // ... one triangle, with no notch where two gradients would meet: one gradient, one position, one size, mirrored by the direction
+        expect(css['background-image'].match(/conic-gradient\(/g)).toHaveLength(1);
+        expect(css['background-image']).not.toContain('linear-gradient');
+        const arrow = await read(page, '#sel', ['background-position', 'background-size']);
+        expect(arrow['background-position']).not.toContain(',');
+        expect(arrow['background-size']).not.toContain(',');
+        expect(arrow['background-position'].includes('calc(100%'), 'the arrow is at the end of the line').toBe(dir === 'ltr');
         expect(css['border-top-width']).toBe('0px');
         expect(css['border-bottom-width']).toBe('1px');
         expect(css['border-bottom-color']).toBe(await color(page, '#sel', '--luz-input-border'));
@@ -635,7 +642,7 @@ test.describe('forced colors, reduced motion, text size and width', () => {
     expect(sel['border-top-width']).toBe('1px');
     // The arrow is a gradient: the box opts out of the adjustment so it stays
     expect(sel['forced-color-adjust']).toBe('none');
-    expect(sel['background-image']).toContain('linear-gradient');
+    expect(sel['background-image']).toContain('conic-gradient');
   });
 
   test('reduced motion: no transition on a button, a field, a summary or a table cell', async ({ page }) => {

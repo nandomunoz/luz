@@ -5,7 +5,7 @@
    ========================================================================== */
 
 :where(hr) {
-  border: none;
+  border: 0;
   border-block-start: 1px solid var(--luz-divider);
   margin-block: var(--luz-space-xl);
 }

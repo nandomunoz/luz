@@ -29,6 +29,7 @@ keywords: menu
           </div>
           <h2 id="known-issues">Known issues</h2>
           <p>There are no arrow keys: Tab moves between the actions, as in any list of buttons. A browser without CSS anchor positioning opens the list as a sheet at the bottom of the screen instead of under the button.</p>
+          <p><strong>Content Security Policy.</strong> The chevron is an SVG in a <code>data:</code> URL (<code>--luz-icon-chevron</code>), drawn as a mask. Under a Content-Security-Policy whose <code>img-src</code> does not allow <code>data:</code>, the browser blocks it and no chevron is drawn: the button still works, and the browser still says whether it is open. Add <code>data:</code> to <code>img-src</code> to show it.</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Dropdown documentation">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
             <a class="luz-tab" href="#design-panel" data-docs-view="design">Design</a>
@@ -75,6 +76,7 @@ keywords: menu
             <p>A native <a href="https://developer.mozilla.org/en-US/docs/Web/API/Popover_API">popover</a> opened by a button with <code>popovertarget</code>, styled by <code>components/dropdown.css</code>. There is no JavaScript.</p>
             <ul>
               <li>The browser puts the panel in the top layer, closes it on Escape or a click outside, returns the focus to the button and tells assistive technology whether it is expanded.</li>
+              <li>The button gets a chevron after its label, the <code>::after</code> of the button: the tokens' <code>--luz-icon-chevron</code> as a mask painted with the text colour. While the list is open the chevron points up and the button keeps the pressed surface, so the list is seen to belong to it. Write no icon in the markup.</li>
               <li>Where the browser has CSS anchor positioning (Chrome and Edge 125, Safari 26, Firefox 147) the panel opens under the button at its start edge, and flips above when there is no room. Without it the panel is a sheet at the bottom of the screen.</li>
               <li>In a browser without the popover API the list stays in the page, under the button, and every action still works.</li>
               <li>It is a list of actions, not an ARIA <code>menu</code>: that role promises arrow keys, a roving tabindex and typeahead, which LUZ does not script. Plain links and buttons keep every behaviour the browser gives them.</li>
@@ -126,7 +128,7 @@ keywords: menu
               <li>Group with a separator, not with headings.</li>
             </ul>
             <h3 id="contrast">Contrast and focus</h3>
-            <p>Actions are primary text on the surface of the panel; the panel has an edge and a shadow.</p>
+            <p>Actions are primary text on the surface of the panel; the panel has a hairline edge and a shadow.</p>
             <div class="luz-table-wrap" role="region" aria-label="Dropdown contrast in each mode" tabindex="0">
               <table class="luz-table docs-contrast">
                 <thead>
@@ -136,9 +138,9 @@ keywords: menu
                   <tr><td data-label="Part"><div>Action</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>16.5:1</div></td><td data-label="Dark"><div>14.0:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Action on hover</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-hover</code></div></td><td data-label="Light"><div>14.4:1</div></td><td data-label="Dark"><div>12.6:1</div></td><td data-label="High contrast"><div>20.1:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Action pressed</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-pressed</code></div></td><td data-label="Light"><div>12.8:1</div></td><td data-label="Dark"><div>10.9:1</div></td><td data-label="High contrast"><div>18.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Open button, its label and chevron</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-pressed</code></div></td><td data-label="Light"><div>12.8:1</div></td><td data-label="Dark"><div>10.9:1</div></td><td data-label="High contrast"><div>18.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Danger action</div></td><td data-label="Colour on background"><div><code>--luz-color-danger</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>5.5:1</div></td><td data-label="Dark"><div>10.8:1</div></td><td data-label="High contrast"><div>9.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Disabled action</div></td><td data-label="Colour on background"><div><code>--luz-text-disabled</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>3.7:1</div></td><td data-label="Dark"><div>3.9:1</div></td><td data-label="High contrast"><div>5.3:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
-                  <tr><td data-label="Part"><div>Panel edge</div></td><td data-label="Colour on background"><div><code>--luz-outline</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>4.3:1</div></td><td data-label="Dark"><div>3.6:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
                   <tr><td data-label="Part"><div>Focus ring</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>5.9:1</div></td><td data-label="Dark"><div>7.2:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
                 </tbody>
               </table>
@@ -147,17 +149,19 @@ keywords: menu
             <ul>
               <li><strong>Focus:</strong> each action has a 2 px <code>--luz-focus-ring</code> outline drawn inside its row, so the panel's edge does not clip it.</li>
               <li><strong>Not colour alone:</strong> the danger action is named for what it destroys, and the unavailable one is announced as disabled.</li>
-              <li><strong>Forced colors:</strong> a hovered action is underlined and an unavailable one is <code>GrayText</code>.</li>
+              <li><strong>Not colour alone:</strong> the open button is told by its chevron, which points up, as well as by its surface; in dark mode the pressed surface is the button's own, so the chevron is the sign.</li>
+              <li><strong>Forced colors:</strong> a hovered action is underlined and an unavailable one is <code>GrayText</code>; the chevron takes <code>ButtonText</code>.</li>
             </ul>
             <h3 id="tokens">Tokens it uses</h3>
-            <p>The 19 tokens that <code>components/dropdown.css</code> reads, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
+            <p>The 21 tokens that <code>components/dropdown.css</code> reads, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
             <dl class="docs-uses">
-              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-outline"><code>--luz-outline</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-surface-pressed"><code>--luz-surface-pressed</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a></dd></div>
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-surface-pressed"><code>--luz-surface-pressed</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a></dd></div>
               <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code></dd></div>
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-fast</code></dd></div>
+              <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-duration-fast</code>, <code>--luz-easing-standard</code></dd></div>
             </dl>
             <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
           </div>

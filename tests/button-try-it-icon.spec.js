@@ -33,7 +33,7 @@ const BUTTON_ES = `/es${BUTTON}`;
 const THEMES = ['light', 'dark', 'high-contrast'];
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 /** The size the icon is drawn at inside a button, as button.css writes it. */
-const ICON_PX = Number(/\.luz-btn svg\s*\{[^}]*width:\s*(\d+)px/.exec(readFileSync(new URL('../packages/core/src/components/button.css', import.meta.url), 'utf-8'))?.[1]);
+const ICON_PX = Number(/\.luz-btn svg\s*\{[^}]*(?:width|inline-size):\s*(\d+)px/.exec(readFileSync(new URL('../packages/core/src/components/button.css', import.meta.url), 'utf-8'))?.[1]);
 
 const tryIt = (page) => page.locator('form.docs-try');
 const preview = (page) => tryIt(page).locator('.docs-try__preview > button');

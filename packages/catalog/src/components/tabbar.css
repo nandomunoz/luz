@@ -1,0 +1,131 @@
+/* ==========================================================================
+	 LUZ Catalog: tabbar.
+	 Layer: catalog · Prefix: .luz-tabbar
+	 The main sections of a site, three to five, as a bar at the bottom of a
+	 small screen: a nav of links, each with an icon over its visible label.
+	 No script. It is a second way to reach the sections the header already
+	 lists, so it is shown only where the navbar folds into a popover (768px and
+	 below) and it is hidden above that. In a window tall enough it sticks to
+	 the bottom edge; in a short one (a phone on its side, 400% zoom) it stays
+	 in the flow, so it never takes the room the page needs (WCAG 1.4.10).
+	 It is the last child of the page, so it never covers the end of it. The
+	 icons are line icons: they take the colour of the text.
+	 ========================================================================== */
+
+.luz-tabbar {
+	display: flex;
+	margin: 0;
+	padding: 0;
+	padding-block-end: env(safe-area-inset-bottom);
+	border-block-start: 1px solid var(--luz-divider);
+	background: var(--luz-surface);
+	font-family: var(--luz-font-sans);
+	font-size: var(--luz-text-sm);
+}
+
+/* The links share the row. The label is always visible, under the icon, and
+   wraps rather than being cut. Targets are 44px high at least */
+.luz-tabbar > a {
+	position: relative;
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--luz-space-2xs);
+	min-inline-size: 0;
+	min-block-size: var(--luz-control-lg);
+	padding: var(--luz-space-xs) var(--luz-space-3xs);
+	color: var(--luz-text-secondary);
+	font-weight: 500;
+	hyphens: auto;
+	overflow-wrap: anywhere;
+	text-align: center;
+	text-decoration: none;
+	transition: background var(--luz-duration-fast), color var(--luz-duration-fast);
+}
+
+.luz-tabbar > a > svg {
+	flex: none;
+	inline-size: var(--luz-space-lg);
+	block-size: var(--luz-space-lg);
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.luz-tabbar > a:hover {
+	background: var(--luz-surface-hover);
+	color: var(--luz-text-primary);
+}
+
+/* The ring is drawn inside the link: at the bottom of the window an outer
+   ring would be cut (DR-15) */
+.luz-tabbar > a:focus-visible {
+	outline: 2px solid var(--luz-focus-ring);
+	outline-offset: calc(var(--luz-space-2xs) * -1);
+}
+
+/* The current section: heavier, in the primary colour, and a brand edge over
+   the bar's line (DR-12), so it is not told by colour alone */
+.luz-tabbar > a[aria-current]:not([aria-current="false"]) {
+	color: var(--luz-text-primary);
+	font-weight: 600;
+}
+
+.luz-tabbar > a[aria-current]:not([aria-current="false"])::before {
+	content: "";
+	position: absolute;
+	inset-block-start: -1px;
+	inset-inline: 0;
+	block-size: var(--luz-space-3xs);
+	background: var(--luz-brand-primary);
+}
+
+/* Above the width where the navbar folds the bar is a duplicate: hidden */
+@media (min-width: 769px) {
+	.luz-tabbar {
+		display: none;
+	}
+}
+
+/* Tall enough for the page to keep most of the window: the bar sticks to the
+   bottom edge, under the header, the sidebar and every overlay. The scroll
+   padding keeps what Tab reaches out from under it (WCAG 2.4.11): a link and
+   a half of room, which holds a bar whose labels wrap onto a second line */
+@media (min-height: 30rem) {
+	.luz-tabbar {
+		position: sticky;
+		inset-block-end: 0;
+		z-index: var(--luz-z-raised);
+	}
+}
+
+@media (max-width: 768px) and (min-height: 30rem) {
+	:root:has(.luz-tabbar) {
+		scroll-padding-block-end: calc(var(--luz-control-lg) + var(--luz-space-lg));
+	}
+}
+
+@media (forced-colors: active) {
+	.luz-tabbar {
+		border-block-start-color: CanvasText;
+	}
+
+	.luz-tabbar > a:focus-visible {
+		outline-color: Highlight;
+	}
+
+	.luz-tabbar > a[aria-current]:not([aria-current="false"])::before {
+		forced-color-adjust: none;
+		background: Highlight;
+	}
+}
+
+@media print {
+	.luz-tabbar {
+		display: none;
+	}
+}

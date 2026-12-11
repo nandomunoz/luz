@@ -12,7 +12,7 @@ toc: h2,h3
 -->
     <div class="docs-component" id="p-submenu">
           <h2 id="example">Example</h2>
-          <p>A winery’s header with two submenus: Wines and About us.</p>
+          <p>A winery’s header with two submenus: Wines, whose links have a description under their title, and About us, whose links have none.</p>
           <div class="docs-example" data-docs-specimen>
           <div class="docs-demo__stage">
             <header class="luz-site-header">
@@ -29,9 +29,18 @@ toc: h2,h3
                         <details name="submenu-demo">
                           <summary>Wines</summary>
                           <ul>
-                            <li><a class="luz-navbar__link" href="#example">Red wines</a></li>
-                            <li><a class="luz-navbar__link" href="#example">White wines</a></li>
-                            <li><a class="luz-navbar__link" href="#example">Sweet wines</a></li>
+                            <li><a class="luz-navbar__link" href="#example">
+                              <strong>Red wines</strong>
+                              <span>Oak-aged, from Tempranillo</span>
+                            </a></li>
+                            <li><a class="luz-navbar__link" href="#example">
+                              <strong>White wines</strong>
+                              <span>Young and fresh, from Verdejo</span>
+                            </a></li>
+                            <li><a class="luz-navbar__link" href="#example">
+                              <strong>Sweet wines</strong>
+                              <span>Late harvest, for dessert</span>
+                            </a></li>
                           </ul>
                         </details>
                       </luz-submenu>
@@ -53,11 +62,12 @@ toc: h2,h3
               </div>
             </header>
           </div>
-          <p class="docs-demo__note">Press Wines or About us. From 769 px of window width each opens a box under its button; at 768 px and below the links are in the menu, and each group opens in place, under its button.</p>
+          <p class="docs-demo__note">Press Wines or About us. From 769 px of window width each opens a box under its button; at 768 px and below the links are in the menu, and each group opens in place, under its button. The links of Wines show a title and a description; the ones of About us are plain.</p>
           </div>
           <h2 id="known-issues">Known issues</h2>
           <p>A submenu is a native <code>&lt;details&gt;</code>, which has no Escape key and does not close when you click elsewhere: it closes when you press its button again or open another one (in browsers that support <code>name</code> on <code>&lt;details&gt;</code>: Chrome and Edge 120, Safari 17.2, Firefox 130; in older ones several can be open at once). From 769 px an open box stays over the top of the page until then, and if you keep pressing Tab after it, a link of the page behind it can be hidden (WCAG 2.2 success criterion 2.4.11, Focus not obscured).</p>
           <p>In the menu at 768 px and below this does not happen: the links are in the flow and Escape closes the whole menu. It has not been tested with a screen reader.</p>
+          <p><strong>Content Security Policy.</strong> The chevron is an SVG in a <code>data:</code> URL (<code>--luz-icon-chevron</code>), drawn as a mask. Under a Content-Security-Policy whose <code>img-src</code> does not allow <code>data:</code>, the browser blocks it and no chevron is drawn: the submenu still works, and the browser still says whether it is open. Add <code>data:</code> to <code>img-src</code> to show it.</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Submenu documentation">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
             <a class="luz-tab" href="#design-panel" data-docs-view="design">Design</a>
@@ -79,8 +89,20 @@ toc: h2,h3
         &lt;details name=&quot;site-menu&quot;&gt;
           &lt;summary&gt;Wines&lt;/summary&gt;
           &lt;ul&gt;
-            &lt;li&gt;&lt;a class=&quot;luz-navbar__link&quot; href=&quot;/wines/red/&quot;&gt;Red wines&lt;/a&gt;&lt;/li&gt;
-            &lt;li&gt;&lt;a class=&quot;luz-navbar__link&quot; href=&quot;/wines/white/&quot;&gt;White wines&lt;/a&gt;&lt;/li&gt;
+            &lt;!-- A link may have a description: a strong, then a span (or a small).
+                 Give one to every link of the group, or to none. --&gt;
+            &lt;li&gt;
+              &lt;a class=&quot;luz-navbar__link&quot; href=&quot;/wines/red/&quot;&gt;
+                &lt;strong&gt;Red wines&lt;/strong&gt;
+                &lt;span&gt;Oak-aged, from Tempranillo&lt;/span&gt;
+              &lt;/a&gt;
+            &lt;/li&gt;
+            &lt;li&gt;
+              &lt;a class=&quot;luz-navbar__link&quot; href=&quot;/wines/white/&quot;&gt;
+                &lt;strong&gt;White wines&lt;/strong&gt;
+                &lt;span&gt;Young and fresh, from Verdejo&lt;/span&gt;
+              &lt;/a&gt;
+            &lt;/li&gt;
           &lt;/ul&gt;
         &lt;/details&gt;
       &lt;/luz-submenu&gt;
@@ -90,7 +112,7 @@ toc: h2,h3
 &lt;/nav&gt;</code></pre>
             </div>
             <h3 id="variants">Variants and options</h3>
-            <p>There are no variants. The attributes are the browser’s.</p>
+            <p>There are no variants. The attributes are the browser’s; the description is an option of the links.</p>
             <div class="luz-table-wrap" role="region" aria-label="Submenu tag and attributes" tabindex="0">
               <table class="luz-table">
                 <thead>
@@ -98,6 +120,7 @@ toc: h2,h3
                 </thead>
                 <tbody>
                   <tr><td data-label="Tag or attribute"><div><code>&lt;luz-submenu&gt;</code></div></td><td data-label="Effect"><div>Around the <code>&lt;details&gt;</code>, with <code>display: contents</code>: it draws no box and adds no role. The <code>&lt;summary&gt;</code> looks like the links beside it, with a chevron; the list of links is indented under it, and from 769 px a box under it</div></td></tr>
+                  <tr><td data-label="Tag or attribute"><div><code>&lt;strong&gt;</code> then <code>&lt;span&gt;</code> or <code>&lt;small&gt;</code>, inside a link</div></td><td data-label="Effect"><div>Optional. The title, in semibold, and a description under it, one step smaller, in the secondary colour. The link keeps its 44 px height at least. Give one to every link of a group or to none</div></td></tr>
                   <tr><td data-label="Tag or attribute"><div><code>name</code></div></td><td data-label="Effect"><div>The same value on every submenu of the header: opening one closes the others. Browsers without it leave the others open</div></td></tr>
                   <tr><td data-label="Tag or attribute"><div><code>open</code></div></td><td data-label="Effect"><div>Set by the browser. Do not write it in the markup: a submenu open on every page hides the page under it</div></td></tr>
                 </tbody>
@@ -109,7 +132,9 @@ toc: h2,h3
               <li>The browser opens and closes it, and tells assistive technology whether it is open. A submenu opens on a click, a tap, Enter or Space: never on hover, so it does not open under a pointer passing by, and it works the same on a touch screen.</li>
               <li>At 768 px and below, inside the header’s menu, the links of a group open in place, under their button, indented, and push the next links down.</li>
               <li>From 769 px, where the header’s links are a row, they open in a box under their button, over the page; the page does not move. The box of the last item opens toward the start of the row, so it stays in the window, in either direction of text.</li>
-              <li>The chevron is drawn with two borders and has no text: the state is the one the browser exposes.</li>
+              <li>The chevron is the <code>::after</code> of the summary, the tokens' <code>--luz-icon-chevron</code> as a mask painted with the text colour, as on core's dropdown and accordion. It has no text: the state is the one the browser exposes. It turns to point up while the group is open.</li>
+              <li>From 769 px the box sits a small step under its button, with the same padding, rows and edge as core's dropdown: each link is a row with a hover surface.</li>
+              <li>A link with a description is one link of two lines: the title, then the description under it, both at the start of the line. The row keeps the box’s padding and the hover surface, and the whole row is the target. The description is told from the title by weight and by size, not only by colour. It is one column: a group with many links is a page, not a larger box (see When not to use).</li>
               <li>It does not use the popover API: a popover sits in the top layer, so it could not open in place inside the menu.</li>
             </ul>
             <h3 id="no-js">Without JavaScript</h3>
@@ -118,7 +143,7 @@ toc: h2,h3
             <ul>
               <li><strong>Order:</strong> a closed submenu is one stop, its button. Open, its links come right after it, then the next item of the header.</li>
               <li><strong>Keys:</strong> Enter or Space on the button opens and closes it; focus stays on the button. Tab and Shift+Tab move through the links. Escape does nothing in a submenu (see Known issues); in the header’s menu at 768 px and below it closes the menu and returns focus to the menu button.</li>
-              <li><strong>Names:</strong> the button’s name is its text. The browser exposes the expanded state of a <code>&lt;summary&gt;</code>: write no <code>aria-expanded</code>, no <code>role="menu"</code> and no <code>role="menuitem"</code>; these are links in a navigation landmark, not an application menu.</li>
+              <li><strong>Names:</strong> the name of a link with a description is the title and the description, read together: keep the description short, and never the only place where the page’s name is said. The button’s name is its text. The browser exposes the expanded state of a <code>&lt;summary&gt;</code>: write no <code>aria-expanded</code>, no <code>role="menu"</code> and no <code>role="menuitem"</code>; these are links in a navigation landmark, not an application menu.</li>
               <li><strong>Current page:</strong> put <code>aria-current="page"</code> on the link of the page, in the submenu too.</li>
             </ul>
             <p class="docs-view__xref"><a href="#contrast">Contrast and focus</a> are in the Design tab.</p>
@@ -179,6 +204,58 @@ toc: h2,h3
                   </nav>
                 </div>
               </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Do</strong> Write a description that adds what the title does not say, in one short line, for every link of the group.</figcaption>
+                <div class="luz-do-dont__stage" inert aria-hidden="true">
+                  <nav class="luz-navbar">
+                    <ul class="luz-navbar__list">
+                      <li>
+                        <luz-submenu>
+                          <details open>
+                            <summary>Wines</summary>
+                            <ul>
+                              <li><a class="luz-navbar__link" href="#example">
+                                <strong>Red wines</strong>
+                                <span>Oak-aged, from Tempranillo</span>
+                              </a></li>
+                              <li><a class="luz-navbar__link" href="#example">
+                                <strong>White wines</strong>
+                                <span>Young and fresh, from Verdejo</span>
+                              </a></li>
+                            </ul>
+                          </details>
+                        </luz-submenu>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Repeat the title or write a paragraph: a description that says the same, or runs to three lines, makes a list of links as slow to read as a page.</figcaption>
+                <div class="luz-do-dont__stage" inert aria-hidden="true">
+                  <nav class="luz-navbar">
+                    <ul class="luz-navbar__list">
+                      <li>
+                        <luz-submenu>
+                          <details open>
+                            <summary>Wines</summary>
+                            <ul>
+                              <li><a class="luz-navbar__link" href="#example">
+                                <strong>Red wines</strong>
+                                <span>Our red wines</span>
+                              </a></li>
+                              <li><a class="luz-navbar__link" href="#example">
+                                <strong>White wines</strong>
+                                <span>Here you will find all of our white wines, from the youngest to those aged for years, with notes on each one</span>
+                              </a></li>
+                            </ul>
+                          </details>
+                        </luz-submenu>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </figure>
             </div>
             <h3 id="content">Writing the content</h3>
             <p>Name the group with one or two words in sentence case that say what it holds: “Wines”, “About us”.</p>
@@ -186,6 +263,13 @@ toc: h2,h3
               <li>Name each link after the page it opens, so it makes sense outside the group: “Red wines”, not “Red”.</li>
               <li>Do not make the group’s name a page of its own as well: the button opens the group, it does not go anywhere. If the group has an overview page, make it the first link: “All wines”.</li>
               <li>Keep the same groups, in the same order, on every page.</li>
+            </ul>
+            <p>The description is optional. Write it when the titles of a group do not tell the pages apart, as in a menu of tools or of kinds of product.</p>
+            <ul>
+              <li>One short line, about 40 characters, in sentence case, with no full stop: “Oak-aged, from Tempranillo”.</li>
+              <li>Say what the page holds that the title does not, never the title again: “Red wines”, not “Our red wines”.</li>
+              <li>Give one to every link of a group, or to none: a group where some links have a description and others do not looks unfinished.</li>
+              <li>No link, no button and no markup other than text in it: the whole row is already the link.</li>
             </ul>
             <h3 id="contrast">Contrast and focus</h3>
             <p>The button and the links in the row sit on the page; from 769 px the box is a raised surface with a border and a shadow.</p>
@@ -199,6 +283,9 @@ toc: h2,h3
                   <tr><td data-label="Part"><div>Button, hovered or open</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>15.8:1</div></td><td data-label="Dark"><div>15.1:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Link in the box, from 769 px</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>6.4:1</div></td><td data-label="Dark"><div>6.9:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Link in the box, hovered</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>16.5:1</div></td><td data-label="Dark"><div>14.0:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Description in the box, from 769 px</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>6.4:1</div></td><td data-label="Dark"><div>6.9:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Description in a hovered link</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface-hover</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>6.2:1</div></td><td data-label="High contrast"><div>18.4:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Description in the menu, at 768 px and below</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>6.2:1</div></td><td data-label="Dark"><div>7.5:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Focus ring on the button</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
                   <tr><td data-label="Part"><div>Focus ring on a link in the box</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>5.9:1</div></td><td data-label="Dark"><div>7.2:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
                 </tbody>
@@ -208,16 +295,19 @@ toc: h2,h3
             <ul>
               <li><strong>Focus:</strong> core’s 2 px <code>--luz-focus-ring</code> outline, 2 px outside the button and each link.</li>
               <li>Open, the chevron points up as well as the button’s text getting darker: the state is never only a colour.</li>
-              <li>The current page’s link is underlined, as in the row.</li>
+              <li>The current page’s link is underlined, as in the row. With a description, the underline runs under both lines of the link.</li>
+              <li>The description is told from its title by weight and size as well as by colour: in forced colors and in grayscale it is still the smaller, lighter line.</li>
             </ul>
             <h3 id="tokens">Tokens it uses</h3>
-            <p>The 14 tokens that the rules of catalog’s <code>components/submenu.css</code> read, by family. The links in it are the catalog’s <a href="/docs/catalog/navbar/">navbar</a> links. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
+            <p>The 21 tokens that the rules of catalog’s <code>components/submenu.css</code> read, by family. The links in it are the catalog’s <a href="/docs/catalog/navbar/">navbar</a> links. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
             <dl class="docs-uses">
-              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
-              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-xs</code>, <code>--luz-space-md</code>, <code>--luz-space-xl</code></dd></div>
-              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code>, <code>--luz-space-xl</code>, <code>--luz-space-xs</code></dd></div>
+              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
+              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-easing-standard</code></dd></div>
               <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-overlay</code></dd></div>
             </dl>
             <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>

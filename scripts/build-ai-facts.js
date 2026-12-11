@@ -10,6 +10,7 @@
  *                                  {{title}} for the script to fill
  *   references/kinds/<kind>.md     what to ask for that kind of site: its preset (packages/ai/src/kinds), without its skeleton
  *   references/stacks.md           where each stack loads LUZ and which extensions the check reads
+ *   references/themes.md           the looks a site can start with (Vejer, the default, and the opt-in ones of packages/ai/src/themes.json) and the flags
  *   assets/agents/luz-agent-accessibility.md   the reviewer of @luz-ds/check, built from its source (scripts/build-check.js)
  *   references/agents.md           the agents of luz-ai that the skill can add, from their own front matter
  *   references/skills.md           the small skills of luz-ai (assets/skills/<name>/), from their own front matter
@@ -25,7 +26,7 @@
  *
  * Usage: node scripts/build-ai-facts.js (from the repo root) writes the files.
  */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildAgent } from "./build-check.js";
@@ -44,12 +45,42 @@ const readJson = (root, file) => JSON.parse(readFileSync(join(root, file), "utf-
 export function buildAiFacts({ root = repo } = {}) {
   const versions = Object.fromEntries(PUBLISHED.map((pkg) => [pkg, readJson(root, `packages/${pkg}/package.json`).version]));
   const stacks = readJson(root, "packages/ai/src/stacks.json").stacks.map(({ id, name, ext, page }) => ({ id, name, ext, page }));
-  return { versions, kinds: [...FITS_KINDS], stacks };
+  return { versions, kinds: [...FITS_KINDS], stacks, themes: themesFacts(root) };
 }
 
 const CDN = "https://cdn.jsdelivr.net/npm";
 const BASE = ["tokens", "core", "catalog"];
 const versionOf = (root, pkg) => readJson(root, `packages/${pkg}/package.json`).version;
+
+/**
+ * The looks a starter can have: Vejer, the default, which is the value of the tokens (no tone, nothing to link), then each
+ * opt-in theme of packages/ai/src/themes.json, with its tones and the lines of the head that load it. The file and the
+ * tones must be in @luz-ds/tokens: a theme or a tone that the package lacks fails here, not in a person's page.
+ */
+function themesFacts(root) {
+  const source = readJson(root, "packages/ai/src/themes.json");
+  const at = (pkg) => `@luz-ds/${pkg}@${versionOf(root, pkg)}`;
+  const opt = source.themes.map((theme) => {
+    const css = readFileSync(join(root, "packages/tokens/src/themes", `${theme.id}.css`), "utf-8");
+    const built = `themes/${theme.id}.min.css`;
+    if (!existsSync(join(root, "packages/tokens/dist", built))) throw new Error(`build-ai-facts: packages/tokens/dist/${built} is missing, which packages/ai/src/themes.json names: run pnpm build`);
+    const [first, ...others] = theme.tones.map((tone) => tone.id);
+    // The default tone has no selector of its own; each other tone is a block of the file
+    for (const tone of others) if (!css.includes(`[data-tone="${tone}"]`)) throw new Error(`build-ai-facts: themes/${theme.id}.css has no block for the tone "${tone}", which packages/ai/src/themes.json names`);
+    for (const tone of new Set([...css.matchAll(/\[data-tone="([a-z-]+)"\]/g)].map((m) => m[1]))) if (!theme.tones.some((t) => t.id === tone)) throw new Error(`build-ai-facts: themes/${theme.id}.css has a tone "${tone}" that packages/ai/src/themes.json lacks`);
+    // The theme names no font and sets no mode of its own: with no data-mode a page stays light, so the page also gets the
+    // package's script that writes the mode of the visitor's system before the first paint
+    if (!existsSync(join(root, "packages/core/dist/theme-boot.min.js"))) throw new Error("build-ai-facts: packages/core/dist/theme-boot.min.js is missing: run pnpm build");
+    return {
+      id: theme.id,
+      name: theme.name,
+      tones: theme.tones.map((tone) => tone.id),
+      tone: first,
+      head: [`<link rel="stylesheet" href="${CDN}/${at("tokens")}/dist/${built}">`, `<script src="${CDN}/${at("core")}/dist/theme-boot.min.js"></script>`],
+    };
+  });
+  return [{ id: source.default.id, name: source.default.name, tones: [], tone: null, head: [] }, ...opt];
+}
 
 /** The text of the preset of a kind, with the one placeholder it has resolved, from its own file. */
 function kindSection(kind, root) {
@@ -68,7 +99,7 @@ const FENCE = /```html\n([\s\S]*?)\n```/;
  * The tags of a starter page's head: tokens, core and the catalog files of the kind (what its preset names, the base of
  * every starter and the patterns that fit the kind), in the order of the cascade, then the scripts of the packages.
  */
-function headLinks(kind, root) {
+function headLinks(kind, root, { theme = false } = {}) {
   const at = (pkg) => `@luz-ds/${pkg}@${versionOf(root, pkg)}`;
   const components = catalogComponents({ root });
   const kinds = fileKinds(root);
@@ -79,19 +110,20 @@ function headLinks(kind, root) {
   const catalogFiles = [...new Set([...[...base, ...catalogFilesIn(preset, components).filter((file) => !isKindFile(file, kinds))].sort(), ...own])].sort((a, b) => place(a) - place(b));
   const stylesheets = (pkg) => (pkg === "catalog" ? catalogFiles.map(minified) : [FILES[pkg].css]);
   return [
-    ...BASE.flatMap((pkg) => stylesheets(pkg).map((file) => `<link rel="stylesheet" href="${CDN}/${at(pkg)}/dist/${file}">`)),
+    // The line of a theme, which the script writes or drops: it goes after the tokens and before core, where luz-check reads the order
+    ...BASE.flatMap((pkg) => [...stylesheets(pkg).map((file) => `<link rel="stylesheet" href="${CDN}/${at(pkg)}/dist/${file}">`), ...(theme && pkg === "tokens" ? ["{{theme-head}}"] : [])]),
     ...BASE.filter((pkg) => FILES[pkg].js).map((pkg) => `<script type="module" src="${CDN}/${at(pkg)}/dist/${FILES[pkg].js}"></script>`),
   ];
 }
 
 /** One starter page per kind. */
 function template(kind, root) {
-  const links = headLinks(kind, root);
+  const links = headLinks(kind, root, { theme: true });
   const body = kindSection(kind, root).match(FENCE)?.[1];
   if (!links.length || !body) throw new Error("build-ai-facts: a preset has no links or no skeleton to start a page from");
   return [
     "<!doctype html>",
-    '<html lang="{{lang}}">',
+    '<html lang="{{lang}}"{{theme-attrs}}>',
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -130,6 +162,46 @@ function stacksReference(root) {
     return `- ${s.name} (\`${s.id}\`): ${load}.${s.ext ? ` Check it with \`--ext ${s.ext}\`.` : ""}`;
   });
   return ["# Where each stack loads LUZ", "", ...rows, ""].join("\n");
+}
+
+/**
+ * The looks a site can start with, as a reference: the lists come from packages/ai/src/themes.json and the facts, and the
+ * flags are the script's. Prose only; the lines of the head and the versions are the packages' own and never written here.
+ */
+const code = (text) => "`" + text + "`";
+
+function themesReference(root) {
+  const source = readJson(root, "packages/ai/src/themes.json");
+  const facts = themesFacts(root);
+  const [fallback, ...opt] = facts;
+  const flags = opt.map((t) => code("--theme " + t.id) + " (with " + code("--tone " + t.tones.join(" | ")) + ", " + code(t.tone) + " when it is left out)").join(", ");
+  const toneLine = (t) => t.tones.map((tone) => code(tone.id) + (tone.id === facts.find((x) => x.id === t.id).tone ? " (default)" : "") + ", " + tone.about).join("; ");
+  return [
+    "# The look of the site",
+    "",
+    "The person chooses the look in the first round, and the plan names it. " + fallback.name + " is LUZ's own and the default: nothing to link and no attribute. The others are opt-in files of " + code("@luz-ds/tokens") + ".",
+    "",
+    "## The looks",
+    "",
+    "- " + code(fallback.id) + " (default): " + source.default.about + ".",
+    ...source.themes.map((t) => "- " + code(t.id) + ": " + t.about + ". Tones: " + toneLine(t) + ". A tone is one look in two colours; the person picks one for the whole page."),
+    "",
+    "## What the script writes",
+    "",
+    code("site new") + " (and " + code("new") + " and " + code("magic") + ") take " + flags + ". With neither, the page is " + fallback.name + ". " + code("--tone") + " without its theme is an error.",
+    "",
+    "- For " + opt.map((t) => code(t.id)).join(", ") + ": " + code("data-theme") + " and " + code("data-tone") + " on " + code("<html>") + ", and in the " + code("<head>") + ", after the tokens and before core, the stylesheet of the theme and the small script of " + code("@luz-ds/core") + " that writes " + code("data-mode") + " from the visitor's system before the first paint (the starter has no colour switch, and without the script the theme stays light).",
+    "- The versions and the addresses are in the page the script wrote: take the lines from there, never from memory.",
+    "",
+    "## Working on a page that has one",
+    "",
+    "- Keep the attributes of " + code("<html>") + " and the lines of the head. A sample page you copy into the site (the landing with a service) has none: keep the ones the starter page had.",
+    "- Use the same tokens as with the default look (" + code("references/design.md") + "). The theme changes their values, never the markup: no class of its own and no colour typed in the page.",
+    "- The three modes are the theme's: light, dark and high contrast. High contrast is one for both tones.",
+    "- A brand of its own is not a tone: it is a theme made with the luz-theme skill.",
+    "- Look at the page in light and in dark with " + code("shot") + " before you say it is done: the page follows the visitor's system.",
+    "",
+  ].join("\n");
 }
 
 /** name, description and tools of an agent or a skill, from its front matter (a value in quotes is JSON). */
@@ -359,6 +431,7 @@ export function buildAiFiles({ root = repo } = {}) {
     files[`${SKILL}/references/kinds/${kind}.md`] = kindReference(kind, root);
   }
   files[`${SKILL}/references/stacks.md`] = stacksReference(root);
+  files[`${SKILL}/references/themes.md`] = themesReference(root);
   // The one accessibility agent is the reviewer of @luz-ds/check, from the same source (.claude/agents/accessibility-engineer.md)
   files[`${SKILL}/assets/agents/luz-agent-accessibility.md`] = buildAgent();
   files[`${SKILL}/references/agents.md`] = agentsReference(root);

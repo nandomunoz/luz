@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LUZ catalog: the segmented choice, .luz-choice</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+  <!-- A sheet of catalog: it is not in luz.css, a page links it after it -->
+  <link rel="stylesheet" href="/packages/catalog/dist/components/choice.css">
+</head>
+<body>
+  <!-- tests/choice.spec.js. No script: the radio is the control, so the state, the arrow keys and the form value are the
+       browser's; the visible box is the span after it. The first group is the first thing Tab reaches. -->
+  <main id="main">
+    <h1>Settings</h1>
+
+    <!-- Three options: one checked (the first), one disabled (the last) -->
+    <fieldset class="luz-choice" id="appearance">
+      <legend>Appearance</legend>
+      <label><input type="radio" name="appearance" value="auto" checked><span>Auto</span></label>
+      <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+      <label><input type="radio" name="appearance" value="dark" disabled><span>Dark</span></label>
+    </fieldset>
+
+    <!-- --full: every option the same share of the row -->
+    <fieldset class="luz-choice luz-choice--full" id="density">
+      <legend>Density</legend>
+      <label><input type="radio" name="density" value="compact"><span>Compact</span></label>
+      <label><input type="radio" name="density" value="normal" checked><span>Normal</span></label>
+      <label><input type="radio" name="density" value="roomy"><span>Roomy</span></label>
+    </fieldset>
+
+    <!-- --full with words that are wide: at 320 px the row wraps (two and one) and never breaks a word -->
+    <fieldset class="luz-choice luz-choice--full" id="wide">
+      <legend>Show posts about</legend>
+      <label><input type="radio" name="wide" value="accessibility" checked><span>Accessibility</span></label>
+      <label><input type="radio" name="wide" value="performance"><span>Performance</span></label>
+      <label><input type="radio" name="wide" value="typography"><span>Typography</span></label>
+    </fieldset>
+
+    <!-- Six long options: the row wraps, the page never scrolls sideways -->
+    <fieldset class="luz-choice" id="topics">
+      <legend>Topics</legend>
+      <label><input type="radio" name="topics" value="1" checked><span>Accessibility and inclusive design</span></label>
+      <label><input type="radio" name="topics" value="2"><span>Performance budgets for slow networks</span></label>
+      <label><input type="radio" name="topics" value="3"><span>Typography for long reading</span></label>
+      <label><input type="radio" name="topics" value="4"><span>Colour systems and contrast</span></label>
+      <label><input type="radio" name="topics" value="5"><span>Writing for translation</span></label>
+      <label><input type="radio" name="topics" value="6"><span>Forms that explain their errors</span></label>
+    </fieldset>
+
+    <!-- A disabled fieldset disables every option in it; the checked one is disabled too -->
+    <fieldset class="luz-choice" id="locked" disabled>
+      <legend>Locked</legend>
+      <label><input type="radio" name="locked" value="a" checked><span>Selected</span></label>
+      <label><input type="radio" name="locked" value="b"><span>Other</span></label>
+    </fieldset>
+
+    <!-- One option that is both checked and disabled, in a group that is not -->
+    <fieldset class="luz-choice" id="mixed">
+      <legend>Plan</legend>
+      <label><input type="radio" name="plan" value="free" checked disabled><span>Free</span></label>
+      <label><input type="radio" name="plan" value="team"><span>Team</span></label>
+    </fieldset>
+  </main>
+</body>
+</html>

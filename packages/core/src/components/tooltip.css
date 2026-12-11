@@ -13,7 +13,7 @@
 
 .luz-tooltip__text {
   position: absolute;
-  bottom: calc(100% + 6px);
+  inset-block-end: calc(100% + 6px);
   inset-inline-start: 50%;
   translate: -50%;
   background: var(--luz-surface-strong);
@@ -30,12 +30,14 @@
   transition: opacity var(--luz-duration-fast),
     visibility 0s linear var(--luz-duration-fast);
   box-shadow: var(--luz-shadow-md);
-  z-index: var(--luz-z-raised);
+  /* The top of the scale, as the top layer of a popover would be: a tip
+     near a sticky sidebar or bar paints over it, not under it */
+  z-index: var(--luz-z-toast);
 }
 
 /* The tooltip is centred on the trigger: inset-inline-start is the right edge
-   in right-to-left text, so the shift goes the other way. The shift holds
-   in the anchored tooltip below too, which centres it on the same edge. */
+   in right-to-left text, so the shift goes the other way. The anchored
+   tooltip below centres itself and drops the shift. */
 .luz-tooltip__text:dir(rtl) {
   translate: 50%;
 }
@@ -46,7 +48,7 @@
   content: "";
   position: absolute;
   inset-inline: 0;
-  top: 100%;
+  inset-block-start: 100%;
   block-size: 6px;
 }
 
@@ -84,12 +86,17 @@
      would always flip). Outside a size container it is not clipped by an
      ancestor that scrolls or hides overflow; inside one (the table wrap, the
      player) it is placed and clipped by that box, as an absolute one is. */
-  .luz-tooltip__text {
+  /* anchor-center centres it on the trigger and, unlike a translate, which
+     the browser does not see when it places the box, keeps it inside the
+     window: a trigger near an edge no longer pushes half the tip off the
+     screen. Two classes, so the rule also beats the right-to-left shift. */
+  .luz-tooltip .luz-tooltip__text {
     position: fixed;
     position-anchor: --luz-tooltip;
     inset: auto;
     inset-block-end: anchor(start);
-    inset-inline-start: anchor(center);
+    justify-self: anchor-center;
+    translate: none;
     margin-block: var(--luz-space-2xs);
     position-try-fallbacks: flip-block;
   }
@@ -99,7 +106,7 @@
     content: "";
     position: absolute;
     inset-inline: 0;
-    bottom: 100%;
+    inset-block-end: 100%;
     block-size: 6px;
   }
 }

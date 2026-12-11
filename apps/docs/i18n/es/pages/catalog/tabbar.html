@@ -1,0 +1,197 @@
+<!-- luz:page
+title: Barra de pestañas
+description: Las secciones principales de un sitio como una barra al pie de una pantalla pequeña: de tres a cinco enlaces, cada uno con un icono sobre su etiqueta, solo con CSS.
+fits: una aplicación web o una herramienta que se usa sobre todo en el móvil, con de tres a cinco secciones principales que el pulgar deba alcanzar
+keywords: navegación inferior, barra inferior, navegación móvil, navegación de aplicación, zona del pulgar
+source: 81565e0393b1
+reviewed: false
+-->
+    <div class="docs-component" id="p-tabbar">
+          <h2 id="example">Ejemplo</h2>
+          <p>De tres a cinco enlaces al pie de una pantalla pequeña, cada uno con su icono sobre su etiqueta. El actual va más pesado y con un borde de marca. En tu sitio la barra se muestra a 768px o menos y se queda pegada al pie de la ventana; aquí se muestra con cualquier ancho y se queda dentro del ejemplo.</p>
+          <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage docs-stage__tabbar">
+            <nav class="luz-tabbar" aria-label="Sections">
+              <a href="#example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>Home</a>
+              <a href="#example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h11M8 12h11M8 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Orders</a>
+              <a href="#example" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reports</a>
+              <a href="#example"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Account</a>
+            </nav>
+          </div>
+          </div>
+          <h2 id="known-issues">Problemas conocidos</h2>
+          <p>Mientras el aviso de cookies está abierto, tapa la barra, porque los dos están al pie de la ventana y el aviso va por encima. Quien visita responde al aviso y la barra queda libre; no se oculta nada más.</p>
+          <p>El botón fijo del modo de color de una página (<code>.luz-theme-mode__button--fixed</code>) queda sobre el último enlace. Cuando la página tiene una barra de pestañas, pon el modo de color en el pie, como hace este sitio.</p>
+          <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de la barra de pestañas">
+            <a class="luz-tab" href="#code-panel" data-docs-view="code">Código</a>
+            <a class="luz-tab" href="#design-panel" data-docs-view="design">Diseño</a>
+          </nav>
+          <div class="luz-tabpanel docs-view" id="code-panel">
+            <h2 class="docs-view__title" id="code">Código</h2>
+            <h3 id="markup">Copia el marcado</h3>
+            <p>Enlaza <code>components/tabbar.css</code> de <code>@luz-ds/catalog</code> después de core. La barra es un <code>&lt;nav&gt;</code> con nombre propio, y cada enlace lleva un icono y su texto:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-tabbar" aria-label="Copiar el marcado de la barra de pestañas">Copiar</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Marcado de la barra de pestañas"><code id="code-tabbar">&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/&quot; aria-current=&quot;page&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z&quot;/&gt;&lt;/svg&gt;Home&lt;/a&gt;
+  &lt;a href=&quot;/reports/&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 20V10M12 20V4M19 20v-7&quot;/&gt;&lt;/svg&gt;Reports&lt;/a&gt;
+  &lt;a href=&quot;/account/&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3.5&quot;/&gt;&lt;path d=&quot;M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5&quot;/&gt;&lt;/svg&gt;Account&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+            </div>
+            <p>Ponla al final de la página: el último hijo de <code>&lt;body&gt;</code> o de <code>.o-page</code>, después del pie. Así nunca tapa el final de la página, y en una página corta descansa en el borde inferior de la ventana:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-tabbar-page" aria-label="Copiar el lugar de la barra en la página">Copiar</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="El lugar de la barra en la página"><code id="code-tabbar-page">&lt;body&gt;
+  &lt;div class=&quot;o-page&quot;&gt;
+    &lt;header&gt;…&lt;/header&gt;
+    &lt;main&gt;…&lt;/main&gt;
+    &lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;…&lt;/nav&gt;
+  &lt;/div&gt;
+&lt;/body&gt;</code></pre>
+            </div>
+            <h3 id="variants">Variantes y opciones</h3>
+            <p>Sin variantes ni opciones: de tres a cinco enlaces es todo. Los enlaces y los iconos son elementos normales y no necesitan clase.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Partes de la barra de pestañas" tabindex="0">
+              <table class="luz-table">
+                <thead>
+                  <tr><th scope="col">Parte</th><th scope="col">Qué hace</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Parte"><div><code>.luz-tabbar</code></div></td><td data-label="Qué hace"><div>El bloque, sobre un <code>&lt;nav&gt;</code>: una fila de enlaces que se reparten el ancho, oculta por encima de 768px</div></td></tr>
+                  <tr><td data-label="Parte"><div><code>&lt;a&gt;</code></div></td><td data-label="Qué hace"><div>Un enlace: el icono sobre su etiqueta visible, de 44px de alto como mínimo; la etiqueta pasa a otra línea y se divide con guion en vez de recortarse</div></td></tr>
+                  <tr><td data-label="Parte"><div><code>&lt;svg&gt;</code></div></td><td data-label="Qué hace"><div>El icono, primero en el enlace: de 24px, dibujado como una línea del color del texto y oculto a la tecnología de asistencia con <code>aria-hidden="true"</code></div></td></tr>
+                  <tr><td data-label="Parte"><div><code>aria-current="page"</code></div></td><td data-label="Qué hace"><div>La sección actual, en un solo enlace: más pesada, en el color principal, con un borde de marca sobre la línea de la barra</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="how">Cómo funciona</h3>
+            <p>CSS de <code>components/tabbar.css</code> de <code>@luz-ds/catalog</code> sobre un <code>&lt;nav&gt;</code> nativo de enlaces. Sin JavaScript.</p>
+            <ul>
+              <li>Se muestra a 768px o menos, donde la <a href="/docs/catalog/navbar/">barra de navegación</a> se pliega en un panel, y se oculta por encima: repite las secciones de la cabecera, así que una ventana ancha muestra una lista, no dos.</li>
+              <li>En una ventana de 30rem de alto como mínimo se queda pegada al borde inferior. En una más baja, como un móvil de lado o una página con zoom del 400%, se queda en el flujo al final de la página, así que nunca quita el espacio que la página necesita (WCAG 1.4.10).</li>
+              <li>Es <code>position: sticky</code>, no fija: su lugar en la página es el final, así que las últimas líneas nunca quedan debajo y la página no necesita relleno. El relleno de desplazamiento evita que un enlace con el foco acabe bajo ella (WCAG 2.4.11).</li>
+              <li>La etiqueta siempre se ve, bajo el icono: un icono solo no dice adónde va un enlace. Pasa a una segunda línea, con guion, antes de recortarse, también con el texto ampliado.</li>
+              <li>La sección actual se indica por su peso y por un borde de marca, no solo por el color. En colores forzados el borde es <code>Highlight</code>.</li>
+              <li>Queda sobre la página y bajo la cabecera, la barra lateral y todos los diálogos (<code>--luz-z-raised</code>).</li>
+              <li>El espacio bajo los enlaces sigue a <code>env(safe-area-inset-bottom)</code>, para que el indicador de inicio de un móvil no los tape; necesita <code>viewport-fit=cover</code> en la etiqueta meta del viewport.</li>
+              <li>En papel se oculta.</li>
+            </ul>
+            <h3 id="no-js">Sin JavaScript</h3>
+            <p>No cambia nada: son enlaces y CSS.</p>
+            <h3 id="keyboard">Teclado y ARIA</h3>
+            <ul>
+              <li><strong>Tab:</strong> recorre los enlaces por orden, y <strong>Intro</strong> abre uno.</li>
+              <li><strong>ARIA:</strong> <code>aria-current="page"</code> en el enlace de la página en la que estás, y solo en ese. El <code>&lt;nav&gt;</code> es un punto de referencia con el nombre de su <code>aria-label</code>, que debe ser distinto del de la otra navegación de la página, la de la cabecera.</li>
+              <li>Son enlaces, no pestañas: ni <code>role="tablist"</code> ni flechas. Para vistas de una misma página usa <a href="/docs/components/tabs/">pestañas</a>.</li>
+            </ul>
+            <p class="docs-view__xref"><a href="#contrast">Contraste y foco</a> están en la pestaña Diseño.</p>
+          </div>
+          <div class="luz-tabpanel docs-view" id="design-panel">
+            <h2 class="docs-view__title" id="design">Diseño</h2>
+            <h3 id="when">Cuándo usarla</h3>
+            <p>Úsala cuando una aplicación web o una herramienta se maneja con el pulgar y tiene unas pocas secciones principales entre las que quien visita pasa todo el día.</p>
+            <ul>
+              <li>De tres a cinco secciones de igual peso: inicio, pedidos, informes, cuenta.</li>
+              <li>Un sitio que se usa sobre todo en el móvil, donde los enlaces de la cabecera quedan un toque más lejos, en un panel.</li>
+              <li>Secciones que son páginas, cada una con su propia dirección.</li>
+            </ul>
+            <h3 id="when-not">Cuándo no usarla</h3>
+            <p>No la uses para más de cinco destinos, ni para nada que no sea una sección del sitio.</p>
+            <ul>
+              <li>Seis o más destinos, o un árbol de ellos, van en la <a href="/docs/catalog/sidebar/">barra lateral</a>.</li>
+              <li>Los enlaces de un sitio que se lee y no se usa, como una landing o un blog, son la <a href="/docs/catalog/navbar/">barra de navegación</a>.</li>
+              <li>Las vistas de la misma página son <a href="/docs/components/tabs/">pestañas</a>.</li>
+              <li>Una acción, como añadir un elemento, es un <a href="/docs/components/button/">botón</a>, no un destino.</li>
+            </ul>
+            <h3 id="do-dont">Qué hacer y qué no</h3>
+            <div class="luz-do-dont">
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Sí</strong> Da a cada icono su etiqueta visible: un icono solo no dice adónde va el enlace, y su significado hay que aprenderlo.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Una barra con etiquetas"><code>&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/reports/&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 20V10M12 20V4M19 20v-7&quot;/&gt;&lt;/svg&gt;Reports&lt;/a&gt;
+  &lt;a href=&quot;/account/&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3.5&quot;/&gt;&lt;path d=&quot;M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5&quot;/&gt;&lt;/svg&gt;Account&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">No</strong> Quita la etiqueta y nombra el enlace con <code>aria-label</code>: un lector de pantalla lo dice, pero quien ve tiene que adivinar el icono.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Una barra solo de iconos"><code>&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/reports/&quot; aria-label=&quot;Reports&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 20V10M12 20V4M19 20v-7&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+  &lt;a href=&quot;/account/&quot; aria-label=&quot;Account&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3.5&quot;/&gt;&lt;path d=&quot;M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Sí</strong> Nombra la barra de forma distinta a la navegación de la cabecera: un lector de pantalla enumera los puntos de referencia por su nombre.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Dos puntos de referencia de navegación con nombres distintos"><code>&lt;nav class=&quot;luz-navbar&quot; aria-label=&quot;Main&quot;&gt;…&lt;/nav&gt;
+&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;…&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">No</strong> Da el mismo nombre a dos <code>&lt;nav&gt;</code>: un lector de pantalla enumera dos "Main" y quien visita no puede distinguirlos.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Dos puntos de referencia de navegación con el mismo nombre"><code>&lt;nav class=&quot;luz-navbar&quot; aria-label=&quot;Main&quot;&gt;…&lt;/nav&gt;
+&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Main&quot;&gt;…&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Sí</strong> Quédate en cuatro o cinco enlaces, cada uno una sección del sitio.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Una barra con cuatro enlaces"><code>&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/&quot;&gt;…Home&lt;/a&gt; &lt;a href=&quot;/orders/&quot;&gt;…Orders&lt;/a&gt;
+  &lt;a href=&quot;/reports/&quot;&gt;…Reports&lt;/a&gt; &lt;a href=&quot;/account/&quot;&gt;…Account&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">No</strong> Pon ocho enlaces en la barra: cada uno recibe una franja del ancho y las etiquetas pasan a tres líneas. Lleva el resto a la barra lateral o a una página de cuenta.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Una barra con ocho enlaces"><code>&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/&quot;&gt;…Home&lt;/a&gt; &lt;a href=&quot;/orders/&quot;&gt;…Orders&lt;/a&gt; &lt;a href=&quot;/stock/&quot;&gt;…Stock&lt;/a&gt;
+  &lt;a href=&quot;/reports/&quot;&gt;…Reports&lt;/a&gt; &lt;a href=&quot;/team/&quot;&gt;…Team&lt;/a&gt; &lt;a href=&quot;/billing/&quot;&gt;…Billing&lt;/a&gt;
+  &lt;a href=&quot;/help/&quot;&gt;…Help&lt;/a&gt; &lt;a href=&quot;/account/&quot;&gt;…Account&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+              </figure>
+            </div>
+            <h3 id="content">Cómo escribir el contenido</h3>
+            <p>Cada enlace dice adónde va, en una palabra, como lo dice la cabecera.</p>
+            <ul>
+              <li>Una palabra, dos como máximo, en sustantivo: "Pedidos", no "Ver tus pedidos". Las etiquetas cortas se leen de un vistazo y caben a 320px.</li>
+              <li>Una sola formulación: la etiqueta es la misma que el enlace de la cabecera y el título de la página que abre.</li>
+              <li>El primer enlace es el inicio de la aplicación, y el orden es el mismo en todas las páginas.</li>
+              <li>Usa el mismo icono para la misma sección en todas partes, y uno que se parezca a lo que dice la etiqueta.</li>
+              <li>Nombra la barra (<code>aria-label</code>) por lo que son sus enlaces, en una palabra: "Secciones".</li>
+            </ul>
+            <h3 id="contrast">Contraste y foco</h3>
+            <p>La barra es la superficie de algo que está sobre la página, con una línea encima. El borde actual se dibuja sobre esa línea.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Contraste de la barra de pestañas en cada modo" tabindex="0">
+              <table class="luz-table docs-contrast">
+                <thead>
+                  <tr><th scope="col">Parte</th><th scope="col">Color sobre fondo</th><th scope="col">Claro</th><th scope="col">Oscuro</th><th scope="col">Alto contraste</th><th scope="col">Necesita</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Parte"><div>Etiqueta e icono</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-secondary</code> sobre <code>--luz-surface</code></div></td><td data-label="Claro"><div>6.4:1</div></td><td data-label="Oscuro"><div>6.9:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Etiqueta e icono, con el puntero encima</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-primary</code> sobre <code>--luz-surface-hover</code></div></td><td data-label="Claro"><div>14.4:1</div></td><td data-label="Oscuro"><div>12.6:1</div></td><td data-label="Alto contraste"><div>20.1:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Etiqueta actual</div></td><td data-label="Color sobre fondo"><div><code>--luz-text-primary</code> sobre <code>--luz-surface</code></div></td><td data-label="Claro"><div>16.5:1</div></td><td data-label="Oscuro"><div>14.0:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Borde actual</div></td><td data-label="Color sobre fondo"><div><code>--luz-brand-primary</code> sobre <code>--luz-surface</code></div></td><td data-label="Claro"><div>5.9:1</div></td><td data-label="Oscuro"><div>7.2:1</div></td><td data-label="Alto contraste"><div>14.1:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Anillo de foco</div></td><td data-label="Color sobre fondo"><div><code>--luz-focus-ring</code> sobre <code>--luz-surface</code></div></td><td data-label="Claro"><div>5.9:1</div></td><td data-label="Oscuro"><div>7.2:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo, redondeado hacia abajo. Los requisitos son los mínimos de WCAG 2.2 AA: 4,5:1 para el texto y 3:1 para los anillos de foco, los bordes y los iconos.</p>
+            <ul>
+              <li><strong>Foco:</strong> el anillo se dibuja dentro del enlace, de 2 px de <code>--luz-focus-ring</code> un paso hacia dentro desde su borde: al pie de la ventana un anillo exterior se cortaría.</li>
+              <li><strong>No solo por el color:</strong> el enlace actual también va más pesado y con un borde, y cada enlace tiene su etiqueta.</li>
+              <li><strong>Colores forzados:</strong> el borde es <code>Highlight</code> y la línea de la barra <code>CanvasText</code>.</li>
+              <li><strong>Táctil:</strong> cada enlace tiene 44px de alto como mínimo y ocupa una parte del ancho.</li>
+            </ul>
+            <h3 id="tokens">Tokens que usa</h3>
+            <p>Los 16 tokens que usan las reglas de <code>.luz-tabbar</code> de <code>components/tabbar.css</code> del catálogo, agrupados por familia. Cada familia enlaza a su página, donde figuran los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <dl class="docs-uses">
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><code>--luz-brand-primary</code>, <code>--luz-divider</code>, <code>--luz-focus-ring</code>, <code>--luz-surface</code>, <code>--luz-surface-hover</code>, <code>--luz-text-primary</code>, <code>--luz-text-secondary</code></dd></div>
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-3xs</code>, <code>--luz-space-lg</code>, <code>--luz-space-xs</code></dd></div>
+              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-sm</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-fast</code></dd></div>
+              <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-raised</code></dd></div>
+            </dl>
+            <p class="docs-view__xref"><a href="#keyboard">Teclado y ARIA</a> están en la pestaña Código.</p>
+          </div>
+    </div>

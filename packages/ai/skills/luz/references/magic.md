@@ -20,7 +20,7 @@ Decide each answer from the description, and write it down:
 - **The stack**: plain HTML, unless the description names Astro.
 - **The name**: the one it gives, or a short one that fits.
 - **The language**: the one the description is written in; one only.
-- **The look**: LUZ's default.
+- **The look**: LUZ's default, Vejer. Oslo only if the description names it: `--theme oslo`, and `--tone granate` if it names that tone (`references/themes.md`).
 - **For an app**, what `references/kinds/app.md` would have asked: no navigation under four views; one view to start with; the data made in the browser, or sample data marked as sample; and the words of the empty, loading and error states.
 
 ## 2. Write a short spec

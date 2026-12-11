@@ -110,6 +110,14 @@ export function panel({ t, html }) {
   ];
   const showcase = `<luz-showcase><ul>${SITES.map(([name, d]) => `<li><a>${icon(d)}<span>${name}</span></a></li>`).join("")}</ul></luz-showcase>`;
 
+  // A segmented choice: the three options of an appearance, the first selected (the radios are inert in a card, so only the look shows)
+  const choice = [
+    `<fieldset class="luz-choice">`,
+    `<legend>${w("choice.legend")}</legend>`,
+    [1, 2, 3].map((n) => `<label><input type="radio" name="cat-content-choice" value="${n}"${n === 1 ? " checked" : ""}><span>${w(`choice.option${n}`)}</span></label>`).join(""),
+    `</fieldset>`,
+  ].join("");
+
   return {
     panel: `<div class="landing-cards landing-cat-content">${[
       card("faq", "faq", faq),
@@ -122,6 +130,7 @@ export function panel({ t, html }) {
       card("social", "social", social),
       card("marquee", "marquee", marquee),
       card("showcase", "showcase", showcase),
+      card("choice", "choice", choice),
     ].join("")}</div>`,
     aside: "",
   };

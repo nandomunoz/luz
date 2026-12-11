@@ -148,7 +148,7 @@ A page has one accent and a short list of neutrals, all LUZ's tokens; the dark a
 - **One accent:** `--luz-brand-fill` (the primary button) and `--luz-brand-primary` (links, one highlighted word or figure). Nowhere else. The colours of the states (`--luz-color-success`, `danger`, `warning`, `info`) mean a state, never decoration.
 - **One radius and one shadow:** `--luz-radius-md` everywhere it rounds, and `--luz-shadow-sm` or no shadow at all.
 - **One width and one vertical rhythm:** the content in `o-container` (`--luz-content-max`, 1100 px); every section the same distance apart, `padding-block: clamp(var(--luz-space-2xl), 6vw, var(--luz-space-4xl))`; inside a section, `o-stack` and `o-grid` with their own steps.
-- A brand's own colours and fonts are a theme, made with the luz-theme skill (`/luz add luz-theme`), never `--luz-*` values redefined in a page.
+- A brand's own colours and fonts are a theme, made with the luz-theme skill (`/luz add luz-theme`), never `--luz-*` values redefined in a page. LUZ ships one other look, oslo, chosen when the site starts (`references/themes.md`): it changes these tokens' values, so the recipes hold as they are.
 
 ## States of interaction
 

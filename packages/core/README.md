@@ -168,7 +168,7 @@ Every stylesheet puts its rules in a layer of one container layer, `luz`: `luz.t
 
 ## Themes
 
-LUZ ships one look, Vejer, in three color modes (`light`, `dark`, `high-contrast`): ET Book for running text, whitewash and sandstone surfaces, iron-black text, sky-blue links and actions, every link underlined.
+LUZ's own look is Vejer, in three color modes (`light`, `dark`, `high-contrast`): ET Book for running text, whitewash and sandstone surfaces, iron-black text, sky-blue links and actions, every link underlined. One opt-in theme, oslo, is in `@luz-ds/tokens/themes/oslo.css` (`data-theme="oslo"`, `data-tone="azul"` or `"granate"`).
 
 A theme of your own overrides semantic tokens under `[data-theme="my-brand"]`, with `data-mode` for its light, dark and high-contrast variants. Copy `@luz-ds/core/themes/_template.css`, and check it with `npx @luz-ds/tokens@0.6.1 check-contrast my-brand.css`. `<luz-theme-mode>` writes `data-mode` and leaves `data-theme` to your theme; list the name in `<html data-luz-themes="my-brand">` only for `applyTheme()` and the buttons of custom themes.
 

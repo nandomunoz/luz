@@ -174,6 +174,29 @@ describe("the languages of core (F6): ./i18n/* is an export, and the page lists 
   });
 });
 
+describe("the themes of tokens: ./themes/*.css is an export, and the page lists it", () => {
+  it("tokens exports ./themes/*.css as ./dist/themes/*.css, a pattern like ./components/*", () => {
+    expect(exportsOf("tokens")["./themes/*.css"]).toBe("./dist/themes/*.css");
+  });
+
+  it("the exports table has a row for @luz-ds/tokens with the export ./themes/*.css", () => {
+    const t = tablesOf(section("imports")).find((x) => columnOf(x, /^package/i) >= 0 && columnOf(x, /^export/i) >= 0);
+    const pkgCol = columnOf(t, /^package/i);
+    const keyCol = columnOf(t, /^export/i);
+    const keys = t.rows.filter((r) => r.cells[pkgCol].text.replace(/\s/g, "") === "@luz-ds/tokens").map((r) => r.cells[keyCol].codes[0] ?? r.cells[keyCol].text);
+    expect(keys).toContain("./themes/*.css");
+  });
+
+  it("@luz-ds/tokens/themes/oslo.css resolves to a file the package ships, built from src/themes/oslo.css", () => {
+    const hit = resolveSpecifier("@luz-ds/tokens/themes/oslo.css");
+    expect(hit?.rest, "@luz-ds/tokens/themes/oslo.css is not covered by an export").toBe("oslo");
+    const target = exportsOf("tokens")[hit.key].replace("*", hit.rest).replace(/^\.\//, "");
+    expect(target).toBe("dist/themes/oslo.css");
+    expect(packFiles("tokens"), `${target} is not in pack-files.txt`).toContain(target);
+    expect(existsSync(join(repo, "packages/tokens/src/themes/oslo.css"))).toBe(true);
+  });
+});
+
 describe("what the page claims about its own build", () => {
   it("says plainly, in the others section, that only Astro was built", () => {
     const sentences = sentencesOf(textOf(section("others")));

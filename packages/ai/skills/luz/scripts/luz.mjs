@@ -10,7 +10,7 @@
  *   luz-ai doctor [--dir <folder>] [--json]
  *   luz-ai lint [path...] [--target portable|claude] [--json]
  *   luz-ai facts [--json]
- *   luz-ai site new --name <name> --kind <kind> --stack <stack> --target <folder> [--lang <code>] [--dry-run] [--force] [--json]
+ *   luz-ai site new --name <name> --kind <kind> --stack <stack> --target <folder> [--lang <code>] [--theme <look> [--tone <tone>]] [--dry-run] [--force] [--json]
  *   luz-ai shot --target <folder> [--page <file>] [--out <folder>] [--json]
  *
  * Exit codes: 0 nothing blocks, 1 a problem blocks, 2 the command was used wrongly.
@@ -28,6 +28,9 @@ const FIELDS = JSON.parse(readFileSync(join(HERE, "../assets/fields.json"), "utf
 const FACTS = JSON.parse(readFileSync(join(HERE, "../assets/facts.json"), "utf-8"));
 // The stacks a starter page is written for (`page` in the facts): the page is plain HTML, and Astro takes it as a page
 const GENERATED = FACTS.stacks.filter((s) => s.page).map((s) => s.id);
+// The looks of a starter (`themes` in the facts): the first is LUZ's own, with nothing to link; the others are opt-in files with tones
+const LOOKS = FACTS.themes;
+const OPT_IN = LOOKS.filter((t) => t.head.length);
 const LIMITS = FIELDS.limits;
 
 // What a host hands the model must be plain text: no control character, zero-width character, bidi control or tag character
@@ -119,13 +122,15 @@ Example:
 const HELP_SITE = `luz-ai site new: writes the starter page of a kind of site.
 
 Usage:
-  luz-ai site new --name <name> --kind <kind> --stack <stack> --target <folder> [--lang <code>] [--dry-run] [--force] [--json]
+  luz-ai site new --name <name> --kind <kind> --stack <stack> --target <folder> [--lang <code>] [--theme <look> [--tone <tone>]] [--dry-run] [--force] [--json]
 
   --name     the name of the site: the title of the page
   --kind     ${FACTS.kinds.join(", ")}
   --stack    ${FACTS.stacks.map((s) => s.id).join(", ")} (a page is written for ${GENERATED.join(" and ")}; for the others, write vanilla and move the markup)
   --target   the folder to write in; it is created if it does not exist
   --lang     the language of the page, "en" by default
+  --theme    the look: ${LOOKS.map((t) => t.id).join(", ")}; "${LOOKS[0].id}" by default. ${OPT_IN.map((t) => t.id).join(", ")} links its own stylesheet and sets data-theme
+  --tone     the tone of a look that has tones: ${OPT_IN.map((t) => `${t.id} takes ${t.tones.join(" or ")}, ${t.tone} by default`).join("; ")}
   --dry-run  print the files, write nothing
   --force    overwrite a file that exists; without it nothing is overwritten
 
@@ -873,7 +878,7 @@ function shotText(r) {
 
 function runFacts(json) {
   if (json) return `${JSON.stringify(FACTS, null, 2)}\n`;
-  const lines = ["facts:", ...Object.entries(FACTS.versions).map(([pkg, v]) => `  @luz-ds/${pkg} ${v}`), `  kinds: ${FACTS.kinds.join(", ")}`, `  stacks: ${FACTS.stacks.map((s) => (s.page ? s.id : `${s.id} (by hand)`)).join(", ")}`];
+  const lines = ["facts:", ...Object.entries(FACTS.versions).map(([pkg, v]) => `  @luz-ds/${pkg} ${v}`), `  kinds: ${FACTS.kinds.join(", ")}`, `  looks: ${LOOKS.map((t) => (t.tones.length ? `${t.id} (tones ${t.tones.join(", ")})` : t.id)).join(", ")}`, `  stacks: ${FACTS.stacks.map((s) => (s.page ? s.id : `${s.id} (by hand)`)).join(", ")}`];
   return `${lines.join("\n")}\n`;
 }
 
@@ -900,18 +905,25 @@ function planSite(values) {
   need("stack", FACTS.stacks.map((s) => s.id).join(", "));
   need("target", "the folder to write in");
   if (missing.length) return { error: `missing ${missing.join(", ")}. Example: luz-ai site new --name "Acme" --kind landing --stack vanilla --target ./acme --dry-run` };
-  const { name, kind, stack, lang = "en" } = values;
+  const { name, kind, stack, lang = "en", theme = LOOKS[0].id } = values;
   if (name.length > 80 || HIDDEN.test(name) || /[\r\n]/.test(name)) return { error: "--name is one line of 80 characters or less, with no control or hidden character" };
   if (!FACTS.kinds.includes(kind)) return { error: `--kind "${kind}" is not one of ${FACTS.kinds.join(", ")}` };
   if (!FACTS.stacks.some((s) => s.id === stack)) return { error: `--stack "${stack}" is not one of ${FACTS.stacks.map((s) => s.id).join(", ")}` };
   if (!GENERATED.includes(stack)) return { error: `--stack ${stack}: a page is written for ${GENERATED.join(" and ")} only. Write the page with --stack vanilla, then move its markup and load LUZ as references/stacks.md says` };
   if (!/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(lang)) return { error: `--lang "${lang}" is not a language code such as en, es or ar` };
+  const look = LOOKS.find((t) => t.id === theme);
+  if (!look) return { error: `--theme "${echo(theme)}" is not one of ${LOOKS.map((t) => t.id).join(", ")}` };
+  if (values.tone !== undefined && !look.tones.includes(values.tone)) return { error: look.tones.length ? `--tone "${echo(values.tone)}" is not one of ${look.tones.join(", ")}` : `--tone goes with --theme ${OPT_IN.map((t) => t.id).join(" or ")}, not with ${look.id}` };
+  const tone = look.tones.length ? (values.tone ?? look.tone) : null;
 
-  const page = readFileSync(join(HERE, "../assets/templates", `${kind}.html.tpl`), "utf-8").replace("{{lang}}", () => lang).replace("{{title}}", () => escapeHtml(name)).replace("<!doctype html>\n", () => `<!doctype html>\n<!-- ${PAGE_NOTICE} -->\n`);
+  // A look with a file adds data-theme and data-tone to <html> and its lines to the head; the default adds nothing
+  const attrs = look.head.length ? ` data-theme="${look.id}" data-tone="${tone}"` : "";
+  const head = look.head.map((line) => `${line}\n`).join("");
+  const page = readFileSync(join(HERE, "../assets/templates", `${kind}.html.tpl`), "utf-8").replace("{{theme-attrs}}", () => attrs).replace("{{theme-head}}\n", () => head).replace("{{lang}}", () => lang).replace("{{title}}", () => escapeHtml(name)).replace("<!doctype html>\n", () => `<!doctype html>\n<!-- ${PAGE_NOTICE} -->\n`);
   const file = stack === "astro" ? { path: "src/pages/index.astro", content: `---\n---\n${page}` } : { path: "index.html", content: page };
   const todo = (file.content.match(/…/g) ?? []).length;
   const ext = stack === "astro" ? " --ext .astro" : "";
-  return { files: [file], todo, next: [`npx @luz-ds/check@${FACTS.versions.check} ${shellQuote(values.target)}${ext}`] };
+  return { files: [file], todo, look: { theme: look.id, tone }, next: [`npx @luz-ds/check@${FACTS.versions.check} ${shellQuote(values.target)}${ext}`] };
 }
 
 function runSite(values) {
@@ -920,12 +932,12 @@ function runSite(values) {
   const dryRun = Boolean(values["dry-run"]);
   const written = writeFiles(values.target, plan.files, { dryRun, force: values.force });
   if (written.error) return written;
-  return { report: { ok: true, dryRun, files: written.files, todo: plan.todo, next: plan.next } };
+  return { report: { ok: true, dryRun, files: written.files, todo: plan.todo, look: plan.look, next: plan.next } };
 }
 
-function siteText({ dryRun, files, todo, next }) {
+function siteText({ dryRun, files, todo, look, next }) {
   const bytes = files.reduce((n, f) => n + f.bytes, 0);
-  const out = [`site new: ${dryRun ? "would write" : "wrote"} ${files.length} file${files.length === 1 ? "" : "s"} (${bytes} bytes); ${todo} "…" to fill in`];
+  const out = [`site new: ${dryRun ? "would write" : "wrote"} ${files.length} file${files.length === 1 ? "" : "s"} (${bytes} bytes); ${todo} "…" to fill in`, `look: ${look.theme}${look.tone ? ` (${look.tone})` : ""}`];
   for (const f of files) out.push(dryRun ? `--- ${f.path}\n${f.content}` : `  ${f.path}`);
   out.push(`next: ${next.join("; ")}`);
   return `${out.join("\n")}\n`;
@@ -1686,6 +1698,8 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
         kind: { type: "string" },
         stack: { type: "string" },
         lang: { type: "string" },
+        theme: { type: "string" },
+        tone: { type: "string" },
         "dry-run": { type: "boolean" },
         force: { type: "boolean" },
         all: { type: "boolean" },

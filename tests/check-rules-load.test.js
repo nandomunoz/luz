@@ -523,6 +523,50 @@ describe("load/order", () => {
   });
 });
 
+/* ---- a theme file of tokens: no place in the order, and not tokens ------------------------------ */
+
+describe("a theme file of tokens (themes/oslo.min.css): an opt-in file with its own layers", () => {
+  const body = '  <p class="o-container">x</p>';
+  const THEME = linkTo("tokens", "themes/oslo.min.css");
+  const CDN = (file) => `  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.6.1/dist/${file}">`;
+
+  it("does not warn load/order when it is linked after core, or between tokens and core", () => {
+    const heads = {
+      "tokens, core, theme": links(TOKENS, CORE, THEME),
+      "tokens, theme, core": links(TOKENS, THEME, CORE),
+      "tokens, core, theme, catalog": links(TOKENS, CORE, THEME, SITE),
+      "the plain file, from a CDN": links(CDN("luz-tokens.min.css"), CDN("themes/oslo.css"), CORE),
+      "the minified file, from a CDN, after core": links(CDN("luz-tokens.min.css"), CORE, CDN("themes/oslo.min.css")),
+    };
+    for (const [label, head] of Object.entries(heads)) {
+      const result = check({ "index.html": page(body, head) });
+      expect(rulesOf(result, "load/"), label).toEqual([]);
+      expect(result.code, label).toBe(0);
+    }
+  });
+
+  it("still warns load/order for a page whose real order is wrong, with the theme beside it", () => {
+    const result = check({ "index.html": page(body, links(CORE, THEME, TOKENS)) });
+    expect(ofRule(result, "load/").map((f) => [f.rule, f.message])).toEqual([["load/order", messages.message("load/order", { first: "core", second: "tokens" })]]);
+  });
+
+  it("is not tokens: a page that links core and a theme and not the tokens is load/tokens-missing", () => {
+    const result = check({ "index.html": page('  <p class="luz-card">x</p>', links(THEME, CORE)) });
+    expect(result.code).toBe(1);
+    expect(rulesOf(result, "load/")).toEqual(["load/tokens-missing"]);
+  });
+
+  it("is not tokens, from a CDN either: a theme and core is load/tokens-missing", () => {
+    const result = check({ "index.html": page('  <p class="luz-card">x</p>', links(CDN("themes/oslo.min.css"), CORE)) });
+    expect(rulesOf(result, "load/")).toEqual(["load/tokens-missing"]);
+  });
+
+  it("keeps load/tokens-missing for a page whose only LUZ link is core, whatever else it links", () => {
+    const result = check({ "index.html": page('  <p class="luz-card">x</p>', links(CORE, THEME)) });
+    expect(rulesOf(result, "load/")).toEqual(["load/tokens-missing"]);
+  });
+});
+
 /* ---- load/no-stylesheet ------------------------------------------------------------------------ */
 
 describe("load/no-stylesheet", () => {
