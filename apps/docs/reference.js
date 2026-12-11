@@ -509,12 +509,19 @@ function initCanvas() {
  * light. It follows luz-theme-mode:change and any other write to <html>'s
  * data-theme. Nothing is served with it: without JavaScript a specimen
  * inherits the page, and the radios still re-scope it.
+ *
+ * The one exception is a specimen that names a theme of its own in its markup
+ * (data-theme="oslo", the Themes pages): it keeps it, whatever the page does.
+ * A mode name is not a theme: a specimen with data-theme="dark" still follows.
  */
 function initSpecimenTheme() {
   const root = document.documentElement;
+  const modes = ["light", "dark", "high-contrast"];
   const apply = () => {
     const theme = root.getAttribute("data-theme");
     for (const el of document.querySelectorAll("[data-docs-specimen], .luz-do-dont__stage")) {
+      const own = el.getAttribute("data-theme");
+      if (own && !modes.includes(own)) continue;
       if (!theme) el.removeAttribute("data-theme");
       else if (el.getAttribute("data-theme") !== theme) el.setAttribute("data-theme", theme);
     }

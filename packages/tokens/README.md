@@ -81,7 +81,7 @@ Base color modes are activated via `data-theme` on `<html>`:
 
 With no `data-theme` and no `data-mode`, the page follows the system, with no script: dark under `prefers-color-scheme: dark`, high contrast under `prefers-contrast: more` (which wins), light otherwise. Add `data-theme="light"` to `<html>` to keep a page light whatever the device says.
 
-The default look is Vejer. A theme of your own sets `data-theme="<theme-name>"` and uses `data-mode` for its luminosity variants (start from `@luz-ds/core/themes/_template.css`):
+The default look is Vejer. One opt-in theme, oslo, is in `@luz-ds/tokens/themes/oslo.css` (a pale tinted page, white cards, one action colour, the system rounded face): link it after the tokens and set `data-theme="oslo"`, with `data-tone="azul"` (the default) or `"granate"`. A theme of your own sets `data-theme="<theme-name>"` and uses `data-mode` for its luminosity variants (start from `@luz-ds/core/themes/_template.css`):
 
 ```html
 <html data-theme="my-brand" data-mode="dark">

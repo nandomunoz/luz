@@ -18,7 +18,7 @@ import { t } from "./i18n.js";
 
 // Color modes: luminosity variants (light/dark/high-contrast)
 export const MODES = ["light", "dark", "high-contrast"];
-// Custom themes: your own visual identities. LUZ ships none: the page lists
+// Custom themes: your own visual identities. LUZ's one theme, oslo, is in tokens and opt-in: the page lists
 // the names of the ones it has, <html data-luz-themes="brand other">, so the
 // stored choice is accepted and the mode switcher remembers it.
 const THEME_NAME = /^[a-z][a-z0-9-]{0,31}$/;

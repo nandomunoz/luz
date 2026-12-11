@@ -36,10 +36,12 @@ luz/
 │   ├── tokens/                        ← @luz-ds/tokens (publishable)
 │   │   ├── tokens.json                ← source of truth for Layer 1 primitives
 │   │   ├── src/semantic.css           ← Layer 2 semantic themes (light/dark/high-contrast)
+│   │   ├── src/themes/oslo.css        ← the opt-in theme oslo (built to dist/themes/, layer luz.themes)
 │   │   ├── fonts/                     ← Gidole, ET Book, Monoid woff2 + fonts.css + MIT licence texts
 │   │   └── dist/                      ← GENERATED (do not edit)
 │   │       ├── luz-tokens.css (+ .min) ← fonts + primitives + semantic
 │   │       ├── tokens.css, fonts.css  ← the same, split (bring your own fonts)
+│   │       ├── themes/oslo.css (+ .min) ← the opt-in theme, one file per src/themes/*.css
 │   │       ├── tokens.json            ← primitives source, for tooling
 │   │       └── fonts/                 ← woff2 files + licence texts
 │   │

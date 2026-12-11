@@ -1795,6 +1795,67 @@ h2.docs-demo__title {
   margin-bottom: 0;
 }
 
+/* The specimens of a theme with a face of its own (oslo): a scoped zone sets
+   the font it inherits too, as it sets the colours. Vejer's is the same value
+   the page already has. */
+.docs-scope {
+  font-family: var(--luz-font-body);
+}
+
+/* The dark bar of the oslo specimens: the header an app builds from the
+   sidebar tokens (LUZ's own bars stay on the page surface). Docs only. */
+.docs-oslo__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--luz-space-xs);
+  padding: var(--luz-space-xs) var(--luz-space-sm);
+  background: var(--luz-sidebar-bg);
+  color: var(--luz-sidebar-text);
+  border: 1px solid var(--luz-sidebar-border);
+  border-radius: var(--luz-radius-md);
+  font-family: var(--luz-font-sans);
+  font-size: var(--luz-text-sm);
+  font-weight: 600;
+}
+
+.docs-oslo__bar-name {
+  margin-inline-end: auto;
+  color: var(--luz-sidebar-text-hover);
+  font-weight: 700;
+}
+
+.docs-oslo__bar-cta {
+  padding: var(--luz-space-3xs) var(--luz-space-xs);
+  background: var(--luz-sidebar-active-bg);
+  color: var(--luz-sidebar-active-text);
+  border-radius: var(--luz-radius-md);
+}
+
+.docs-oslo__stack {
+  display: grid;
+  gap: var(--luz-space-sm);
+}
+
+/* Three specimens side by side, one per mode: as many per row as fit */
+.docs-oslo__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--luz-space-md);
+  margin-block: var(--luz-space-sm);
+}
+
+.docs-oslo__col {
+  display: grid;
+  gap: var(--luz-space-xs);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.docs-oslo__col > h4,
+.docs-oslo__col > p {
+  margin: 0;
+}
+
 /* Breakpoints as devices: a small wireframe of a phone, a tablet, a laptop or
    a monitor for each, as wide as its own token (--luz-mq-*) times one scale,
    so no width is typed; a header line and two lines of text inside. A

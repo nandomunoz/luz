@@ -17,6 +17,7 @@
     "./css/min": "./dist/luz-tokens.min.css",
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
+    "./themes/*.css": "./dist/themes/*.css",
     "./tokens.json": "./dist/tokens.json",
     "./dtcg": "./dist/luz-tokens.dtcg.json",
     "./dtcg/resolver": "./dist/luz-tokens.resolver.json",

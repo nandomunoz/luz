@@ -66,11 +66,11 @@ keywords: dark mode, prefers-color-scheme
 
     <section class="docs-block docs-chapter" id="themes" aria-labelledby="themes-title">
       <h2 class="docs-chapter__title" id="themes-title">Modes and themes</h2>
-      <p class="docs-lead">A color mode changes how light or dark the page is; a theme changes its whole identity. LUZ ships one look, in three modes. A theme of your own sits on top of it.</p>
+      <p class="docs-lead">A color mode changes how light or dark the page is; a theme changes its whole identity. LUZ ships one look by default, Vejer, in three modes, and one you can opt in to, oslo. A theme of your own sits on top of them.</p>
       <ul>
         <li>The three modes ship with the tokens: <code class="luz-code-inline">data-theme="light"</code>, <code class="luz-code-inline">"dark"</code> and <code class="luz-code-inline">"high-contrast"</code>. With no mode named, the page follows the device: dark when the system is dark, high contrast when it asks for more contrast, light otherwise. <a href="#switching">Let readers choose</a>, or name a mode and it wins. To keep a page light, put <code class="luz-code-inline">data-theme="light"</code> on <code class="luz-code-inline">&lt;html&gt;</code>.</li>
         <li>The default look is Vejer, inspired by Vejer de la Frontera. It is the value the tokens have, not a file you load: ET Book for running text and headings, whitewash and sandstone surfaces, iron-black text, sky-blue links and actions, and every link underlined.</li>
-        <li>LUZ ships no theme file. <a href="/docs/tokens/themes/">Make your own</a>: copy the template, change what you need, and check it.</li>
+        <li>The one theme file LUZ ships is oslo, which you opt in to: see <a href="/docs/themes/">Themes</a>. <a href="/docs/tokens/themes/">Make your own</a>: copy the template, change what you need, and check it.</li>
       </ul>
       <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Mode examples"><code>&lt;html data-theme=&quot;dark&quot;&gt;
 &lt;html data-theme=&quot;high-contrast&quot;&gt;

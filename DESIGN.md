@@ -10,7 +10,7 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 **Breaking a rule.** A `DR` is broken with the reason written next to it, under its **Exceptions** field, in this file. Never with a `luz-exception` comment and never with a row in [EXCEPTIONS.md](./EXCEPTIONS.md), which are for strong rules. A deviation that is a mistake and not yet fixed is listed in [Open](#open) until it is fixed.
 
-**Scope.** Only the published system. The identity of the LUZ site itself (the light of the home, the chrome of the docs) is out of scope, and a specimen on a docs page always shows Vejer, whatever the light of the page. Where the home shows the system itself (the demo of `#native`) or draws a mark (the word LUZ), a departure from a rule is written under that rule all the same. The packages for one kind of site (`landing`, `cms`, `app`, `docs`) are out of scope too.
+**Scope.** Only the published system, with its default look, Vejer. The opt-in theme oslo (`@luz-ds/tokens/themes/oslo.css`) changes tokens only, and where it differs from a rule the reason is written under that rule (DR-3, DR-5). The identity of the LUZ site itself (the light of the home, the chrome of the docs) is out of scope, and a specimen on a docs page always shows Vejer, whatever the light of the page. Where the home shows the system itself (the demo of `#native`) or draws a mark (the word LUZ), a departure from a rule is written under that rule all the same. The packages for one kind of site (`landing`, `cms`, `app`, `docs`) are out of scope too.
 
 **How a rule reads.** Five fields under its heading, after the id: **Rule**, **Why**, **Tokens**, **Look at** (what a reviewer checks, one line each; `ux-designer` runs these at the end of a visual batch and on every new component or pattern) and **Exceptions**.
 
@@ -50,7 +50,7 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 **Look at:** does a floating thing have a shadow that matches what it covers? Does a flat thing cast one? Do two floating lists of choices open at the same distance from their control, with the same padding, edge and rows?
 
-**Exceptions:** a shadow used as a technique and not as elevation (a spread that paints a band across the full width of the page) is not a shadow. The fixed round colour-mode button takes `--luz-shadow-sm`, not the md of a floating control: it is a 40 px button, not a surface, and a larger shadow would outweigh the page it sits on (decided 2026-10-26).
+**Exceptions:** a shadow used as a technique and not as elevation (a spread that paints a band across the full width of the page) is not a shadow. The fixed round colour-mode button takes `--luz-shadow-sm`, not the md of a floating control: it is a 40 px button, not a surface, and a larger shadow would outweigh the page it sits on (decided 2026-10-26). The opt-in theme oslo tints its three shadows with its tone (blue or wine) instead of the warm brown of Vejer, so that a card on its pale tinted page reads as part of the page and not as warm paper (decided 2026-12-11; tokens only, the steps and what casts them are the same).
 
 ## Type and hierarchy
 
@@ -76,7 +76,7 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 **Look at:** is a heading bold? Does a heading in a component read as a heading without a weight to tell it apart?
 
-**Exceptions:** the title of a group of the FAQ (`.luz-faq__group-title`, an `h3`) is a label and not a heading to the eye: the sans face, uppercase, medium weight, the small step and centred, in the secondary text colour, as the eyebrow of a section is (decided 2026-10-28; Arabic keeps neither the capitals nor the letter spacing). The question of the FAQ (`.luz-faq__question`) is a `summary`, not a heading, so it takes the body face at semibold, the strong label of DR-6, and not the heading face (decided 2026-10-28).
+**Exceptions:** the title of a group of the FAQ (`.luz-faq__group-title`, an `h3`) is a label and not a heading to the eye: the sans face, uppercase, medium weight, the small step and centred, in the secondary text colour, as the eyebrow of a section is (decided 2026-10-28; Arabic keeps neither the capitals nor the letter spacing). The opt-in theme oslo sets `--luz-font-heading` to the same system rounded face as its body, so a heading is the light weight of that face and not the serif: oslo is a tool's look, with no running prose to set a serif against, and it loads no font (decided 2026-12-11). The question of the FAQ (`.luz-faq__question`) is a `summary`, not a heading, so it takes the body face at semibold, the strong label of DR-6, and not the heading face (decided 2026-10-28).
 
 ### DR-6 Weight says what a thing is
 

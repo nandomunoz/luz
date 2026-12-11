@@ -21,6 +21,7 @@ pnpm build  # Runs tokens:build + core:build + catalog:build + luzcheck:build
 | `@font-face` | `packages/tokens/fonts/fonts.css` | yes |
 | Layer 1 — primitives | `packages/tokens/tokens.json` | yes |
 | Layer 2 — semantic themes | `packages/tokens/src/semantic.css` | yes |
+| Opt-in themes (`dist/themes/<name>.css`, layer `luz.themes`) | `packages/tokens/src/themes/*.css` | yes |
 
 ```bash
 pnpm tokens:build

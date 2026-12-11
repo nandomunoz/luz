@@ -123,6 +123,7 @@ Words are a component. A button with the wrong label is a broken button. These r
 | Artifact | Warns below | Ideal | Warns above | Ceiling |
 | --- | --- | --- | --- | --- |
 | `tokens` CSS | 1 kB (a theme or scale is probably missing) | 1–3 kB | 3 kB | 5 kB |
+| `tokens` theme `oslo`, `themes/oslo.min.css` (opt-in: two tones, three modes; a page that does not link it never loads it) | — | ≤ 2.25 kB | 2.25 kB | 3 kB |
 | `core` CSS | — | ≤ 8.75 kB | 8.75 kB | 11.5 kB |
 | `core` conditional CSS (`luz.conditional.css`: `luz.css` with the reset and the elements only inside `[data-luz]`) | — | ≤ 8.75 kB | 8.75 kB | 11.5 kB |
 | `core` JS entry (lazy chunks excluded) | — | ≤ 5 kB | 5 kB | 8 kB |

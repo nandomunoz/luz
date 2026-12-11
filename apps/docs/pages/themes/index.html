@@ -1,0 +1,48 @@
+<!-- luz:page
+title: Themes
+description: A theme is a look: the colors and, if you like, the type and the shadows. Vejer is the default, oslo is one file you opt in to, and your own starts from the template.
+area: themes
+order: 0
+lead: false
+generate: gallery
+-->
+    <p class="docs-lead">A theme is a look: the colors and, if you like, the type and the shadows. Vejer is the default, oslo is one file you opt in to, and your own starts from the template.</p>
+
+    <div class="docs-prose">
+      <h2 id="what" class="docs-prose__title">What a theme is</h2>
+      <p>A <strong>color mode</strong> says how light the page is: <code>light</code>, <code>dark</code> or <code>high-contrast</code>. A <strong>theme</strong> is a whole look, and every theme has the three modes. It overrides semantic tokens only: it never changes a primitive or the CSS of a component, so every <a href="/docs/components/">component</a> takes the look.</p>
+
+      <h2 id="shipped" class="docs-prose__title">The looks LUZ ships</h2>
+      <div class="luz-table-wrap" role="region" aria-label="The looks LUZ ships" tabindex="0">
+        <table class="luz-table">
+          <thead>
+            <tr><th scope="col">Look</th><th scope="col">How you get it</th><th scope="col">What it is like</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Look"><div><strong>Vejer</strong></div></td><td data-label="How you get it"><div>The default. It is the value of the tokens: there is no file to load.</div></td><td data-label="What it is like"><div>Warm surfaces, a serif for running text, sky-blue actions and underlined links. <a href="/docs/tokens/modes/">Color modes</a>.</div></td></tr>
+            <tr><td data-label="Look"><div><strong>Oslo</strong></div></td><td data-label="How you get it"><div>Opt-in. Link <code>@luz-ds/tokens/themes/oslo.css</code> and set <code>data-theme="oslo"</code>.</div></td><td data-label="What it is like"><div>A pale tinted page, white cards, a dark header, one action color and rounded type, in two tones: azul and granate. <a href="/docs/themes/oslo/">Oslo</a>.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="use" class="docs-prose__title">Use a theme</h2>
+      <ol>
+        <li>Link its file after <code>luz-tokens.css</code> and <code>luz.css</code>.</li>
+        <li>Name it on <code>&lt;html&gt;</code> with <code>data-theme</code>. A theme that has tones asks for one with <code>data-tone</code>.</li>
+        <li>Pick the mode with <code>data-mode</code>, or let <code>&lt;luz-theme-mode&gt;</code> write it: it keeps the theme you named.</li>
+      </ol>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">HTML</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-themes-use" aria-label="Copy the markup">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Linking a theme"><code id="code-themes-use">&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.6.1/dist/luz-tokens.min.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/luz.min.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.6.1/dist/themes/oslo.min.css&quot;&gt;
+
+&lt;html lang=&quot;en&quot; data-theme=&quot;oslo&quot; data-tone=&quot;azul&quot; data-mode=&quot;dark&quot;&gt;</code></pre>
+      </div>
+
+      <h2 id="own" class="docs-prose__title">Make your own</h2>
+      <p>A theme of your own is a file of semantic tokens. <a href="/docs/tokens/themes/">Make your own theme</a> walks through it: copy the template, change what you need, check the contrast and load it.</p>
+    </div>
