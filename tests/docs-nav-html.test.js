@@ -318,7 +318,9 @@ describe("the reading order (Previous / Next)", () => {
   it("gives Core the page that came before it, the last page of Themes (oslo), and Themes the last page of Tokens", () => {
     const lastTokens = orderRoutes.filter((r) => areaOfRoute(r) === "tokens").at(-1);
     const themes = orderRoutes.filter((r) => areaOfRoute(r) === "themes");
-    expect(themes).toEqual(["/docs/themes/", "/docs/themes/oslo/"]);
+    expect(themes).toEqual(["/docs/themes/", "/docs/themes/vejer/", "/docs/themes/oslo/"]);
+    expect(end("/docs/themes/vejer/").prev).toBe("/docs/themes/");
+    expect(end("/docs/themes/oslo/").prev).toBe("/docs/themes/vejer/");
     expect(end("/docs/components/").prev).toBe("/docs/themes/oslo/");
     expect(end("/docs/themes/oslo/").next).toBe("/docs/components/");
     expect(end("/docs/themes/").prev).toBe(lastTokens);
