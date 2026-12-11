@@ -15,6 +15,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+import { readRow } from './helpers/pixels.js';
+
 const FIXTURE = '/tests/fixtures/site-top.html';
 
 /** Open the fixture at `width`, in `dir`. */
@@ -247,5 +249,181 @@ test.describe('site submenu', () => {
     await open(page, 1280);
     expect(await page.locator('#wines-button').evaluate((s) => getComputedStyle(s, '::after').content)).toBe('""');
     await expect(page.locator('#wines-button')).toHaveText('Wines');
+  });
+});
+
+/*
+ * A link with a description: <a><strong>Title</strong> <span>One line</span></a> (the second child may be a <small>). tests/fixtures/
+ * submenu-description.html is a header with three submenus: Wines (links with a description, with the navbar's class), About us and
+ * Visits (links with none, without and with the class). It is CSS only, so it runs in both projects; axe needs script and is skipped
+ * without it. Every size and colour is read from the computed style and compared with the token it must be, resolved on a probe in
+ * the page; the 44px of a target and the 600 of core's strong come from the page (--luz-control-lg, a bare <strong>), never typed.
+ */
+const DESCRIBED = '/tests/fixtures/submenu-description.html';
+
+async function openDescribed(page, width, dir = 'ltr') {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(DESCRIBED);
+  if (dir === 'rtl') await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+}
+
+/** What `property: var(token)` computes to, read on a probe in the page. */
+const tokenOf = (page, property, token) => page.evaluate(([prop, name]) => {
+  const probe = document.createElement('span');
+  probe.style.setProperty(prop, 'var(' + name + ')');
+  document.body.append(probe);
+  const value = getComputedStyle(probe).getPropertyValue(prop);
+  probe.remove();
+  return value;
+}, [property, token]);
+
+/** Boxes, and the computed values of a link and its two parts (the title is the strong, the description the span or small after it). */
+const parts = (page, link) => page.evaluate((selector) => {
+  const a = document.querySelector(selector);
+  const title = a.querySelector(':scope > strong');
+  const note = a.querySelector(':scope > strong + :is(span, small)');
+  const rect = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+  const style = (el, names) => Object.fromEntries(names.map((n) => [n, getComputedStyle(el).getPropertyValue(n)]));
+  const names = ['font-size', 'font-weight', 'color', 'text-decoration-line'];
+  return {
+    link: { ...rect(a), ...style(a, ['padding-left', 'padding-right', 'min-block-size', 'text-decoration-line']) },
+    title: { ...rect(title), ...style(title, names) },
+    note: { ...rect(note), ...style(note, names) },
+  };
+}, link);
+
+const DESCRIBED_LINKS = ['#d-red', '#d-white', '#d-sweet'];
+
+test.describe('site submenu: a link with a description', () => {
+  for (const [width, where] of [[1280, 'in the box from 769px'], [600, 'in the header menu at 768px and below']]) {
+    test(`${where}: the title is over the description, and the link is a target 44px high at least`, async ({ page }) => {
+      await openDescribed(page, width);
+      if (width < 769) await page.click('#toggle');
+      await page.click('#tools-button');
+      const target = Number.parseFloat(await tokenOf(page, 'block-size', '--luz-control-lg'));
+      for (const link of DESCRIBED_LINKS) {
+        const { title, note, link: box } = await parts(page, link);
+        expect(note.height, `${link} shows its description`).toBeGreaterThan(0);
+        expect(note.top, `${link}: the description starts under the title`).toBeGreaterThanOrEqual(title.bottom - 1);
+        expect(box.height, `${link} is a target`).toBeGreaterThanOrEqual(target - 0.5);
+        expect(note.bottom, `${link}: both lines are inside the link`).toBeLessThanOrEqual(box.bottom + 0.5);
+        expect(title.top, link).toBeGreaterThanOrEqual(box.top - 0.5);
+      }
+    });
+  }
+
+  for (const dir of ['ltr', 'rtl']) {
+    test(`both lines start at the start of the link, whichever is wider, in ${dir}`, async ({ page }) => {
+      await openDescribed(page, 1280, dir);
+      await page.click('#tools-button');
+      for (const link of DESCRIBED_LINKS) {
+        const { title, note, link: box } = await parts(page, link);
+        if (dir === 'ltr') {
+          const start = box.left + Number.parseFloat(box['padding-left']);
+          expect(Math.abs(title.left - start), `${link} title`).toBeLessThanOrEqual(1);
+          expect(Math.abs(note.left - start), `${link} description`).toBeLessThanOrEqual(1);
+        } else {
+          const start = box.right - Number.parseFloat(box['padding-right']);
+          expect(Math.abs(title.right - start), `${link} title`).toBeLessThanOrEqual(1);
+          expect(Math.abs(note.right - start), `${link} description`).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+  }
+
+  test('the title keeps core\'s semibold; the description is a step smaller, lighter and in the secondary colour', async ({ page }) => {
+    await openDescribed(page, 1280);
+    await page.click('#tools-button');
+    const bare = await page.locator('#bare').evaluate((el) => getComputedStyle(el).fontWeight);
+    const small = await tokenOf(page, 'font-size', '--luz-text-sm');
+    const secondary = await tokenOf(page, 'color', '--luz-text-secondary');
+    for (const link of ['#d-red', '#d-white']) {
+      const { title, note } = await parts(page, link);
+      expect(title['font-weight'], `${link} title`).toBe(bare);
+      expect(Number(note['font-weight']), `${link} description is lighter`).toBeLessThan(Number(title['font-weight']));
+      expect(note['font-size'], `${link} description`).toBe(small);
+      expect(Number.parseFloat(note['font-size']), `${link} description is smaller`).toBeLessThan(Number.parseFloat(title['font-size']));
+      expect(note.color, `${link} description`).toBe(secondary);
+    }
+  });
+
+  test('wide: every link of the box is as wide as the box inside its padding, with a description or not', async ({ page }) => {
+    for (const dir of ['ltr', 'rtl']) {
+      await openDescribed(page, 1280, dir);
+      for (const group of ['tools', 'about', 'visits']) {
+        await page.click(`#${group}-button`);
+        const rows = await page.evaluate((id) => {
+          const ul = document.querySelector('#' + id + ' > ul');
+          const cs = getComputedStyle(ul);
+          const inner = { left: ul.getBoundingClientRect().left + Number.parseFloat(cs.borderLeftWidth) + Number.parseFloat(cs.paddingLeft), right: ul.getBoundingClientRect().right - Number.parseFloat(cs.borderRightWidth) - Number.parseFloat(cs.paddingRight) };
+          return [...ul.querySelectorAll('a')].map((a) => { const r = a.getBoundingClientRect(); return { name: a.textContent.trim().split(/\s+/).slice(0, 2).join(' '), left: r.left, right: r.right, inner }; });
+        }, group);
+        expect(rows.length, group).toBeGreaterThan(1);
+        for (const row of rows) {
+          expect(Math.abs(row.left - row.inner.left), `${dir} ${group} ${row.name}: starts at the box's inner edge`).toBeLessThanOrEqual(1);
+          expect(Math.abs(row.right - row.inner.right), `${dir} ${group} ${row.name}: ends at the box's inner edge`).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  test('the current link is underlined under both of its lines', async ({ page }) => {
+    await openDescribed(page, 1280);
+    await page.click('#tools-button');
+    const link = page.locator('#d-sweet');
+    expect(await link.evaluate((a) => getComputedStyle(a).textDecorationLine)).toContain('underline');
+    const { title, note, link: box } = await parts(page, '#d-sweet');
+    const png = await link.screenshot();
+    // A row of the image across a part where nearly every pixel differs from the background is its underline (the text of the
+    // fixture has no descender, so the line is not broken)
+    for (const [name, part] of [['title', title], ['description', note]]) {
+      let best = 0;
+      for (let y = Math.max(0, Math.floor(part.top - box.top)); y < Math.min(box.bottom - box.top, Math.ceil(part.bottom - box.top)); y++) {
+        const row = await readRow(page, png, y);
+        const from = Math.max(0, Math.floor(part.left - box.left));
+        const to = Math.min(row.length, Math.ceil(part.right - box.left));
+        const [br, bg, bb] = row[0];
+        const inked = row.slice(from, to).filter(([r, g, b]) => Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb) > 90).length;
+        best = Math.max(best, inked / Math.max(1, to - from));
+      }
+      expect(best, `the underline runs under the ${name}`).toBeGreaterThan(0.9);
+    }
+  });
+
+  test('the name of the link is its title and its description, read together with a space between', async ({ page }) => {
+    await openDescribed(page, 1280);
+    await page.click('#tools-button');
+    await expect(page.getByRole('link', { name: 'Red wines Oak-aged, from Tempranillo and Garnacha', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'White wines Young and fresh, from Verdejo', exact: true })).toBeVisible();
+  });
+
+  for (const theme of ['light', 'dark', 'high-contrast']) {
+    test(`axe finds nothing serious with a submenu of described links open, in ${theme}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name === 'chromium-nojs', 'axe needs JavaScript');
+      await openDescribed(page, 1280);
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      await page.click('#tools-button');
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id)).toEqual([]);
+    });
+  }
+
+  test('320 px and 200 % text: the descriptions wrap and nothing scrolls sideways, in the menu and in the box', async ({ page }) => {
+    await openDescribed(page, 320);
+    await style(page, 'html { font-size: 200% }');
+    await page.click('#toggle');
+    await page.click('#tools-button');
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    const beyond = await page.evaluate(() => [...document.querySelectorAll('#site-nav *')].filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5).length);
+    expect(beyond).toBe(0);
+
+    await openDescribed(page, 1280);
+    await style(page, 'html { font-size: 200% }');
+    await page.click('#tools-button');
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    const list = await box(page, '#tools > ul');
+    expect(list.left).toBeGreaterThanOrEqual(0);
+    expect(list.right).toBeLessThanOrEqual(1280);
   });
 });

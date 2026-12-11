@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Header with submenus whose links have a description</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/navbar.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/sidebar.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/site-header.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/submenu.css">
+</head>
+<body>
+  <header class="luz-site-header o-sticky" id="hdr">
+    <div class="o-container o-container--inline o-row">
+      <button class="luz-nav-toggle" id="toggle" type="button" popovertarget="site-nav" aria-label="Menu">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 5h18v2H3zM3 11h18v2H3zM3 17h18v2H3z"/></svg>
+      </button>
+      <a class="luz-site-header__brand" id="brand" href="#top">Bodega Albar</a>
+      <nav class="luz-navbar" id="site-nav" aria-label="Main" popover>
+        <ul class="luz-navbar__list">
+          <li><a class="luz-navbar__link" href="#top">Home</a></li>
+          <li>
+            <!-- Links with a description: a strong, then a span or a small. The title of the first is shorter than its description, the title of the third is longer than its description. -->
+            <luz-submenu>
+              <details id="tools" name="site-menu">
+                <summary id="tools-button">Wines</summary>
+                <ul>
+                  <li><a class="luz-navbar__link" id="d-red" href="#red">
+                    <strong>Red wines</strong>
+                    <span>Oak-aged, from Tempranillo and Garnacha</span>
+                  </a></li>
+                  <li><a class="luz-navbar__link" id="d-white" href="#white">
+                    <strong>White wines</strong>
+                    <small>Young and fresh, from Verdejo</small>
+                  </a></li>
+                  <li><a class="luz-navbar__link" id="d-sweet" href="#sweet" aria-current="page">
+                    <strong>Sweet wines of the late harvest</strong>
+                    <span>Hot new items to see in store</span>
+                  </a></li>
+                </ul>
+              </details>
+            </luz-submenu>
+          </li>
+          <li>
+            <!-- The same links with no description, and no class on them -->
+            <luz-submenu>
+              <details id="about" name="site-menu">
+                <summary id="about-button">About us</summary>
+                <ul>
+                  <li><a href="#history">Our history</a></li>
+                  <li><a href="#team">The people of the winery</a></li>
+                </ul>
+              </details>
+            </luz-submenu>
+          </li>
+          <li>
+            <!-- ...and with the navbar's class -->
+            <luz-submenu>
+              <details id="visits" name="site-menu">
+                <summary id="visits-button">Visits</summary>
+                <ul>
+                  <li><a class="luz-navbar__link" id="p-tour" href="#tour">Guided tour</a></li>
+                  <li><a class="luz-navbar__link" id="p-tasting" href="#tasting">Tasting in the cellar</a></li>
+                </ul>
+              </details>
+            </luz-submenu>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="o-container">
+      <h1 id="top">Wines from the coast</h1>
+      <p>A bare <strong id="bare">strong</strong> element, to read what core gives it.</p>
+    </div>
+  </main>
+</body>
+</html>
