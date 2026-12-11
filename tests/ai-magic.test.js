@@ -51,6 +51,30 @@ describe("the script", () => {
     expect(again.err).toMatch(/exists|--force/);
   });
 
+  it("takes the look as `site new` does: --theme oslo and --tone, the attributes and the lines of the head in the page, and a tone with no theme is refused", () => {
+    const d = mkdtempSync(join(tmpdir(), "luz-magic-"));
+    tmp.push(d);
+    const base = ["--name", "Pan Vivo", "--kind", "landing", "--stack", "vanilla"];
+    const look = ["--theme", "oslo", "--tone", "granate"];
+    expect(run(["magic", ...base, "--target", "a", ...look, "--dry-run"], d)).toEqual(run(["site", "new", ...base, "--target", "a", ...look, "--dry-run"], d));
+    expect(run(["new", ...base, "--target", "a", ...look, "--dry-run"], d)).toEqual(run(["site", "new", ...base, "--target", "a", ...look, "--dry-run"], d));
+    const written = run(["magic", ...base, "--target", "pan-vivo", ...look], d);
+    expect(written.code, written.err).toBe(0);
+    const page = readFileSync(join(d, "pan-vivo/index.html"), "utf-8");
+    expect(/<html [^>]*>/.exec(page)[0]).toMatch(/data-theme="oslo"[^>]*data-tone="granate"|data-tone="granate"[^>]*data-theme="oslo"/);
+    expect(page).toContain("themes/oslo.min.css");
+    expect(page).not.toContain("{{");
+    expect(written.out).toContain("look: oslo (granate)");
+    const plain = run(["magic", ...base, "--target", "plain"], d);
+    expect(plain.code).toBe(0);
+    expect(readFileSync(join(d, "plain/index.html"), "utf-8")).not.toMatch(/data-theme|oslo/);
+    expect(plain.out).toContain("look: vejer");
+    const lone = run(["magic", ...base, "--target", "lone", "--tone", "granate"], d);
+    expect(lone.code).toBe(2);
+    expect(existsSync(join(d, "lone"))).toBe(false);
+    expect(run(["magic", ...base, "--target", "unknown", "--theme", "nord"], d).code).toBe(2);
+  });
+
   it("enforces in code what the Magic section says: no --force, only a folder that does not exist yet, and a --target that is named", () => {
     const d = mkdtempSync(join(tmpdir(), "luz-magic-"));
     tmp.push(d);
@@ -127,6 +151,10 @@ describe("the Magic section of SKILL.md", () => {
   it("decides every answer itself, with no question, and says its decisions in one message before it writes", () => {
     expect(text).toMatch(/Ask nothing/);
     expect(text).toMatch(/kind, the stack, the name/);
+    // the look is one of the answers, Vejer unless the description names oslo (and its tone)
+    expect(text).toMatch(/the name, the languages and the look/);
+    expect(text).toMatch(/Vejer/);
+    expect(text).toMatch(/oslo[\s\S]*--theme oslo[\s\S]*only if the description names it/);
     expect(text).toMatch(/one short message/);
   });
 
