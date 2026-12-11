@@ -1,0 +1,15 @@
+{
+  "$comment": "The looks the skill offers when a site starts, besides LUZ's default, Vejer (the value of the tokens: no file, no attribute). A look here is an opt-in file of @luz-ds/tokens (themes/<id>.css): the id is the file and the value of data-theme, a tone is the value of data-tone, and the first tone is the default. Read by scripts/build-ai-facts.js, which fails when the file or a tone is not in the package.",
+  "default": { "id": "vejer", "name": "Vejer", "about": "warm surfaces, a serif for running text, sky-blue actions" },
+  "themes": [
+    {
+      "id": "oslo",
+      "name": "Oslo",
+      "about": "a pale tinted page, white cards, a dark header and sidebar, one action colour, rounded system type",
+      "tones": [
+        { "id": "azul", "about": "a navy header and a blue action" },
+        { "id": "granate", "about": "a wine header and a deep red action" }
+      ]
+    }
+  ]
+}

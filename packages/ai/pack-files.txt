@@ -109,5 +109,6 @@ dist/skills/luz/references/magic.md
 dist/skills/luz/references/reviewers.md
 dist/skills/luz/references/skills.md
 dist/skills/luz/references/stacks.md
+dist/skills/luz/references/themes.md
 dist/skills/luz/scripts/luz.mjs
 package.json
