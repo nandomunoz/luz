@@ -2,7 +2,7 @@
 title: Desplegable
 description: Un botón que abre debajo una lista breve de acciones o enlaces.
 keywords: menú
-source: 2ed44028b87f
+source: 61867869ed34
 reviewed: false
 -->
     <div class="docs-component" id="c-dropdown">
@@ -27,6 +27,7 @@ reviewed: false
           </div>
           <h2 id="known-issues">Problemas conocidos</h2>
           <p>No hay teclas de flecha: Tab permite recorrer las acciones, como en cualquier lista de botones. En los navegadores sin posicionamiento CSS de anclaje, la lista se abre como una hoja en la parte inferior de la pantalla, no debajo del botón.</p>
+          <p><strong>Content Security Policy.</strong> El chevron es un SVG en una URL <code>data:</code> (<code>--luz-icon-chevron</code>), dibujado como máscara. Con una Content-Security-Policy cuyo <code>img-src</code> no permite <code>data:</code>, el navegador lo bloquea y no se dibuja el chevron: el botón sigue funcionando, y el navegador sigue indicando si está abierto. Añade <code>data:</code> a <code>img-src</code> para mostrarlo.</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de desplegable">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Código</a>
             <a class="luz-tab" href="#design-panel" data-docs-view="design">Diseño</a>
@@ -73,6 +74,7 @@ reviewed: false
             <p>Un <a href="https://developer.mozilla.org/en-US/docs/Web/API/Popover_API">popover</a> nativo que abre un botón con <code>popovertarget</code> y al que da estilo <code>components/dropdown.css</code>. No necesita JavaScript.</p>
             <ul>
               <li>El navegador coloca el panel en la capa superior, lo cierra con Escape o al hacer clic fuera, devuelve el foco al botón e indica a la tecnología de asistencia si está expandido.</li>
+              <li>El botón lleva un chevron después de su etiqueta, el <code>::after</code> del botón: el <code>--luz-icon-chevron</code> de los tokens como máscara pintada con el color del texto. Mientras la lista está abierta, el chevron apunta hacia arriba y el botón conserva la superficie pulsada, para que se vea que la lista es suya. No escribas ningún icono en el marcado.</li>
               <li>En los navegadores con posicionamiento CSS de anclaje (Chrome y Edge 125, Safari 26 y Firefox 147), el panel se abre debajo del botón, alineado con su borde inicial, y pasa a abrirse encima si no hay espacio. Si no está disponible, el panel aparece como una hoja en la parte inferior de la pantalla.</li>
               <li>En los navegadores sin la API de popover, la lista permanece en la página, debajo del botón, y todas las acciones siguen funcionando.</li>
               <li>Es una lista de acciones, no un <code>menu</code> de ARIA: ese role implica teclas de flecha, un tabindex itinerante y búsqueda por escritura, funciones que LUZ no implementa con scripts. Los enlaces y botones normales conservan todos los comportamientos que les proporciona el navegador.</li>
@@ -124,7 +126,7 @@ reviewed: false
               <li>Agrupa las acciones con un separador, no con encabezados.</li>
             </ul>
             <h3 id="contrast">Contraste y foco</h3>
-            <p>Las acciones usan texto principal sobre la superficie del panel, que tiene un borde y una sombra.</p>
+            <p>Las acciones usan texto principal sobre la superficie del panel, que tiene un borde fino y una sombra.</p>
             <div class="luz-table-wrap" role="region" aria-label="Contraste del desplegable en cada modo" tabindex="0">
               <table class="luz-table docs-contrast">
                 <thead>
@@ -134,9 +136,9 @@ reviewed: false
                   <tr><td data-label="Parte"><div>Acción</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>16.5:1</div></td><td data-label="Oscuro"><div>14.0:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Acción al pasar el puntero</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface-hover</code></div></td><td data-label="Claro"><div>14.4:1</div></td><td data-label="Oscuro"><div>12.6:1</div></td><td data-label="Alto contraste"><div>20.1:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Acción pulsada</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface-pressed</code></div></td><td data-label="Claro"><div>12.8:1</div></td><td data-label="Oscuro"><div>10.9:1</div></td><td data-label="Alto contraste"><div>18.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Botón abierto, su etiqueta y su chevron</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface-pressed</code></div></td><td data-label="Claro"><div>12.8:1</div></td><td data-label="Oscuro"><div>10.9:1</div></td><td data-label="Alto contraste"><div>18.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Acción peligrosa</div></td><td data-label="Color sobre el fondo"><div><code>--luz-color-danger</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>5.5:1</div></td><td data-label="Oscuro"><div>10.8:1</div></td><td data-label="Alto contraste"><div>9.3:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Acción desactivada</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-disabled</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>3.7:1</div></td><td data-label="Oscuro"><div>3.9:1</div></td><td data-label="Alto contraste"><div>5.3:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
-                  <tr><td data-label="Parte"><div>Borde del panel</div></td><td data-label="Color sobre el fondo"><div><code>--luz-outline</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>4.3:1</div></td><td data-label="Oscuro"><div>3.6:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Anillo de foco</div></td><td data-label="Color sobre el fondo"><div><code>--luz-focus-ring</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>5.9:1</div></td><td data-label="Oscuro"><div>7.2:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
                 </tbody>
               </table>
@@ -145,17 +147,19 @@ reviewed: false
             <ul>
               <li><strong>Foco:</strong> cada acción tiene un contorno de 2 px <code>--luz-focus-ring</code> dibujado dentro de su fila, para que el borde del panel no lo recorte.</li>
               <li><strong>No depende solo del color:</strong> la acción peligrosa indica qué elimina y la acción no disponible se anuncia como desactivada.</li>
-              <li><strong>Colores forzados:</strong> la acción bajo el puntero aparece subrayada y la no disponible usa <code>GrayText</code>.</li>
+              <li><strong>No depende solo del color:</strong> el botón abierto se reconoce por su chevron, que apunta hacia arriba, además de por su superficie; en el modo oscuro la superficie pulsada es la del propio botón, así que la señal es el chevron.</li>
+              <li><strong>Colores forzados:</strong> la acción bajo el puntero aparece subrayada y la no disponible usa <code>GrayText</code>; el chevron usa <code>ButtonText</code>.</li>
             </ul>
             <h3 id="tokens">Tokens que usa</h3>
-            <p>Los 19 tokens que lee <code>components/dropdown.css</code>, agrupados por familia. Cada familia enlaza a su página, donde aparecen los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <p>Los 21 tokens que lee <code>components/dropdown.css</code>, agrupados por familia. Cada familia enlaza a su página, donde aparecen los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
             <dl class="docs-uses">
-              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-outline"><code>--luz-outline</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-surface-pressed"><code>--luz-surface-pressed</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a></dd></div>
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-surface-pressed"><code>--luz-surface-pressed</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a></dd></div>
               <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code></dd></div>
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-fast</code></dd></div>
+              <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-duration-fast</code>, <code>--luz-easing-standard</code></dd></div>
             </dl>
             <p class="docs-view__xref">El <a href="#keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
           </div>

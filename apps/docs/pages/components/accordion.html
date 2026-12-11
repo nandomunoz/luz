@@ -14,23 +14,24 @@ keywords: collapse, disclosure
           <div class="docs-demo__stage">
             <div class="luz-accordion">
               <details name="acc-demo" open>
-                <summary><span>What is a design token?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <summary>What is a design token?</summary>
                 <p>A named value, such as a color or a space, that components read instead of a literal.</p>
               </details>
               <details name="acc-demo">
-                <summary><span>Why only one open at a time?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <summary>Why only one open at a time?</summary>
                 <p>The same <code>name</code> on each details connects them: opening one closes the other.</p>
               </details>
               <details name="acc-demo">
-                <summary><span>Does it need JavaScript?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <summary>Does it need JavaScript?</summary>
                 <p>No. The browser opens, closes and groups them.</p>
               </details>
             </div>
           </div>
           </div>
           <h2 id="known-issues">Known issues</h2>
-          <p>Two points to know before you rely on a named group.</p>
+          <p>Three points to know before you rely on it.</p>
           <p><strong>Exclusive group.</strong> The <code>name</code> attribute works in Chrome and Edge 120, Safari 17.2 and Firefox 130, all from September 2024 or earlier, so it is not yet Baseline widely available. In an older browser each panel opens on its own: nothing is lost.</p>
+          <p><strong>Content Security Policy.</strong> The chevron is an SVG in a <code>data:</code> URL (<code>--luz-icon-chevron</code>), drawn as a mask. Under a Content-Security-Policy whose <code>img-src</code> does not allow <code>data:</code>, the browser blocks it and no chevron is drawn: each panel still works, and the browser still says whether it is open. Add <code>data:</code> to <code>img-src</code> to show it.</p>
           <p><strong>Screen readers.</strong> How NVDA, JAWS, VoiceOver, TalkBack and Orca announce an exclusive group has not been tested for LUZ, and no support data was checked. The grouping of an exclusive set is not described to assistive technology: the HTML accessibility mapping for it is still an open issue (see the <a href="https://open-ui.org/components/accordion.explainer">Open UI explainer</a>).</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Accordion documentation">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
@@ -50,7 +51,7 @@ keywords: collapse, disclosure
   &lt;p&gt;A named value that components read.&lt;/p&gt;
 &lt;/details&gt;</code></pre>
             </div>
-            <p><code>.luz-accordion</code> adds the box and the group. With the class (each <code>…</code> is the Chevron end or Chevron down SVG of the <a href="/docs/components/icons/">Icons page</a>):</p>
+            <p><code>.luz-accordion</code> adds the box, the group and the chevron. The summary holds only its text:</p>
             <div class="docs-snippet">
               <div class="docs-snippet__bar">
                 <span class="docs-snippet__lang">HTML</span>
@@ -58,11 +59,11 @@ keywords: collapse, disclosure
               </div>
               <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Accordion markup"><code id="code-accordion">&lt;div class=&quot;luz-accordion&quot;&gt;
   &lt;details name=&quot;faq&quot; open&gt;
-    &lt;summary&gt;&lt;span&gt;What is a design token?&lt;/span&gt;&lt;svg class=&quot;luz-accordion__end&quot; data-luz-flip aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;&lt;svg class=&quot;luz-accordion__down&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;&lt;/summary&gt;
+    &lt;summary&gt;What is a design token?&lt;/summary&gt;
     &lt;p&gt;A named value that components read.&lt;/p&gt;
   &lt;/details&gt;
   &lt;details name=&quot;faq&quot;&gt;
-    &lt;summary&gt;&lt;span&gt;Does it need JavaScript?&lt;/span&gt;&lt;svg class=&quot;luz-accordion__end&quot; data-luz-flip aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;&lt;svg class=&quot;luz-accordion__down&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;&lt;/summary&gt;
+    &lt;summary&gt;Does it need JavaScript?&lt;/summary&gt;
     &lt;p&gt;No.&lt;/p&gt;
   &lt;/details&gt;
 &lt;/div&gt;</code></pre>
@@ -76,8 +77,6 @@ keywords: collapse, disclosure
                 </thead>
                 <tbody>
                   <tr><td data-label="Class or attribute"><div><code>.luz-accordion</code></div></td><td data-label="What it does"><div>Joins the <code>&lt;details&gt;</code> inside it into one block: one edge between them, rounded corners only on the block</div></td></tr>
-                  <tr><td data-label="Class or attribute"><div><code>.luz-accordion__end</code></div></td><td data-label="What it does"><div>The Chevron end glyph, shown while closed. <code>data-luz-flip</code> mirrors it in right-to-left text</div></td></tr>
-                  <tr><td data-label="Class or attribute"><div><code>.luz-accordion__down</code></div></td><td data-label="What it does"><div>The Chevron down glyph, shown while open</div></td></tr>
                   <tr><td data-label="Class or attribute"><div><code>name="…"</code></div></td><td data-label="What it does"><div>Connects the details with the same name: only one is open at a time. They need not be adjacent</div></td></tr>
                   <tr><td data-label="Class or attribute"><div><code>open</code></div></td><td data-label="What it does"><div>Starts a panel open. In a named group, only the first <code>open</code> one in the source stays open</div></td></tr>
                 </tbody>
@@ -89,7 +88,8 @@ keywords: collapse, disclosure
             <ul>
               <li>The summary is the label of the panel; the rest of the details is its content.</li>
               <li>Closed content is not shown and is out of the reading order until the panel opens.</li>
-              <li>A summary may hold the two glyphs after its text, at the end of the row. Only then is the browser's marker hidden: without them, and in a bare <code>details</code>, it stays.</li>
+              <li>The chevron is the <code>::after</code> of the summary, at the end of the row: the tokens' <code>--luz-icon-chevron</code> as a mask painted with the text colour. Closed, it points to the end of the line (to the left in right-to-left text); open, it points down, and it turns between the two. It replaces the browser's marker. A bare <code>details</code> keeps the marker.</li>
+              <li>Markup written for an earlier version, with the two SVGs <code>.luz-accordion__end</code> and <code>.luz-accordion__down</code> in the summary, still works: the SVGs are hidden and the chevron is drawn in their place. Remove them when you can.</li>
             </ul>
             <h3 id="no-js">Without JavaScript</h3>
             <p>Nothing changes: opening, closing and grouping are the browser's. The accordion is complete without a script. The chevron is CSS too.</p>
@@ -124,8 +124,8 @@ keywords: collapse, disclosure
                 <figcaption><strong class="luz-do-dont__verdict">Do</strong> Give each summary a short title that says what the panel answers.</figcaption>
                 <div class="luz-do-dont__stage" inert aria-hidden="true">
                   <div class="luz-accordion">
-                    <details><summary><span>How do I reset my password?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>Use the link on the sign-in page.</p></details>
-                    <details><summary><span>Where are my invoices?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>Under Billing.</p></details>
+                    <details><summary>How do I reset my password?</summary><p>Use the link on the sign-in page.</p></details>
+                    <details><summary>Where are my invoices?</summary><p>Under Billing.</p></details>
                   </div>
                 </div>
               </figure>
@@ -133,7 +133,7 @@ keywords: collapse, disclosure
                 <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Use a whole sentence of context as the title: it hides the point and wraps.</figcaption>
                 <div class="luz-do-dont__stage" inert aria-hidden="true">
                   <div class="luz-accordion">
-                    <details><summary><span>In case you have forgotten the password you chose when you signed up, here is what to do</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>Use the link on the sign-in page.</p></details>
+                    <details><summary>In case you have forgotten the password you chose when you signed up, here is what to do</summary><p>Use the link on the sign-in page.</p></details>
                   </div>
                 </div>
               </figure>
@@ -145,7 +145,7 @@ keywords: collapse, disclosure
               <li>Order the panels as readers ask: most common first.</li>
             </ul>
             <h3 id="contrast">Contrast and focus</h3>
-            <p>The text, the marker and the chevron use the primary text color on the surface.</p>
+            <p>The text and the chevron use the primary text color on the surface.</p>
             <div class="luz-table-wrap" role="region" aria-label="Accordion contrast in each mode" tabindex="0">
               <table class="luz-table docs-contrast">
                 <thead>
@@ -162,15 +162,16 @@ keywords: collapse, disclosure
             <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for focus rings, borders and icons.</p>
             <ul>
               <li><strong>Focus:</strong> the summary has the shared 2 px <code>--luz-focus-ring</code> outline, 2 px outside the box.</li>
-              <li><strong>Not colour alone:</strong> open and closed are told apart by the marker, which turns, or by the chevron, which points down when open, and not by the border or the background.</li>
+              <li><strong>Not colour alone:</strong> open and closed are told apart by the chevron, which points down when open, and not by the border or the background.</li>
             </ul>
             <h3 id="tokens">Tokens it uses</h3>
-            <p>The 6 tokens that <code>components/accordion.css</code> reads, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
+            <p>The 8 tokens that <code>components/accordion.css</code> reads, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
             <dl class="docs-uses">
               <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a></dd></div>
               <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-space-sm</code>, <code>--luz-space-xs</code></dd></div>
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code></dd></div>
+              <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-easing-standard</code></dd></div>
             </dl>
             <p>The look of one details and its summary, with its own tokens, comes from <code>elements/interactive.css</code>.</p>
             <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>

@@ -2,7 +2,7 @@
 title: Acordeón
 description: Muestra y oculta secciones de contenido con los elementos nativos details y summary, de una en una si asignas un nombre al grupo.
 keywords: contraer, desplegar
-source: 892089c4f43b
+source: cd013798cdb9
 reviewed: false
 -->
     <div class="docs-component" id="c-accordion">
@@ -12,23 +12,24 @@ reviewed: false
           <div class="docs-demo__stage">
             <div class="luz-accordion">
               <details name="acc-demo" open>
-                <summary><span>What is a design token?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <summary>What is a design token?</summary>
                 <p>A named value, such as a color or a space, that components read instead of a literal.</p>
               </details>
               <details name="acc-demo">
-                <summary><span>Why only one open at a time?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <summary>Why only one open at a time?</summary>
                 <p>The same <code>name</code> on each details connects them: opening one closes the other.</p>
               </details>
               <details name="acc-demo">
-                <summary><span>Does it need JavaScript?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+                <summary>Does it need JavaScript?</summary>
                 <p>No. The browser opens, closes and groups them.</p>
               </details>
             </div>
           </div>
           </div>
           <h2 id="known-issues">Problemas conocidos</h2>
-          <p>Hay dos cosas que debes saber antes de confiar en un grupo con nombre.</p>
+          <p>Hay tres cosas que debes saber antes de confiar en él.</p>
           <p><strong>Grupo exclusivo.</strong> El atributo <code>name</code> funciona en Chrome y Edge 120, Safari 17.2 y Firefox 130, todos desde septiembre de 2024 o anteriores, por lo que aún no tiene disponibilidad amplia en Baseline. En un navegador más antiguo, cada panel se abre por separado: no se pierde nada.</p>
+          <p><strong>Content Security Policy.</strong> El chevron es un SVG en una URL <code>data:</code> (<code>--luz-icon-chevron</code>), dibujado como máscara. Con una Content-Security-Policy cuyo <code>img-src</code> no permite <code>data:</code>, el navegador lo bloquea y no se dibuja el chevron: cada panel sigue funcionando, y el navegador sigue indicando si está abierto. Añade <code>data:</code> a <code>img-src</code> para mostrarlo.</p>
           <p><strong>Lectores de pantalla.</strong> LUZ no ha probado cómo anuncian NVDA, JAWS, VoiceOver, TalkBack y Orca un grupo exclusivo, ni ha comprobado datos de compatibilidad. La agrupación de un conjunto exclusivo no se comunica a la tecnología de asistencia: su correspondencia de accesibilidad en HTML sigue siendo una cuestión abierta (consulta la <a href="https://open-ui.org/components/accordion.explainer">explicación de Open UI</a>).</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de acordeón">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Código</a>
@@ -48,7 +49,7 @@ reviewed: false
   &lt;p&gt;A named value that components read.&lt;/p&gt;
 &lt;/details&gt;</code></pre>
             </div>
-            <p><code>.luz-accordion</code> añade la caja y el grupo. Con la clase (cada <code>…</code> es el SVG de Chevron end o de Chevron down de la <a href="/docs/components/icons/">página de iconos</a>):</p>
+            <p><code>.luz-accordion</code> añade la caja, el grupo y el chevron. El summary solo contiene su texto:</p>
             <div class="docs-snippet">
               <div class="docs-snippet__bar">
                 <span class="docs-snippet__lang">HTML</span>
@@ -56,11 +57,11 @@ reviewed: false
               </div>
               <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Accordion markup"><code id="code-accordion">&lt;div class=&quot;luz-accordion&quot;&gt;
   &lt;details name=&quot;faq&quot; open&gt;
-    &lt;summary&gt;&lt;span&gt;What is a design token?&lt;/span&gt;&lt;svg class=&quot;luz-accordion__end&quot; data-luz-flip aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;&lt;svg class=&quot;luz-accordion__down&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;&lt;/summary&gt;
+    &lt;summary&gt;What is a design token?&lt;/summary&gt;
     &lt;p&gt;A named value that components read.&lt;/p&gt;
   &lt;/details&gt;
   &lt;details name=&quot;faq&quot;&gt;
-    &lt;summary&gt;&lt;span&gt;Does it need JavaScript?&lt;/span&gt;&lt;svg class=&quot;luz-accordion__end&quot; data-luz-flip aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;&lt;svg class=&quot;luz-accordion__down&quot; aria-hidden=&quot;true&quot;&gt;…&lt;/svg&gt;&lt;/summary&gt;
+    &lt;summary&gt;Does it need JavaScript?&lt;/summary&gt;
     &lt;p&gt;No.&lt;/p&gt;
   &lt;/details&gt;
 &lt;/div&gt;</code></pre>
@@ -74,8 +75,6 @@ reviewed: false
                 </thead>
                 <tbody>
                   <tr><td data-label="Clase o atributo"><div><code>.luz-accordion</code></div></td><td data-label="Qué hace"><div>Une los elementos <code>&lt;details&gt;</code> que contiene en un solo bloque: un borde entre ellos y esquinas redondeadas solo en el bloque</div></td></tr>
-                  <tr><td data-label="Clase o atributo"><div><code>.luz-accordion__end</code></div></td><td data-label="Qué hace"><div>El glifo Chevron end, visible mientras está cerrado. <code>data-luz-flip</code> lo refleja en el texto de derecha a izquierda</div></td></tr>
-                  <tr><td data-label="Clase o atributo"><div><code>.luz-accordion__down</code></div></td><td data-label="Qué hace"><div>El glifo Chevron down, visible mientras está abierto</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>name="…"</code></div></td><td data-label="Qué hace"><div>Agrupa los elementos details con el mismo nombre: solo puede haber uno abierto a la vez. No tienen que estar juntos</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>open</code></div></td><td data-label="Qué hace"><div>Hace que un panel empiece abierto. En un grupo con nombre, solo permanece abierto el primer elemento con <code>open</code> en el código fuente</div></td></tr>
                 </tbody>
@@ -87,7 +86,8 @@ reviewed: false
             <ul>
               <li>summary es la etiqueta del panel; el resto de details es su contenido.</li>
               <li>El contenido cerrado no se muestra ni forma parte del orden de lectura hasta que se abre el panel.</li>
-              <li>Un summary puede contener los dos glifos después de su texto, al final de la fila. Solo entonces se oculta el marcador del navegador: sin ellos, y en un <code>details</code> sin clase, se conserva.</li>
+              <li>El chevron es el <code>::after</code> del summary, al final de la fila: el <code>--luz-icon-chevron</code> de los tokens como máscara pintada con el color del texto. Cerrado, apunta al final de la línea (a la izquierda en el texto de derecha a izquierda); abierto, apunta hacia abajo, y gira de una posición a otra. Sustituye al marcador del navegador. Un <code>details</code> sin clase conserva el marcador.</li>
+              <li>El marcado escrito para una versión anterior, con los dos SVG <code>.luz-accordion__end</code> y <code>.luz-accordion__down</code> en el summary, sigue funcionando: los SVG se ocultan y el chevron se dibuja en su lugar. Quítalos cuando puedas.</li>
             </ul>
             <h3 id="no-js">Sin JavaScript</h3>
             <p>No cambia nada: el navegador se encarga de abrir, cerrar y agrupar. El acordeón funciona por completo sin scripts. El chevron también es CSS.</p>
@@ -122,8 +122,8 @@ reviewed: false
                 <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Pon a cada summary un título breve que indique qué responde el panel.</figcaption>
                 <div class="luz-do-dont__stage" inert aria-hidden="true">
                   <div class="luz-accordion">
-                    <details><summary><span>How do I reset my password?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>Use the link on the sign-in page.</p></details>
-                    <details><summary><span>Where are my invoices?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>Under Billing.</p></details>
+                    <details><summary>How do I reset my password?</summary><p>Use the link on the sign-in page.</p></details>
+                    <details><summary>Where are my invoices?</summary><p>Under Billing.</p></details>
                   </div>
                 </div>
               </figure>
@@ -131,7 +131,7 @@ reviewed: false
                 <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> No uses una frase contextual completa como título: oculta la idea principal y ocupa varias líneas.</figcaption>
                 <div class="luz-do-dont__stage" inert aria-hidden="true">
                   <div class="luz-accordion">
-                    <details><summary><span>In case you have forgotten the password you chose when you signed up, here is what to do</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>Use the link on the sign-in page.</p></details>
+                    <details><summary>In case you have forgotten the password you chose when you signed up, here is what to do</summary><p>Use the link on the sign-in page.</p></details>
                   </div>
                 </div>
               </figure>
@@ -143,7 +143,7 @@ reviewed: false
               <li>Ordena los paneles según las preguntas de los lectores, empezando por la más frecuente.</li>
             </ul>
             <h3 id="contrast">Contraste y foco</h3>
-            <p>El texto, el indicador y el chevron usan el color de texto principal sobre la superficie.</p>
+            <p>El texto y el chevron usan el color de texto principal sobre la superficie.</p>
             <div class="luz-table-wrap" role="region" aria-label="Contraste del acordeón en cada modo" tabindex="0">
               <table class="luz-table docs-contrast">
                 <thead>
@@ -160,15 +160,16 @@ reviewed: false
             <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo y redondeado hacia abajo. El mínimo requerido es el de WCAG 2.2 AA: 4,5:1 para texto y 3:1 para anillos de foco, bordes e iconos.</p>
             <ul>
               <li><strong>Foco:</strong> summary tiene el contorno compartido de 2 px <code>--luz-focus-ring</code>, situado a 2 px del borde del cuadro.</li>
-              <li><strong>No depende solo del color:</strong> abierto y cerrado se distinguen por el indicador, que gira, o por el chevron, que apunta hacia abajo al abrirse, y no por el borde ni por el fondo.</li>
+              <li><strong>No depende solo del color:</strong> abierto y cerrado se distinguen por el chevron, que apunta hacia abajo al abrirse, y no por el borde ni por el fondo.</li>
             </ul>
             <h3 id="tokens">Tokens que usa</h3>
-            <p>Los 6 tokens que lee <code>components/accordion.css</code>, agrupados por familia. Cada familia enlaza a su página, donde aparecen los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <p>Los 8 tokens que lee <code>components/accordion.css</code>, agrupados por familia. Cada familia enlaza a su página, donde aparecen los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
             <dl class="docs-uses">
               <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a></dd></div>
               <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-space-sm</code>, <code>--luz-space-xs</code></dd></div>
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code></dd></div>
+              <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-easing-standard</code></dd></div>
             </dl>
             <p>El aspecto de un details individual y de su summary, con sus propios tokens, se define en <code>elements/interactive.css</code>.</p>
             <p class="docs-view__xref">El <a href="#keyboard">teclado y ARIA</a> están en la pestaña Código.</p>

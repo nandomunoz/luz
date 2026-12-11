@@ -17,6 +17,29 @@
   display: inline-block;
 }
 
+/* The chevron after the label says the button opens something. It is the
+   tokens' shape as a mask painted with the text colour, so it follows the
+   button in every mode. It turns over while the list is open, and the open button keeps the
+   pressed surface, so the list is seen to belong to it. */
+.luz-dropdown > button::after {
+  content: "";
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  background: currentcolor;
+  mask: var(--luz-icon-chevron);
+  transition: rotate var(--luz-duration-base) var(--luz-easing-standard);
+}
+
+.luz-dropdown:has(:popover-open) > button {
+  background: var(--luz-surface-pressed);
+  color: var(--luz-text-primary);
+}
+
+.luz-dropdown:has(:popover-open) > button::after {
+  rotate: 180deg;
+}
+
 .luz-dropdown__list {
   display: grid;
   margin: 0;
@@ -90,7 +113,7 @@
     max-block-size: min(24rem, 70dvb);
     margin: 0;
     padding: var(--luz-space-2xs);
-    border: 1px solid var(--luz-outline);
+    border: 1px solid var(--luz-divider);
     border-radius: var(--luz-radius-md);
     background: var(--luz-surface);
     color: var(--luz-text-primary);
@@ -142,5 +165,13 @@
   .luz-dropdown__item[aria-disabled="true"],
   .luz-dropdown__item:disabled {
     color: GrayText;
+  }
+
+  /* The chevron is a background: forced colors would paint it as the
+     button's face, and currentcolor would keep the author's colour, so it
+     names the system's button text */
+  .luz-dropdown > button::after {
+    forced-color-adjust: none;
+    background: ButtonText;
   }
 }

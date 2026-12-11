@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Tokens
 description: Propiedades personalizadas de CSS para todos los valores de color, espacio, tamaño y tipografía. Usa los semánticos: cambian según el modo de color.
-source: cc2181f5dd8b
+source: 47af356ff208
 reviewed: false
 -->
     <p class="docs-lead">Propiedades personalizadas de CSS para todos los valores de color, espacio, tamaño y tipografía. Usa los semánticos: cambian según el modo de color.</p>
@@ -11,7 +11,7 @@ reviewed: false
             <ul>
               <li><strong>Los primitivos</strong> contienen valores sin procesar: <code class="luz-code-inline">--luz-blue-60</code>, <code class="luz-code-inline">--luz-space-md</code>. Son iguales en todos los modos.</li>
               <li><strong>Los tokens semánticos</strong> asignan una función a un color: <code class="luz-code-inline">--luz-text-primary</code>, <code class="luz-code-inline">--luz-surface-page</code>. En cada modo apuntan a distintos primitivos.</li>
-              <li>Las escalas de espacio, tamaño, radio, sombra y tipografía, los roles tipográficos, los puntos de ruptura y el movimiento son primitivos que los componentes usan directamente: no cambian según el modo.</li>
+              <li>Las escalas de espacio, tamaño, radio, sombra y tipografía, los roles tipográficos, los puntos de ruptura, el movimiento y las máscaras de iconos son primitivos que los componentes usan directamente: no cambian según el modo.</li>
             </ul>
             <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="Where the tokens come from"><code>packages/tokens/tokens.json        the source of the primitives
 packages/tokens/src/semantic.css   the semantic colours, per mode

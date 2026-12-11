@@ -126,7 +126,9 @@ export function cubicBezier(css) {
 
 const VALUE = { color, dimension, fontFamily, shadow, number, duration, cubicBezier };
 
-/** tokens.json group → the CSS custom property prefix build-tokens.js uses. */
+/** tokens.json group → the CSS custom property prefix build-tokens.js uses. The icon group
+ * (--luz-icon-*, a mask in a data: URL) is left out: DTCG 2025.10 has no type for an image,
+ * and a design tool draws its own icons. */
 function primitiveEntries(tokens) {
   const out = [];
   for (const [family, shades] of Object.entries(tokens.color)) {

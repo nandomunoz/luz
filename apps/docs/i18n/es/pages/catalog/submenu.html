@@ -3,7 +3,7 @@ title: Submenú
 description: Agrupa algunos enlaces de una cabecera bajo un mismo botón para que la fila de enlaces siga siendo corta.
 fits: cuando una cabecera tiene más enlaces de los que caben en una fila
 keywords: menú desplegable, menú de navegación, megamenú, navegación anidada
-source: 27fe3a8d0f68
+source: 4e52badd936a
 reviewed: false
 -->
     <div class="docs-component" id="p-submenu">
@@ -54,6 +54,7 @@ reviewed: false
           <h2 id="known-issues">Problemas conocidos</h2>
           <p>Un submenú es un <code>&lt;details&gt;</code> nativo, que no tiene tecla Esc ni se cierra al hacer clic en otro lugar: se cierra al volver a pulsar su botón o al abrir otro (en los navegadores que admiten <code>name</code> en <code>&lt;details&gt;</code>: Chrome y Edge 120, Safari 17.2 y Firefox 130; en los anteriores pueden quedar varios abiertos a la vez). A partir de 769 px, un cuadro abierto queda por encima de la parte superior de la página hasta que se cierre y, si sigues pulsando Tab, un enlace de la página que hay detrás puede quedar oculto (criterio de éxito 2.4.11 de WCAG 2.2, foco no oculto).</p>
           <p>Esto no ocurre en el menú a 768 px o menos: los enlaces siguen el flujo y Esc cierra todo el menú. No se ha probado con un lector de pantalla.</p>
+          <p><strong>Content Security Policy.</strong> El chevrón es un SVG en una URL <code>data:</code> (<code>--luz-icon-chevron</code>), dibujado como máscara. Con una Content-Security-Policy cuyo <code>img-src</code> no permite <code>data:</code>, el navegador lo bloquea y no se dibuja el chevrón: el submenú sigue funcionando, y el navegador sigue indicando si está abierto. Añade <code>data:</code> a <code>img-src</code> para mostrarlo.</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Documentación del submenú">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Código</a>
             <a class="luz-tab" href="#design-panel" data-docs-view="design">Diseño</a>
@@ -105,7 +106,8 @@ reviewed: false
               <li>El navegador lo abre y lo cierra, e informa a las tecnologías de asistencia de si está abierto. Se abre al hacer clic o tocar el botón, o al pulsar Enter o Espacio: nunca al pasar el puntero, así no se abre por accidente y funciona igual en una pantalla táctil.</li>
               <li>A 768 px o menos, dentro del menú de la cabecera, los enlaces del grupo se abren en el flujo, debajo del botón y con sangría, y empujan hacia abajo los enlaces siguientes.</li>
               <li>A partir de 769 px, cuando los enlaces de la cabecera están en una fila, se abren en un cuadro debajo del botón, por encima de la página, sin desplazarla. El cuadro del último elemento se abre hacia el inicio de la fila para que quepa en la ventana, en ambas direcciones de escritura.</li>
-              <li>El chevrón se dibuja con dos bordes y no tiene texto: el estado es el que expone el navegador.</li>
+              <li>El chevrón es el <code>::after</code> del summary, el <code>--luz-icon-chevron</code> de los tokens como máscara pintada con el color del texto, como en el desplegable y el acordeón del núcleo. No tiene texto: el estado es el que expone el navegador. Gira para apuntar hacia arriba mientras el grupo está abierto.</li>
+              <li>Desde 769 px, la caja queda un paso pequeño por debajo de su botón, con el mismo relleno, las mismas filas y el mismo borde que el desplegable del núcleo: cada enlace es una fila con superficie al pasar el puntero.</li>
               <li>No usa la API de popover: un popover aparece en la capa superior, así que no podría abrirse dentro del menú.</li>
             </ul>
             <h3 id="no-js">Sin JavaScript</h3>
@@ -207,13 +209,15 @@ reviewed: false
               <li>El enlace de la página actual aparece subrayado, como en la fila.</li>
             </ul>
             <h3 id="tokens">Tokens que utiliza</h3>
-            <p>Los 14 tokens que leen, por familia, las reglas de <code>components/submenu.css</code> del catálogo. Los enlaces del componente son los de la <a href="/docs/catalog/navbar/">barra de navegación</a> de catalog. Cada familia enlaza a su página, donde están los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <p>Los 20 tokens que leen, por familia, las reglas de <code>components/submenu.css</code> del catálogo. Los enlaces del componente son los de la <a href="/docs/catalog/navbar/">barra de navegación</a> de catalog. Cada familia enlaza a su página, donde están los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
             <dl class="docs-uses">
-              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
-              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-xs</code>, <code>--luz-space-md</code>, <code>--luz-space-xl</code></dd></div>
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code>, <code>--luz-space-xl</code>, <code>--luz-space-xs</code></dd></div>
               <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-easing-standard</code></dd></div>
               <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-overlay</code></dd></div>
             </dl>
             <p class="docs-view__xref"><a href="#keyboard">Teclado y ARIA</a> están en la pestaña Código.</p>

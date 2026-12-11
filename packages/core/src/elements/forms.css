@@ -167,10 +167,11 @@
   border-block-end: 1px solid var(--luz-input-border);
   border-radius: 0;
   background-color: var(--luz-input-bg);
-  background-image: linear-gradient(to top right, transparent 50%, currentcolor 50%),
-    linear-gradient(to top left, transparent 50%, currentcolor 50%);
-  background-position: calc(100% - 1.2em) 50%, calc(100% - 0.75em) 50%;
-  background-size: 0.45em 0.45em;
+  /* The arrow is one triangle, a conic gradient from its point: two
+     gradients side by side left a notch where they met */
+  background-image: conic-gradient(from -45deg at 50% 100%, currentcolor 90deg, transparent 0);
+  background-position: calc(100% - 0.75em) 50%;
+  background-size: 0.9em 0.45em;
   background-repeat: no-repeat;
   color: var(--luz-text-primary);
   color-scheme: var(--luz-scheme, light);
@@ -180,7 +181,7 @@
 }
 
 :where(select:not([class*="luz-"]):dir(rtl), .luz-select:dir(rtl)) {
-  background-position: 0.75em 50%, 1.2em 50%;
+  background-position: 0.75em 50%;
 }
 
 :where(select:not([class*="luz-"]):is([multiple], [size]:not([size="1"])), .luz-select:is([multiple], [size]:not([size="1"]))) {

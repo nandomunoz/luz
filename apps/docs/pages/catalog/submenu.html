@@ -58,6 +58,7 @@ toc: h2,h3
           <h2 id="known-issues">Known issues</h2>
           <p>A submenu is a native <code>&lt;details&gt;</code>, which has no Escape key and does not close when you click elsewhere: it closes when you press its button again or open another one (in browsers that support <code>name</code> on <code>&lt;details&gt;</code>: Chrome and Edge 120, Safari 17.2, Firefox 130; in older ones several can be open at once). From 769 px an open box stays over the top of the page until then, and if you keep pressing Tab after it, a link of the page behind it can be hidden (WCAG 2.2 success criterion 2.4.11, Focus not obscured).</p>
           <p>In the menu at 768 px and below this does not happen: the links are in the flow and Escape closes the whole menu. It has not been tested with a screen reader.</p>
+          <p><strong>Content Security Policy.</strong> The chevron is an SVG in a <code>data:</code> URL (<code>--luz-icon-chevron</code>), drawn as a mask. Under a Content-Security-Policy whose <code>img-src</code> does not allow <code>data:</code>, the browser blocks it and no chevron is drawn: the submenu still works, and the browser still says whether it is open. Add <code>data:</code> to <code>img-src</code> to show it.</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Submenu documentation">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
             <a class="luz-tab" href="#design-panel" data-docs-view="design">Design</a>
@@ -109,7 +110,8 @@ toc: h2,h3
               <li>The browser opens and closes it, and tells assistive technology whether it is open. A submenu opens on a click, a tap, Enter or Space: never on hover, so it does not open under a pointer passing by, and it works the same on a touch screen.</li>
               <li>At 768 px and below, inside the header’s menu, the links of a group open in place, under their button, indented, and push the next links down.</li>
               <li>From 769 px, where the header’s links are a row, they open in a box under their button, over the page; the page does not move. The box of the last item opens toward the start of the row, so it stays in the window, in either direction of text.</li>
-              <li>The chevron is drawn with two borders and has no text: the state is the one the browser exposes.</li>
+              <li>The chevron is the <code>::after</code> of the summary, the tokens' <code>--luz-icon-chevron</code> as a mask painted with the text colour, as on core's dropdown and accordion. It has no text: the state is the one the browser exposes. It turns to point up while the group is open.</li>
+              <li>From 769 px the box sits a small step under its button, with the same padding, rows and edge as core's dropdown: each link is a row with a hover surface.</li>
               <li>It does not use the popover API: a popover sits in the top layer, so it could not open in place inside the menu.</li>
             </ul>
             <h3 id="no-js">Without JavaScript</h3>
@@ -211,13 +213,15 @@ toc: h2,h3
               <li>The current page’s link is underlined, as in the row.</li>
             </ul>
             <h3 id="tokens">Tokens it uses</h3>
-            <p>The 14 tokens that the rules of catalog’s <code>components/submenu.css</code> read, by family. The links in it are the catalog’s <a href="/docs/catalog/navbar/">navbar</a> links. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
+            <p>The 20 tokens that the rules of catalog’s <code>components/submenu.css</code> read, by family. The links in it are the catalog’s <a href="/docs/catalog/navbar/">navbar</a> links. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
             <dl class="docs-uses">
-              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
-              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-xs</code>, <code>--luz-space-md</code>, <code>--luz-space-xl</code></dd></div>
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code>, <code>--luz-space-xl</code>, <code>--luz-space-xs</code></dd></div>
               <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-easing-standard</code></dd></div>
               <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-overlay</code></dd></div>
             </dl>
             <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>

@@ -124,6 +124,13 @@ function generatePrimitives(tokens) {
     lines.push(`  --luz-shadow-${key}: ${token.value};`);
   }
 
+  // A shape drawn by CSS, as a mask a component paints currentcolor through:
+  // one value for every mode, so it is a primitive and not in semantic.css
+  lines.push("\n  /* Icons: masks painted with the text colour (mask: var(--luz-icon-*)) */");
+  for (const [key, token] of Object.entries(tokens.icon)) {
+    lines.push(`  --luz-icon-${key}: ${token.value};`);
+  }
+
   // A token's description is its comment in the CSS, as it was in core's
   // settings before these moved here
   const said = (token) => (token.description ? ` /* ${token.description} */` : "");

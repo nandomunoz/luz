@@ -1824,6 +1824,7 @@ function levelLists(site, locale, used) {
     ["inside.list.shadows", "/docs/tokens/shadows/", (n) => SCALES[3][0].test(n)],
     ["inside.list.motion", "/docs/tokens/motion/", (n) => SCALES[4][0].test(n)],
     ["inside.list.breakpoints", "/docs/tokens/layout/", (n) => SCALES[5][0].test(n)],
+    ["inside.list.icons", "/docs/tokens/icons/", (n) => n.startsWith("--luz-icon-")],
   ];
   const lost = tokens.filter((name) => !GROUPS.some(([, , test]) => test(name)));
   if (lost.length) throw new Error(`the home page's list of tokens has no group for ${lost.join(", ")}: add one to GROUPS in scripts/docs-site/site.js`);
@@ -1969,7 +1970,7 @@ function tokenSections({ say, tokens, groups, counts, families, read }) {
   };
   const BLOCKS = [
     ["color", ["primitives", "semantic"]],
-    ["scales", ["spacing", "typography", "radius", "shadows"]],
+    ["scales", ["spacing", "typography", "radius", "shadows", "icons"]],
     ["motion", ["motion"]],
     ["breakpoints", ["breakpoints"]],
   ];
