@@ -30,7 +30,7 @@ const read = (/** @type {string} */ path) => readFileSync(fromRepo(path), 'utf-8
 
 /** The groups of Catalog, in order, with their label in each language (the strings of the docs) and their pages. */
 const GROUPS = [
-  { id: 'navigation', en: 'Navigation', pages: ['app-bar', 'lang-switch', 'masthead', 'navbar', 'sidebar', 'site-header', 'submenu'] },
+  { id: 'navigation', en: 'Navigation', pages: ['app-bar', 'lang-switch', 'masthead', 'navbar', 'sidebar', 'site-header', 'submenu', 'tabbar'] },
   { id: 'page-structure', en: 'Page structure', pages: ['article-header', 'hero', 'page-header', 'section', 'site-footer', 'tool'] },
   { id: 'content', en: 'Content', pages: ['choice', 'embed', 'faq', 'marquee', 'post-list', 'showcase', 'social', 'stat', 'terminal', 'timeline', 'toc'] },
   { id: 'charts', en: 'Charts', pages: ['bar-list', 'chart', 'column-chart', 'dashboard', 'heat-map', 'ring', 'stacked-bar'] },
@@ -52,7 +52,7 @@ const KIND_OF = {
   'page-header': ['blog'], 'article-header': ['blog'], toc: ['blog'], 'post-list': ['blog'],
   'app-bar': ['app'], dashboard: ['app'],
   // The four charts that came from core (2026-11-03): sheets of catalog that an application's reports use
-  'bar-list': ['app'], 'column-chart': ['app'], 'stacked-bar': ['app'], 'heat-map': ['app'], ring: ['app'], tool: ['app', 'landing'], choice: ['app', 'landing'],
+  'bar-list': ['app'], 'column-chart': ['app'], 'stacked-bar': ['app'], 'heat-map': ['app'], ring: ['app'], tool: ['app', 'landing'], choice: ['app', 'landing'], tabbar: ['app'],
   'docs-layout': ['docs'], 'doc-header': ['docs'], 'page-rail': ['docs'], 'page-footer': ['docs'], example: ['docs'], 'do-dont': ['docs'],
   // F7: the four that came from core (the owner's, decision 35 and the pages they had): a sidebar and a timeline fit two kinds
   navbar: ['any'], sidebar: ['docs', 'app'], terminal: ['docs'], timeline: ['blog', 'landing'],

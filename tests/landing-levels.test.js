@@ -640,6 +640,26 @@ describe("the page of the catalog: a stylesheet per piece, linked only when used
     });
   });
 
+  it.each(LANGS)("in %s: the structure block has four cards, the tab bar's last: three links with an icon and no address, in a bar named like the back office's", (code, prefix) => {
+    const block = blockOf(catalogPage(prefix), "k-structure");
+    expect([...block.matchAll(/landing-cat-structure__card--([a-z]+)/g)].map((m) => m[1]), "the cards, in order").toEqual(["site", "blog", "app", "tabbar"]);
+    const start = block.indexOf("landing-cat-structure__card--tabbar");
+    const card = block.slice(start, block.indexOf("<pre", start));
+    expect(card, "the names of its pieces").toContain("<code>tabbar</code>");
+    const bar = /<nav class="luz-tabbar" aria-label="([^"]*)">([\s\S]*?)<\/nav>/.exec(card);
+    expect(bar, "a live bar in the card").toBeTruthy();
+    expect(bar[1], "named as the sidebar of the back office is").toBe(catalog(code)["level.catalog.structure.app.nav"].replace(/&/g, "&amp;"));
+    const links = bar[2].match(/<a\b[^>]*>[\s\S]*?<\/a>/g) ?? [];
+    expect(links).toHaveLength(3);
+    for (const a of links) {
+      expect(a, "no address: the card goes nowhere").not.toMatch(/\shref=/);
+      expect(a, "the icon is decoration").toMatch(/<svg\b[^>]*aria-hidden="true"/);
+      expect(a.replace(/<svg\b[\s\S]*?<\/svg>/, "").replace(/<[^>]+>/g, "").trim().length, "and the label is text").toBeGreaterThan(0);
+    }
+    expect(links.filter((a) => /aria-current="page"/.test(a)), "one current link").toHaveLength(1);
+    expect(card).not.toMatch(/<a\b[^>]*\shref=/);
+  });
+
   it.each(LANGS)("in %s: no piece in the blocks wakes a script (catalog.js would load it and a cookie banner would really ask), and none links away", (code, prefix) => {
     const html = catalogPage(prefix);
     const blocks = html.slice(html.indexOf('<div class="landing-level__blocks">'), html.indexOf('<section class="landing-level__next"'));

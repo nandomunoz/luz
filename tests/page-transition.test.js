@@ -171,12 +171,13 @@ describe("the page /docs/catalog/page-transition/", () => {
     expect(page.meta.fits.length).toBeGreaterThan(10);
   });
 
-  it("has the order 34, and no other page of the area has it; the chart, 35, and the four charts that came from core, 36 to 39, and the ring, 40, follow it; the showcase and the marquee, 41 and 42, then the tool, 43, and the choice, 44, are the last", () => {
+  it("has the order 34, and no other page of the area has it; the chart, 35, and the four charts that came from core, 36 to 39, and the ring, 40, follow it; the showcase and the marquee, 41 and 42, then the tool, 43, the choice, 44, and the tab bar, 45, are the last", () => {
     expect(Number(page.meta.order)).toBe(34);
     expect(catalog.filter((p) => p.meta.order === page.meta.order).map((p) => p.route)).toEqual([page.route]);
-    expect(Math.max(...catalog.map((p) => Number(p.meta.order)))).toBe(44);
+    expect(Math.max(...catalog.map((p) => Number(p.meta.order)))).toBe(45);
     expect(catalog.find((p) => p.meta.order === "43")?.route).toBe("/docs/catalog/tool/");
     expect(catalog.find((p) => p.meta.order === "44")?.route).toBe("/docs/catalog/choice/");
+    expect(catalog.find((p) => p.meta.order === "45")?.route).toBe("/docs/catalog/tabbar/");
     expect(catalog.find((p) => p.meta.order === "35")?.route).toBe("/docs/catalog/chart/");
     expect(["36", "37", "38", "39", "40"].map((order) => catalog.find((p) => p.meta.order === order)?.route)).toEqual(["bar-list", "column-chart", "stacked-bar", "heat-map", "ring"].map((slug) => `/docs/catalog/${slug}/`));
     expect(["41", "42"].map((order) => catalog.find((p) => p.meta.order === order)?.route)).toEqual(["showcase", "marquee"].map((slug) => `/docs/catalog/${slug}/`));

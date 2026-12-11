@@ -661,7 +661,7 @@ describe("the LUZ docs site", () => {
     const viewPages = site.pages.filter(
       (p) => (p.meta.area === "components" && p.meta.group && p.meta.group !== "helpers") || (PATTERN_AREAS.includes(p.meta.area) && p.meta.group && p.meta.group !== "reference"),
     );
-    expect(viewPages).toHaveLength(74);
+    expect(viewPages).toHaveLength(75);
     const CODE = ["markup", "variants", "how", "no-js", "keyboard"];
     const DESIGN = ["when", "when-not", "do-dont", "content", "contrast", "tokens"];
     // A page of controls (`parts: controls`, the four pages of Form fields) has this structure for each control, not for the page:
@@ -968,7 +968,7 @@ describe("the LUZ docs site", () => {
 
   it("the Catalog area holds its nine components, the navbar, sidebar, terminal and timeline that came from core (F7), the 26 pages of the patterns of the kinds of site, named for their blocks (F8), the page transition (a stylesheet with no class) and its class reference", () => {
     const routes = site.pages.filter((p) => p.meta.area === "catalog").map((p) => p.route).sort();
-    const patterns = ["site-header", "masthead", "hero", "section", "stat", "site-footer", "social", "page-header", "article-header", "toc", "post-list", "app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "tool", "choice", "docs-layout", "doc-header", "page-rail", "example", "do-dont", "pager", "page-footer"];
+    const patterns = ["site-header", "masthead", "hero", "section", "stat", "site-footer", "social", "page-header", "article-header", "toc", "post-list", "app-bar", "dashboard", "bar-list", "column-chart", "stacked-bar", "heat-map", "ring", "tool", "choice", "tabbar", "docs-layout", "doc-header", "page-rail", "example", "do-dont", "pager", "page-footer"];
     // A stylesheet with no class and no tag (one at-rule) has a page of its own, in the group site-wide
     const sheets = ["page-transition"];
     const layout = ["navbar", "sidebar", "terminal", "timeline"];

@@ -91,7 +91,7 @@ describe.skipIf(files.length === 0)("published stylesheets and the luz layers", 
       .map((f) => f.replace(/\.css$/, ""))
       .sort();
     // F7: the sidebar and the timeline brought their print rules from core's _print.css; the theme-time bar hides on paper, in its own file; the chart prints its table and not the drawing, the ring prints its text and not the arc, the choice prints its selected option with a heavier edge and no fill, the marquee is its first copy alone on paper
-    expect(printing).toEqual(["chart", "choice", "cookie-consent", "docs-layout", "faq", "glow", "marquee", "post-list", "ring", "search", "sidebar", "theme-time", "timeline"]);
+    expect(printing).toEqual(["chart", "choice", "cookie-consent", "docs-layout", "faq", "glow", "marquee", "post-list", "ring", "search", "sidebar", "tabbar", "theme-time", "timeline"]);
     const all = readdirSync(dist("packages/catalog/dist/components")).filter((f) => f.endsWith(".css") && !f.endsWith(".min.css")).map((f) => f.replace(/\.css$/, ""));
     for (const name of all) {
       const items = topLevel(readFileSync(dist(`packages/catalog/dist/components/${name}.css`), "utf-8"));
