@@ -1,10 +1,10 @@
 {
   "versions": {
-    "tokens": "0.6.1",
-    "core": "0.6.1",
-    "catalog": "0.6.1",
-    "check": "0.5.1",
-    "ai": "0.3.4"
+    "tokens": "0.7.0",
+    "core": "0.7.0",
+    "catalog": "0.7.0",
+    "check": "0.5.2",
+    "ai": "0.4.0"
   },
   "kinds": [
     "landing",
@@ -67,8 +67,8 @@
       ],
       "tone": "azul",
       "head": [
-        "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.6.1/dist/themes/oslo.min.css\">",
-        "<script src=\"https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/theme-boot.min.js\"></script>"
+        "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.7.0/dist/themes/oslo.min.css\">",
+        "<script src=\"https://cdn.jsdelivr.net/npm/@luz-ds/core@0.7.0/dist/theme-boot.min.js\"></script>"
       ]
     }
   ]
