@@ -2,20 +2,20 @@
  * The pages of Form fields are pages of controls (front matter `parts: controls`): Inputs, Choice, Values and Field parts. A
  * page is not one component with one pair of tabs: each control is an h2 with its own example and its own Code and Design tabs.
  *
- *   front matter  `parts` is "controls" or empty; the four pages have it, in the group `forms`, `order` 1 to 4, `toc: h2`
+ *   front matter  `parts` is "controls" or empty; the seven pages have it, in the group `forms`, `order` 1 to 7, `toc: h2`
  *   structure     h2 = a control, inside div.docs-control, with a summary and an example; each control has a tab row (Code,
  *                 Design) named after it, the two panels with the eleven sections of the template in the order of
  *                 PRINCIPLES SR-5 (h3 for the panel title, h4 for the sections, every id prefixed by the control's), When
  *                 to use and When not to use say something (RL-18), and one Known issues at the end of the page
  *   family notes  at the end, div.docs-family-notes: the Contrast and focus and the Tokens of the page's controls (the figures are
  *                 recomputed in tests/docs-design.test.js); a control's own two sections point at them
- *   sidebar       the group "Form fields" is an ordinary labelled group of the four pages
+ *   sidebar       the group "Form fields" is an ordinary labelled group of the seven pages
  *   rail          "On this page" lists the controls, never the notes (tests/docs-rail-controls.test.js)
  *   Select        is a control of Choice, not a page
  *   AI files      llms-full.txt has a page's lead and one entry per control: its summary and its code
  * What a browser does with the rows (they follow one choice) is tests/docs-controls.spec.js.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { exampleDocuments, renderLlmsFull } from "../scripts/docs-site/ai.js";
@@ -27,10 +27,13 @@ import { docsI18nModule } from "./helpers/docs-i18n-fixture.js";
 import { findAll, hasClass, parse, query, queryAll, textOf } from "./helpers/html-dom.js";
 
 const areas = null;
-const SLUGS = ["form-inputs", "form-choice", "form-values", "form-field-parts"];
+const SLUGS = ["form-inputs", "form-addresses", "form-dates", "form-other", "form-choice", "form-values", "form-field-parts"];
 /** The controls each page must have (it may have more). */
 const WANTED = {
-  "form-inputs": ["text", "email", "textarea", "range", "color"],
+  "form-inputs": ["text", "password", "textarea"],
+  "form-addresses": ["email", "tel", "url"],
+  "form-dates": ["date", "time", "month"],
+  "form-other": ["number", "color", "file", "range"],
   "form-choice": ["checkbox", "select"],
   "form-values": ["meter", "output"],
   "form-field-parts": ["label", "fieldset"],
@@ -49,12 +52,12 @@ describe("front matter: parts", () => {
     for (const value of ["tabs", "Controls", "true"]) expect(() => parseFrontMatter(PAGE(`parts: ${value}\n`), "x.html", areas), value).toThrow(/parts/);
   });
 
-  it("is on the four pages of Form fields, in the group forms, ordered 1 to 4, with an h2 table of contents", () => {
+  it("is on the seven pages of Form fields, in the group forms, ordered 1 to 7, with an h2 table of contents", () => {
     expect(pages.map(slugOf)).toEqual(SLUGS);
     for (const [i, p] of pages.entries()) {
       expect([p.meta.area, p.meta.group, p.meta.order, p.meta.toc], p.file).toEqual(["components", "forms", String(i + 1), "h2"]);
     }
-    expect(site.byRoute.has("/docs/components/form/"), "the page of before the four").toBe(false);
+    expect(site.byRoute.has("/docs/components/form/"), "the page of before the seven").toBe(false);
   });
 
   it("is kept by the page a language shows, translated or not", async () => {
@@ -65,7 +68,7 @@ describe("front matter: parts", () => {
 });
 
 describe("a page of controls: the controls", () => {
-  it("has, on each of the four pages, its controls (and at least the ones this page is for), each an h2", () => {
+  it("has, on each of the seven pages, its controls (and at least the ones this page is for), each an h2", () => {
     for (const page of pages) {
       const ids = reads.get(page.route).controls.map((c) => c.id);
       expect(ids, page.file).toEqual(expect.arrayContaining(WANTED[slugOf(page)]));
@@ -211,7 +214,7 @@ describe("the sidebar of Form fields", () => {
     return { label, links: label ? queryAll(label.parent, "ul.docs-nav__pages").flatMap((ul) => findAll(ul, (n) => n.name === "a")) : [] };
   };
 
-  it("is an ordinary labelled group, Form fields, of the four pages in their order, with the current one marked", () => {
+  it("is an ordinary labelled group, Form fields, of the seven pages in their order, with the current one marked", () => {
     for (const current of ["/docs/components/form-choice/", "/docs/components/button/"]) {
       const { label, links } = group(current);
       expect(label.name, current).toBe("span");
@@ -223,7 +226,7 @@ describe("the sidebar of Form fields", () => {
     }
   });
 
-  it("says Campos de formulario in Spanish, with the four pages (in English until they are translated)", () => {
+  it("says Campos de formulario in Spanish, with the seven pages (in English until they are translated)", () => {
     const { label, links } = group("/es/docs/components/form-values/");
     expect(textOf(label)).toBe("Campos de formulario");
     expect(links.map((a) => a.attrs.get("href"))).toEqual(SLUGS.map((slug) => `/es/docs/components/${slug}/`));
@@ -348,5 +351,35 @@ describe("the AI files of the pages of controls", () => {
       expect(hash, `${page.route}: the link goes to a section of markup`).toMatch(/^(?:[a-z0-9-]+-)?markup$/);
       expect(page.body, page.route).toContain(`id="${hash}"`);
     }
+  });
+});
+
+describe("the size of the pages of controls (issue 272)", () => {
+  // The ceiling of a docs page is a warning of pnpm check:size; these pages were split to stay under it, so none grows past it again
+  const ceiling = JSON.parse(readFileSync(join(repo, "budgets.json"), "utf-8")).budgets.find((b) => b.name === "docs page HTML (each, uncompressed)").max;
+  const bytes = (text) => new TextEncoder().encode(text).length;
+
+  it.each(["", "/es"])("keeps each page of Form fields%s under the ceiling of a docs page", (prefix) => {
+    const { rendered } = buildReal();
+    for (const slug of SLUGS) {
+      const html = rendered.get(`${prefix}/docs/components/${slug}/`);
+      expect(html, slug).toBeTruthy();
+      expect(bytes(html), `${prefix}/docs/components/${slug}/ is ${(bytes(html) / 1024).toFixed(1)} KiB`).toBeLessThanOrEqual(ceiling);
+    }
+  });
+
+  it("splits the inputs by what they take: text, addresses, dates and times, then the number, the range, the colour and the file, each control once", () => {
+    const ids = (slug) => reads.get(`/docs/components/${slug}/`).controls.map((c) => c.id);
+    expect(ids("form-inputs")).toEqual(["text", "password", "search", "textarea"]);
+    expect(ids("form-addresses")).toEqual(["email", "tel", "url"]);
+    expect(ids("form-dates")).toEqual(["date", "time", "datetime-local", "month", "week"]);
+    expect(ids("form-other")).toEqual(["number", "range", "color", "file"]);
+  });
+
+  it("keeps the notes of each page (contrast and tokens) under its own family, and names the pages for their controls", () => {
+    const slugs = ["form-inputs", "form-addresses", "form-dates", "form-other"];
+    expect(slugs.map((slug) => reads.get(`/docs/components/${slug}/`).family)).toEqual(["inputs", "addresses", "dates", "other"]);
+    expect(slugs.map((slug) => site.byRoute.get(`/docs/components/${slug}/`).meta.title)).toEqual(["Inputs", "Addresses", "Dates and times", "Other fields"]);
+    for (const slug of slugs) expect(site.byRoute.get(`/docs/components/${slug}/`).meta.files, slug).toBe("components/form.css");
   });
 });

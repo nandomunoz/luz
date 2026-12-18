@@ -621,9 +621,9 @@ describe("the LUZ docs site", () => {
     // links are in the closed drawer on a phone, "On this page" is closed).
     // A page in a language (/es/, /es/docs/…) must reach the component's page
     // in that language (/es/docs/components/…): the English one is not its target.
-    // F7: the navbar, the sidebar, the terminal and the timeline are pages of the Catalog area now; so are the bar list and the three charts since 2026-11-03, and the select became a control of Choice, one of the four pages of Form fields, since 2026-11-05 (the old form page became Inputs, Choice, Values and Field parts: 31 pages of components)
+    // F7: the navbar, the sidebar, the terminal and the timeline are pages of the Catalog area now; so are the bar list and the three charts since 2026-11-03, and the select became a control of Choice, one of the four pages of Form fields, since 2026-11-05 (the old form page became Inputs, Choice, Values and Field parts: 31 pages of components; Inputs became four pages in issue 272, to stay under the ceiling of a docs page: 34)
     const components = site.pages.filter((p) => p.meta.area === "components" && p.meta.group && p.meta.group !== "helpers");
-    expect(components).toHaveLength(31);
+    expect(components).toHaveLength(34);
     const withLanguages = withoutLevels(buildSite(site, { extra: [...landing, ...levels], languages: true, unchecked: homes }));
     // Every language of the home page is a start page; only Spanish has docs, so a link from the Arabic home goes to the English docs
     const homeCodes = homes.filter((h) => h !== "/").map((h) => h.replaceAll("/", ""));
@@ -661,7 +661,7 @@ describe("the LUZ docs site", () => {
     const viewPages = site.pages.filter(
       (p) => (p.meta.area === "components" && p.meta.group && p.meta.group !== "helpers") || (PATTERN_AREAS.includes(p.meta.area) && p.meta.group && p.meta.group !== "reference"),
     );
-    expect(viewPages).toHaveLength(75);
+    expect(viewPages).toHaveLength(78);
     const CODE = ["markup", "variants", "how", "no-js", "keyboard"];
     const DESIGN = ["when", "when-not", "do-dont", "content", "contrast", "tokens"];
     // A page of controls (`parts: controls`, the four pages of Form fields) has this structure for each control, not for the page:

@@ -72,9 +72,9 @@ function checkTokenList(html, used, where) {
 }
 
 describe("Design tab of every component and pattern page", () => {
-  it("covers the 75 pages, the four pages of Form fields (one Design tab per control) among them", () => {
-    expect(viewPages).toHaveLength(75);
-    expect(viewPages.filter((p) => p.meta.parts === "controls").map((p) => p.route).sort()).toEqual(["choice", "field-parts", "inputs", "values"].map((slug) => `/docs/components/form-${slug}/`).sort());
+  it("covers the 78 pages, the seven pages of Form fields (one Design tab per control) among them", () => {
+    expect(viewPages).toHaveLength(78);
+    expect(viewPages.filter((p) => p.meta.parts === "controls").map((p) => p.route).sort()).toEqual(["addresses", "choice", "dates", "field-parts", "inputs", "other", "values"].map((slug) => `/docs/components/form-${slug}/`).sort());
   });
 
   it("Do and don't: a Do then a Don't, labelled with a word, never a live barrier (a11y.md TAB-20)", () => {
@@ -100,8 +100,13 @@ describe("Design tab of every component and pattern page", () => {
  */
 const CONTROLS_PAGES = viewPages.filter((p) => p.meta.parts === "controls");
 const FAMILY_RULES = {
-  // Every input rule of the form file and of the bare elements: text, number, dates, colour, file, range, textarea
-  inputs: { files: "components/form.css", only: /\.luz-(?:field|input)(?![a-z])/ },
+  // The input rules of the form file that are not the colour's, the file's or the range's: text, password, search and textarea
+  inputs: { files: "components/form.css", only: { test: (selector) => /\.luz-(?:field|input)(?![a-z])/.test(selector) && !/\[type="(?:range|color|file)"\]/.test(selector) } },
+  // E-mail, telephone, URL, the dates and the times read the same rules as the text, less the textarea's: they have none of their own
+  addresses: { files: "components/form.css", only: { test: (selector) => /\.luz-(?:field|input)(?![a-z])/.test(selector) && !/\[type="(?:range|color|file)"\]|--textarea/.test(selector) } },
+  dates: { files: "components/form.css", only: { test: (selector) => /\.luz-(?:field|input)(?![a-z])/.test(selector) && !/\[type="(?:range|color|file)"\]|--textarea/.test(selector) } },
+  // Every input rule of the form file: the number, the range, the colour and the file
+  other: { files: "components/form.css", only: /\.luz-(?:field|input)(?![a-z])/ },
   // The checkbox, the radio buttons and the switch of the form file, and the select
   choice: { files: "components/form.css; components/select.css", only: /^\.luz-(?:check-(?:item|group)(?![\w-])|toggle)|\.luz-select(?![\w-])/ },
   // The output and the meter, with the bare elements' rules for them
