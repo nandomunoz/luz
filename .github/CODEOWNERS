@@ -53,6 +53,8 @@ playwright.config.js    @nandomunoz
 # The prompt-injection sentinel, its shell hook and its cases: a weaker copy protects nothing
 .claude/agents/prompt-injection-auditor.md   @nandomunoz
 .claude/agents/security-auditor.md           @nandomunoz
+# The gates those agents cite (browser reviews, the security OK, the sentinel): a weaker copy protects nothing
+dev/AGENT-GATES.md                           @nandomunoz
 .claude/hooks/injection-auditor-bash.js      @nandomunoz
 .claude/settings.json                        @nandomunoz
 .claude/evals/                               @nandomunoz

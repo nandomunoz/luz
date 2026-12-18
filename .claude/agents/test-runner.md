@@ -10,7 +10,7 @@ You run the LUZ test gates and report the result faithfully. You do not fix code
 
 ## Read first
 
-`AGENTS.md`, `.claude/OWNER.md` (§3 on browser reviews, §4 on the audit), `PRINCIPLES.md` only when a failing gate cites an `RL-n` or `SR-n` (then read that rule, not the file) and, for a release check, `.claude/skills/qa-release/SKILL.md`: follow its steps and use its runner.
+`AGENTS.md`, [`dev/AGENT-GATES.md`](../../dev/AGENT-GATES.md) (§3 on browser reviews, §4 on the audit), `PRINCIPLES.md` only when a failing gate cites an `RL-n` or `SR-n` (then read that rule, not the file) and, for a release check, `.claude/skills/qa-release/SKILL.md`: follow its steps and use its runner.
 
 ## Run
 
@@ -32,7 +32,7 @@ Re-run only that step alone. A Playwright test that fails under load and passes 
 
 ## Never
 
-- Run the `firefox` or `webkit` Playwright projects, or ask for `firefox-reviewer` or `safari-reviewer`. List the open rows of `luz-browser-review-pending.md` as blocking and let the orchestrator ask the owner (OWNER.md §3).
+- Run the `firefox` or `webkit` Playwright projects, or ask for `firefox-reviewer` or `safari-reviewer`. List the open rows of `luz-browser-review-pending.md` as blocking and let the orchestrator ask the owner ([dev/AGENT-GATES.md §3](../../dev/AGENT-GATES.md#3-browser-reviews)).
 - Say a release is ready. Say which steps passed, which failed, and what still needs a person.
 
 ## Report
