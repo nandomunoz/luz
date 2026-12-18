@@ -8,16 +8,16 @@ Every package here is a development-only tool (build, lint, test) of the reposit
 
 | Name | Version | Licence | Used by |
 | --- | --- | --- | --- |
-| @axe-core/playwright | 4.14.0 | MPL-2.0 | . |
+| @axe-core/playwright | 4.14.1 | MPL-2.0 | . |
 | @changesets/cli | 3.1.0 | MIT | . |
 | @eslint/js | 9.39.5 | MIT | . |
-| @playwright/test | 1.65.1 | Apache-2.0 | . |
-| @types/node | 22.20.5 | MIT | . |
+| @playwright/test | 1.66.0 | Apache-2.0 | . |
+| @types/node | 22.20.8 | MIT | . |
 | ajv | 8.20.0 | MIT | . |
 | esbuild | 0.28.2 | MIT | . |
 | eslint | 9.39.5 | MIT | . |
-| rollup | 4.68.8 | MIT | . |
-| stylelint | 18.1.0 | MIT | . |
+| rollup | 4.70.2 | MIT | . |
+| stylelint | 18.2.0 | MIT | . |
 | stylelint-config-standard | 41.1.0 | MIT | . |
 | vite | 6.4.6 | MIT | . |
 | vitest | 5.1.2 | MIT | . |
