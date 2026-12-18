@@ -299,6 +299,13 @@ describe("agent gates are in a tracked file", () => {
     for (const p of governed) expect(readFileSync(p, "utf-8"), p.replace(`${root}/`, "")).not.toMatch(/OWNER\.md/);
   });
 
+  // A skill is one folder: the skill check refuses a link to a file outside it, so it names the file in text
+  it("is named, not linked, by the skill that cites a gate", () => {
+    const skill = readFileSync(resolve(root, ".claude/skills/qa-release/SKILL.md"), "utf-8");
+    expect(skill).toMatch(/`dev\/AGENT-GATES\.md` §4/);
+    expect(skill).toMatch(/`dev\/AGENT-GATES\.md` §3/);
+  });
+
   it("is linked, with an anchor that exists, by what cites a gate", () => {
     const anchors = new Set(
       readFileSync(gates, "utf-8")
@@ -307,7 +314,6 @@ describe("agent gates are in a tracked file", () => {
         .map((l) => slug(l.slice(3)))
     );
     const cited = ["frontend-engineer", "firefox-reviewer", "safari-reviewer", "security-auditor", "test-runner", "prompt-injection-auditor"].map((a) => resolve(agentsDir, `${a}.md`));
-    cited.push(resolve(root, ".claude/skills/qa-release/SKILL.md"));
     for (const p of cited) {
       const links = [...readFileSync(p, "utf-8").matchAll(/\]\(([^)\s]*AGENT-GATES\.md)(?:#([^)\s]+))?\)/g)];
       const name = p.replace(`${root}/`, "");

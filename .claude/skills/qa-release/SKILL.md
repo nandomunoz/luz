@@ -24,7 +24,7 @@ Runs the same gates as CI plus the Playwright suites, and writes an evidence rep
 3. **On a failure**, re-run only that step to tell a real failure from a load failure (a Playwright test that fails under load and passes alone is flaky: say so, do not hide it). Fix real failures, or say what blocks them. Never raise a ceiling in `budgets.json` and never update a visual snapshot to make the suite pass.
 
 4. **Close with the manual list**, from the report's "Needs a person" section:
-   - the open rows of the pending list in Claude's memory (`luz-browser-review-pending.md`): the security audit gives no OK while one is open ([dev/AGENT-GATES.md §4](../../../dev/AGENT-GATES.md#4-browser-reviews-gate-the-audit-ok));
+   - the open rows of the pending list in Claude's memory (`luz-browser-review-pending.md`): the security audit gives no OK while one is open (`dev/AGENT-GATES.md` §4);
    - the components changed since the last tag, which need SR-6 testing: one `tests/manual/SR-6-evidence-template.md` copy each;
    - changesets waiting, uncommitted changes, changed snapshots.
 
@@ -32,7 +32,7 @@ Runs the same gates as CI plus the Playwright suites, and writes an evidence rep
 
 ## Never
 
-- Run the `firefox` or `webkit` Playwright projects, or launch `firefox-reviewer` or `safari-reviewer`. Report the open rows of the pending list as blocking and ask the owner for permission ([dev/AGENT-GATES.md §3](../../../dev/AGENT-GATES.md#3-browser-reviews)); do not add rows yourself, `frontend-engineer` does.
+- Run the `firefox` or `webkit` Playwright projects, or launch `firefox-reviewer` or `safari-reviewer`. Report the open rows of the pending list as blocking and ask the owner for permission (`dev/AGENT-GATES.md` §3); do not add rows yourself, `frontend-engineer` does.
 - Apply a legal-auditor proposal, or treat "consultar abogado" text as decided.
 - Say a release is ready. Say which steps passed, which failed, and what still needs a person.
 
