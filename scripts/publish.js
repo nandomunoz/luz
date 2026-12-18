@@ -54,6 +54,12 @@ function isPublished(name, version) {
 
 // A package still at its workspace placeholder has no release behind it (its changeset is missing or was not versioned):
 // publishing it would put 0.0.0 on the registry, so nothing is published
+// In CI the tarballs come from the job that built them, never from a pack made here (that job has the id-token)
+if (process.env.GITHUB_ACTIONS === "true" && !dryRun && fromAt === -1) {
+  console.error("✗ publish.js needs --from <folder> in CI: the tarballs are packed by the dist job. Nothing was published.");
+  process.exit(1);
+}
+
 const placeholders = PUBLISHED.filter((dir) => /^0\.0\.0(-|$)/.test(JSON.parse(readFileSync(resolve(repoRoot, "packages", dir, "package.json"), "utf-8")).version));
 if (placeholders.length) {
   console.error(`✗ ${placeholders.map((d) => `@luz-ds/${d}`).join(", ")} is at 0.0.0, the placeholder of a package with no release: add its changeset and run the version step first. Nothing was published.`);
@@ -89,7 +95,7 @@ for (const dir of PUBLISHED) {
   }
   checkTarball(tarball, pkgRoot, name);
 
-  const args = ["publish", tarball, "--access", "public", "--provenance"];
+  const args = ["publish", tarball, "--access", "public", "--provenance", "--ignore-scripts"];
   if (dryRun) args.push("--dry-run");
   execFileSync("npm", args, { stdio: "inherit" });
   console.log(`✓ ${name}@${version} ${dryRun ? "would be published" : "published"}`);

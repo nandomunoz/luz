@@ -92,7 +92,8 @@ jobs:
           name: tarballs
           path: release-tarballs
           if-no-files-found: error
-          retention-days: 1
+          # The approval of the release environment can take days
+          retention-days: 7
 
   version:
     name: Version PR
