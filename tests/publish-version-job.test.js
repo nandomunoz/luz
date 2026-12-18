@@ -77,7 +77,7 @@ describe("publish.yml: the version job", () => {
     expect(version).toMatch(/pnpm install --frozen-lockfile --ignore-scripts/);
     expect(version).toMatch(/actions\/download-artifact@[0-9a-f]{40} # v\d+\.\d+\.\d+/);
     const download = indexOfStep(version, "actions/download-artifact@");
-    const extract = indexOfStep(version, "tar -xzf");
+    const extract = indexOfStep(version, "scripts/unpack-dist.js");
     const action = indexOfStep(version, "changesets/action@");
     expect(download).toBeGreaterThan(-1);
     expect(extract).toBeGreaterThan(download);
