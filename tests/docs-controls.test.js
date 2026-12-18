@@ -357,7 +357,7 @@ describe("the AI files of the pages of controls", () => {
 describe("the size of the pages of controls (issue 272)", () => {
   // The ceiling of a docs page is a warning of pnpm check:size; these pages were split to stay under it, so none grows past it again
   const ceiling = JSON.parse(readFileSync(join(repo, "budgets.json"), "utf-8")).budgets.find((b) => b.name === "docs page HTML (each, uncompressed)").max;
-  const bytes = (text) => new TextEncoder().encode(text).length;
+  const bytes = (text) => Buffer.byteLength(text, "utf-8");
 
   it.each(["", "/es"])("keeps each page of Form fields%s under the ceiling of a docs page", (prefix) => {
     const { rendered } = buildReal();
