@@ -13,8 +13,9 @@
  * questions are `hidden`. apps/landing/cli.js plays it line by line and lets the visitor answer.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const SCRIPT = "packages/ai/skills/luz/scripts/luz.mjs";
@@ -63,12 +64,14 @@ const facts = new Map();
 export function cliFacts(root) {
   const script = realpathSync(resolve(root, SCRIPT));
   if (facts.has(script)) return facts.get(script);
+  // init is shown as in a new project, which has no AGENTS.md yet (the repository has one, and init never touches it)
+  const fresh = mkdtempSync(join(tmpdir(), "luz-cli-demo-"));
   const runs = [
-    ["init", "--target", "claude"],
+    ["init", "--target", "claude", "--dir", fresh],
     ...CLI_KINDS.flatMap((kind) => ["vanilla", "astro"].map((stack) => ["site", "new", "--name", SITE_NAME, "--kind", kind, "--stack", stack, "--target", "."])),
     ...CLI_AGENTS.map(([, name]) => ["agent", "add", name, "--for", "claude"]),
     // The other assistants' installs, last, so the runs above keep their places
-    ...CLI_TARGETS.slice(1).map(([target]) => ["init", "--target", target]),
+    ...CLI_TARGETS.slice(1).map(([target]) => ["init", "--target", target, "--dir", fresh]),
     // The agents for the other assistants of the tabs, after those
     ...CLI_HANDS.filter((h) => h.agents && h.agents !== "claude").flatMap((h) => CLI_AGENTS.map(([, name]) => ["agent", "add", name, "--for", h.agents])),
   ].map((args) => [...args, "--dry-run"]);
@@ -83,7 +86,12 @@ for (const args of ${JSON.stringify(runs)}) {
   out.push(chunks.join(""));
 }
 write(JSON.stringify(out));`;
-  const texts = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", child], { cwd: root, encoding: "utf-8" }));
+  let texts;
+  try {
+    texts = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", child], { cwd: root, encoding: "utf-8" }));
+  } finally {
+    rmSync(fresh, { recursive: true, force: true });
+  }
   const said = (line) => line.replace(/\bwould write\b/, "wrote");
   let at = 0;
   const init = texts[at++].split("\n");
