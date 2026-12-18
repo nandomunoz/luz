@@ -98,10 +98,10 @@ luz/
 │
 ├── docs/                              ← GENERATED GitHub Pages site (pnpm pages:build), git-ignored, deployed by CI; do not edit
 │
-├── dev/                               ← contributor guides (this file, QUICK-REFERENCE, DIST-RULES, TESTING, VANILLA-FIRST, BROWSER-REVIEWS)
+├── dev/                               ← contributor guides (this file, QUICK-REFERENCE, DIST-RULES, TESTING, VANILLA-FIRST, BROWSER-REVIEWS, AGENT-GATES)
 │
 ├── .claude/                           ← Claude Code: agents/, hooks/, settings.json and skills/ are versioned;
-│                                        the maintainer's private notes (OWNER.md, CLAUDE.md, plans, reports) are not in git
+│                                        the maintainer's private notes (CLAUDE.md, plans, reports) are not in git
 │
 └── scripts/
     ├── docs-site/                     ← the docs site generator (Vite plugin, dev tooling only)
