@@ -1,0 +1,508 @@
+<!-- luz:page
+title: Dates and times
+description: Date, time, date and time, month and week: the type tells the browser the picker and the check.
+area: components
+group: forms
+order: 3
+files: components/form.css
+parts: controls
+toc: h2
+keywords: date, time, datetime, month, week
+-->
+    <div class="docs-component" id="c-form-dates">
+      <p>The inputs for a date, a time or a period. A field wraps each of them in <code>.luz-field</code>, with its label, hint and error, as <a href="/docs/components/form-inputs/">Inputs</a> shows; an error is marked the same way.</p>
+
+      <div class="docs-control">
+        <h2 id="date">Date</h2>
+        <p>A field for a calendar date, with the browser's own picker. The value is always year-month-day.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="da-date">Start date</label>
+              <input class="luz-input" id="da-date" type="date" min="2026-01-01" max="2026-12-31" aria-describedby="da-date-hint">
+              <div class="luz-field__helper" id="da-date-hint">Pick a day in 2026.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Date documentation">
+          <a class="luz-tab" href="#date-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#date-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="date-code-panel">
+          <h3 class="docs-view__title" id="date-code">Code</h3>
+          <h4 id="date-markup">Copy the markup</h4>
+          <p>A text field with <code>type="date"</code>; <code>min</code> and <code>max</code> limit the days:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-date" aria-label="Copy the date field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Date field markup"><code id="code-date">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;date&quot;&gt;Start date&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;date&quot; type=&quot;date&quot; min=&quot;2026-01-01&quot; max=&quot;2026-12-31&quot; aria-describedby=&quot;date-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;date-hint&quot;&gt;Pick a day in 2026.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="date-variants">Variants and options</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: days outside them are refused and greyed out in the picker.</li>
+            <li><code>step</code>: the step in days.</li>
+            <li>The states are the <a href="/docs/components/form-inputs/#text">Text field</a>'s: error, required, disabled and read-only.</li>
+          </ul>
+          <h4 id="date-how">How it works</h4>
+          <p>A native <code>&lt;input type="date"&gt;</code>. It shows the date in the reader's language and order, and always sends <code>yyyy-mm-dd</code>. The picker is the browser's; its light or dark scheme follows the page's color mode.</p>
+          <h4 id="date-no-js">Without JavaScript</h4>
+          <p>The field works and submits with its form. If a browser you support has no date picker, it shows a text field: say the format in the hint.</p>
+          <h4 id="date-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>The keys of the browser's own picker apply.</li>
+            <li>The label is the name; the hint says the limits.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#date-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="date-design-panel">
+          <h3 class="docs-view__title" id="date-design">Design</h3>
+          <h4 id="date-when">When to use</h4>
+          <p>Use a date field for a day the reader can pick from a calendar, near today.</p>
+          <ul>
+            <li>A booking, a deadline or a delivery day.</li>
+            <li>Set <code>min</code> and <code>max</code> so the picker only offers valid days.</li>
+          </ul>
+          <h4 id="date-when-not">When not to use</h4>
+          <p>Scrolling a calendar is slow for a date far from today.</p>
+          <ul>
+            <li>A birth date, or any date decades back: three fields, a number for the day, a <a href="/docs/components/form-choice/#select">select</a> for the month and a number for the year.</li>
+            <li>A month and a year alone: a <a href="#month">month</a> field.</li>
+          </ul>
+          <h4 id="date-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> A date field with its limits in the hint.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-da-do">Start date</label><input class="luz-input" id="dd-da-do" type="date" min="2026-01-01" max="2026-12-31" aria-describedby="dd-da-do-hint"><div class="luz-field__helper" id="dd-da-do-hint">Pick a day in 2026.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> A text field for a date: each reader guesses the order of day and month.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <pre class="luz-code-block" data-lang="html"><code>&lt;input type="text" placeholder="dd/mm/yyyy"&gt;</code></pre>
+              </div>
+            </figure>
+          </div>
+          <h4 id="date-content">Writing the content</h4>
+          <ul>
+            <li>Label it for what the date is: "Start date", "Delivery date".</li>
+            <li>The hint says the limits, not the format: the picker has one.</li>
+            <li>The error says what to change: "Pick a day in 2026."</li>
+          </ul>
+          <h4 id="date-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#dates-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="date-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#dates-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#date-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="time">Time</h2>
+        <p>A field for a time of day, in the reader's 12 or 24 hour clock, as hours and minutes.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="ti-time">Reminder</label>
+              <input class="luz-input" id="ti-time" type="time" value="09:00" aria-describedby="ti-time-hint">
+              <div class="luz-field__helper" id="ti-time-hint">Your local time.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Time documentation">
+          <a class="luz-tab" href="#time-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#time-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="time-code-panel">
+          <h3 class="docs-view__title" id="time-code">Code</h3>
+          <h4 id="time-markup">Copy the markup</h4>
+          <p>A text field with <code>type="time"</code>:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-time" aria-label="Copy the time field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Time field markup"><code id="code-time">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;time&quot;&gt;Reminder&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;time&quot; type=&quot;time&quot; value=&quot;09:00&quot; aria-describedby=&quot;time-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;time-hint&quot;&gt;Your local time.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="time-variants">Variants and options</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: the earliest and the latest time.</li>
+            <li><code>step</code>: in seconds; <code>step="1"</code> adds seconds, <code>step="900"</code> steps by a quarter of an hour.</li>
+            <li>The states are the <a href="/docs/components/form-inputs/#text">Text field</a>'s: error, required, disabled and read-only.</li>
+          </ul>
+          <h4 id="time-how">How it works</h4>
+          <p>A native <code>&lt;input type="time"&gt;</code>. It shows the time on the reader's clock, 12 or 24 hours, and always sends <code>hh:mm</code>. The value has no time zone.</p>
+          <h4 id="time-no-js">Without JavaScript</h4>
+          <p>The field works and submits with its form. If a browser you support has no time picker, it shows a text field: say the format in the hint.</p>
+          <h4 id="time-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>The keys of the browser's own picker apply.</li>
+            <li>The label is the name; the hint says the time zone.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#time-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="time-design-panel">
+          <h3 class="docs-view__title" id="time-design">Design</h3>
+          <h4 id="time-when">When to use</h4>
+          <p>Use a time field for a time of day: opening hours, an alarm, an appointment.</p>
+          <ul>
+            <li>Say the time zone in the hint: the field has none.</li>
+            <li>Use two fields, a <a href="#date">date</a> and a time, when the reader may choose them apart.</li>
+          </ul>
+          <h4 id="time-when-not">When not to use</h4>
+          <p>A time field is a time of day, not a length of time.</p>
+          <ul>
+            <li>A duration such as 90 minutes: a <a href="/docs/components/form-other/#number">number</a> field with its unit in the label.</li>
+            <li>A day and a time together: <a href="#datetime-local">date and time</a>.</li>
+          </ul>
+          <h4 id="time-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> Say which time zone the time is in.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-ti-do">Opening time</label><input class="luz-input" id="dd-ti-do" type="time" value="09:00" aria-describedby="dd-ti-do-hint"><div class="luz-field__helper" id="dd-ti-do-hint">Madrid time.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> A text field for a time: 9, 9am and 09:00 mean the same to the reader and not to your code.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <pre class="luz-code-block" data-lang="html"><code>&lt;input type="text" placeholder="hh:mm"&gt;</code></pre>
+              </div>
+            </figure>
+          </div>
+          <h4 id="time-content">Writing the content</h4>
+          <ul>
+            <li>Label it for what the time is: "Opening time", "Reminder".</li>
+            <li>The hint says the time zone: "Madrid time."</li>
+            <li>The error says the limits: "Choose a time between 09:00 and 18:00."</li>
+          </ul>
+          <h4 id="time-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#dates-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="time-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#dates-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#time-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="datetime-local">Date and time</h2>
+        <p>A field for a day and a time together. The value has no time zone.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="dt-starts">Meeting starts</label>
+              <input class="luz-input" id="dt-starts" type="datetime-local" min="2026-01-01T08:00" aria-describedby="dt-starts-hint">
+              <div class="luz-field__helper" id="dt-starts-hint">Madrid time.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Date and time documentation">
+          <a class="luz-tab" href="#datetime-local-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#datetime-local-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="datetime-local-code-panel">
+          <h3 class="docs-view__title" id="datetime-local-code">Code</h3>
+          <h4 id="datetime-local-markup">Copy the markup</h4>
+          <p>A text field with <code>type="datetime-local"</code>; say the time zone in the hint:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-datetime-local" aria-label="Copy the date and time field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Date and time field markup"><code id="code-datetime-local">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;datetime-local&quot;&gt;Meeting starts&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;datetime-local&quot; type=&quot;datetime-local&quot; min=&quot;2026-01-01T08:00&quot; aria-describedby=&quot;datetime-local-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;datetime-local-hint&quot;&gt;Madrid time.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="datetime-local-variants">Variants and options</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: the earliest and the latest moment, as <code>yyyy-mm-ddThh:mm</code>.</li>
+            <li><code>step</code>: in seconds, as in the <a href="#time">time</a> field.</li>
+            <li>The states are the <a href="/docs/components/form-inputs/#text">Text field</a>'s: error, required, disabled and read-only.</li>
+          </ul>
+          <h4 id="datetime-local-how">How it works</h4>
+          <p>A native <code>&lt;input type="datetime-local"&gt;</code>. "Local" means the reader's own clock: it sends <code>yyyy-mm-ddThh:mm</code> with no time zone. Say the zone in the hint, or store the zone with the value on the server.</p>
+          <h4 id="datetime-local-no-js">Without JavaScript</h4>
+          <p>The field works and submits with its form. If a browser you support has no picker for it, it shows a text field: say the format in the hint.</p>
+          <h4 id="datetime-local-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>The keys of the browser's own picker apply.</li>
+            <li>The label is the name; the hint says the time zone.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#datetime-local-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="datetime-local-design-panel">
+          <h3 class="docs-view__title" id="datetime-local-design">Design</h3>
+          <h4 id="datetime-local-when">When to use</h4>
+          <p>Use a date and time field for one moment the reader picks, in one place.</p>
+          <ul>
+            <li>The start of an event, a booking or a reminder.</li>
+            <li>Say the time zone in the hint: the value has none.</li>
+          </ul>
+          <h4 id="datetime-local-when-not">When not to use</h4>
+          <p>The value has no time zone, so it cannot say what moment an event is for readers in other zones.</p>
+          <ul>
+            <li>A day alone: a <a href="#date">date</a> field. A time alone: a <a href="#time">time</a> field.</li>
+            <li>A short list of slots: radio buttons with the times.</li>
+          </ul>
+          <h4 id="datetime-local-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> Say which time zone the moment is in.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-dt-do">Meeting starts</label><input class="luz-input" id="dd-dt-do" type="datetime-local" aria-describedby="dd-dt-do-hint"><div class="luz-field__helper" id="dd-dt-do-hint">Madrid time.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> A hint that leaves the time zone out: a reader in another zone reads a different moment.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-dt-dont">Meeting starts</label><input class="luz-input" id="dd-dt-dont" type="datetime-local" aria-describedby="dd-dt-dont-hint"><div class="luz-field__helper" id="dd-dt-dont-hint">Pick a day and a time.</div></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="datetime-local-content">Writing the content</h4>
+          <ul>
+            <li>Label it for the moment: "Meeting starts", "Delivery by".</li>
+            <li>The hint names the time zone: "Madrid time."</li>
+            <li>The error says what to change: "Pick a moment after 8:00."</li>
+          </ul>
+          <h4 id="datetime-local-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#dates-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="datetime-local-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#dates-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#datetime-local-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="month">Month</h2>
+        <p>A field for a month and a year, such as a card's expiry. The value is year-month.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="mo-month">Billing month</label>
+              <input class="luz-input" id="mo-month" type="month" min="2026-01" max="2026-12" placeholder="YYYY-MM" pattern="[0-9]{4}-[0-9]{2}" aria-describedby="mo-month-hint">
+              <div class="luz-field__helper" id="mo-month-hint">Month and year, such as 2026-06.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Month documentation">
+          <a class="luz-tab" href="#month-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#month-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="month-code-panel">
+          <h3 class="docs-view__title" id="month-code">Code</h3>
+          <h4 id="month-markup">Copy the markup</h4>
+          <p>A text field with <code>type="month"</code>. The placeholder and the pattern are for a browser that shows a text field instead:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-month" aria-label="Copy the month field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Month field markup"><code id="code-month">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;month&quot;&gt;Billing month&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;month&quot; type=&quot;month&quot; min=&quot;2026-01&quot; max=&quot;2026-12&quot; placeholder=&quot;YYYY-MM&quot; pattern=&quot;[0-9]{4}-[0-9]{2}&quot; aria-describedby=&quot;month-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;month-hint&quot;&gt;Month and year, such as 2026-06.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="month-variants">Variants and options</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: the first and the last month, as <code>yyyy-mm</code>.</li>
+            <li><code>step</code>: in months.</li>
+            <li>The states are the <a href="/docs/components/form-inputs/#text">Text field</a>'s: error, required, disabled and read-only.</li>
+          </ul>
+          <h4 id="month-how">How it works</h4>
+          <p>A native <code>&lt;input type="month"&gt;</code> that sends <code>yyyy-mm</code>. Check the browsers you support: one with no month picker shows a text field. A browser with a picker ignores <code>placeholder</code> and <code>pattern</code>, and one without uses them.</p>
+          <h4 id="month-no-js">Without JavaScript</h4>
+          <p>The field works and submits with its form, as a picker or as a text field.</p>
+          <h4 id="month-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>The keys of the browser's own picker apply; in a text field, type <code>yyyy-mm</code>.</li>
+            <li>The label is the name; the hint says the format, for the browsers with a text field.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#month-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="month-design-panel">
+          <h3 class="docs-view__title" id="month-design">Design</h3>
+          <h4 id="month-when">When to use</h4>
+          <p>Use a month field when only the month and the year matter.</p>
+          <ul>
+            <li>A card's expiry, a billing month or a report period.</li>
+            <li>Say the format in the hint, for the browsers that show a text field.</li>
+          </ul>
+          <h4 id="month-when-not">When not to use</h4>
+          <p>A month field has no day, so it cannot hold a date.</p>
+          <ul>
+            <li>A day: a <a href="#date">date</a> field.</li>
+            <li>A short list of months, for a reader whose browser has no picker: a <a href="/docs/components/form-choice/#select">select</a> for the month and a number for the year.</li>
+          </ul>
+          <h4 id="month-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> Ask for a month and a year when no day is needed.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-mo-do">Billing month</label><input class="luz-input" id="dd-mo-do" type="month" aria-describedby="dd-mo-do-hint"><div class="luz-field__helper" id="dd-mo-do-hint">Month and year, such as 2026-06.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> A date field when only the month matters: it asks for a day the reader may not have.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-mo-dont">Billing month</label><input class="luz-input" id="dd-mo-dont" type="date"></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="month-content">Writing the content</h4>
+          <ul>
+            <li>Label it for what the month is: "Billing month", "Expiry".</li>
+            <li>The hint gives the format: "Month and year, such as 2026-06."</li>
+            <li>The error says what to change: "Enter a month and a year, such as 2026-06."</li>
+          </ul>
+          <h4 id="month-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#dates-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="month-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#dates-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#month-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="week">Week</h2>
+        <p>A field for a week of a year, such as 2026-W24, for planning by week.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="we-week">Sprint week</label>
+              <input class="luz-input" id="we-week" type="week" min="2026-W01" max="2026-W52" placeholder="YYYY-Www" pattern="[0-9]{4}-W[0-9]{2}" aria-describedby="we-week-hint">
+              <div class="luz-field__helper" id="we-week-hint">Week of the year, such as 2026-W24. Weeks start on Monday.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Week documentation">
+          <a class="luz-tab" href="#week-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#week-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="week-code-panel">
+          <h3 class="docs-view__title" id="week-code">Code</h3>
+          <h4 id="week-markup">Copy the markup</h4>
+          <p>A text field with <code>type="week"</code>. The placeholder and the pattern are for a browser that shows a text field instead:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-week" aria-label="Copy the week field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Week field markup"><code id="code-week">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;week&quot;&gt;Sprint week&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;week&quot; type=&quot;week&quot; min=&quot;2026-W01&quot; max=&quot;2026-W52&quot; placeholder=&quot;YYYY-Www&quot; pattern=&quot;[0-9]{4}-W[0-9]{2}&quot; aria-describedby=&quot;week-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;week-hint&quot;&gt;Week of the year, such as 2026-W24. Weeks start on Monday.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="week-variants">Variants and options</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: the first and the last week, as <code>yyyy-Www</code>.</li>
+            <li><code>step</code>: in weeks.</li>
+            <li>The states are the <a href="/docs/components/form-inputs/#text">Text field</a>'s: error, required, disabled and read-only.</li>
+          </ul>
+          <h4 id="week-how">How it works</h4>
+          <p>A native <code>&lt;input type="week"&gt;</code> that sends <code>yyyy-Www</code>, with the weeks counted as ISO 8601 does: they start on Monday. Check the browsers you support: one with no week picker shows a text field, and uses <code>placeholder</code> and <code>pattern</code>.</p>
+          <h4 id="week-no-js">Without JavaScript</h4>
+          <p>The field works and submits with its form, as a picker or as a text field.</p>
+          <h4 id="week-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>The keys of the browser's own picker apply; in a text field, type <code>yyyy-Www</code>.</li>
+            <li>The label is the name; the hint says how weeks are counted.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#week-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="week-design-panel">
+          <h3 class="docs-view__title" id="week-design">Design</h3>
+          <h4 id="week-when">When to use</h4>
+          <p>Use a week field when the reader plans or reports by the week of the year.</p>
+          <ul>
+            <li>A timesheet, a sprint or a delivery schedule.</li>
+            <li>Say in the hint that weeks start on Monday.</li>
+          </ul>
+          <h4 id="week-when-not">When not to use</h4>
+          <p>Most readers do not know which week of the year it is.</p>
+          <ul>
+            <li>A day: a <a href="#date">date</a> field, and work out the week on the server.</li>
+            <li>A span of days: two <a href="#date">date</a> fields, a start and an end.</li>
+          </ul>
+          <h4 id="week-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> Say how weeks are counted: they start on Monday.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-we-do">Sprint week</label><input class="luz-input" id="dd-we-do" type="week" aria-describedby="dd-we-do-hint"><div class="luz-field__helper" id="dd-we-do-hint">Week of the year. Weeks start on Monday.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Ask a general audience for a week number: few readers know it.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-we-dont">Week</label><input class="luz-input" id="dd-we-dont" type="week"></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="week-content">Writing the content</h4>
+          <ul>
+            <li>Label it for what the week is: "Sprint week", "Delivery week".</li>
+            <li>The hint gives the format and the first day of the week.</li>
+            <li>The error says what to change: "Enter a week, such as 2026-W24."</li>
+          </ul>
+          <h4 id="week-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#dates-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="week-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#dates-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#week-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-family-notes">
+        <h2 id="dates-contrast">Contrast and focus of dates and times</h2>
+        <p>The label and the hint are secondary text on the page; what the reader types is primary text on the field.</p>
+        <div class="luz-table-wrap" role="region" aria-label="Dates and times contrast in each mode" tabindex="0">
+          <table class="luz-table docs-contrast">
+            <thead>
+              <tr><th scope="col">Part</th><th scope="col">Colour on background</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">High contrast</th><th scope="col">Needs</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Part"><div>Label</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>6.2:1</div></td><td data-label="Dark"><div>7.5:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Typed text</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>16.5:1</div></td><td data-label="Dark"><div>14.0:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Placeholder</div></td><td data-label="Colour on background"><div><code>--luz-text-muted</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>5.1:1</div></td><td data-label="Dark"><div>5.2:1</div></td><td data-label="High contrast"><div>9.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Error message</div></td><td data-label="Colour on background"><div><code>--luz-color-danger</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.3:1</div></td><td data-label="Dark"><div>11.7:1</div></td><td data-label="High contrast"><div>9.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Field bottom border</div></td><td data-label="Colour on background"><div><code>--luz-input-border</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>3.9:1</div></td><td data-label="Dark"><div>3.9:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>Error border</div></td><td data-label="Colour on background"><div><code>--luz-color-danger</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>5.5:1</div></td><td data-label="Dark"><div>10.8:1</div></td><td data-label="High contrast"><div>9.3:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>Disabled text</div></td><td data-label="Colour on background"><div><code>--luz-text-disabled</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>3.7:1</div></td><td data-label="Dark"><div>3.9:1</div></td><td data-label="High contrast"><div>5.3:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>Focus ring</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for focus rings, borders and icons.</p>
+        <ul>
+          <li><strong>Focus:</strong> a 2 px <code>--luz-focus-ring</code> outline, 2 px outside the field; the bottom border of a field also turns to the ring colour.</li>
+          <li><strong>Not colour alone:</strong> an invalid field has a 2 px bottom border and a message in words; a read-only or disabled field has a dashed one.</li>
+          <li><strong>Target:</strong> a field is 44 px high.</li>
+        </ul>
+        <h2 id="dates-tokens">Tokens of dates and times</h2>
+        <p>The 18 tokens that these controls' rules read, by token family. Each family links to its page, with the values in every mode.</p>
+        <dl class="docs-uses">
+          <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-input-bg"><code>--luz-input-bg</code></a>, <a href="/docs/tokens/color/#luz-input-border"><code>--luz-input-border</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-muted"><code>--luz-text-muted</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
+          <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code></dd></div>
+          <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-control</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
+          <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-duration-fast</code></dd></div>
+        </dl>
+      </div>
+
+      <h2 id="known-issues">Known issues</h2>
+      <p>None known.</p>
+    </div>

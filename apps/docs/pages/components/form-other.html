@@ -1,0 +1,432 @@
+<!-- luz:page
+title: Other fields
+description: Number, range, color and file: the inputs that take a quantity, a value on a scale, a colour or a file.
+area: components
+group: forms
+order: 4
+files: components/form.css
+parts: controls
+toc: h2
+keywords: number, range, slider, color, file
+-->
+    <div class="docs-component" id="c-form-other">
+      <p>The inputs for a number, a value on a scale, a colour and a file. A field wraps each of them in <code>.luz-field</code>, with its label, hint and error, as <a href="/docs/components/form-inputs/">Inputs</a> shows; an error is marked the same way.</p>
+
+      <div class="docs-control">
+        <h2 id="number">Number</h2>
+        <p>A field for a quantity counted or adjusted in steps, with spin buttons and a range check.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="nu-number">Quantity</label>
+              <input class="luz-input" id="nu-number" type="number" min="1" max="10" step="1" value="1" aria-describedby="nu-number-hint">
+              <div class="luz-field__helper" id="nu-number-hint">From 1 to 10.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Number documentation">
+          <a class="luz-tab" href="#number-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#number-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="number-code-panel">
+          <h3 class="docs-view__title" id="number-code">Code</h3>
+          <h4 id="number-markup">Copy the markup</h4>
+          <p>A text field with <code>type="number"</code>; <code>min</code>, <code>max</code> and <code>step</code> set what is valid:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-number" aria-label="Copy the number field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Number field markup"><code id="code-number">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;number&quot;&gt;Quantity&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;number&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;10&quot; step=&quot;1&quot; value=&quot;1&quot; aria-describedby=&quot;number-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;number-hint&quot;&gt;From 1 to 10.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="number-variants">Variants and options</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: checked when the form is sent, and the limits of the spin buttons.</li>
+            <li><code>step</code>: the size of a step; <code>step="any"</code> allows decimals.</li>
+            <li>The states are the <a href="/docs/components/form-inputs/#text">Text field</a>'s: error, required, disabled and read-only.</li>
+          </ul>
+          <h4 id="number-how">How it works</h4>
+          <p>A native <code>&lt;input type="number"&gt;</code>. The browser adds spin buttons, sends the value written with a dot, and checks <code>min</code>, <code>max</code> and <code>step</code> when the form is sent. The spin buttons are the browser's: LUZ does not style them.</p>
+          <h4 id="number-no-js">Without JavaScript</h4>
+          <p>The browser checks the number when the form is sent, with no script.</p>
+          <h4 id="number-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>Tab moves focus in. Up and Down arrows add or take away one step.</li>
+            <li>The label is the name; say the range in the hint.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#number-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="number-design-panel">
+          <h3 class="docs-view__title" id="number-design">Design</h3>
+          <h4 id="number-when">When to use</h4>
+          <p>Use a number field for a quantity: something the reader counts, adds or takes away.</p>
+          <ul>
+            <li>Items in a basket, guests, seats.</li>
+            <li>Set <code>min</code>, <code>max</code> and <code>step</code> so the check and the spin buttons agree.</li>
+          </ul>
+          <h4 id="number-when-not">When not to use</h4>
+          <p>A number field is for amounts, not for any value made of digits.</p>
+          <ul>
+            <li>A postal code, a card or a one-time code: a <a href="/docs/components/form-inputs/#text">text field</a> with <code>inputmode="numeric"</code>.</li>
+            <li>An approximate value on a scale: a <a href="#range">range</a>.</li>
+          </ul>
+          <h4 id="number-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> A number field for a quantity, with its limits in the hint.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-nu-do">Quantity</label><input class="luz-input" id="dd-nu-do" type="number" min="1" max="10" value="1" aria-describedby="dd-nu-do-hint"><div class="luz-field__helper" id="dd-nu-do-hint">From 1 to 10.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> A number field for a postal code: it is not a quantity, and its spin buttons would add one to it.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <pre class="luz-code-block" data-lang="html"><code>&lt;input type="number" name="postcode"&gt;</code></pre>
+              </div>
+            </figure>
+          </div>
+          <h4 id="number-content">Writing the content</h4>
+          <ul>
+            <li>Label it for what is counted: "Quantity", "Guests".</li>
+            <li>Put the unit in the label or the hint: "Weight, in kg".</li>
+            <li>The error says the limits: "Enter a number from 1 to 10."</li>
+          </ul>
+          <h4 id="number-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#other-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="number-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#other-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#number-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="range">Range</h2>
+        <p>A slider for a value on a scale, the place of the thumb matters more than the exact number.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="ra-volume">Volume <output class="luz-output" id="ra-volume-out" for="ra-volume">50</output></label>
+              <input class="luz-input" id="ra-volume" type="range" min="0" max="100" value="50" data-output="ra-volume-out">
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Range documentation">
+          <a class="luz-tab" href="#range-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#range-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="range-code-panel">
+          <h3 class="docs-view__title" id="range-code">Code</h3>
+          <h4 id="range-markup">Copy the markup</h4>
+          <p>A slider with <code>min</code>, <code>max</code> and <code>step</code>, and an <code>&lt;output&gt;</code> that shows its value. The slider shows no number of its own, so the output is updated by a few lines of your own script:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-range" aria-label="Copy the range slider markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Range slider markup"><code id="code-range">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;volume&quot;&gt;Volume &lt;output class=&quot;luz-output&quot; id=&quot;volume-out&quot; for=&quot;volume&quot;&gt;50&lt;/output&gt;&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;volume&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">JS</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-range-js" aria-label="Copy the range slider script">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Range slider script"><code id="code-range-js">const range = document.getElementById(&quot;volume&quot;);
+const output = document.getElementById(&quot;volume-out&quot;);
+range.addEventListener(&quot;input&quot;, () =&gt; {
+  output.value = range.value;
+});</code></pre>
+          </div>
+          <h4 id="range-variants">Variants and options</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>, <code>step</code>: the scale and the size of a step.</li>
+            <li><code>disabled</code>: faded, skipped by Tab, not sent. A range has no read-only state.</li>
+            <li>With no <code>&lt;output&gt;</code> the reader cannot see the number: always add one.</li>
+          </ul>
+          <h4 id="range-how">How it works</h4>
+          <p>A native <code>&lt;input type="range"&gt;</code>. <code>.luz-input[type="range"]</code> sets <code>accent-color</code> to <code>--luz-brand-primary</code>, so the thumb and the filled track follow the brand. LUZ has no script for the output: yours listens to the <code>input</code> event.</p>
+          <h4 id="range-no-js">Without JavaScript</h4>
+          <p>The slider works and submits its value. Without your script the output keeps showing the starting value.</p>
+          <h4 id="range-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>Tab moves focus to the slider. Left and Down take away one step, Right and Up add one. Home and End go to the ends.</li>
+            <li>The label is the name; tie the output to the slider with <code>for</code>.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#range-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="range-design-panel">
+          <h3 class="docs-view__title" id="range-design">Design</h3>
+          <h4 id="range-when">When to use</h4>
+          <p>Use a range when the reader sets a value by feel and a near answer is enough.</p>
+          <ul>
+            <li>Volume, brightness or a rough budget.</li>
+            <li>Show the value next to the slider, and set <code>min</code>, <code>max</code> and <code>step</code> to what you need.</li>
+          </ul>
+          <h4 id="range-when-not">When not to use</h4>
+          <p>Do not use a range when the exact number matters or the scale is long.</p>
+          <ul>
+            <li>An exact amount: a <a href="#number">number</a> field.</li>
+            <li>A few named levels: radio buttons with the names.</li>
+          </ul>
+          <h4 id="range-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> Show the value as text next to the slider.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-ra-do">Volume <output class="luz-output">50</output></label><input class="luz-input" id="dd-ra-do" type="range" min="0" max="100" value="50"></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> A slider with no value: the reader cannot tell what they set.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-ra-dont">Volume</label><input class="luz-input" id="dd-ra-dont" type="range" min="0" max="100" value="50"></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="range-content">Writing the content</h4>
+          <ul>
+            <li>Label it for what it sets: "Volume", "Brightness".</li>
+            <li>The output holds the number only; put the unit in the label: "Volume, %".</li>
+            <li>Say the ends of the scale in the hint if they are not obvious.</li>
+          </ul>
+          <h4 id="range-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#other-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="range-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#other-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#range-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="color">Color</h2>
+        <p>A swatch that opens the system's color picker. The value is a hex color, #rrggbb.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="co-color">Accent colour</label>
+              <input class="luz-input" id="co-color" type="color" value="#0066cf">
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Color documentation">
+          <a class="luz-tab" href="#color-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#color-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="color-code-panel">
+          <h3 class="docs-view__title" id="color-code">Code</h3>
+          <h4 id="color-markup">Copy the markup</h4>
+          <p>The class <code>.luz-input</code> is what draws the swatch: a bare color input keeps the browser's own look.</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-color" aria-label="Copy the color field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Color field markup"><code id="code-color">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;color&quot;&gt;Accent colour&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;color&quot; type=&quot;color&quot; value=&quot;#0066cf&quot;&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="color-variants">Variants and options</h4>
+          <ul>
+            <li><code>value</code>: the starting color. With none, the swatch is black (<code>#000000</code>).</li>
+            <li><code>disabled</code>: faded, skipped by Tab, not sent.</li>
+            <li>The classes and the error are the <a href="/docs/components/form-inputs/#text">Text field</a>'s.</li>
+          </ul>
+          <h4 id="color-how">How it works</h4>
+          <p>A native <code>&lt;input type="color"&gt;</code> with <code>.luz-input[type="color"]</code>: a 64 px swatch with the field's bottom border. The value is always lowercase hex, <code>#rrggbb</code>, with no transparency and no name. The picker is the system's.</p>
+          <h4 id="color-no-js">Without JavaScript</h4>
+          <p>The field works and submits its hex value with the form.</p>
+          <h4 id="color-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>Tab moves focus to the swatch. Enter or Space opens the picker, whose keys are the system's.</li>
+            <li>The label is the name. A swatch is a color alone: write the value as text where the reader needs it.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#color-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="color-design-panel">
+          <h3 class="docs-view__title" id="color-design">Design</h3>
+          <h4 id="color-when">When to use</h4>
+          <p>Use a color field when the reader may choose any color: a label, a tag or a chart.</p>
+          <ul>
+            <li>Start with <code>value</code>, so the swatch is not black.</li>
+            <li>Check the contrast of the color on your side: the picker allows any.</li>
+          </ul>
+          <h4 id="color-when-not">When not to use</h4>
+          <p>A color field is for a free choice, not for a short list.</p>
+          <ul>
+            <li>A few named colors: radio buttons with the names.</li>
+            <li>A color your design fixes: do not ask the reader.</li>
+          </ul>
+          <h4 id="color-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> A color field for a free choice, with a label that says what it colors.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-co-do">Accent colour</label><input class="luz-input" id="dd-co-do" type="color" value="#0066cf"></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> A color field to choose among three colors: radio buttons with their names say which is which.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-co-dont">Pick red, green or blue</label><input class="luz-input" id="dd-co-dont" type="color" value="#cc0000"></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="color-content">Writing the content</h4>
+          <ul>
+            <li>Label it for what it colors: "Accent color", "Label color".</li>
+            <li>Name the color where it matters: a swatch alone says nothing to some readers.</li>
+            <li>The error says what to change: "Choose a darker color."</li>
+          </ul>
+          <h4 id="color-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#other-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="color-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#other-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#color-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="file">File</h2>
+        <p>A button that opens the system's file chooser, and the name of the chosen file.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="fi-file">Attachment</label>
+              <input class="luz-input" id="fi-file" type="file" accept=".pdf,.png" aria-describedby="fi-file-hint">
+              <div class="luz-field__helper" id="fi-file-hint">PDF or PNG, up to 5 MB.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="File documentation">
+          <a class="luz-tab" href="#file-code-panel" data-docs-view="code">Code</a>
+          <a class="luz-tab" href="#file-design-panel" data-docs-view="design">Design</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="file-code-panel">
+          <h3 class="docs-view__title" id="file-code">Code</h3>
+          <h4 id="file-markup">Copy the markup</h4>
+          <p>The class <code>.luz-input</code> styles the button and the name. The form needs <code>enctype="multipart/form-data"</code> to send the file:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-file" aria-label="Copy the file field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="File field markup"><code id="code-file">&lt;form method=&quot;post&quot; enctype=&quot;multipart/form-data&quot;&gt;
+  &lt;div class=&quot;luz-field&quot;&gt;
+    &lt;label class=&quot;luz-field__label&quot; for=&quot;file&quot;&gt;Attachment&lt;/label&gt;
+    &lt;input class=&quot;luz-input&quot; id=&quot;file&quot; type=&quot;file&quot; accept=&quot;.pdf,.png&quot; aria-describedby=&quot;file-hint&quot;&gt;
+    &lt;div class=&quot;luz-field__helper&quot; id=&quot;file-hint&quot;&gt;PDF or PNG, up to 5 MB.&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button type=&quot;submit&quot;&gt;Upload&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+          </div>
+          <h4 id="file-variants">Variants and options</h4>
+          <ul>
+            <li><code>accept</code>: the types the chooser offers, such as <code>.pdf</code> or <code>image/*</code>.</li>
+            <li><code>multiple</code>: several files; <code>required</code>: the browser stops the form until one is chosen.</li>
+            <li>The error and disabled states are the <a href="/docs/components/form-inputs/#text">Text field</a>'s.</li>
+          </ul>
+          <h4 id="file-how">How it works</h4>
+          <p>A native <code>&lt;input type="file"&gt;</code>. <code>.luz-input[type="file"]</code> styles the button with tokens (<code>::file-selector-button</code>). Its words, "Choose file" and "No file chosen", are the browser's, in the reader's language. <code>accept</code> only filters the chooser: check the type and the size on the server.</p>
+          <h4 id="file-no-js">Without JavaScript</h4>
+          <p>The field works and sends its file with the form, with <code>method="post"</code> and <code>enctype="multipart/form-data"</code>.</p>
+          <h4 id="file-keyboard">Keyboard and ARIA</h4>
+          <ul>
+            <li>Tab moves focus to the button. Enter or Space opens the chooser.</li>
+            <li>The label is the name; the hint says the types and the size.</li>
+          </ul>
+          <p class="docs-view__xref"><a href="#file-contrast">Contrast and focus</a> are in the Design tab.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="file-design-panel">
+          <h3 class="docs-view__title" id="file-design">Design</h3>
+          <h4 id="file-when">When to use</h4>
+          <p>Use a file field when the reader sends a file from their own device.</p>
+          <ul>
+            <li>A résumé, a photo or an attachment.</li>
+            <li>Say the accepted types and the size in the hint, before the reader chooses.</li>
+          </ul>
+          <h4 id="file-when-not">When not to use</h4>
+          <p>A file field cannot check what it receives.</p>
+          <ul>
+            <li>Do not rely on <code>accept</code> for safety: it filters the chooser, and a reader can pick anything. Check on the server.</li>
+            <li>The address of a file that is already online: a <a href="/docs/components/form-addresses/#url">URL</a> field.</li>
+          </ul>
+          <h4 id="file-do-dont">Do and don't</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Do</strong> Say the types and the size in the hint, before the reader chooses.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-fi-do">Attachment</label><input class="luz-input" id="dd-fi-do" type="file" accept=".pdf,.png" aria-describedby="dd-fi-do-hint"><div class="luz-field__helper" id="dd-fi-do-hint">PDF or PNG, up to 5 MB.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Don't</strong> A file field with no hint: the reader finds out about the limits when the upload fails.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-fi-dont">Attachment</label><input class="luz-input" id="dd-fi-dont" type="file"></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="file-content">Writing the content</h4>
+          <ul>
+            <li>Label it with a noun: "Attachment", "Photo".</li>
+            <li>The hint gives the types and the size: "PDF or PNG, up to 5 MB."</li>
+            <li>The error says what to change: "The file is larger than 5 MB. Choose a smaller one."</li>
+          </ul>
+          <h4 id="file-contrast">Contrast and focus</h4>
+          <p>Shared with the other inputs: <a href="#other-contrast">contrast and focus of inputs</a>.</p>
+          <h4 id="file-tokens">Tokens it uses</h4>
+          <p>Shared with the other inputs: <a href="#other-tokens">tokens of inputs</a>.</p>
+          <p class="docs-view__xref"><a href="#file-keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+        </div>
+      </div>
+
+      <div class="docs-family-notes">
+        <h2 id="other-contrast">Contrast and focus of these inputs</h2>
+        <p>The label and the hint are secondary text on the page; what the reader types is primary text on the field. The range slider and the file button have their own pairs.</p>
+        <div class="luz-table-wrap" role="region" aria-label="These inputs contrast in each mode" tabindex="0">
+          <table class="luz-table docs-contrast">
+            <thead>
+              <tr><th scope="col">Part</th><th scope="col">Colour on background</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">High contrast</th><th scope="col">Needs</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Part"><div>Label</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>6.2:1</div></td><td data-label="Dark"><div>7.5:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Typed text</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>16.5:1</div></td><td data-label="Dark"><div>14.0:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Placeholder</div></td><td data-label="Colour on background"><div><code>--luz-text-muted</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>5.1:1</div></td><td data-label="Dark"><div>5.2:1</div></td><td data-label="High contrast"><div>9.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Error message</div></td><td data-label="Colour on background"><div><code>--luz-color-danger</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.3:1</div></td><td data-label="Dark"><div>11.7:1</div></td><td data-label="High contrast"><div>9.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Field bottom border and color swatch edge</div></td><td data-label="Colour on background"><div><code>--luz-input-border</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>3.9:1</div></td><td data-label="Dark"><div>3.9:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>Error border</div></td><td data-label="Colour on background"><div><code>--luz-color-danger</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>5.5:1</div></td><td data-label="Dark"><div>10.8:1</div></td><td data-label="High contrast"><div>9.3:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>Disabled text</div></td><td data-label="Colour on background"><div><code>--luz-text-disabled</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>3.7:1</div></td><td data-label="Dark"><div>3.9:1</div></td><td data-label="High contrast"><div>5.3:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>Range thumb and filled track</div></td><td data-label="Colour on background"><div><code>--luz-brand-primary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>File name</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>6.4:1</div></td><td data-label="Dark"><div>6.9:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>File button text</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Light"><div>13.5:1</div></td><td data-label="Dark"><div>10.9:1</div></td><td data-label="High contrast"><div>18.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>File button text, hovered</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-hover</code></div></td><td data-label="Light"><div>14.4:1</div></td><td data-label="Dark"><div>12.6:1</div></td><td data-label="High contrast"><div>20.1:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Part"><div>Focus ring</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for focus rings, borders and icons.</p>
+        <ul>
+          <li><strong>Focus:</strong> a 2 px <code>--luz-focus-ring</code> outline, 2 px outside the field (4 px outside a range slider); the bottom border of a field also turns to the ring colour.</li>
+          <li><strong>Not colour alone:</strong> an invalid field has a 2 px bottom border and a message in words; a read-only or disabled field has a dashed one. Write the value of a color field as text.</li>
+          <li><strong>Target:</strong> a field is 44 px high.</li>
+        </ul>
+        <h2 id="other-tokens">Tokens of these inputs</h2>
+        <p>The 25 tokens that these controls' rules read, by token family. Each family links to its page, with the values in every mode.</p>
+        <dl class="docs-uses">
+          <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-brand-primary"><code>--luz-brand-primary</code></a>, <a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-input-bg"><code>--luz-input-bg</code></a>, <a href="/docs/tokens/color/#luz-input-border"><code>--luz-input-border</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-surface-strong"><code>--luz-surface-strong</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-muted"><code>--luz-text-muted</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
+          <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-control-md</code>, <code>--luz-space-2xs</code>, <code>--luz-space-3xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code>, <code>--luz-space-xs</code></dd></div>
+          <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-control</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
+          <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
+          <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-duration-fast</code></dd></div>
+        </dl>
+      </div>
+
+      <h2 id="known-issues">Known issues</h2>
+      <p>None known.</p>
+    </div>
