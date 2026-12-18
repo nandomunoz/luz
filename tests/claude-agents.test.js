@@ -268,3 +268,54 @@ describe("frontmatter is strict YAML", () => {
     });
   }
 });
+
+/**
+ * The gates the agents cite (browser reviews, the security OK, the sentinel) are
+ * written in a tracked file, `dev/AGENT-GATES.md`, so a change to a gate shows in a
+ * diff and has an owner. They used to point at `.claude/OWNER.md`, a git-ignored
+ * file that is not in a clone (issue #250).
+ */
+describe("agent gates are in a tracked file", () => {
+  const gates = resolve(root, "dev/AGENT-GATES.md");
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(resolve(dir, e.name)) : [resolve(dir, e.name)]));
+  const governed = [...walk(agentsDir), ...walk(resolve(root, ".claude/skills"))].filter((p) => p.endsWith(".md"));
+  // GitHub's anchor of a heading: lower case, only letters, digits, spaces and hyphens, spaces as hyphens
+  const slug = (h) => h.toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replace(/ /g, "-");
+
+  it("exists and has the three gates, one section each", () => {
+    expect(existsSync(gates)).toBe(true);
+    const text = readFileSync(gates, "utf-8");
+    for (const gate of ["§3", "§4", "§4b"]) expect(text, gate).toMatch(new RegExp(`^## ${gate} \\S`, "m"));
+  });
+
+  it("is owned in CODEOWNERS by a line of its own", () => {
+    const lines = readFileSync(resolve(root, ".github/CODEOWNERS"), "utf-8").split("\n");
+    expect(lines.some((l) => /^dev\/AGENT-GATES\.md\s+@\S+/.test(l))).toBe(true);
+  });
+
+  it("is cited by no agent or skill under the name of the ignored file", () => {
+    expect(governed.length).toBeGreaterThan(files.length);
+    for (const p of governed) expect(readFileSync(p, "utf-8"), p.replace(`${root}/`, "")).not.toMatch(/OWNER\.md/);
+  });
+
+  it("is linked, with an anchor that exists, by what cites a gate", () => {
+    const anchors = new Set(
+      readFileSync(gates, "utf-8")
+        .split("\n")
+        .filter((l) => l.startsWith("## "))
+        .map((l) => slug(l.slice(3)))
+    );
+    const cited = ["frontend-engineer", "firefox-reviewer", "safari-reviewer", "security-auditor", "test-runner", "prompt-injection-auditor"].map((a) => resolve(agentsDir, `${a}.md`));
+    cited.push(resolve(root, ".claude/skills/qa-release/SKILL.md"));
+    for (const p of cited) {
+      const links = [...readFileSync(p, "utf-8").matchAll(/\]\(([^)\s]*AGENT-GATES\.md)(?:#([^)\s]+))?\)/g)];
+      const name = p.replace(`${root}/`, "");
+      expect(links.length, `${name} links dev/AGENT-GATES.md`).toBeGreaterThan(0);
+      for (const [, href, anchor] of links) {
+        expect(resolve(dirname(p), href), name).toBe(gates);
+        if (anchor) expect(anchors.has(anchor), `${name}: #${anchor}`).toBe(true);
+      }
+    }
+  });
+});
