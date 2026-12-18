@@ -37,5 +37,16 @@ describe("dependabot.yml", () => {
     const ci = readFileSync(join(root_, ".github/workflows/ci.yml"), "utf-8");
     expect(ci).toMatch(new RegExp(`node-version: ${major}\\b`));
   });
+
+  // @eslint/js is the rules of ESLint and moves with it: its 10 adds rules to "recommended" and asks for ESLint 10,
+  // which the eslint major ignore holds back (#295 broke the lint of 22 files)
+  it("holds @eslint/js at the major of eslint", () => {
+    const root = text.split(/\n {2}- package-ecosystem:/).find((e) => /directory:\s*"\/"/.test(e) && /"npm"/.test(e)) ?? "";
+    expect(root).toMatch(/- dependency-name: "eslint"\n\s+update-types: \["version-update:semver-major"\]/);
+    expect(root).toMatch(/- dependency-name: "@eslint\/js"\n\s+update-types: \["version-update:semver-major"\]/);
+    const pkg = JSON.parse(readFileSync(join(root_, "package.json"), "utf-8")).devDependencies;
+    const major = (v) => /(\d+)\./.exec(v)?.[1];
+    expect(major(pkg["@eslint/js"]), "@eslint/js and eslint share a major").toBe(major(pkg.eslint));
+  });
 });
 
