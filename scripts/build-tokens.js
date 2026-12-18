@@ -12,6 +12,8 @@
  *                    from it)
  *   luz-tokens.dtcg.json → primitives + semantic (three modes) in the W3C
  *                    Design Tokens (DTCG) format, for Figma and other tools
+ *   themes/<name>.css → the themes the package ships (src/themes/<name>.css),
+ *                    opt-in, in the layer luz.themes: only custom properties
  *   fonts/         → woff2 files + their MIT licence texts
  *   classes.json   → the properties the CSS declares, read back from it
  *                    (scripts/ai-manifests.js)
@@ -122,6 +124,13 @@ function generatePrimitives(tokens) {
   lines.push("\n  /* Shadows */");
   for (const [key, token] of Object.entries(tokens.shadow)) {
     lines.push(`  --luz-shadow-${key}: ${token.value};`);
+  }
+
+  // A shape drawn by CSS, as a mask a component paints currentcolor through:
+  // one value for every mode, so it is a primitive and not in semantic.css
+  lines.push("\n  /* Icons: masks painted with the text colour (mask: var(--luz-icon-*)) */");
+  for (const [key, token] of Object.entries(tokens.icon)) {
+    lines.push(`  --luz-icon-${key}: ${token.value};`);
   }
 
   // A token's description is its comment in the CSS, as it was in core's
@@ -239,6 +248,19 @@ console.log(`✓ Tokens built (fonts + primitives + semantic) → ${outputPath} 
 await writeCssWithMin(resolve(distRoot, "tokens.css"), `${tokensHeader}\n\n${layered}`);
 await writeCssWithMin(resolve(distRoot, "fonts.css"), fontFaces);
 console.log("✓ Split entries built → tokens.css, fonts.css (+ min)");
+
+// The themes the package ships, one stylesheet each. They hold only custom
+// properties of the semantic layer and are linked after the tokens and the
+// core stylesheet; the layer says where they sit in the cascade, as for every
+// other published file
+const themesSrc = resolve(__dirname, "../packages/tokens/src/themes");
+if (existsSync(themesSrc)) {
+  mkdirSync(resolve(distRoot, "themes"), { recursive: true });
+  for (const file of readdirSync(themesSrc).filter((f) => /^[a-z][\w-]*\.css$/.test(f)).sort()) {
+    await writeCssWithMin(resolve(distRoot, "themes", file), inLuzLayer("themes", readFileSync(resolve(themesSrc, file), "utf-8")));
+    console.log(`✓ Theme built → themes/${file} (+ min)`);
+  }
+}
 
 copyFileSync(tokensPath, resolve(distRoot, "tokens.json"));
 console.log("✓ tokens.json copied → dist/");

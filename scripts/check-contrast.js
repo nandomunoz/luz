@@ -1,8 +1,9 @@
 /**
  * LUZ — token contrast (PRINCIPLES.md §1, red lines 5 and 7).
  * Resolves the semantic tokens of the three base modes (light, dark,
- * high-contrast) and of every custom theme in packages/core/src/themes, in
- * its default mode and in each data-mode, to their real values and measures the pairs the components
+ * high-contrast), of every custom theme in packages/core/src/themes and of
+ * every theme the tokens package ships (packages/tokens/src/themes: oslo, in
+ * each of its tones), in its default mode and in each data-mode, to their real values and measures the pairs the components
  * draw: text on its surfaces at 4.5:1, focus ring and borders at 3:1 (icons use
  * the text tokens, so they meet 4.5:1).
  * The six series of a chart (--luz-chart-1 to -6) must also tell each other
@@ -20,6 +21,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHART, colorDistance, createResolver, measure, pairsFor, parseColor } from "../packages/tokens/lib/contrast.js";
+import { parseRules, targetsOf, valuesFor } from "../packages/tokens/lib/theme.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(resolve(root, path), "utf-8");
@@ -83,6 +85,28 @@ for (const file of (existsSync(themesDir) ? readdirSync(themesDir) : []).filter(
     for (const mode of MODES) themes[`${name}/${mode}`] = { ...base.light, ...modes.default, ...modes[mode] };
   }
 }
+// The themes the tokens package ships (packages/tokens/src/themes): a theme may
+// have tones ([data-tone]) and may leave a token to another of its blocks, so
+// they are read with the cascade model of the consumer's `luz-tokens
+// check-contrast` (lib/theme.js). A target is the theme in one tone and one
+// mode; every semantic token must be set by the theme itself in each, or the
+// page would take Vejer's value for it.
+const shippedDir = resolve(root, "packages/tokens/src/themes");
+const shippedFiles = existsSync(shippedDir) ? readdirSync(shippedDir).filter((f) => /^[a-z][\w-]*\.css$/.test(f)) : [];
+// A shipped theme's high contrast is held to the pairs of the base one (7:1 text); a theme of core's folder is not, as before.
+const SEMANTIC_COLOURS = Object.keys(base.light).filter((name) => !name.startsWith("--luz-shadow-"));
+const themeProblems = [];
+const shipped = new Set();
+for (const file of shippedFiles) {
+  const rules = parseRules(read(`packages/tokens/src/themes/${file}`));
+  for (const target of targetsOf(rules).filter((t) => t.custom)) {
+    const { values, ignored } = valuesFor(target, [{ file, rules }]);
+    for (const i of ignored) themeProblems.push(`${file}:${i.line} ${i.selector} was not read: ${i.reason}`);
+    for (const name of SEMANTIC_COLOURS) if (!(name in values)) themeProblems.push(`${target.name}: ${name} is not set by ${file}, so the page would take Vejer's value`);
+    themes[target.name] = { ...base.light, ...values };
+    shipped.add(target.name);
+  }
+}
 // The four lights of the site (apps/site/theme-light.css): each
 // :root[data-theme="<mode>"][data-moment="<light>"] block layers over its base
 // mode, as in the browser. Afternoon and night are Vejer itself (no block).
@@ -116,13 +140,13 @@ const registered = (text) => debt.some((e) => e.check === "token-contrast" && te
    deuteranopia, 0.05. Tritanopia is rare and is reported, never failing. */
 const SERIES_APART = [[undefined, 0.08], ["protan", 0.05], ["deutan", 0.05]];
 
-const failures = [];
+const failures = [...themeProblems];
 const known = [];
 const advisory = [];
 let measured = 0;
 for (const theme of THEMES) {
   const resolver = createResolver({ ...primitives, ...themes[theme] });
-  const { results, unreadable } = measure(resolver, pairsFor(theme));
+  const { results, unreadable } = measure(resolver, pairsFor(shipped.has(theme) && theme.endsWith("/high-contrast") ? "high-contrast" : theme));
   for (const u of unreadable) failures.push(`${theme}: ${u.foreground} on ${u.background} was not measured: ${u.reason}`);
   const series = CHART.map((name) => ({ name, colour: parseColor(resolver(`--luz-${name}`).value) }));
   for (const [i, a] of series.entries()) {

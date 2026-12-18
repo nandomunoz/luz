@@ -46,7 +46,9 @@ describe("select.css layering", () => {
   it("draws the closed box without the second layer: border, arrow, focus, states, in a rule it shares with the bare select", () => {
     const text = box.map((r) => `${r.selector} {${r.body}}`).join("\n");
     expect(text).toMatch(/appearance:\s*none/);
-    expect(text).toMatch(/linear-gradient\([^)]*currentcolor/);
+    // one triangle, one conic gradient from its point: two linear ones left a notch where they met
+    expect(text).toMatch(/conic-gradient\([^)]*currentcolor/);
+    expect(text).not.toMatch(/linear-gradient/);
     for (const state of [":hover", ":focus-visible", ":disabled", '[aria-invalid="true"]', "[multiple]"]) expect(text, state).toContain(state);
     expect(forms).toMatch(/@media \(forced-colors: active\)\s*\{[^@]*select/);
     // Every one of those rules is also the bare select's, and none has the second layer in it
@@ -58,7 +60,7 @@ describe("select.css layering", () => {
 
   it("does not declare the closed box twice: components/select.css has no appearance: none and no arrow of its own", () => {
     expect(layer1).not.toMatch(/appearance:\s*none/);
-    expect(layer1).not.toMatch(/linear-gradient/);
+    expect(layer1).not.toMatch(/(?:linear|conic)-gradient/);
     expect(layer1).not.toMatch(/forced-colors/);
   });
 

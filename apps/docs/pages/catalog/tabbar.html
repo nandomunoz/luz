@@ -1,0 +1,201 @@
+<!-- luz:page
+title: Tab bar
+description: The main sections of a site as a bar at the bottom of a small screen: three to five links, each with an icon over its label, in CSS alone.
+area: catalog
+order: 45
+group: navigation
+fits-kinds: app
+fits: a web application or a tool that is used mostly on a phone, with three to five main sections that a thumb should reach
+files: components/tabbar.css
+keywords: bottom navigation, bottom bar, mobile navigation, app navigation, thumb zone
+toc: h2,h3
+-->
+    <div class="docs-component" id="p-tabbar">
+          <h2 id="example">Example</h2>
+          <p>Three to five links at the bottom of a small screen, each with its icon over its label. The current one is heavier and has a brand edge. On your site the bar shows at 768px and below and sticks to the bottom of the window; here it shows at every width and stays inside the example.</p>
+          <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage docs-stage__tabbar">
+            <nav class="luz-tabbar" aria-label="Sections">
+              <a href="#example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>Home</a>
+              <a href="#example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h11M8 12h11M8 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Orders</a>
+              <a href="#example" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Reports</a>
+              <a href="#example"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Account</a>
+            </nav>
+          </div>
+          </div>
+          <h2 id="known-issues">Known issues</h2>
+          <p>While the cookie banner is open it covers the bar, because both sit at the bottom of the window and the banner is above it. The visitor answers the banner and the bar is free again; nothing else is hidden.</p>
+          <p>The fixed colour mode button of a page (<code>.luz-theme-mode__button--fixed</code>) sits over the last link. When the page has a tab bar, put the colour mode in the footer, as this site does.</p>
+          <nav class="luz-tabs docs-view-tabs" aria-label="Tab bar documentation">
+            <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
+            <a class="luz-tab" href="#design-panel" data-docs-view="design">Design</a>
+          </nav>
+          <div class="luz-tabpanel docs-view" id="code-panel">
+            <h2 class="docs-view__title" id="code">Code</h2>
+            <h3 id="markup">Copy the markup</h3>
+            <p>Link <code>components/tabbar.css</code> of <code>@luz-ds/catalog</code> after core. The bar is a <code>&lt;nav&gt;</code> with a name of its own, and each link holds an icon and its text:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-tabbar" aria-label="Copy the tab bar markup">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Tab bar markup"><code id="code-tabbar">&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/&quot; aria-current=&quot;page&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z&quot;/&gt;&lt;/svg&gt;Home&lt;/a&gt;
+  &lt;a href=&quot;/reports/&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 20V10M12 20V4M19 20v-7&quot;/&gt;&lt;/svg&gt;Reports&lt;/a&gt;
+  &lt;a href=&quot;/account/&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3.5&quot;/&gt;&lt;path d=&quot;M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5&quot;/&gt;&lt;/svg&gt;Account&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+            </div>
+            <p>Put it last in the page: the last child of <code>&lt;body&gt;</code> or of <code>.o-page</code>, after the footer. There it never covers the end of the page, and on a short page it rests on the bottom of the window:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-tabbar-page" aria-label="Copy where the bar goes in the page">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Where the bar goes in the page"><code id="code-tabbar-page">&lt;body&gt;
+  &lt;div class=&quot;o-page&quot;&gt;
+    &lt;header&gt;…&lt;/header&gt;
+    &lt;main&gt;…&lt;/main&gt;
+    &lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;…&lt;/nav&gt;
+  &lt;/div&gt;
+&lt;/body&gt;</code></pre>
+            </div>
+            <h3 id="variants">Variants and options</h3>
+            <p>No variants and no options: three to five links is the whole of it. The links and the icons are plain elements and need no class.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Tab bar parts" tabindex="0">
+              <table class="luz-table">
+                <thead>
+                  <tr><th scope="col">Part</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Part"><div><code>.luz-tabbar</code></div></td><td data-label="What it does"><div>The block, on a <code>&lt;nav&gt;</code>: a row of links that share the width, hidden above 768px</div></td></tr>
+                  <tr><td data-label="Part"><div><code>&lt;a&gt;</code></div></td><td data-label="What it does"><div>A link: the icon over its visible label, 44px high at least; the label wraps and hyphenates instead of being cut</div></td></tr>
+                  <tr><td data-label="Part"><div><code>&lt;svg&gt;</code></div></td><td data-label="What it does"><div>The icon, first in the link: 24px, drawn as a line in the colour of the text, hidden from assistive technology with <code>aria-hidden="true"</code></div></td></tr>
+                  <tr><td data-label="Part"><div><code>aria-current="page"</code></div></td><td data-label="What it does"><div>The current section, on one link: heavier, in the primary colour, with a brand edge over the line of the bar</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3 id="how">How it works</h3>
+            <p>CSS from <code>components/tabbar.css</code> of <code>@luz-ds/catalog</code> over a native <code>&lt;nav&gt;</code> of links. No JavaScript.</p>
+            <ul>
+              <li>It shows at 768px and below, where the <a href="/docs/catalog/navbar/">navbar</a> folds into a panel, and it is hidden above that: it repeats the sections of the header, so a wide window shows one list, not two.</li>
+              <li>In a window at least 30rem high it sticks to the bottom edge. In a shorter one, such as a phone on its side or a page at 400% zoom, it stays in the flow at the end of the page, so it never takes the room the page needs (WCAG 1.4.10).</li>
+              <li>It is <code>position: sticky</code>, not fixed: its place in the page is the end, so the last lines are never under it and the page needs no padding. The scroll padding keeps a link with the focus from ending up under it (WCAG 2.4.11).</li>
+              <li>The label is always visible, under the icon: an icon alone does not say where a link goes. It wraps onto a second line, with a hyphen, before it is cut, also with enlarged text.</li>
+              <li>The current section is told by its weight and by a brand edge, not by colour alone. In forced colors the edge is <code>Highlight</code>.</li>
+              <li>It sits over the page and under the header, the sidebar and every dialog (<code>--luz-z-raised</code>).</li>
+              <li>The space under the links follows <code>env(safe-area-inset-bottom)</code>, so the home indicator of a phone does not cover them; it needs <code>viewport-fit=cover</code> in the viewport meta tag.</li>
+              <li>On paper it is hidden.</li>
+            </ul>
+            <h3 id="no-js">Without JavaScript</h3>
+            <p>Nothing changes: it is links and CSS.</p>
+            <h3 id="keyboard">Keyboard and ARIA</h3>
+            <ul>
+              <li><strong>Tab:</strong> goes through the links in order, and <strong>Enter</strong> follows one.</li>
+              <li><strong>ARIA:</strong> <code>aria-current="page"</code> on the link of the page you are on, and only on that one. The <code>&lt;nav&gt;</code> is a landmark named by its <code>aria-label</code>, which must differ from that of the other navigation of the page, the header's.</li>
+              <li>These are links, not tabs: no <code>role="tablist"</code> and no arrow keys. For views of one page use <a href="/docs/components/tabs/">tabs</a>.</li>
+            </ul>
+            <p class="docs-view__xref"><a href="#contrast">Contrast and focus</a> are in the Design tab.</p>
+          </div>
+          <div class="luz-tabpanel docs-view" id="design-panel">
+            <h2 class="docs-view__title" id="design">Design</h2>
+            <h3 id="when">When to use</h3>
+            <p>Use it when a web application or a tool is used with a thumb and has a few main sections that the visitor goes between all day.</p>
+            <ul>
+              <li>Three to five sections of equal weight: home, orders, reports, account.</li>
+              <li>A site used mostly on a phone, where the links of the header are one tap further, in a panel.</li>
+              <li>Sections that are pages, each with its own address.</li>
+            </ul>
+            <h3 id="when-not">When not to use</h3>
+            <p>Do not use it for more than five destinations, or for anything that is not a section of the site.</p>
+            <ul>
+              <li>Six or more destinations, or a tree of them, go in the <a href="/docs/catalog/sidebar/">sidebar</a>.</li>
+              <li>The links of a site that is read and not used, such as a landing page or a blog, are the <a href="/docs/catalog/navbar/">navbar</a>.</li>
+              <li>Views of the same page are <a href="/docs/components/tabs/">tabs</a>.</li>
+              <li>An action, such as adding an item, is a <a href="/docs/components/button/">button</a>, not a destination.</li>
+            </ul>
+            <h3 id="do-dont">Do and don't</h3>
+            <div class="luz-do-dont">
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Do</strong> Give every icon its visible label: an icon alone does not say where the link goes, and its meaning has to be learned.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="A bar with labels"><code>&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/reports/&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 20V10M12 20V4M19 20v-7&quot;/&gt;&lt;/svg&gt;Reports&lt;/a&gt;
+  &lt;a href=&quot;/account/&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3.5&quot;/&gt;&lt;path d=&quot;M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5&quot;/&gt;&lt;/svg&gt;Account&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Leave the label out and name the link with <code>aria-label</code>: a screen reader says it, but a sighted visitor has to guess the icon.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="A bar of icons only"><code>&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/reports/&quot; aria-label=&quot;Reports&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5 20V10M12 20V4M19 20v-7&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+  &lt;a href=&quot;/account/&quot; aria-label=&quot;Account&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;8&quot; r=&quot;3.5&quot;/&gt;&lt;path d=&quot;M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5&quot;/&gt;&lt;/svg&gt;&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Do</strong> Name the bar differently from the navigation of the header: a screen reader lists the landmarks by their names.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Two navigation landmarks with different names"><code>&lt;nav class=&quot;luz-navbar&quot; aria-label=&quot;Main&quot;&gt;…&lt;/nav&gt;
+&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;…&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Give two <code>&lt;nav&gt;</code> the same name: a screen reader lists two "Main" and the visitor cannot tell them apart.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Two navigation landmarks with the same name"><code>&lt;nav class=&quot;luz-navbar&quot; aria-label=&quot;Main&quot;&gt;…&lt;/nav&gt;
+&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Main&quot;&gt;…&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--do">
+                <figcaption><strong class="luz-do-dont__verdict">Do</strong> Keep to four or five links, each a section of the site.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="A bar with four links"><code>&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/&quot;&gt;…Home&lt;/a&gt; &lt;a href=&quot;/orders/&quot;&gt;…Orders&lt;/a&gt;
+  &lt;a href=&quot;/reports/&quot;&gt;…Reports&lt;/a&gt; &lt;a href=&quot;/account/&quot;&gt;…Account&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+              </figure>
+              <figure class="luz-do-dont__item luz-do-dont__item--dont">
+                <figcaption><strong class="luz-do-dont__verdict">Don't</strong> Put eight links in the bar: each gets a sliver of the width and the labels wrap onto three lines. Move the rest to the sidebar or an account page.</figcaption>
+                <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="A bar with eight links"><code>&lt;nav class=&quot;luz-tabbar&quot; aria-label=&quot;Sections&quot;&gt;
+  &lt;a href=&quot;/&quot;&gt;…Home&lt;/a&gt; &lt;a href=&quot;/orders/&quot;&gt;…Orders&lt;/a&gt; &lt;a href=&quot;/stock/&quot;&gt;…Stock&lt;/a&gt;
+  &lt;a href=&quot;/reports/&quot;&gt;…Reports&lt;/a&gt; &lt;a href=&quot;/team/&quot;&gt;…Team&lt;/a&gt; &lt;a href=&quot;/billing/&quot;&gt;…Billing&lt;/a&gt;
+  &lt;a href=&quot;/help/&quot;&gt;…Help&lt;/a&gt; &lt;a href=&quot;/account/&quot;&gt;…Account&lt;/a&gt;
+&lt;/nav&gt;</code></pre>
+              </figure>
+            </div>
+            <h3 id="content">Writing the content</h3>
+            <p>Each link says where it goes, in one word, as the header says it.</p>
+            <ul>
+              <li>One word, two at most, as a noun: "Orders", not "See your orders". Short labels are read at once and fit at 320px.</li>
+              <li>One wording: the label is the same as the link in the header and the title of the page it opens.</li>
+              <li>The first link is the home of the application, and the order is the same on every page.</li>
+              <li>Use the same icon for the same section everywhere, and one that looks like what the label says.</li>
+              <li>Name the bar (<code>aria-label</code>) for what its links are, in one word: "Sections".</li>
+            </ul>
+            <h3 id="contrast">Contrast and focus</h3>
+            <p>The bar is the surface of something over the page, with a line above it. The current edge is drawn over that line.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Tab bar contrast in each mode" tabindex="0">
+              <table class="luz-table docs-contrast">
+                <thead>
+                  <tr><th scope="col">Part</th><th scope="col">Colour on background</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">High contrast</th><th scope="col">Needs</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Part"><div>Label and icon</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>6.4:1</div></td><td data-label="Dark"><div>6.9:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Label and icon, hovered</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-hover</code></div></td><td data-label="Light"><div>14.4:1</div></td><td data-label="Dark"><div>12.6:1</div></td><td data-label="High contrast"><div>20.1:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Current label</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>16.5:1</div></td><td data-label="Dark"><div>14.0:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Current edge</div></td><td data-label="Colour on background"><div><code>--luz-brand-primary</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>5.9:1</div></td><td data-label="Dark"><div>7.2:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Focus ring</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface</code></div></td><td data-label="Light"><div>5.9:1</div></td><td data-label="Dark"><div>7.2:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for focus rings, borders and icons.</p>
+            <ul>
+              <li><strong>Focus:</strong> the ring is drawn inside the link, 2 px of <code>--luz-focus-ring</code> a step in from its edge: at the bottom of the window an outer ring would be cut.</li>
+              <li><strong>Not by colour alone:</strong> the current link is also heavier and has an edge, and every link has its label.</li>
+              <li><strong>Forced colors:</strong> the edge is <code>Highlight</code> and the line of the bar <code>CanvasText</code>.</li>
+              <li><strong>Touch:</strong> every link is at least 44px high and takes a share of the width.</li>
+            </ul>
+            <h3 id="tokens">Tokens it uses</h3>
+            <p>The 16 tokens that the <code>.luz-tabbar</code> rules of catalog’s <code>components/tabbar.css</code> read, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
+            <dl class="docs-uses">
+              <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><code>--luz-brand-primary</code>, <code>--luz-divider</code>, <code>--luz-focus-ring</code>, <code>--luz-surface</code>, <code>--luz-surface-hover</code>, <code>--luz-text-primary</code>, <code>--luz-text-secondary</code></dd></div>
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-3xs</code>, <code>--luz-space-lg</code>, <code>--luz-space-xs</code></dd></div>
+              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-sm</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-fast</code></dd></div>
+              <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-raised</code></dd></div>
+            </dl>
+            <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
+          </div>
+    </div>

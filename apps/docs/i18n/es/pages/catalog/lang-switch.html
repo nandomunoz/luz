@@ -3,7 +3,7 @@ title: Selector de idioma
 description: Permite acceder desde un botón de la cabecera a la misma página en otro idioma.
 fits: cuando el sitio está en más de un idioma
 keywords: idioma, traducción, configuración regional, i18n, hreflang
-source: 8d371cf71faf
+source: 9efe728c0507
 reviewed: false
 -->
     <div class="docs-component" id="p-lang-switch">
@@ -28,6 +28,7 @@ reviewed: false
           <h2 id="known-issues">Problemas conocidos</h2>
           <p>La lista se abre en una posición fija bajo la cabecera, no bajo su botón: para colocarla junto al botón hace falta el posicionamiento mediante anclas CSS, que aún no está disponible en todos los navegadores. Por debajo de 360 px de ancho, el botón solo muestra el globo para que la cabecera quepa en una fila; el nombre del idioma sigue siendo su nombre accesible, así que quien lo ve tiene que reconocer el globo.</p>
           <p>Todavía no se ha probado con un lector de pantalla.</p>
+          <p><strong>Content Security Policy.</strong> El chevron es un SVG en una URL <code>data:</code> (<code>--luz-icon-chevron</code>), dibujado como máscara. Con una Content-Security-Policy cuyo <code>img-src</code> no permite <code>data:</code>, el navegador lo bloquea y no se dibuja el chevron: el selector sigue funcionando, y el navegador sigue indicando si está abierto. Añade <code>data:</code> a <code>img-src</code> para mostrarlo.</p>
           <nav class="luz-tabs docs-view-tabs" aria-label="Documentación del selector de idioma">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Código</a>
             <a class="luz-tab" href="#design-panel" data-docs-view="design">Diseño</a>
@@ -81,6 +82,7 @@ reviewed: false
             <ul>
               <li>Cada idioma se nombra en ese mismo idioma, con <code>lang</code> para que lo pronuncie un lector de pantalla y <code>hreflang</code> para indicar el idioma del enlace.</li>
               <li>La lista es un popover en la capa superior, fijo bajo la cabecera al final de la línea; se refleja en texto de derecha a izquierda.</li>
+              <li>Un chevron sigue al nombre del idioma, el <code>::after</code> del botón: el <code>--luz-icon-chevron</code> de los tokens como máscara pintada con el color del texto, como en el desplegable del núcleo. Apunta hacia arriba mientras la lista está abierta. Por debajo de 360 px desaparece con el nombre, y el globo se muestra solo.</li>
               <li>La propia página declara su idioma y dirección: <code>&lt;html lang="ar" dir="rtl"&gt;</code>. Añade un <code>&lt;link rel="alternate" hreflang="…"&gt;</code> por idioma en el <code>&lt;head&gt;</code> para que los buscadores encuentren las demás versiones.</li>
               <li>Core cambia el texto en árabe a la sans serif del sistema y elimina el espaciado entre letras: la serif no tiene caracteres árabes y el espaciado rompe las ligaduras de la escritura.</li>
             </ul>
@@ -144,7 +146,7 @@ reviewed: false
                   <tr><th scope="col">Parte</th><th scope="col">Color sobre el fondo</th><th scope="col">Claro</th><th scope="col">Oscuro</th><th scope="col">Alto contraste</th><th scope="col">Mínimo necesario</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td data-label="Parte"><div>Texto y globo del botón</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>6.2:1</div></td><td data-label="Oscuro"><div>7.5:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Mínimo necesario"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Texto, globo y chevron del botón</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>6.2:1</div></td><td data-label="Oscuro"><div>7.5:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Mínimo necesario"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Botón, al pasar el puntero o al abrirse</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface-muted</code></div></td><td data-label="Claro"><div>15.8:1</div></td><td data-label="Oscuro"><div>15.1:1</div></td><td data-label="Alto contraste"><div>20.1:1</div></td><td data-label="Mínimo necesario"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Título de la lista</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>6.4:1</div></td><td data-label="Oscuro"><div>6.9:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Mínimo necesario"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Enlace de idioma</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface</code></div></td><td data-label="Claro"><div>16.5:1</div></td><td data-label="Oscuro"><div>14.0:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo necesario"><div>4.5:1</div></td></tr>
@@ -158,15 +160,18 @@ reviewed: false
             <ul>
               <li><strong>Foco:</strong> un contorno <code>--luz-focus-ring</code> de 2 px, por fuera del botón y justo por dentro de cada enlace, para que las esquinas redondeadas de la lista nunca lo recorten.</li>
               <li>El idioma actual aparece en negrita y subrayado, no solo con un color.</li>
+              <li>Al abrirse, el chevron apunta hacia arriba y el botón recibe su relleno: el estado nunca se indica solo con el color. En colores forzados, el chevron usa <code>ButtonText</code>.</li>
             </ul>
             <h3 id="tokens">Tokens que usa</h3>
-            <p>Los 20 tokens que leen las reglas de <code>components/lang-switch.css</code> del catálogo, agrupados por familia. Cada familia enlaza a su página, con los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <p>Los 24 tokens que leen las reglas de <code>components/lang-switch.css</code> del catálogo, agrupados por familia. Cada familia enlaza a su página, con los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
             <dl class="docs-uses">
               <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-brand-primary"><code>--luz-brand-primary</code></a>, <a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-surface"><code>--luz-surface</code></a>, <a href="/docs/tokens/color/#luz-surface-hover"><code>--luz-surface-hover</code></a>, <a href="/docs/tokens/color/#luz-surface-muted"><code>--luz-surface-muted</code></a>, <a href="/docs/tokens/color/#luz-text-muted"><code>--luz-text-muted</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
-              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-xs</code>, <code>--luz-space-sm</code>, <code>--luz-space-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-sm</code>, <code>--luz-text-md</code></dd></div>
-              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code>, <code>--luz-space-xs</code></dd></div>
+              <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
+              <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
+              <div><dt><a href="/docs/tokens/icons/">Icons</a></dt><dd><code>--luz-icon-chevron</code></dd></div>
+              <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-easing-standard</code></dd></div>
               <div><dt><a href="/docs/tokens/layout/">Layout and breakpoints</a></dt><dd><code>--luz-bar-h</code></dd></div>
             </dl>
             <p class="docs-view__xref">El <a href="#keyboard">teclado y ARIA</a> están en la pestaña Código.</p>

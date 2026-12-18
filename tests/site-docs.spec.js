@@ -79,6 +79,9 @@ const PACKAGES = {
       ring: 'ring',
       // The tool (2026-11-30): the settings and the result of a page that is a tool, a page with the id `p-tool`
       tool: 'tool',
+      // The segmented choice (2026-12-11) and the bottom tab bar: sheets of catalog, pages with the ids `p-choice` and `p-tabbar`
+      choice: 'choice',
+      tabbar: 'tabbar',
       // A documentation site. The layout is also `.luz-docs-nav` and `.luz-docs-main`
       'docs-layout': 'docs-layout',
       'docs-nav': 'docs-layout',
@@ -123,7 +126,7 @@ for (const [name, { label, patternOf, pagesWithoutBlock = [] }] of Object.entrie
       for (const block of blocks) expect(patternOf[block], `luz-${block} has no pattern in tests/site-docs.spec.js`).toBeTruthy();
     });
 
-    test('catalog ships exactly its 44 blocks: the nine components of the site, the navbar, the sidebar with its drawer button, the terminal, the timeline, the four charts and the patterns of the four kinds of site', () => {
+    test('catalog ships exactly its 46 blocks: the nine components of the site, the navbar, the sidebar with its drawer button, the terminal, the timeline, the four charts and the patterns of the four kinds of site', () => {
       expect(blocksOf('catalog').sort()).toEqual(Object.keys(patternOf).sort());
     });
 

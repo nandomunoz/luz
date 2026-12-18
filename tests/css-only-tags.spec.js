@@ -51,7 +51,7 @@ test.describe('what the tags give, with or without JavaScript', () => {
     expect(display).toEqual({ banner: 'block', submenu: 'contents' });
   });
 
-  // Where the browser has anchor positioning, the list hangs under its button (its top is the button's bottom plus --luz-space-xs) and
+  // Where the browser has anchor positioning, the list hangs under its button (its top is the button's bottom plus --luz-space-2xs) and
   // --luz-lang-switch-top is not read; elsewhere the list sits at --luz-lang-switch-top from the top of the window
   const anchored = (page) => page.evaluate(() => globalThis.CSS.supports('position-anchor', '--luz-lang-switch'));
   const length = (page, value) =>
@@ -71,7 +71,7 @@ test.describe('what the tags give, with or without JavaScript', () => {
     const top = await page.locator('#lang-menu').evaluate((el) => el.getBoundingClientRect().top);
     if (await anchored(page)) {
       const bottom = await button.evaluate((el) => el.getBoundingClientRect().bottom);
-      const gap = await length(page, 'var(--luz-space-xs)');
+      const gap = await length(page, 'var(--luz-space-2xs)');
       expect(gap).toBeGreaterThan(0);
       expect(Math.abs(top - (bottom + gap))).toBeLessThanOrEqual(1);
     } else {

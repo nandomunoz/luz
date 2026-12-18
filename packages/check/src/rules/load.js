@@ -6,7 +6,8 @@
  *   load/package-missing  a class or tag of a package whose stylesheet is not linked; in a
  *                         package with no bundle (catalog), of a component whose file is not
  *   load/layer-statement  a <style> declares the layers, luz among them, after the first LUZ link
- *   load/order            the LUZ stylesheets are linked out of order (a warning)
+ *   load/order            the LUZ stylesheets are linked out of order (a warning); a theme file of tokens
+ *                         (themes/oslo.css, which declares its own layers) has no place in the order and is not tokens
  *   names/renamed:file    a link or script to a file of catalog that 0.3 renamed (rules/renamed.js)
  *   load/no-stylesheet    the run links or imports no LUZ stylesheet at all (a warning; see cli.js)
  *
@@ -46,14 +47,17 @@ const ORDER = ["tokens", "core", "catalog"];
 
 // The file of one component in a URL of a package: …/components/search.min.css is components/search.css
 const COMPONENT = /\/components\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.min)?\.css$/;
+// A theme of tokens (…/themes/oslo.min.css): an opt-in file that declares its own layers, so it may come before or after core
+const THEME = /\/themes\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\.min)?\.css$/;
 
-/** What a URL names: { pkg, copy, file } for LUZ's (`file`: a components/<name>.css, or null for the whole package), "template" for a computed one, null for anything else. */
+/** What a URL names: { pkg, copy, file, theme } for LUZ's (`file`: a components/<name>.css, or null for the whole package; `theme`: a theme file of tokens), "template" for a computed one, null for anything else. */
 function classify(url) {
   if (TEMPLATE.test(url)) return "template";
   const named = IN_URL.exec(url) ?? IN_DEV.exec(url);
   if (named !== null) {
-    const component = COMPONENT.exec(url.split(/[?#]/)[0]);
-    return { pkg: named[1], copy: false, file: component === null ? null : `components/${component[1]}.css` };
+    const path = url.split(/[?#]/)[0];
+    const component = COMPONENT.exec(path);
+    return { pkg: named[1], copy: false, file: component === null ? null : `components/${component[1]}.css`, theme: named[1] === "tokens" && THEME.test(path) };
   }
   const file = FILE.exec(url.split(/[?#]/)[0].split("/").pop().toLowerCase());
   if (file === null) return null;
@@ -137,7 +141,7 @@ export function documentOf(records, path, imports) {
       const known = classify(current);
       if (known === null) return false;
       if (known === "template") doc.dynamic = true;
-      else doc.entries.push({ pkg: known.pkg, copy: known.copy, file: known.file ?? null, record, n });
+      else doc.entries.push({ pkg: known.pkg, copy: known.copy, file: known.file ?? null, theme: known.theme === true, record, n });
       return true;
     });
   records.forEach((record, n) => {
@@ -168,7 +172,7 @@ export function loadRules(ctx) {
   const at = (record) => ({ file, line: record.line, column: record.column });
 
   if (!doc.dynamic && entries.length > 0) {
-    if (!entries.some((entry) => entry.pkg === "tokens")) {
+    if (!entries.some((entry) => entry.pkg === "tokens" && !entry.theme)) {
       const first = entries.find((entry) => !entry.copy);
       if (first !== undefined) found.push(finding("load/tokens-missing", { ...at(first.record), vars: { package: first.pkg } }));
     }
@@ -239,7 +243,7 @@ export function loadRules(ctx) {
   // The first stylesheet that comes after one it needs to follow
   let top = null;
   for (const entry of entries) {
-    if (entry.copy) continue;
+    if (entry.copy || entry.theme) continue;
     const rank = ORDER.includes(entry.pkg) ? ORDER.indexOf(entry.pkg) : 3;
     if (top !== null && rank < top.rank) {
       found.push(finding("load/order", { file, vars: { first: top.pkg, second: entry.pkg } }));

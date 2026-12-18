@@ -8,6 +8,9 @@
  *
  *   :root, html, :root[data-theme="dark"], [data-theme="dark"],
  *   [data-theme="brand"], [data-theme="brand"][data-mode="dark"],
+ *   [data-theme="brand"][data-tone="name"][data-mode="dark"] (a theme with tones, as
+ *   @luz-ds/tokens/themes/oslo.css: a block with no data-tone is the theme's own, or
+ *   its default tone, and a block with one layers over it),
  *   @media (prefers-color-scheme: dark), @layer and @supports (taken as true).
  *
  * Anything else (a class, a combinator, :has(), another media query) is left
@@ -122,14 +125,15 @@ export function parseRules(css) {
 /* ---- Selectors ------------------------------------------------------------ */
 
 /**
- * What a selector says about the html element: { theme, mode, specificity }
- * (theme/mode null when it says nothing), or null when it is not a plain
- * compound of html, :root and [data-theme]/[data-mode] attributes.
+ * What a selector says about the html element: { theme, tone, mode, specificity }
+ * (theme/tone/mode null when it says nothing), or null when it is not a plain
+ * compound of html, :root and [data-theme]/[data-tone]/[data-mode] attributes.
  */
 function readSelector(selector) {
   const compound = selector.trim().replace(/\s+/g, "");
   let rest = compound;
   let theme = null;
+  let tone = null;
   let mode = null;
   let attrs = 0;
   let types = 0;
@@ -143,10 +147,11 @@ function readSelector(selector) {
       attrs++;
       continue;
     }
-    const attr = rest.match(/^\[(data-theme|data-mode)=(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\]/);
+    const attr = rest.match(/^\[(data-theme|data-tone|data-mode)=(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\]/);
     if (attr) {
       const value = attr[2] ?? attr[3] ?? attr[4];
       if (attr[1] === "data-theme") theme = value;
+      else if (attr[1] === "data-tone") tone = value;
       else mode = value;
       rest = rest.slice(attr[0].length);
       attrs++;
@@ -155,7 +160,7 @@ function readSelector(selector) {
     break;
   }
   if (rest !== "") return null;
-  return { theme, mode, specificity: attrs * 100 + types };
+  return { theme, tone, mode, specificity: attrs * 100 + types };
 }
 
 /** The colour scheme a prefers-color-scheme condition asks for, or null. */
@@ -181,20 +186,28 @@ const motionSwitch = (condition, rule) =>
 /**
  * Targets a stylesheet speaks about: the three base modes, and every custom
  * theme named by a [data-theme] selector, as "name" (default mode) and
- * "name/light", "name/dark", "name/high-contrast".
+ * "name/light", "name/dark", "name/high-contrast". A theme with tones (a
+ * [data-tone] selector) has the same targets again for each tone, as
+ * "name/tone", "name/tone/light"…; the targets of "name" alone are the page
+ * with no data-tone.
  */
 export function targetsOf(rules) {
-  const themes = new Set();
+  const themes = new Map();
   for (const { selectors } of rules) {
     for (const s of selectors) {
       const read = readSelector(s);
-      if (read?.theme && !BASE_MODES.includes(read.theme)) themes.add(read.theme);
+      if (!read?.theme || BASE_MODES.includes(read.theme)) continue;
+      if (!themes.has(read.theme)) themes.set(read.theme, new Set());
+      if (read.tone) themes.get(read.theme).add(read.tone);
     }
   }
-  const targets = BASE_MODES.map((name) => ({ name, theme: name, mode: null, scheme: name === "high-contrast" ? null : name }));
-  for (const theme of [...themes].sort()) {
-    targets.push({ name: theme, theme, mode: null, scheme: "light", custom: true });
-    for (const mode of BASE_MODES) targets.push({ name: `${theme}/${mode}`, theme, mode, scheme: mode === "high-contrast" ? null : mode, custom: true });
+  const targets = BASE_MODES.map((name) => ({ name, theme: name, tone: null, mode: null, scheme: name === "high-contrast" ? null : name }));
+  for (const theme of [...themes.keys()].sort()) {
+    for (const tone of [null, ...[...themes.get(theme)].sort()]) {
+      const prefix = tone ? `${theme}/${tone}` : theme;
+      targets.push({ name: prefix, theme, tone, mode: null, scheme: "light", custom: true });
+      for (const mode of BASE_MODES) targets.push({ name: `${prefix}/${mode}`, theme, tone, mode, scheme: mode === "high-contrast" ? null : mode, custom: true });
+    }
   }
   return targets;
 }
@@ -234,15 +247,16 @@ export function valuesFor(target, sources) {
         if (!read) {
           // LUZ's own no-JS path (:root:has(...)) is not a consumer's rule, and the
           // brand template carries the same path for <luz-theme-mode>'s radios
-          const radios = /^:is\(:root\[data-theme=[^\]]+\]:not\(\[data-mode\]\):has\(input\[name="luz-theme-mode"\]\[value="[\w-]+"\]:checked\)\)$/.test(selector.trim().replace(/\s+/g, ""));
+          const radios = /^:is\(:root\[data-theme=[^\]]+\](?:\[data-tone=[^\]]+\])?:not\(\[data-mode\]\):has\(input\[name="luz-theme-mode"\]\[value="[\w-]+"\]:checked\)\)$/.test(selector.trim().replace(/\s+/g, ""));
           if (file !== "tokens" && !radios) ignored.push({ file, line: rule.line, selector, reason: "only html, :root, [data-theme] and [data-mode] selectors are read" });
           continue;
         }
         const themeOk = read.theme === null || read.theme === target.theme;
+        const toneOk = read.tone === null || read.tone === (target.tone ?? null);
         const modeOk = read.mode === null ? true : read.mode === target.mode;
         // A custom theme's own [data-theme] block is its default mode; a base
         // mode never matches a selector that asks for a data-mode
-        if (!themeOk || !modeOk) continue;
+        if (!themeOk || !toneOk || !modeOk) continue;
         for (const { name, value, line } of rule.declarations) {
           const key = read.specificity * 1e6 + order;
           if (rank[name] !== undefined && rank[name] > key) continue;

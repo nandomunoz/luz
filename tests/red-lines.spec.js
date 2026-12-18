@@ -332,7 +332,12 @@ for (const app of APPS) {
             ['invalid', '[aria-invalid="true"]', (p) => !p.matches('[aria-invalid="true"]')],
             ['disabled', 'button:disabled, input:disabled, select:disabled, textarea:disabled', (p) => !p.matches(':disabled')],
           ];
-          // A visually hidden radio or checkbox shows its state on its label
+          // A visually hidden radio or checkbox shows its state on its label, or on the bordered box that follows it
+          // (a segmented choice: the label is only the hit area, the span after the radio is the chip)
+          const chip = (el) => {
+            const next = el.nextElementSibling;
+            return next?.matches('span') && visibleLine(getComputedStyle(next), 'Bottom') !== '-' ? next : null;
+          };
           // An invisible button that fills its container (a veil shown on hover) shows its state on that container: it is
           // the face the user sees, and its box is compared in place of the button's own
           const fills = (el) => {
@@ -343,7 +348,7 @@ for (const app of APPS) {
           };
           const face = (el) =>
             el.matches('input') && el.closest('label') && getComputedStyle(el).opacity === '0'
-              ? el.closest('label')
+              ? (chip(el) ?? el.closest('label'))
               : el.matches('button') && getComputedStyle(el).opacity === '0' && fills(el)
                 ? el.parentElement
                 : el;

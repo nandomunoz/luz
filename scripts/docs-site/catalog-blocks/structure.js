@@ -74,14 +74,33 @@ export function panel({ t, html }) {
     `</div>`,
   ].join("");
 
+  // The tab bar of a phone: a view and the bar under it, its sections the back office's (the bar is shown at any width in its card, in the flow)
+  const tab = (k, key, current = "") => `<a${current}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[k]}</svg>${w(key)}</a>`;
+  const tabbar = [
+    `<div class="o-stack landing-cat-structure__view"><h3 class="landing-cat-structure__heading">${w("app.orders")}</h3><span class="landing-wire"></span><span class="landing-wire"></span></div>`,
+    `<nav class="luz-tabbar" aria-label="${w("app.nav")}">`,
+    tab("orders", "app.orders", ' aria-current="page"'),
+    tab("stock", "app.stock"),
+    tab("customers", "app.customers"),
+    `</nav>`,
+  ].join("");
+
   return {
     panel: [
       `<div class="landing-cards landing-cat-structure">`,
       card("site", ["site-header", "navbar", "submenu", "lang-switch", "hero", "section", "site-footer"], site, '<nav class="luz-navbar">…<luz-submenu>…</luz-submenu></nav>\n<section class="luz-hero">…</section>'),
       card("blog", ["masthead", "page-header", "article-header"], blog, '<header class="luz-masthead">…</header>\n<header class="luz-article-header">…</header>'),
       card("app", ["sidebar", "app-bar", "tool"], app, '<nav class="luz-sidebar">…</nav>\n<header class="luz-app-bar">…</header>\n<div class="luz-tool">…</div>'),
+      card("tabbar", ["tabbar"], tabbar, '<nav class="luz-tabbar" aria-label="Sections">…</nav>'),
       `</div>`,
     ].join(""),
     aside: html('<link rel="stylesheet" href="…/components/site-header.min.css">\n<link rel="stylesheet" href="…/components/navbar.min.css">'),
   };
 }
+
+// The three icons of the tab bar's card, as line paths (the stylesheet draws their stroke)
+const TAB_ICONS = {
+  orders: '<path d="M8 6h11M8 12h11M8 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  stock: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  customers: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+};

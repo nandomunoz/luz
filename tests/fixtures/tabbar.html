@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover: the page draws under the home indicator of a phone, so the bar pads itself with env(safe-area-inset-bottom) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LUZ catalog: the tab bar, .luz-tabbar</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+  <!-- A sheet of catalog: it is not in luz.css, a page links it after it -->
+  <link rel="stylesheet" href="/packages/catalog/dist/components/tabbar.css">
+  <!-- Only the height of the page: the filler makes it scroll -->
+  <style>
+    .filler { block-size: 1400px; }
+  </style>
+</head>
+<body>
+  <!-- tests/tabbar.spec.js. No script: the bar is a nav of links, the last child of the page (.o-page), after the footer.
+       The first link is the current one. -->
+  <div class="o-page">
+    <header>
+      <a href="#main">Albar</a>
+      <nav aria-label="Main"><a href="#top">Docs</a> <a href="#top">Help</a></nav>
+    </header>
+    <main id="main">
+      <h1>Orders</h1>
+      <p>A long page: the bar sticks to the bottom of the window while it scrolls.</p>
+      <div class="filler"></div>
+      <p><a id="deep" href="#top">A link in the middle of the page</a></p>
+      <div class="filler"></div>
+    </main>
+    <footer>
+      <p><a id="last" href="#top">The last link of the page</a></p>
+    </footer>
+    <nav class="luz-tabbar" id="bar" aria-label="Sections">
+      <a href="#home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h11M8 12h11M8 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Orders</a>
+      <a href="#stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stock</a>
+      <a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>Reports</a>
+      <a href="#account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>Account</a>
+    </nav>
+  </div>
+</body>
+</html>

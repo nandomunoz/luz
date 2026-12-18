@@ -28,6 +28,8 @@ const files = [
   ...listed("packages/catalog/dist/components").filter((f) => !f.endsWith(".min.css")),
   ...listed("packages/core/dist/components").filter((f) => !f.endsWith(".min.css")),
   ...listed("packages/core/dist/themes").filter((f) => !f.endsWith(".min.css")),
+  // the opt-in themes of the tokens package (oslo)
+  ...listed("packages/tokens/dist/themes").filter((f) => !f.endsWith(".min.css")),
 ].filter((f) => existsSync(dist(f)));
 
 /** The top level of a stylesheet: [{ prelude, body | null }], comments removed. */
@@ -55,6 +57,8 @@ function topLevel(css) {
 describe.skipIf(files.length === 0)("published stylesheets and the luz layers", () => {
   it("covers every package's CSS", () => {
     expect(files.some((f) => f.includes("tokens/dist"))).toBe(true);
+    // The opt-in theme of the tokens package is a published stylesheet like the rest: layer luz.themes, nothing unlayered
+    expect(files, "packages/tokens/dist/themes/oslo.css").toContain("packages/tokens/dist/themes/oslo.css");
     expect(files.some((f) => f.endsWith("luz.css"))).toBe(true);
     expect(files.some((f) => f.startsWith("packages/catalog/dist/components/") && f.endsWith("search.css")), "packages/catalog/dist/components/search.css").toBe(true);
     expect(files.some((f) => f.endsWith("catalog.css")), "catalog has no bundle").toBe(false);
@@ -90,8 +94,8 @@ describe.skipIf(files.length === 0)("published stylesheets and the luz layers", 
       .filter((f) => /^@media\s+print\b/m.test(readFileSync(dist(`packages/catalog/src/components/${f}`), "utf-8")))
       .map((f) => f.replace(/\.css$/, ""))
       .sort();
-    // F7: the sidebar and the timeline brought their print rules from core's _print.css; the theme-time bar hides on paper, in its own file; the chart prints its table and not the drawing, the ring prints its text and not the arc, the marquee is its first copy alone on paper
-    expect(printing).toEqual(["chart", "cookie-consent", "docs-layout", "faq", "glow", "marquee", "post-list", "ring", "search", "sidebar", "theme-time", "timeline"]);
+    // F7: the sidebar and the timeline brought their print rules from core's _print.css; the theme-time bar hides on paper, in its own file; the chart prints its table and not the drawing, the ring prints its text and not the arc, the choice prints its selected option with a heavier edge and no fill, the marquee is its first copy alone on paper
+    expect(printing).toEqual(["chart", "choice", "cookie-consent", "docs-layout", "faq", "glow", "marquee", "post-list", "ring", "search", "sidebar", "tabbar", "theme-time", "timeline"]);
     const all = readdirSync(dist("packages/catalog/dist/components")).filter((f) => f.endsWith(".css") && !f.endsWith(".min.css")).map((f) => f.replace(/\.css$/, ""));
     for (const name of all) {
       const items = topLevel(readFileSync(dist(`packages/catalog/dist/components/${name}.css`), "utf-8"));

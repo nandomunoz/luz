@@ -109,13 +109,13 @@
   block-size: 32px;
   padding: 0;
   background: transparent;
-  border: none;
+  border: 0;
   color: var(--luz-text-primary);
   cursor: pointer;
   border-radius: var(--luz-radius-md);
   transition: background var(--luz-duration-fast),
     color var(--luz-duration-fast);
-  flex-shrink: 0;
+  flex: none;
 }
 
 .luz-player-btn:hover {

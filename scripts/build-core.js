@@ -34,6 +34,7 @@ import * as esbuild from "esbuild";
 import { writeManifests } from "./ai-manifests.js";
 import { LAYER_ORDER, inLuzLayer } from "./luz-layers.js";
 import { scopeCss } from "./css-scope.js";
+import { tightenCss } from "./css-tighten.js";
 import { moduleOf, readLanguages } from "./i18n-languages.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -81,7 +82,8 @@ function inlineCssImports(filePath, seen = new Set(), scoped = false, zone = fal
 async function writeCssWithMin(outPath, css) {
   writeFileSync(outPath, css, "utf-8");
   const { code } = await esbuild.transform(css, { loader: "css", minify: true });
-  writeFileSync(outPath.replace(/\.css$/, ".min.css"), code, "utf-8");
+  // The white space esbuild leaves and CSS does not need (scripts/css-tighten.js)
+  writeFileSync(outPath.replace(/\.css$/, ".min.css"), tightenCss(code), "utf-8");
 }
 
 // --- CSS: full bundle from the src/index.css import graph ---

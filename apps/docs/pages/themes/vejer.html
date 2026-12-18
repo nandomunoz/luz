@@ -1,0 +1,221 @@
+<!-- luz:page
+title: Vejer
+description: The look LUZ has by default: warm surfaces, a serif for running text, sky-blue actions and soft corners. Nothing to link; light, dark and high contrast.
+area: themes
+order: 1
+files: src/semantic.css
+toc: h2
+keywords: theme, default, warm, serif, dark mode
+-->
+    <div class="docs-block" id="t-vejer">
+      <h2 id="look">What it looks like</h2>
+      <p>Vejer is the look every page has until it asks for another one. The surfaces are warm and creamy, the running text is set in a serif, the actions are sky blue and the links are underlined. The corners are soft and the shadows light. It is made for reading: a page of text, a guide, documentation. Every <a href="/docs/components/">component</a> is drawn from it.</p>
+      <ul>
+        <li><strong>The default.</strong> It is the value of the semantic tokens, so there is no file to link and no attribute to set.</li>
+        <li><strong>Three modes.</strong> Light, dark and high contrast, as every theme. Each one is a block of <code>semantic.css</code> that answers to <code>data-theme</code>.</li>
+        <li><strong>Tokens only.</strong> A component reads tokens and never a color, so another look takes its place without touching a component. <a href="/docs/themes/oslo/">Oslo</a> is the one LUZ ships.</li>
+      </ul>
+
+      <h2 id="modes">The three modes</h2>
+      <p>Each specimen is real LUZ markup that names its mode, and it is pinned: it stays in that mode whatever the mode of this page is.</p>
+          <div class="docs-oslo__grid">
+            <div class="docs-oslo__col">
+              <h3 id="vejer-light" class="docs-subhead">Light</h3>
+              <p><code>data-theme="light"</code></p>
+              <div class="docs-scope docs-oslo__stack" data-docs-specimen data-docs-pin data-theme="light">
+                <article class="luz-card">
+                  <h4 class="luz-card__title">Weekly report</h4>
+                  <p class="luz-card__body">1,204 requests a minute, 3 slower than usual.</p>
+                </article>
+                <div class="luz-field">
+                  <label class="luz-field__label" for="f-vejer-light">Project name</label>
+                  <input class="luz-input" id="f-vejer-light" type="text" value="Northwind" aria-describedby="h-vejer-light">
+                  <div class="luz-field__helper" id="h-vejer-light">Shown on the dashboard.</div>
+                </div>
+                <div class="o-row">
+                  <button class="luz-btn luz-btn--primary" type="button">Save</button>
+                  <button class="luz-btn luz-btn--secondary" type="button">Cancel</button>
+                  <div class="luz-dropdown">
+                    <button class="luz-btn luz-btn--secondary" type="button" popovertarget="dd-vejer-light">Actions</button>
+                    <div class="luz-dropdown__menu" id="dd-vejer-light" popover>
+                      <ul class="luz-dropdown__list">
+                        <li><button class="luz-dropdown__item" type="button">Edit</button></li>
+                        <li><button class="luz-dropdown__item" type="button">Duplicate</button></li>
+                        <li><hr class="luz-dropdown__separator"></li>
+                        <li><button class="luz-dropdown__item luz-dropdown__item--danger" type="button">Delete</button></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="luz-alert luz-alert--info">
+                  <div class="luz-alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg></div>
+                  <div>
+                    <div class="luz-alert__title">New version</div>
+                    <div class="luz-alert__body">Reload to get it.</div>
+                  </div>
+                </div>
+                <table>
+                  <caption>Services</caption>
+                  <thead><tr><th scope="col">Service</th><th scope="col">Status</th></tr></thead>
+                  <tbody>
+                    <tr><td>api-gateway</td><td><span class="luz-tag luz-tag--green luz-tag--dot">Running</span></td></tr>
+                    <tr><td>data-pipeline</td><td><span class="luz-tag luz-tag--yellow luz-tag--dot">Degraded</span></td></tr>
+                    <tr><td>mailer</td><td><span class="luz-tag luz-tag--red luz-tag--dot">Stopped</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="docs-oslo__col">
+              <h3 id="vejer-dark" class="docs-subhead">Dark</h3>
+              <p><code>data-theme="dark"</code></p>
+              <div class="docs-scope docs-oslo__stack" data-docs-specimen data-docs-pin data-theme="dark">
+                <article class="luz-card">
+                  <h4 class="luz-card__title">Weekly report</h4>
+                  <p class="luz-card__body">1,204 requests a minute, 3 slower than usual.</p>
+                </article>
+                <div class="luz-field">
+                  <label class="luz-field__label" for="f-vejer-dark">Project name</label>
+                  <input class="luz-input" id="f-vejer-dark" type="text" value="Northwind" aria-describedby="h-vejer-dark">
+                  <div class="luz-field__helper" id="h-vejer-dark">Shown on the dashboard.</div>
+                </div>
+                <div class="o-row">
+                  <button class="luz-btn luz-btn--primary" type="button">Save</button>
+                  <button class="luz-btn luz-btn--secondary" type="button">Cancel</button>
+                  <div class="luz-dropdown">
+                    <button class="luz-btn luz-btn--secondary" type="button" popovertarget="dd-vejer-dark">Actions</button>
+                    <div class="luz-dropdown__menu" id="dd-vejer-dark" popover>
+                      <ul class="luz-dropdown__list">
+                        <li><button class="luz-dropdown__item" type="button">Edit</button></li>
+                        <li><button class="luz-dropdown__item" type="button">Duplicate</button></li>
+                        <li><hr class="luz-dropdown__separator"></li>
+                        <li><button class="luz-dropdown__item luz-dropdown__item--danger" type="button">Delete</button></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="luz-alert luz-alert--info">
+                  <div class="luz-alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg></div>
+                  <div>
+                    <div class="luz-alert__title">New version</div>
+                    <div class="luz-alert__body">Reload to get it.</div>
+                  </div>
+                </div>
+                <table>
+                  <caption>Services</caption>
+                  <thead><tr><th scope="col">Service</th><th scope="col">Status</th></tr></thead>
+                  <tbody>
+                    <tr><td>api-gateway</td><td><span class="luz-tag luz-tag--green luz-tag--dot">Running</span></td></tr>
+                    <tr><td>data-pipeline</td><td><span class="luz-tag luz-tag--yellow luz-tag--dot">Degraded</span></td></tr>
+                    <tr><td>mailer</td><td><span class="luz-tag luz-tag--red luz-tag--dot">Stopped</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="docs-oslo__col">
+              <h3 id="vejer-high-contrast" class="docs-subhead">High contrast</h3>
+              <p><code>data-theme="high-contrast"</code></p>
+              <div class="docs-scope docs-oslo__stack" data-docs-specimen data-docs-pin data-theme="high-contrast">
+                <article class="luz-card">
+                  <h4 class="luz-card__title">Weekly report</h4>
+                  <p class="luz-card__body">1,204 requests a minute, 3 slower than usual.</p>
+                </article>
+                <div class="luz-field">
+                  <label class="luz-field__label" for="f-vejer-high-contrast">Project name</label>
+                  <input class="luz-input" id="f-vejer-high-contrast" type="text" value="Northwind" aria-describedby="h-vejer-high-contrast">
+                  <div class="luz-field__helper" id="h-vejer-high-contrast">Shown on the dashboard.</div>
+                </div>
+                <div class="o-row">
+                  <button class="luz-btn luz-btn--primary" type="button">Save</button>
+                  <button class="luz-btn luz-btn--secondary" type="button">Cancel</button>
+                  <div class="luz-dropdown">
+                    <button class="luz-btn luz-btn--secondary" type="button" popovertarget="dd-vejer-high-contrast">Actions</button>
+                    <div class="luz-dropdown__menu" id="dd-vejer-high-contrast" popover>
+                      <ul class="luz-dropdown__list">
+                        <li><button class="luz-dropdown__item" type="button">Edit</button></li>
+                        <li><button class="luz-dropdown__item" type="button">Duplicate</button></li>
+                        <li><hr class="luz-dropdown__separator"></li>
+                        <li><button class="luz-dropdown__item luz-dropdown__item--danger" type="button">Delete</button></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="luz-alert luz-alert--info">
+                  <div class="luz-alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg></div>
+                  <div>
+                    <div class="luz-alert__title">New version</div>
+                    <div class="luz-alert__body">Reload to get it.</div>
+                  </div>
+                </div>
+                <table>
+                  <caption>Services</caption>
+                  <thead><tr><th scope="col">Service</th><th scope="col">Status</th></tr></thead>
+                  <tbody>
+                    <tr><td>api-gateway</td><td><span class="luz-tag luz-tag--green luz-tag--dot">Running</span></td></tr>
+                    <tr><td>data-pipeline</td><td><span class="luz-tag luz-tag--yellow luz-tag--dot">Degraded</span></td></tr>
+                    <tr><td>mailer</td><td><span class="luz-tag luz-tag--red luz-tag--dot">Stopped</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+      <h2 id="use">Use it</h2>
+      <p>Nothing to link: it is what the tokens say. To choose the mode on purpose, name it on <code>&lt;html&gt;</code>, or let <code>&lt;luz-theme-mode&gt;</code> write it. <a href="/docs/tokens/modes/">Color modes</a> has the rest.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">HTML</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vejer-use" aria-label="Copy the markup">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="The default look and its modes"><code id="code-vejer-use">&amp;lt;!-- the default look: nothing to link, it is the value of the tokens --&amp;gt;
+&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;
+
+&amp;lt;!-- or name a mode --&amp;gt;
+&amp;lt;html lang=&amp;quot;en&amp;quot; data-theme=&amp;quot;dark&amp;quot;&amp;gt;</code></pre>
+      </div>
+
+      <h2 id="contrast">Contrast</h2>
+      <p>These are the pairs you meet most, measured in the three modes. <a href="/docs/tokens/contrast/">The whole list</a> is checked on every change.</p>
+      <div class="luz-table-wrap" role="region" aria-label="Contrast of Vejer in each mode" tabindex="0">
+        <table class="luz-table docs-contrast">
+          <thead>
+            <tr><th scope="col">Part</th><th scope="col">Colour / background</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">High contrast</th><th scope="col">Needs</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Part"><div>Text</div></td><td data-label="Colour / background"><div><code>--luz-text-primary</code> / <code>--luz-surface-page</code></div></td><td data-label="Light"><div>15.8:1</div></td><td data-label="Dark"><div>15.1:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+            <tr><td data-label="Part"><div>Secondary text</div></td><td data-label="Colour / background"><div><code>--luz-text-secondary</code> / <code>--luz-surface</code></div></td><td data-label="Light"><div>6.4:1</div></td><td data-label="Dark"><div>6.9:1</div></td><td data-label="High contrast"><div>19.3:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+            <tr><td data-label="Part"><div>Hint and placeholder</div></td><td data-label="Colour / background"><div><code>--luz-text-muted</code> / <code>--luz-surface-page</code></div></td><td data-label="Light"><div>4.9:1</div></td><td data-label="Dark"><div>5.6:1</div></td><td data-label="High contrast"><div>9.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+            <tr><td data-label="Part"><div>Disabled text</div></td><td data-label="Colour / background"><div><code>--luz-text-disabled</code> / <code>--luz-surface-strong</code></div></td><td data-label="Light"><div>3.0:1</div></td><td data-label="Dark"><div>3.0:1</div></td><td data-label="High contrast"><div>4.6:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+            <tr><td data-label="Part"><div>Link</div></td><td data-label="Colour / background"><div><code>--luz-brand-primary</code> / <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+            <tr><td data-label="Part"><div>Primary button</div></td><td data-label="Colour / background"><div><code>--luz-text-on-fill</code> / <code>--luz-brand-fill</code></div></td><td data-label="Light"><div>6.0:1</div></td><td data-label="Dark"><div>4.9:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+            <tr><td data-label="Part"><div>Focus ring</div></td><td data-label="Colour / background"><div><code>--luz-focus-ring</code> / <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+            <tr><td data-label="Part"><div>Field border</div></td><td data-label="Colour / background"><div><code>--luz-input-border</code> / <code>--luz-input-bg</code></div></td><td data-label="Light"><div>3.9:1</div></td><td data-label="Dark"><div>3.9:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+            <tr><td data-label="Part"><div>Success</div></td><td data-label="Colour / background"><div><code>--luz-color-success</code> / <code>--luz-color-success-bg</code>, drawn over <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.4:1</div></td><td data-label="Dark"><div>10.1:1</div></td><td data-label="High contrast"><div>8.9:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+            <tr><td data-label="Part"><div>Warning</div></td><td data-label="Colour / background"><div><code>--luz-color-warning</code> / <code>--luz-color-warning-bg</code>, drawn over <code>--luz-surface-page</code></div></td><td data-label="Light"><div>6.8:1</div></td><td data-label="Dark"><div>9.0:1</div></td><td data-label="High contrast"><div>8.9:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+            <tr><td data-label="Part"><div>Error</div></td><td data-label="Colour / background"><div><code>--luz-color-danger</code> / <code>--luz-color-danger-bg</code>, drawn over <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.4:1</div></td><td data-label="Dark"><div>10.2:1</div></td><td data-label="High contrast"><div>8.9:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for disabled text, focus rings and borders.</p>
+
+      <h2 id="tokens">What it sets</h2>
+      <ul>
+        <li><strong>Colors.</strong> Every semantic color token of the three modes, in <code>semantic.css</code>. <a href="/docs/tokens/color/">Color tokens</a>.</li>
+        <li><strong>Type.</strong> A serif for running text and headings, and the system sans for controls, labels and tables. <a href="/docs/tokens/typography/">Typography</a>.</li>
+        <li><strong>Shape and depth.</strong> Radius, space and shadows are the primitives, which no theme changes.</li>
+      </ul>
+
+      <h2 id="known-issues">Known issues</h2>
+      <p>None known.</p>
+
+      <h2 id="when">When to use it</h2>
+      <ul>
+        <li>A page of long reading: a guide, an article, documentation.</li>
+        <li>When you have no look of your own yet: it is the starting point.</li>
+      </ul>
+
+      <h2 id="when-not">When not to use it</h2>
+      <ul>
+        <li>An app or a dashboard that should look calm, with one color for actions: <a href="/docs/themes/oslo/">oslo</a> is made for it.</li>
+        <li>A brand with colors of its own: <a href="/docs/tokens/themes/">make your own theme</a> from the template.</li>
+      </ul>
+    </div>

@@ -49,5 +49,27 @@
       "ext": "",
       "page": false
     }
+  ],
+  "themes": [
+    {
+      "id": "vejer",
+      "name": "Vejer",
+      "tones": [],
+      "tone": null,
+      "head": []
+    },
+    {
+      "id": "oslo",
+      "name": "Oslo",
+      "tones": [
+        "azul",
+        "granate"
+      ],
+      "tone": "azul",
+      "head": [
+        "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.6.1/dist/themes/oslo.min.css\">",
+        "<script src=\"https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/theme-boot.min.js\"></script>"
+      ]
+    }
   ]
 }

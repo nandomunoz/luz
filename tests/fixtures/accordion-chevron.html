@@ -14,34 +14,42 @@
   <main id="page">
     <h1>Accordion with a chevron</h1>
 
-    <!-- A summary that holds the two glyphs of the Icons page: __end closed, __down open -->
+    <!-- A summary with only its text: the chevron is the summary's own ::after, written by no markup -->
     <div id="acc" class="luz-accordion">
       <details id="item-1" name="faq">
-        <summary id="sum-1"><span id="text-1">What is LUZ?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <summary id="sum-1">What is LUZ?</summary>
         <p>A design system in plain HTML and CSS.</p>
       </details>
       <details id="item-2" name="faq">
-        <summary id="sum-2"><span>Does it need JavaScript?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <summary id="sum-2">Does it need JavaScript?</summary>
         <p>No: the details element opens by itself.</p>
       </details>
       <details id="item-3" name="faq">
-        <summary id="sum-3"><span>Is it free?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <summary id="sum-3">Is it free?</summary>
         <p>MIT.</p>
       </details>
     </div>
 
-    <!-- A short and a long question in one accordion: at a narrow viewport the long one wraps, and its glyph must keep its size -->
-    <div id="acc-wrap" class="luz-accordion">
-      <details id="short-item"><summary id="short-sum"><span>Is it free?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>MIT.</p></details>
-      <details id="long-item"><summary id="long-sum"><span>Which browsers does the design system support, and what happens in an older browser that does not know a newer feature of CSS?</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary><p>The current ones; an older browser gets the plain HTML.</p></details>
+    <!-- A page written before the shared chevron: its two glyphs are still in the markup and must not show beside the one chevron -->
+    <div id="acc-legacy" class="luz-accordion">
+      <details id="legacy-item">
+        <summary id="legacy-sum"><span>Written with the glyphs</span><svg class="luz-accordion__end" data-luz-flip aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><svg class="luz-accordion__down" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <p>Both glyphs are hidden by the component.</p>
+      </details>
     </div>
 
-    <!-- Without the glyph: every accordion that exists today keeps its native marker -->
+    <!-- A short and a long question in one accordion: at a narrow viewport the long one wraps, and its chevron must keep its size -->
+    <div id="acc-wrap" class="luz-accordion">
+      <details id="short-item"><summary id="short-sum">Is it free?</summary><p>MIT.</p></details>
+      <details id="long-item"><summary id="long-sum">Which browsers does the design system support, and what happens in an older browser that does not know a newer feature of CSS?</summary><p>The current ones; an older browser gets the plain HTML.</p></details>
+    </div>
+
+    <!-- A plain summary in the accordion, as the page of the component writes it -->
     <div id="acc-plain" class="luz-accordion">
       <details id="plain-item"><summary id="plain-sum">Plain question</summary><p>Plain answer.</p></details>
     </div>
 
-    <!-- A bare details -->
+    <!-- A bare details has no class to draw a chevron with: it keeps the browser's marker -->
     <details id="bare"><summary id="bare-sum">Bare question</summary><p>Bare answer.</p></details>
   </main>
 </body>

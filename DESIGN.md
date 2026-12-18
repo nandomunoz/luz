@@ -10,7 +10,7 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 **Breaking a rule.** A `DR` is broken with the reason written next to it, under its **Exceptions** field, in this file. Never with a `luz-exception` comment and never with a row in [EXCEPTIONS.md](./EXCEPTIONS.md), which are for strong rules. A deviation that is a mistake and not yet fixed is listed in [Open](#open) until it is fixed.
 
-**Scope.** Only the published system. The identity of the LUZ site itself (the light of the home, the chrome of the docs) is out of scope, and a specimen on a docs page always shows Vejer, whatever the light of the page. Where the home shows the system itself (the demo of `#native`) or draws a mark (the word LUZ), a departure from a rule is written under that rule all the same. The packages for one kind of site (`landing`, `cms`, `app`, `docs`) are out of scope too.
+**Scope.** Only the published system, with its default look, Vejer. The opt-in theme oslo (`@luz-ds/tokens/themes/oslo.css`) changes tokens only, and where it differs from a rule the reason is written under that rule (DR-3, DR-5). The identity of the LUZ site itself (the light of the home, the chrome of the docs) is out of scope, and a specimen on a docs page always shows Vejer, whatever the light of the page. Where the home shows the system itself (the demo of `#native`) or draws a mark (the word LUZ), a departure from a rule is written under that rule all the same. The packages for one kind of site (`landing`, `cms`, `app`, `docs`) are out of scope too.
 
 **How a rule reads.** Five fields under its heading, after the id: **Rule**, **Why**, **Tokens**, **Look at** (what a reviewer checks, one line each; `ux-designer` runs these at the end of a visual batch and on every new component or pattern) and **Exceptions**.
 
@@ -42,15 +42,15 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 ### DR-3 Elevation has three steps
 
-**Rule:** a card at rest has the small shadow and rises to it on hover; a thing that floats over the page without covering it (a dropdown, a picker, a tooltip, a toast, a menu) has the medium one; a layer that covers the page or sits above it while scrolling (a modal, a drawer, the sticky bar) has the large one, with the scrim behind it. Nothing else casts a shadow: flat surfaces are told apart by a line or by a step of surface.
+**Rule:** a card at rest has the small shadow and rises to it on hover; a thing that floats over the page without covering it (a dropdown, a picker, a tooltip, a toast, a menu) has the medium one, and a floating list of choices (the dropdown, the picker of a select, the box of a submenu, the list of the language switch) is built the same way: it opens the double extra small step from its control, with the double extra small padding, a divider edge and the medium radius, and its rows take the small inline step and the small radius; a layer that covers the page or sits above it while scrolling (a modal, a drawer, the sticky bar) has the large one, with the scrim behind it. Nothing else casts a shadow: flat surfaces are told apart by a line or by a step of surface.
 
 **Why:** the reader reads depth as "how much of the page this covers", and three steps are enough to say it.
 
-**Tokens:** `--luz-shadow-sm`, `--luz-shadow-md`, `--luz-shadow-lg`, `--luz-scrim`.
+**Tokens:** `--luz-shadow-sm`, `--luz-shadow-md`, `--luz-shadow-lg`, `--luz-scrim`, `--luz-divider`, `--luz-space-2xs`, `--luz-space-sm`.
 
-**Look at:** does a floating thing have a shadow that matches what it covers? Does a flat thing cast one?
+**Look at:** does a floating thing have a shadow that matches what it covers? Does a flat thing cast one? Do two floating lists of choices open at the same distance from their control, with the same padding, edge and rows?
 
-**Exceptions:** a shadow used as a technique and not as elevation (a spread that paints a band across the full width of the page) is not a shadow. The fixed round colour-mode button takes `--luz-shadow-sm`, not the md of a floating control: it is a 40 px button, not a surface, and a larger shadow would outweigh the page it sits on (decided 2026-10-26).
+**Exceptions:** a shadow used as a technique and not as elevation (a spread that paints a band across the full width of the page) is not a shadow. The fixed round colour-mode button takes `--luz-shadow-sm`, not the md of a floating control: it is a 40 px button, not a surface, and a larger shadow would outweigh the page it sits on (decided 2026-10-26). The opt-in theme oslo tints its three shadows with its tone (blue or wine) instead of the warm brown of Vejer, so that a card on its pale tinted page reads as part of the page and not as warm paper (decided 2026-12-11; tokens only, the steps and what casts them are the same).
 
 ## Type and hierarchy
 
@@ -76,7 +76,7 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 **Look at:** is a heading bold? Does a heading in a component read as a heading without a weight to tell it apart?
 
-**Exceptions:** the title of a group of the FAQ (`.luz-faq__group-title`, an `h3`) is a label and not a heading to the eye: the sans face, uppercase, medium weight, the small step and centred, in the secondary text colour, as the eyebrow of a section is (decided 2026-10-28; Arabic keeps neither the capitals nor the letter spacing). The question of the FAQ (`.luz-faq__question`) is a `summary`, not a heading, so it takes the body face at semibold, the strong label of DR-6, and not the heading face (decided 2026-10-28).
+**Exceptions:** the title of a group of the FAQ (`.luz-faq__group-title`, an `h3`) is a label and not a heading to the eye: the sans face, uppercase, medium weight, the small step and centred, in the secondary text colour, as the eyebrow of a section is (decided 2026-10-28; Arabic keeps neither the capitals nor the letter spacing). The opt-in theme oslo sets `--luz-font-heading` to the same system rounded face as its body, so a heading is the light weight of that face and not the serif: oslo is a tool's look, with no running prose to set a serif against, and it loads no font (decided 2026-12-11). The question of the FAQ (`.luz-faq__question`) is a `summary`, not a heading, so it takes the body face at semibold, the strong label of DR-6, and not the heading face (decided 2026-10-28).
 
 ### DR-6 Weight says what a thing is
 
@@ -212,7 +212,7 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 **Look at:** does a transition name a duration token? Does a transform name an easing? Is there motion nobody asked for?
 
-**Exceptions:** none.
+**Exceptions:** the chevron of a control that opens (`--luz-icon-chevron`, DR-18) turns over the base duration with the standard easing, not the fast one of a change of state: it is a mark that moves, and at the fast duration the turn is not seen (owner, 2026-12-10).
 
 ### DR-17 A layout changes at a breakpoint of the scale
 
@@ -225,6 +225,18 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 **Look at:** is every width in the query a step of the scale, or one pixel off it? Does a new component change layout at the same width as its neighbours? Is a width that is not a step explained here?
 
 **Exceptions:** the language switcher folds its list below the narrowest phone, a width under the smallest step; the page rail and the docs layout open between the medium and the large step, where a sidebar and a rail fit but a desktop width is not needed (proposed 2026-12-07). `tests/breakpoint-convention.test.js` reads every width query of core and catalog and fails on any other width; a width added here is added there with its file.
+
+### DR-18 One chevron says it opens
+
+**Rule:** a control that opens something in place or over the page (the button of a dropdown, the summary of an accordion, a select that the browser lets LUZ draw, a submenu, the language switch) shows the one chevron of the tokens after its label: the size of the text, the extra small step from it, painted with the text colour through the mask. It points down while closed and up while open; on an accordion, which opens in place below its summary, it points to the end of the line while closed and down while open. No component draws a chevron of its own, with borders, a glyph or an SVG in the markup. In forced colors it takes a system colour (`ButtonText` on a button, `CanvasText` on a summary).
+
+**Why:** one mark in one place tells every reader that a control opens something rather than going somewhere, and a mark that turns says whether it is open without a colour.
+
+**Tokens:** `--luz-icon-chevron`, `--luz-space-xs`, `--luz-duration-base`, `--luz-easing-standard`.
+
+**Look at:** is every chevron the token's, at the size of the text and the extra small step from it? Does it turn when the control opens? Is it seen in forced colors?
+
+**Exceptions:** the question of the FAQ keeps its plus and minus, and a bare `details` keeps the browser's marker, since it has no class to draw one; the bare `select` keeps its triangle, a background that needs no `appearance: base-select` (owner, 2026-12-10). The chevron of the language switch is the double extra small step from the name, which with the button's own gap of the same step makes the extra small step. In dark mode the pressed surface of the open dropdown button is the resting surface of the secondary button, so the chevron alone shows it is open.
 
 ## Open
 

@@ -11,7 +11,7 @@
 
 :where(table, .luz-table) {
   font-family: var(--luz-font-sans);
-  width: 100%;
+  inline-size: 100%;
   border-collapse: collapse;
   font-size: var(--luz-text-md);
 }

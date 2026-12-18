@@ -17,6 +17,8 @@ dist/components/bar-list.css
 dist/components/bar-list.min.css
 dist/components/chart.css
 dist/components/chart.min.css
+dist/components/choice.css
+dist/components/choice.min.css
 dist/components/column-chart.css
 dist/components/column-chart.min.css
 dist/components/cookie-consent.css
@@ -85,6 +87,8 @@ dist/components/stat.css
 dist/components/stat.min.css
 dist/components/submenu.css
 dist/components/submenu.min.css
+dist/components/tabbar.css
+dist/components/tabbar.min.css
 dist/components/terminal.css
 dist/components/terminal.min.css
 dist/components/theme-time.css

@@ -39,7 +39,7 @@ toc: h2,h3
 &lt;/div&gt;</code></pre>
             </div>
             <h3 id="variants">Variants and options</h3>
-            <p>One position: above the control, centred. Where the browser has CSS anchor positioning, the tip moves below the control when there is no room above.</p>
+            <p>One position: above the control, centred. Where the browser has CSS anchor positioning, the tip moves below the control when there is no room above, and moves sideways to stay in the window when the control is near an edge.</p>
             <p>There are no modifiers.</p>
             <div class="luz-table-wrap" role="region" aria-label="Tooltip parts" tabindex="0">
               <table class="luz-table">
@@ -57,8 +57,9 @@ toc: h2,h3
             <ul>
               <li>It stays open while the pointer moves from the control onto the tip.</li>
               <li>It fades in and out over <code>--luz-duration-fast</code>, and appears at once under reduced motion.</li>
+              <li>It sits at the top of the scale of layers (<code>--luz-z-toast</code>), so a sticky sidebar or bar next to its control does not cover it.</li>
               <li>A long tip wraps at 40ch or the width of the screen, whichever is less. Keep it short anyway: a tip is a hint, not a paragraph.</li>
-              <li><strong>Enhancement:</strong> in browsers with CSS anchor positioning (Chrome and Edge 125, Safari 26, Firefox 147: Newly available, not yet Widely available), the tip is anchored to its own control (<code>anchor-scope</code> and <code>anchor()</code> insets) and flips below it when there is no room above. Outside a size container it is no longer clipped by an ancestor that hides overflow; inside one, such as a table wrapper or a player, it is placed and clipped by that box, as before. In other browsers it stays above, as before: the rules sit inside <code>@supports</code>, with no script.</li>
+              <li><strong>Enhancement:</strong> in browsers with CSS anchor positioning (Chrome and Edge 125, Safari 26, Firefox 147: Newly available, not yet Widely available), the tip is anchored to its own control (<code>anchor-scope</code> and <code>anchor()</code> insets) and flips below it when there is no room above. It is centred with <code>justify-self: anchor-center</code>, which keeps it inside the window, rather than with a translate, which the browser does not see when it places the tip. Outside a size container it is no longer clipped by an ancestor that hides overflow; inside one, such as a table wrapper or a player, it is placed and clipped by that box, as before. In other browsers it stays above, as before: the rules sit inside <code>@supports</code>, with no script.</li>
             </ul>
             <h3 id="no-js">Without JavaScript</h3>
             <p>Nothing changes: the tooltip has no script.</p>
@@ -129,7 +130,7 @@ toc: h2,h3
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
               <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-fast</code></dd></div>
-              <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-raised</code></dd></div>
+              <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-toast</code></dd></div>
             </dl>
             <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
           </div>

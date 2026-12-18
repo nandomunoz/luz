@@ -12,6 +12,7 @@ keywords: web app, admin, back office, saas
         <p>The whole page: the skip link, then the catalog's <a href="/docs/catalog/sidebar/">sidebar</a> beside <code>.o-main</code>, which holds the header and the view. <code>.o-shell</code> puts the sidebar in a column from 769 px of window, and makes it a drawer that the menu button opens below that, with no script. The <a href="/docs/ai/app/">App</a> patterns go inside it.</p>
         <p>The shell is the whole page, so it has no example inside this one: this page is built on it. Make the window narrower than 769 px and the sidebar becomes a drawer behind the menu button.</p>
         <p>The catalog's script, if you load it, marks the current link of the sidebar and closes the drawer when a link is followed.</p>
+        <p>On a phone, the main sections can also sit at the bottom of the window, as a <a href="/docs/catalog/tabbar/">tab bar</a>: the last child of <code>&lt;body&gt;</code>, with an <code>aria-label</code> of its own so that it does not repeat the sidebar's.</p>
         <div class="docs-snippet">
           <div class="docs-snippet__bar">
             <span class="docs-snippet__lang">HTML</span>
@@ -91,6 +92,7 @@ keywords: web app, admin, back office, saas
         <h2 id="dashboard">Dashboard</h2>
         <p>A view: a title row with the view's <code>&lt;h1&gt;</code> and its actions, then panels in a grid that answers to the room of the view, not the window's. It is the <a href="/docs/catalog/dashboard/">dashboard</a>, on the <code>&lt;main&gt;</code>. Each panel is a card that starts with its heading; the most important one can take the room of two columns.</p>
         <p>A view that is a tool, with settings and a result and no panels, takes the <a href="/docs/catalog/tool/">tool</a> instead of the dashboard.</p>
+        <p>A setting or a filter with a few short options, one of which is chosen, takes the <a href="/docs/catalog/choice/">segmented choice</a>: a group of native radio buttons, not buttons with a role.</p>
         <div class="docs-example" data-docs-specimen>
           <div class="docs-demo__stage">
             <div class="luz-dashboard">

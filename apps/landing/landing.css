@@ -4434,6 +4434,13 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* The tab bar of a phone: hidden above 768px and sticky in a real page, so in
+   its card it is shown at any width and stays in the flow */
+.landing-cat-structure__frame > .luz-tabbar {
+  display: flex;
+  position: static;
+}
+
 /* The names of the pieces wrap as words */
 .landing-cat-structure__names {
   display: flex;

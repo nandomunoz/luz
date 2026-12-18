@@ -72,8 +72,8 @@ const openFolds = (tree) => foldsOf(tree).filter((d) => d.attrs.has("open"));
 
 describe("the real areas this test relies on", () => {
   it("has areas with pages and at least one area without (Accessibility is its own index)", () => {
-    // Seven areas since F5b: landing, cms, app and documentation are groups of Catalog now
-    expect(areasWithPages.map((a) => a.id)).toEqual(["get-started", "ai", "tokens", "components", "catalog"]);
+    // Eight areas: F5b made landing, cms, app and documentation groups of Catalog, and Themes (the opt-in theme oslo) sits between Tokens and Core
+    expect(areasWithPages.map((a) => a.id)).toEqual(["get-started", "ai", "tokens", "themes", "components", "catalog"]);
     expect(areasWithout.map((a) => a.id)).toContain("accessibility");
   });
 });
