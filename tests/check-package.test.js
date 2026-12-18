@@ -174,7 +174,7 @@ describe("scripts/build-check.js: the build", () => {
   });
 
   it("bundles packages/check/src/main.js with esbuild, as build-package.js does: node, ESM, node20, builtins external", () => {
-    expect(source).toMatch(/from ["']esbuild["']/);
+    expect(source).toMatch(/import\(["']esbuild["']\)/); // loaded when it builds, not when imported (publish.yml, issue #255)
     expect(source).toMatch(/packages\/check\/src\/main\.js|"packages",\s*"check",\s*"src",\s*"main\.js"|["']src["'],\s*["']main\.js["']/);
     expect(source).toMatch(/bundle:\s*true/);
     expect(source).toMatch(/platform:\s*["']node["']/);

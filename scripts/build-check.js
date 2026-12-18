@@ -59,7 +59,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import * as esbuild from "esbuild";
 import { colourTokens } from "../packages/check/src/rules/theme.js";
 import { parseRules } from "../packages/tokens/lib/theme.js";
 
@@ -326,6 +325,9 @@ const withoutSamples = {
  */
 export async function buildCheck({ outdir = defaultOutdir } = {}) {
   const folder = resolve(outdir);
+  // Loaded here and not at the top: build-ai-facts.js imports this file for buildAgent(), and the version job of
+  // publish.yml runs that with a write token, so no dev dependency may run when the file is only imported
+  const esbuild = await import("esbuild");
   // First, and before anything is written: a source that may not be published stops the build
   const agent = buildAgent();
   // Only the package's own dist is emptied, so removed outputs never linger

@@ -31,8 +31,10 @@ jobs:
 
   # The build runs here, with a read-only token and no secret, and the version
   # job takes the result as an artifact: the dev dependencies (esbuild, vite…)
-  # never run next to the write token of `version`. The Version PR needs dist/
-  # only as data (the facts of the luz skill read the manifests in it).
+  # do not run next to the write token of `version`, and what it unpacks is
+  # only regular files under packages/<package>/dist/ (scripts/unpack-dist.js).
+  # The Version PR needs dist/ as data: the facts of the luz skill read the
+  # manifests in it.
   dist:
     name: Build the packages
     needs: ci
@@ -102,8 +104,9 @@ jobs:
         with:
           name: dist
 
+      # Only regular files under packages/<package>/dist/ (no links, no ..)
       - name: Unpack the dist folders
-        run: tar -xzf dist.tgz
+        run: node scripts/unpack-dist.js dist.tgz
 
       # No `publish-script` input: this job can only open the version PR.
       # v2 with the Changesets CLI v3; the token is an input, not an env.
