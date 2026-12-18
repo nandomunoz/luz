@@ -35,11 +35,11 @@ const paths = (report, d) => report.files.map((f) => relative(d, f.path)).sort()
 const piece = (report, name) => report.pieces.find((p) => p.name === name);
 
 describe("init: the minimum and everything", () => {
-  it("writes only /luz without --all", () => {
+  it("writes only /luz without --all, and the LUZ section of AGENTS.md (tests/ai-working.test.js)", () => {
     const d = dir();
     const files = paths(json(["init", "--target", "claude", "--dir", d, "--dry-run"]), d);
-    expect(files.length).toBeGreaterThan(0);
-    expect(files.every((f) => f.startsWith(".claude/skills/luz/"))).toBe(true);
+    expect(files.length).toBeGreaterThan(1);
+    expect(files.every((f) => f === "AGENTS.md" || f.startsWith(".claude/skills/luz/"))).toBe(true);
   });
 
   it("with --all writes the skill, every agent and every small skill, for Claude Code", () => {
