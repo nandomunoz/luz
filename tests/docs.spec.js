@@ -466,7 +466,7 @@ test.describe('Documentation site', () => {
     test('a gallery card is one link, named like its heading (HUB-1; 31: the navbar, sidebar, terminal and timeline went to Catalog, the bar list, the column chart, the stacked bar and the heat map after them, and the form page became the four pages of Form fields, with the select a control of Choice)', async ({ page }) => {
       await open(page, '/docs/components/');
       const cards = page.locator('.docs-card');
-      await expect(cards).toHaveCount(31);
+      await expect(cards).toHaveCount(34);
       for (const card of await cards.all()) {
         await expect(card.getByRole('link')).toHaveCount(1);
       }
