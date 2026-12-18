@@ -50,7 +50,8 @@ describe("publish.yml: the dist job packs the tarballs", () => {
     expect(tarballs, "an upload named tarballs").toBeDefined();
     expect(tarballs).toMatch(/path: release-tarballs\s*$/m);
     expect(tarballs).toMatch(/if-no-files-found: error/);
-    expect(tarballs).toMatch(/retention-days: 1\b/);
+    // The approval of the release environment can take days: a day would make publish fail at the download
+    expect(tarballs).toMatch(/retention-days: 7\b/);
   });
 });
 

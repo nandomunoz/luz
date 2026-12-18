@@ -160,6 +160,19 @@ describe("scripts/publish.js --from", () => {
     expect(r.stdout).not.toMatch(/published|skipping/);
   });
 
+  it("in CI it refuses to pack for itself: without --from (and without --dry-run) it stops, so pnpm cannot come back next to the id-token", () => {
+    const d = copy();
+    const r = spawnSync(process.execPath, [join(d, "scripts/publish.js")], { cwd: d, encoding: "utf-8", env: { PATH: "", GITHUB_ACTIONS: "true" } });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/needs --from/);
+    expect(r.stderr).toMatch(/Nothing was published/);
+  });
+
+  it("uploads with npm publish <tgz> --ignore-scripts --provenance, never a directory", () => {
+    const code = readFileSync(join(root, "scripts/publish.js"), "utf-8");
+    expect(code).toMatch(/const args = \["publish", tarball, "--access", "public", "--provenance", "--ignore-scripts"\]/);
+  });
+
   it("with a right digest it goes on to the registry, which an empty PATH makes it fail to reach", () => {
     const d = copy();
     const { out, sums } = release();
