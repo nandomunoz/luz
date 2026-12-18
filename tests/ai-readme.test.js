@@ -644,9 +644,9 @@ describe("the release flow runs ai-readme in the version step, without lifecycle
     expect(pkg.scripts).not.toHaveProperty("postrelease:version");
   });
 
-  it("the version job of publish.yml runs `pnpm release:version`, not `pnpm changeset version`", () => {
+  it("the version job of publish.yml runs `pnpm release:version:ci` (no build: the `dist` job built it), not `pnpm changeset version`", () => {
     const workflow = read(".github/workflows/publish.yml");
-    expect(workflow).toMatch(/^\s*version-script:\s*pnpm release:version\s*$/m);
+    expect(workflow).toMatch(/^\s*version-script:\s*pnpm release:version:ci\s*$/m);
     expect(workflow).not.toMatch(/^\s*version(-script)?:\s*pnpm changeset version/m);
   });
 
