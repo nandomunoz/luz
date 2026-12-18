@@ -143,7 +143,8 @@ describe("the template of level 4 and the terminal the generator writes", () => 
   it("prints what the script prints: each output line is a line of its dry run, said as written", () => {
     const run = (...args) => execFileSync(process.execPath, [SCRIPT, ...args, "--dry-run"], { cwd: repo, encoding: "utf-8" }).replace(/\bwould write\b/g, "wrote");
     const real = [
-      run("init", "--target", "claude"),
+      // init as in a new project, with no AGENTS.md yet: the generator shows that one (the repository has its own)
+      execFileSync(process.execPath, [SCRIPT, "init", "--target", "claude", "--dry-run", "--dir", join(tmpdir(), "luz-home-cli-no-such-project")], { cwd: repo, encoding: "utf-8" }).replace(/\bwould write\b/g, "wrote"),
       ...CLI_KINDS.flatMap((k) => ["vanilla", "astro"].map((s) => run("site", "new", "--name", "Vejer Books", "--kind", k, "--stack", s, "--target", ".").replace(/^--- /m, "  "))),
       ...CLI_AGENTS.map(([, name]) => run("agent", "add", name, "--for", "claude")),
     ].join("\n");

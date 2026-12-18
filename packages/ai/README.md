@@ -18,9 +18,9 @@ That puts the skill in your project, where your assistant reads it. Write `@late
 | `codex` | `.agents/skills/luz` | Codex |
 | `gemini` | `.agents/skills/luz` | Gemini CLI |
 | `cursor` | `.agents/skills/luz` | Cursor (it also reads `.claude/skills`) |
-| `agents-md` | a short LUZ section for `AGENTS.md` | any assistant that reads it |
+| `agents-md` | only the LUZ section for `AGENTS.md`, and no skill | any assistant that reads it |
 
-Give several, comma separated: `--target claude,codex`. `--dry-run` shows what would be written and writes nothing. Nothing is overwritten without `--force`, and a `AGENTS.md` that exists is never touched: the section is printed for you to add. The command never asks a question: a missing `--target` is an error that says so.
+Give several, comma separated: `--target claude,codex`. `--dry-run` shows what would be written and writes nothing. Every target also writes a short LUZ section in `AGENTS.md`, which tells the assistant how to work with LUZ when nobody types `/luz`: the plain element first, the check after each change, when to stop and ask, and what done means. Nothing is overwritten without `--force`, and a `AGENTS.md` that exists is never touched: the section is printed for you to add, unless the file already has it. The command never asks a question: a missing `--target` is an error that says so.
 
 The folders are the ones each assistant documents. Claude Code reads `.claude/skills` and does not document `.agents/skills`; Codex, Gemini CLI and Cursor read `.agents/skills`.
 

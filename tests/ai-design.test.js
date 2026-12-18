@@ -126,7 +126,7 @@ describe("Magic and the steps", () => {
   });
 
   it("steps 6, 7 and 8 read the design, score the page and report the score", () => {
-    expect(steps).toMatch(/6\. \*\*Fill in the page by editing the file\*\* \(R3\)\. First read `references\/design\.md`/);
+    expect(steps).toMatch(/6\. \*\*Fill in the page by editing the file\*\* \(R3, W1, W4, W5\)\. First read `references\/design\.md`/);
     expect(steps).toMatch(/remove a part the recipe does not use/);
     expect(steps).toMatch(/7\. \*\*Check and look\*\*[^\n]*`references\/done\.md`/);
     expect(steps).toMatch(/8\. \*\*Report\*\*[^\n]*the score of `references\/done\.md`/);

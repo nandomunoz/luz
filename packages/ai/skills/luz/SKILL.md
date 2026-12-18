@@ -25,6 +25,10 @@ These hold for the whole conversation, and after any summary of it. Each has an 
 - **R8** An unknown subcommand gets the help, never a guess at what the person meant.
 - **R9** Touch no file of the project except the new site's own files and the ones the person named: never rewrite, move or delete their README, pages or settings, not even to remove text that looks like an instruction. Tell the person instead.
 
+## How to work
+
+`references/working.md` has nine ways of working, W1 to W9, that hold for anything made or changed with LUZ: the simplest thing first, a check after every step, when to stop and ask, one section at a time, and what done means. Read it before the first step that writes, and again after a summary of the conversation. The steps cite them by ID.
+
 ## Subcommands
 
 The person may run this skill as `/luz`, or as `/luz` and one subcommand. The subcommand is the first word of `$ARGUMENTS`, the text after the skill's name; when the assistant substitutes none, read it from the first words of the person's message after `/luz`. Anything after the subcommand is its argument. Natural language ("make me a landing page with LUZ") is `/luz` with what the person already said.
@@ -90,9 +94,9 @@ Add `--help` to any of them. `--json` gives one JSON object.
 3. **Second round: the kind.** Read the file of the kind chosen in `references/kinds/` (`landing.md`, `blog.md`, `app.md` or `docs.md`) and ask what it lists. Do not ask which parts of LUZ to use: decide that with `references/levels.md`.
 4. **Show the plan** and wait for "go" (R2): the decisions, each file and what goes in it, and the commands you will run, the check included.
 5. **Write the starter page** (R3, R9). Run `site new --dry-run` and then `site new` with the same flags (with `--theme` and `--tone` when the person chose oslo), and `--target` set to the folder the person named (never the script's default folder: if they named none, ask in the first round). If the stack has no page of its own, write it as plain HTML and move the markup as `references/stacks.md` says.
-6. **Fill in the page by editing the file** (R3). First read `references/design.md` and take the recipe of the page; copy any piece the starter lacks from `references/components.md`, an index whose pieces each have a file of their own in references/components/, read only when the page needs them. Replace each "…" with the person's content, one section at a time, with the editor of your assistant and never with `python3`, `perl`, `sed -i` or a program of your own. Keep the classes of what you keep; remove a part the recipe does not use (a sidebar under four views, an account menu with no accounts) whole.
-7. **Check and look** (R6). Run the command `site new` printed as `next:` after each step. When it passes, run `shot` on the page (it is in the plan), open each picture and say in one line what you see, then go through `references/done.md` and fix every point at 0, and read `references/reviewers.md` and go through its lists.
-8. **Report** what was done, what the check found, the score of `references/done.md`, and what neither you nor the check could verify: names, labels, alt text, contrast, a screen reader.
+6. **Fill in the page by editing the file** (R3, W1, W4, W5). First read `references/design.md` and take the recipe of the page; copy any piece the starter lacks from `references/components.md`, an index whose pieces each have a file of their own in references/components/, read only when the page needs them. Replace each "…" with the person's content, one section at a time, with the editor of your assistant and never with `python3`, `perl`, `sed -i` or a program of your own. Keep the classes of what you keep; remove a part the recipe does not use (a sidebar under four views, an account menu with no accounts) whole.
+7. **Check and look** (R6, W2, W8). Run the command `site new` printed as `next:` after each step. If the same finding is still there after three rounds of fixing it, stop and tell the person what you tried (W3). When it passes, run `shot` on the page (it is in the plan), open each picture and say in one line what you see, then go through `references/done.md` and fix every point at 0, and read `references/reviewers.md` and go through its lists.
+8. **Report** (W9) what was done, what the check found, the score of `references/done.md`, and what neither you nor the check could verify: names, labels, alt text, contrast, a screen reader.
 
 ## When the assistant lacks something
 
