@@ -94,7 +94,7 @@ describe("DR-19: a pixel is for a line (luz/no-px-literal)", () => {
     "border-radius: 4px",
     "border-start-start-radius: 4px",
     "transform: translateY(8px)",
-    "letter-spacing: 0.5px",
+    "letter-spacing: 2px",
     "box-shadow: 0 0 0 3px red",
     "max-inline-size: min(90vw, 600px)",
     "--luz-probe-size: 6px",

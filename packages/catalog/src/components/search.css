@@ -357,7 +357,7 @@
 		padding-block: max(var(--luz-space-xs), env(safe-area-inset-top)) var(--luz-space-xs);
 		padding-inline: var(--luz-search-pad-inline) max(var(--luz-space-xs), env(safe-area-inset-right));
 		background: var(--luz-surface);
-		border-bottom: 1px solid var(--luz-divider);
+		border-block-end: 1px solid var(--luz-divider);
 		/* The field below does not touch the line */
 		margin-block-end: var(--luz-space-xs);
 	}
