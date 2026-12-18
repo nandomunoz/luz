@@ -13,6 +13,7 @@
     "dev": "vite",
     "build": "pnpm tokens:build && pnpm core:build && pnpm catalog:build && pnpm luzcheck:build && pnpm ai:build",
     "release:version": "changeset version && node scripts/release-sync.js && node scripts/ai-readme.js --write && pnpm build",
+    "release:version:ci": "changeset version && node scripts/release-sync.js && node scripts/ai-readme.js --write && node scripts/build-ai-facts.js",
     "pages:build": "pnpm build && vite build --mode pages",
     "core:build": "node scripts/build-core.js",
     "catalog:build": "node scripts/build-catalog.js",
