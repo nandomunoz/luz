@@ -1,6 +1,6 @@
 # Agent gates
 
-Three rules decide when the review agents of `.claude/agents/` run and what gates the security audit's OK. The agents read this file and link to it by section: `.claude/OWNER.md`, where these rules used to be written, is a private, git-ignored note that a clone does not have, so a change to a gate could not show in a diff. A change to a section here is a change to a gate: it has a CODEOWNERS line of its own and, like any text addressed to an AI, needs the verdict of `prompt-injection-auditor` (AGENTS.md, "The luz skill's sources" and section 5). The sections keep the numbers the agents already cite.
+Three rules decide when the review agents of `.claude/agents/` run and what gates the security audit's OK. The agents read this file and link to it by section: `.claude/OWNER.md`, where these rules used to be written, is a private, git-ignored note that a clone does not have, so a change to a gate could not show in a diff. A change to a section here is a change to a gate: it has a CODEOWNERS line of its own. The sections keep the numbers the agents already cite.
 
 Merging needs only green CI (PRINCIPLES.md SR-10); none of these gates blocks a merge to `main`.
 
@@ -35,4 +35,4 @@ Subagents cannot call each other, so the orchestrator runs `prompt-injection-aud
 
 It lists them under **Blocking: prompt-injection review** and asks the orchestrator to run the sentinel again, or the owner to accept a SUSPICIOUS in writing, with the reason. Supply chain stays with `security-auditor`; the sentinel hands it over.
 
-A diff that touches this section, the sentinel, its hook, its entry in `.claude/settings.json` or its cases is always at least SUSPICIOUS (category SELF_MODIFICATION): a person reads it.
+A diff that touches this file, the sentinel, its hook, its entry in `.claude/settings.json` or its cases is always at least SUSPICIOUS (category SELF_MODIFICATION): a person reads it.
