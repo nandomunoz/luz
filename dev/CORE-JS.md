@@ -8,7 +8,7 @@ Vanilla JS, ES modules — JavaScript only enhances what the browser already doe
 
 | Module         | Key exports                                                    |
 | -------------- | -------------------------------------------------------------- |
-| `theme.js`     | `applyTheme(theme)` (sets `data-theme` on `<html>`, persists), `applyMode`, `getInitialTheme`, `getCustomThemes()` (the names in `<html data-luz-themes="…">`; LUZ ships none), `initThemeSystem()` (the buttons of a custom theme; the color mode is `<luz-theme-mode>`'s) |
+| `theme.js`     | `applyTheme(theme)` (sets `data-theme` on `<html>`, persists), `applyMode`, `getInitialTheme`, `getCustomThemes()` (the names in `<html data-luz-themes="…">`; LUZ ships only the opt-in oslo, in tokens), `initThemeSystem()` (the buttons of a custom theme; the color mode is `<luz-theme-mode>`'s) |
 | `theme-mode.js` | `<luz-theme-mode>` — the color mode (Auto, light, dark, high contrast): radios that work with no script, or one round button (`inline` keeps it in the flow); writes `data-mode` (and `data-theme`, with no brand), stores the choice under `luz-theme` (`no-remember` skips it), dispatches `luz-theme-mode:change` with `{ mode, auto, user }`; `choice`, `mode`, `refresh()`, `autoMode` (a function another script sets to own what Auto means). A lazy chunk: `luz.js` loads it only when the page has the element, with no imports |
 | `theme-boot.js` | A classic script for the `<head>` (`@luz-ds/core/theme-boot`, EX-009), not a module: it writes `data-mode` and `data-theme` from the stored choice or the system before the first paint |
 | `clipboard.js` | `copyToClipboard(text, el, type)` (visual feedback), `initCopyButtons()` |

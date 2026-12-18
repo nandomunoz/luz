@@ -1,14 +1,14 @@
 <!-- luz:page
 title: Crea tu propio tema
-description: LUZ incluye un aspecto en tres modos de color. Tu propio tema es un archivo de tokens semánticos: parte de la plantilla, compruébalo y cárgalo.
-source: 500e6243f0e8
+description: El aspecto predeterminado de LUZ, Vejer, tiene tres modos de color, y oslo es un segundo aspecto que activas tú. Tu propio tema es un archivo de tokens semánticos: parte de la plantilla, compruébalo y cárgalo.
+source: 62b63593064c
 reviewed: false
 -->
     <div class="docs-block" id="t-themes">
       <h2 id="what">Qué es un tema</h2>
       <p>Un <strong>modo de color</strong> indica si la página es clara u oscura: <code>light</code>, <code>dark</code> o <code>high-contrast</code>. Un <strong>tema</strong> define una identidad completa: colores y, opcionalmente, fuentes, radios y sombras. Cada tema tiene los tres modos.</p>
       <ul>
-        <li>LUZ incluye <strong>un aspecto</strong>, Vejer, en los tres modos. Es el predeterminado: si no hay ningún atributo, la página sigue al sistema, oscuro, de alto contraste o claro.</li>
+        <li>LUZ incluye <strong>un aspecto predeterminado</strong>, Vejer, en los tres modos: si no hay ningún atributo, la página sigue al sistema, oscuro, de alto contraste o claro. <a href="/docs/themes/oslo/">Oslo</a> es un segundo aspecto, un archivo que activas tú.</li>
         <li>Tu tema solo sobrescribe <strong>tokens semánticos</strong>. Nunca cambia un token primitivo ni afecta al CSS de un componente.</li>
         <li>Asígnale un nombre con <code>data-theme</code> y elige su modo con <code>data-mode</code>.</li>
         <li>Sobrescribir tokens y crear un tema es lo mismo: un tema es un conjunto de sobrescrituras con nombre y un modo para cada aspecto.</li>

@@ -30,9 +30,9 @@ const read = (/** @type {string} */ path) => readFileSync(fromRepo(path), 'utf-8
 
 /** The groups of Catalog, in order, with their label in each language (the strings of the docs) and their pages. */
 const GROUPS = [
-  { id: 'navigation', en: 'Navigation', pages: ['app-bar', 'lang-switch', 'masthead', 'navbar', 'sidebar', 'site-header', 'submenu'] },
+  { id: 'navigation', en: 'Navigation', pages: ['app-bar', 'lang-switch', 'masthead', 'navbar', 'sidebar', 'site-header', 'submenu', 'tabbar'] },
   { id: 'page-structure', en: 'Page structure', pages: ['article-header', 'hero', 'page-header', 'section', 'site-footer', 'tool'] },
-  { id: 'content', en: 'Content', pages: ['embed', 'faq', 'marquee', 'post-list', 'showcase', 'social', 'stat', 'terminal', 'timeline', 'toc'] },
+  { id: 'content', en: 'Content', pages: ['choice', 'embed', 'faq', 'marquee', 'post-list', 'showcase', 'social', 'stat', 'terminal', 'timeline', 'toc'] },
   { id: 'charts', en: 'Charts', pages: ['bar-list', 'chart', 'column-chart', 'dashboard', 'heat-map', 'ring', 'stacked-bar'] },
   { id: 'site-wide', en: 'Site-wide', pages: ['announcement', 'theme-time', 'cookie-consent', 'search', 'page-transition'] },
   { id: 'documentation', en: 'Documentation', pages: ['do-dont', 'doc-header', 'docs-layout', 'example', 'page-footer', 'page-rail', 'pager'] },
@@ -52,7 +52,7 @@ const KIND_OF = {
   'page-header': ['blog'], 'article-header': ['blog'], toc: ['blog'], 'post-list': ['blog'],
   'app-bar': ['app'], dashboard: ['app'],
   // The four charts that came from core (2026-11-03): sheets of catalog that an application's reports use
-  'bar-list': ['app'], 'column-chart': ['app'], 'stacked-bar': ['app'], 'heat-map': ['app'], ring: ['app'], tool: ['app', 'landing'],
+  'bar-list': ['app'], 'column-chart': ['app'], 'stacked-bar': ['app'], 'heat-map': ['app'], ring: ['app'], tool: ['app', 'landing'], choice: ['app', 'landing'], tabbar: ['app'],
   'docs-layout': ['docs'], 'doc-header': ['docs'], 'page-rail': ['docs'], 'page-footer': ['docs'], example: ['docs'], 'do-dont': ['docs'],
   // F7: the four that came from core (the owner's, decision 35 and the pages they had): a sidebar and a timeline fit two kinds
   navbar: ['any'], sidebar: ['docs', 'app'], terminal: ['docs'], timeline: ['blog', 'landing'],
@@ -239,7 +239,7 @@ test.describe('the four areas of the packages that are gone are not served', () 
     const hrefs = await page.locator('nav.luz-docs-nav a').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
     expect(hrefs.filter((href) => /^\/docs\/(landing|cms|app|documentation)\//.test(href))).toEqual([]);
     // The HTML elements have no area link: they are a group in the fold of Catalog (tests/docs-nav-nested.test.js)
-    await expect(page.locator('a.docs-nav__area')).toHaveText(['Get started', 'AI', 'Tokens', 'Core', 'Catalog', 'Accessibility']);
+    await expect(page.locator('a.docs-nav__area')).toHaveText(['Get started', 'AI', 'Tokens', 'Themes', 'Core', 'Catalog', 'Accessibility']);
   });
 
   test('the files of the four packages are not served', async ({ request }) => {

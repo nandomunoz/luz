@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Tooltip
 description: Añade una indicación breve a un control al pasar el puntero o enfocarlo; nunca contiene información esencial.
-source: 1c49f08a07d4
+source: 68c9ece18513
 reviewed: false
 -->
     <div class="docs-component" id="c-tooltip">
@@ -37,7 +37,7 @@ reviewed: false
 &lt;/div&gt;</code></pre>
             </div>
             <h3 id="variants">Variantes y opciones</h3>
-            <p>Una sola posición: encima del control y centrado. En navegadores compatibles con el posicionamiento de anclajes CSS, el tooltip se coloca debajo del control cuando no hay espacio encima.</p>
+            <p>Una sola posición: encima del control y centrado. En navegadores compatibles con el posicionamiento de anclajes CSS, el tooltip se coloca debajo del control cuando no hay espacio encima, y se desplaza a un lado para no salirse de la ventana cuando el control está cerca de un borde.</p>
             <p>No hay modificadores.</p>
             <div class="luz-table-wrap" role="region" aria-label="Partes del tooltip" tabindex="0">
               <table class="luz-table">
@@ -55,8 +55,9 @@ reviewed: false
             <ul>
               <li>Permanece abierto mientras el puntero se mueve del control al tooltip.</li>
               <li>Aparece y desaparece gradualmente durante <code>--luz-duration-fast</code>, y se muestra de inmediato cuando se reduce el movimiento.</li>
+              <li>Está en lo más alto de la escala de capas (<code>--luz-z-toast</code>), así que una barra lateral o una barra fija junto a su control no lo tapa.</li>
               <li>Un tooltip largo salta de línea a los 40ch o al ancho de la pantalla, lo que sea menor. Mantenlo breve igualmente: un tooltip es una pista, no un párrafo.</li>
-              <li><strong>Mejora progresiva:</strong> en los navegadores compatibles con el posicionamiento de anclajes CSS (Chrome y Edge 125, Safari 26, Firefox 147: disponible recientemente, pero aún no de forma generalizada), el tooltip se ancla a su control (<code>anchor-scope</code> y los desplazamientos de <code>anchor()</code>) y cambia de lado para colocarse debajo si no hay espacio encima. Fuera de un contenedor de tamaño, deja de quedar recortado por un antecesor que oculte el desbordamiento; dentro de uno, como el contenedor de una tabla o un reproductor, se coloca y recorta según ese cuadro, como antes. En los demás navegadores permanece arriba, como antes: las reglas están dentro de <code>@supports</code>, sin script.</li>
+              <li><strong>Mejora progresiva:</strong> en los navegadores compatibles con el posicionamiento de anclajes CSS (Chrome y Edge 125, Safari 26, Firefox 147: disponible recientemente, pero aún no de forma generalizada), el tooltip se ancla a su control (<code>anchor-scope</code> y los desplazamientos de <code>anchor()</code>) y cambia de lado para colocarse debajo si no hay espacio encima. Se centra con <code>justify-self: anchor-center</code>, que lo mantiene dentro de la ventana, y no con un desplazamiento (translate), que el navegador no tiene en cuenta al colocarlo. Fuera de un contenedor de tamaño, deja de quedar recortado por un antecesor que oculte el desbordamiento; dentro de uno, como el contenedor de una tabla o un reproductor, se coloca y recorta según ese cuadro, como antes. En los demás navegadores permanece arriba, como antes: las reglas están dentro de <code>@supports</code>, sin script.</li>
             </ul>
             <h3 id="no-js">Sin JavaScript</h3>
             <p>No cambia nada: el tooltip no tiene script.</p>
@@ -127,7 +128,7 @@ reviewed: false
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
               <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-fast</code></dd></div>
-              <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-raised</code></dd></div>
+              <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-toast</code></dd></div>
             </dl>
             <p class="docs-view__xref"><a href="#keyboard">Teclado y ARIA</a> están en la pestaña Código.</p>
           </div>

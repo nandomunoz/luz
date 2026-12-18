@@ -13,6 +13,8 @@ dist/luz-tokens.css
 dist/luz-tokens.dtcg.json
 dist/luz-tokens.min.css
 dist/luz-tokens.resolver.json
+dist/themes/oslo.css
+dist/themes/oslo.min.css
 dist/tokens.css
 dist/tokens.json
 dist/tokens.min.css

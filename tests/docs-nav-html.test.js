@@ -35,7 +35,8 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The areas of the site, in reading order (the owner's list). */
 // F5b: landing, cms, app and documentation are not areas any more, their pages are catalog's (groups of Catalog)
-const AREA_ORDER = ["get-started", "ai", "tokens", "components", "catalog", "html", "accessibility"];
+// Themes (the opt-in theme oslo, @luz-ds/tokens) comes right after Tokens and before Core
+const AREA_ORDER = ["get-started", "ai", "tokens", "themes", "components", "catalog", "html", "accessibility"];
 /** The areas that have a link of their own in the sidebar: `html` is nested in Catalog (2026-11-25), a group of its fold. */
 const NAV_AREAS = AREA_ORDER.filter((id) => id !== "html");
 
@@ -128,7 +129,7 @@ describe("the sidebar lists the HTML elements as a group at the end of the fold 
     expect(htmlListed).toHaveLength(14);
   });
 
-  it("lists the six areas as a.docs-nav__area, in the owner's order, with no link for HTML elements, on every page", () => {
+  it("lists the seven areas as a.docs-nav__area, in the owner's order, with no link for HTML elements, on every page", () => {
     for (const p of site.pages) {
       const hrefs = queryAll(listOf(p.route), "a.docs-nav__area").map((a) => a.attrs.get("href"));
       expect(hrefs, p.route).toEqual(NAV_AREAS.map((id) => `/docs/${site.areas.find((a) => a.id === id).slug}/`));
@@ -314,10 +315,16 @@ describe("the reading order (Previous / Next)", () => {
     expect(end(ACCESSIBILITY).next).toBeNull();
   });
 
-  it("gives Core the page that came before it, the last page of Tokens", () => {
+  it("gives Core the page that came before it, the last page of Themes (oslo), and Themes the last page of Tokens", () => {
     const lastTokens = orderRoutes.filter((r) => areaOfRoute(r) === "tokens").at(-1);
-    expect(end("/docs/components/").prev).toBe(lastTokens);
-    expect(end(lastTokens).next).toBe("/docs/components/");
+    const themes = orderRoutes.filter((r) => areaOfRoute(r) === "themes");
+    expect(themes).toEqual(["/docs/themes/", "/docs/themes/vejer/", "/docs/themes/oslo/"]);
+    expect(end("/docs/themes/vejer/").prev).toBe("/docs/themes/");
+    expect(end("/docs/themes/oslo/").prev).toBe("/docs/themes/vejer/");
+    expect(end("/docs/components/").prev).toBe("/docs/themes/oslo/");
+    expect(end("/docs/themes/oslo/").next).toBe("/docs/components/");
+    expect(end("/docs/themes/").prev).toBe(lastTokens);
+    expect(end(lastTokens).next).toBe("/docs/themes/");
   });
 
   it("is one path through every page: each Next is the Previous of the page it points at", () => {
@@ -384,10 +391,11 @@ describe("the sidebar in Spanish (real) and Arabic (a stand-in copy of the docs)
         expect(langs.problems).toEqual([]);
         expect(strings(code)["area.html"]).toBeTruthy();
         expect(strings(code)["area.catalog"]).toBeTruthy();
+        expect(strings(code)["area.themes"], "the new area has its label in the language").toBeTruthy();
         for (const gone of ["landing", "cms", "app", "documentation"]) expect(strings(code)[`area.${gone}`], `area.${gone} is gone with its area`).toBeUndefined();
       });
 
-      it("lists the six areas in the language, and HTML elements, labelled in the language, as the group that closes the fold of Catalog", () => {
+      it("lists the seven areas in the language, and HTML elements, labelled in the language, as the group that closes the fold of Catalog", () => {
         for (const route of ["/docs/html/forms/", HTML_INDEX, DOCS_INDEX, "/docs/components/button/"]) {
           const areas = queryAll(list(route), "a.docs-nav__area");
           expect(

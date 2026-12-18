@@ -514,6 +514,11 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* An icon alone, as the catalog's own button is below 360px: no chevron */
+  .site-header .luz-lang-switch__button::after {
+    display: none;
+  }
 }
 
 /* Below 1100px the badge of the version leaves the row (it is the footer's

@@ -1,0 +1,39 @@
+<!-- luz:page
+title: Icon masks
+description: The shapes the CSS draws itself: one chevron, painted with the text colour.
+area: tokens
+order: 7
+group: families
+files: tokens.json → icon
+-->
+    <div class="docs-block" id="t-icon">
+          <p>An icon token is a shape, not a picture: an SVG in a <code class="luz-code-inline">data:</code> URL that a component uses as a mask, and paints with <code class="luz-code-inline">currentcolor</code> through it. So it takes the colour of the text next to it in every mode, and one value serves the three. It has no size of its own: it fills the square box it masks.</p>
+          <ul>
+            <li><code class="luz-code-inline">--luz-icon-chevron</code>: a chevron pointing down. It tells that a control opens something: the dropdown and the accordion of core, the select with <code class="luz-code-inline">appearance: base-select</code>, and the submenu and the language switch of the catalog. Each turns it to say where it points: up when open, to the end of the line when an accordion panel is closed.</li>
+          </ul>
+          <div class="docs-demo__stage">
+            <ul class="docs-specimens">
+              <li>
+                <span style="display: inline-block; inline-size: 2rem; block-size: 2rem; background: currentcolor; mask: var(--luz-icon-chevron)" aria-hidden="true"></span>
+                <code>--luz-icon-chevron</code>
+                <span>a down chevron, 2 px stroke on a 24 px grid</span>
+              </li>
+            </ul>
+          </div>
+          <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Using the chevron"><code>.my-disclosure::after {
+  content: "";
+  inline-size: 1em;
+  block-size: 1em;
+  background: currentcolor;
+  mask: var(--luz-icon-chevron);
+}
+
+/* Forced colors paint a background as the canvas: name a system colour */
+@media (forced-colors: active) {
+  .my-disclosure::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}</code></pre>
+          <p>A page whose Content-Security-Policy has an <code class="luz-code-inline">img-src</code> without <code class="luz-code-inline">data:</code> blocks the mask, and nothing is drawn where the chevron was: allow <code class="luz-code-inline">data:</code> in <code class="luz-code-inline">img-src</code>.</p>
+        </div>

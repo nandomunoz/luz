@@ -29,11 +29,12 @@
   border-end-end-radius: var(--luz-radius-md);
 }
 
-/* Disclosure chevron: the summary holds both Icons-page glyphs, __end (closed,
-   mirrors in right-to-left through data-luz-flip) and __down (open); the
-   native marker is hidden only in a summary that holds the glyph, so a
-   summary without it keeps its marker */
-.luz-accordion > details > summary:has(.luz-accordion__end) {
+/* Disclosure chevron: the tokens' shape after the text, at the end of the
+   row, as a mask painted with the text colour. Closed, it points to the inline
+   end (to the left in right-to-left); open, it points down. It replaces the
+   browser's marker. The two SVGs of the old markup (__end and __down) are
+   hidden, so a page written for them shows one chevron. */
+.luz-accordion > details > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -41,15 +42,42 @@
   list-style: none;
 }
 
-.luz-accordion > details > summary:has(.luz-accordion__end) > svg {
+/* Safari draws its marker here, not with list-style; its own rule, so a
+   browser that does not know the pseudo-element keeps the one below */
+.luz-accordion > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.luz-accordion__end,
+.luz-accordion__down {
+  display: none;
+}
+
+.luz-accordion > details > summary::after {
+  content: "";
   flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  background: currentcolor;
+  mask: var(--luz-icon-chevron);
+  transition: rotate var(--luz-duration-base) var(--luz-easing-standard);
+  rotate: -90deg;
 }
 
-.luz-accordion > details > summary:has(.luz-accordion__end)::-webkit-details-marker {
-  display: none;
+.luz-accordion > details > summary:dir(rtl)::after {
+  rotate: 90deg;
 }
 
-.luz-accordion > details:not([open]) .luz-accordion__down,
-.luz-accordion > details[open] .luz-accordion__end {
-  display: none;
+.luz-accordion > details[open] > summary::after {
+  rotate: 0deg;
+}
+
+/* The chevron is a background: forced colors would paint it as the canvas,
+   and currentcolor would keep the author's colour, so it names the system's
+   text */
+@media (forced-colors: active) {
+  .luz-accordion > details > summary::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }

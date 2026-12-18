@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BY_NEED, buildAiFacts, buildAiFiles } from "../scripts/build-ai-facts.js";
+import { PUBLISHED } from "../scripts/luz-packages.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skill = join(root, "packages/ai/skills/luz");
@@ -60,10 +61,10 @@ describe("the data beside the script", () => {
     expect(json(join(skill, "assets/facts.json"))).toEqual(buildAiFacts({ root }));
   });
 
-  it("has every generated file (the facts, a starter page and a reference per kind, the stacks, the agents, the skills, the components) as the generator builds it", () => {
+  it("has every generated file (the facts, a starter page and a reference per kind, the stacks, the looks, the agents, the skills, the components) as the generator builds it", () => {
     const files = buildAiFiles({ root });
     // the components are an index and a file per piece (informe-skills-luz.md, change 12)
-    expect(Object.keys(files).filter((f) => !f.includes("/references/components/") && !f.includes("/assets/examples/")).length).toBe(14);
+    expect(Object.keys(files).filter((f) => !f.includes("/references/components/") && !f.includes("/assets/examples/")).length).toBe(15);
     expect(Object.keys(files).filter((f) => f.includes("/assets/examples/")).sort()).toEqual(["packages/ai/skills/luz/assets/examples/landing-service/app.js", "packages/ai/skills/luz/assets/examples/landing-service/index.html.tpl"]);
     expect(Object.keys(files).filter((f) => f.includes("/references/components/")).length).toBeGreaterThan(40);
     for (const [file, text] of Object.entries(files)) expect(read(join(root, file)), `${file} is out of step: run node scripts/build-ai-facts.js`).toBe(text);
@@ -398,6 +399,10 @@ describe("facts", () => {
     const text = run(["facts"]).out;
     for (const w of ["@luz-ds/core", "landing", "astro"]) expect(text, w).toContain(w);
   });
+
+  it("lists the looks of a starter, with the tones of each, in text", () => {
+    expect(run(["facts"]).out).toContain("  looks: vejer, oslo (tones azul, granate)\n");
+  });
 });
 
 describe("site new", () => {
@@ -521,6 +526,302 @@ describe("site new", () => {
     expect(run(["site"]).code).toBe(2);
     expect(run(["site", "old"]).code).toBe(2);
     expect(run(flags(dir()), tmpdir()).code).toBe(0);
+  });
+});
+
+describe("the look of a starter page: Vejer, LUZ's own, or an opt-in theme in a tone", () => {
+  const KINDS = ["landing", "blog", "app", "docs"];
+  const facts = json(join(skill, "assets/facts.json"));
+  /** A look of the facts, or the failure that says they do not list it. */
+  const lookOf = (id) => {
+    const found = (facts.themes ?? []).find((x) => x.id === id);
+    expect(found, "the facts list " + id).toBeDefined();
+    return found;
+  };
+  const flags = (target, over = {}) => {
+    const all = { name: "Acme", kind: "landing", stack: "vanilla", target, ...over };
+    return ["site", "new", ...Object.entries(all).flatMap(([k, v]) => (v === undefined ? [] : ["--" + k, v]))];
+  };
+  const pageOf = (d, stack = "vanilla") => read(join(d, stack === "astro" ? "src/pages/index.astro" : "index.html"));
+  const htmlTag = (page) => /<html [^>]*>/.exec(page)[0];
+  const luzCheck = join(root, "packages/check/dist/luz-check.js");
+
+  describe("the facts", () => {
+    it("list Vejer, with no tone and nothing to link, then oslo, with its two tones, azul the default, and the lines of the head that load it", () => {
+      const oslo = lookOf("oslo");
+      expect(facts.themes.map((t) => t.id)).toEqual(["vejer", "oslo"]);
+      expect(facts.themes[0]).toMatchObject({ id: "vejer", tones: [], tone: null, head: [] });
+      expect(oslo.tones).toEqual(["azul", "granate"]);
+      expect(oslo.tone).toBe("azul");
+      expect(oslo.head).toHaveLength(2);
+    });
+
+    it("load oslo with the stylesheet of tokens and the script of core that sets the mode before the first paint, at the versions of the packages", () => {
+      const [css, boot] = lookOf("oslo").head;
+      expect(css).toMatch(/^<link rel="stylesheet" href="https:\/\/[^"]+\/@luz-ds\/tokens@[^/"]+\/dist\/themes\/oslo\.min\.css">$/);
+      expect(boot).toMatch(/^<script src="https:\/\/[^"]+\/@luz-ds\/core@[^/"]+\/dist\/theme-boot\.min\.js"><\/script>$/);
+      expect(css).toContain("@luz-ds/tokens@" + json(join(root, "packages/tokens/package.json")).version + "/");
+      expect(boot).toContain("@luz-ds/core@" + json(join(root, "packages/core/package.json")).version + "/");
+    });
+
+    it("name the looks and the tones of packages/ai/src/themes.json, which the build reads", () => {
+      const oslo = lookOf("oslo");
+      const looks = json(join(root, "packages/ai/src/themes.json"));
+      expect(facts.themes.slice(1).map((t) => t.id)).toEqual(looks.themes.map((t) => t.id));
+      expect(oslo.tones).toEqual(looks.themes[0].tones.map((t) => t.id));
+      expect(facts.themes[0].id).toBe(looks.default.id);
+    });
+  });
+
+  describe("the build of the facts", () => {
+    /** A root with only what buildAiFacts reads, to break one thing at a time. */
+    function themeRoot() {
+      const d = dir();
+      const files = [...PUBLISHED.map((pkg) => "packages/" + pkg + "/package.json"), "packages/ai/src/stacks.json", "packages/ai/src/themes.json", "packages/tokens/src/themes/oslo.css", "packages/tokens/dist/themes/oslo.min.css", "packages/core/dist/theme-boot.min.js"];
+      for (const rel of files) {
+        expect(existsSync(join(root, rel)), rel + " is in the repository").toBe(true);
+        mkdirSync(dirname(join(d, rel)), { recursive: true });
+        cpSync(join(root, rel), join(d, rel));
+      }
+      return d;
+    }
+
+    it("builds the same looks from a root with the theme file, its tones and the files of dist", () => {
+      expect(lookOf("oslo")).toBeDefined();
+      expect(buildAiFacts({ root: themeRoot() }).themes).toEqual(facts.themes);
+    });
+
+    it("fails when the theme the list names has no stylesheet in the dist of tokens, and names the file", () => {
+      const d = themeRoot();
+      rmSync(join(d, "packages/tokens/dist/themes/oslo.min.css"));
+      expect(() => buildAiFacts({ root: d })).toThrow(/themes\/oslo\.min\.css/);
+    });
+
+    it("fails when a tone the list names has no block in the theme", () => {
+      const d = themeRoot();
+      const css = join(d, "packages/tokens/src/themes/oslo.css");
+      writeFileSync(css, read(css).replaceAll('data-tone="granate"', 'data-tone="azul"'));
+      expect(() => buildAiFacts({ root: d })).toThrow(/granate/);
+    });
+
+    it("fails when the theme has a tone the list does not name", () => {
+      const d = themeRoot();
+      const list = join(d, "packages/ai/src/themes.json");
+      const data = json(list);
+      data.themes[0].tones = data.themes[0].tones.filter((t) => t.id !== "granate");
+      writeFileSync(list, JSON.stringify(data));
+      expect(() => buildAiFacts({ root: d })).toThrow(/granate/);
+    });
+  });
+
+  describe("the starter templates", () => {
+    it("have a place for the attributes in <html> and, in the head, one line for the theme right after the tokens link and before core's", () => {
+      for (const kind of KINDS) {
+        const text = read(join(skill, "assets/templates", kind + ".html.tpl"));
+        expect(text, kind).toMatch(/<html [^>]*\{\{theme-attrs\}\}[^>]*>/);
+        expect(text.match(/\{\{theme-head\}\}/g), kind).toHaveLength(1);
+        const lines = text.split("\n");
+        const at = lines.findIndex((l) => l.includes("/dist/luz-tokens.min.css"));
+        expect(at, kind).toBeGreaterThan(-1);
+        expect(lines[at + 1], kind).toBe("{{theme-head}}");
+        expect(lines[at + 2], kind).toContain("/dist/luz.min.css");
+      }
+    });
+
+    it("are not in the sample landing with a service, which is copied into a site that already has its look", () => {
+      const text = read(join(skill, "assets/examples/landing-service/index.html.tpl"));
+      expect(text).not.toMatch(/\{\{theme-|data-theme|data-tone|themes\/oslo/);
+    });
+  });
+
+  describe("site new without --theme", () => {
+    it("writes Vejer: no data-theme, no data-tone, no oslo, no script to set the mode, nothing left to fill, for every kind and stack", () => {
+      for (const kind of KINDS) {
+        for (const stack of ["vanilla", "astro"]) {
+          const d = dir();
+          expect(run(flags(d, { kind, stack })).code, kind + " " + stack).toBe(0);
+          const page = pageOf(d, stack);
+          expect(htmlTag(page), kind + " " + stack).toBe('<html lang="en">');
+          expect(page, kind + " " + stack).not.toMatch(/data-theme|data-tone|oslo|theme-boot|\{\{/);
+        }
+      }
+    });
+
+    it("is the page of --theme vejer, the same bytes", () => {
+      const d = join(dir(), "x");
+      expect(run([...flags(d, { theme: "vejer" }), "--dry-run"])).toEqual(run([...flags(d), "--dry-run"]));
+    });
+  });
+
+  describe("site new --theme oslo", () => {
+    it("sets data-theme and data-tone on <html>: azul when --tone is left out, and the tone it is given", () => {
+      const a = dir();
+      expect(run(flags(a, { theme: "oslo" })).code).toBe(0);
+      expect(htmlTag(pageOf(a))).toMatch(/^<html lang="en"(?= )(?=[^>]* data-theme="oslo")(?=[^>]* data-tone="azul")[^>]*>$/);
+      const g = dir();
+      expect(run(flags(g, { theme: "oslo", tone: "granate" })).code).toBe(0);
+      expect(htmlTag(pageOf(g))).toMatch(/^<html lang="en"(?= )(?=[^>]* data-theme="oslo")(?=[^>]* data-tone="granate")[^>]*>$/);
+    });
+
+    it("links tokens, then the theme, then the script that sets the mode, then core, with the lines of the facts as they are", () => {
+      const oslo = lookOf("oslo");
+      for (const kind of KINDS) {
+        const d = dir();
+        expect(run(flags(d, { kind, theme: "oslo" })).code, kind).toBe(0);
+        const page = pageOf(d);
+        const at = (needle) => {
+          const i = page.indexOf(needle);
+          expect(i, kind + " has " + needle).toBeGreaterThan(-1);
+          return i;
+        };
+        const [css, boot] = oslo.head.map((line) => at(line));
+        expect(at("/dist/luz-tokens.min.css"), kind).toBeLessThan(css);
+        expect(css, kind).toBeLessThan(boot);
+        expect(boot, kind).toBeLessThan(at("/dist/luz.min.css"));
+        expect(page.match(/themes\/oslo\.min\.css/g), kind).toHaveLength(1);
+        expect(page, kind).not.toContain("{{");
+      }
+    });
+
+    it("writes the same two lines and the tone in an Astro page", () => {
+      const oslo = lookOf("oslo");
+      const d = dir();
+      expect(run(flags(d, { stack: "astro", theme: "oslo", tone: "granate" })).code).toBe(0);
+      const page = pageOf(d, "astro");
+      expect(htmlTag(page)).toMatch(/data-theme="oslo"/);
+      expect(htmlTag(page)).toMatch(/data-tone="granate"/);
+      for (const line of oslo.head) expect(page).toContain(line + "\n");
+      expect(page).not.toContain("{{");
+    });
+
+    it("keeps the language and the escaped title next to the attributes", () => {
+      const d = dir();
+      expect(run(flags(d, { theme: "oslo", name: "Tom & <b>", lang: "es" })).code).toBe(0);
+      const page = pageOf(d);
+      expect(htmlTag(page)).toMatch(/^<html lang="es" /);
+      expect(page).toContain("<title>Tom &amp; &lt;b&gt;</title>");
+    });
+
+    it("is accepted by LUZ's own check, with no blocker, for every kind, every look and tone, and both stacks", () => {
+      expect(existsSync(luzCheck), "pnpm build makes the check").toBe(true);
+      const sets = [{ theme: "vejer" }, { theme: "oslo", tone: "azul" }, { theme: "oslo", tone: "granate" }];
+      for (const [stack, ext] of [["vanilla", []], ["astro", ["--ext", ".astro"]]]) {
+        const d = dir();
+        for (const kind of KINDS) {
+          for (const over of sets) {
+            const name = kind + "-" + over.theme + "-" + (over.tone ?? "none");
+            const r = run(flags(join(d, name), { kind, stack, ...over }));
+            expect(r.code, name + " " + stack + ": " + r.err).toBe(0);
+          }
+        }
+        const c = spawnSync(process.execPath, [luzCheck, d, ...ext], { encoding: "utf-8" });
+        expect(c.status, stack + ": " + c.stdout).toBe(0);
+      }
+    }, 120000);
+  });
+
+  describe("the report and the usage", () => {
+    it("says the look in JSON: the theme and the tone, null for Vejer, azul for oslo without --tone, and in a dry run too", () => {
+      const out = (extra) => JSON.parse(run([...flags(join(dir(), "x")), "--dry-run", "--json", ...extra]).out);
+      expect(out([]).look).toEqual({ theme: "vejer", tone: null });
+      expect(out(["--theme", "oslo"]).look).toEqual({ theme: "oslo", tone: "azul" });
+      expect(out(["--theme", "oslo", "--tone", "granate"]).look).toEqual({ theme: "oslo", tone: "granate" });
+      const written = JSON.parse(run([...flags(dir(), { theme: "oslo", tone: "granate" }), "--json"]).out);
+      expect(written.look).toEqual({ theme: "oslo", tone: "granate" });
+    });
+
+    it("says the look in text, on its own line after the first: look: oslo (granate), look: oslo (azul), look: vejer", () => {
+      const text = (over) => run(flags(dir(), over)).out.split("\n");
+      expect(text({ theme: "oslo", tone: "granate" })[1]).toBe("look: oslo (granate)");
+      expect(text({ theme: "oslo" })[1]).toBe("look: oslo (azul)");
+      expect(text({})[1]).toBe("look: vejer");
+      expect(run([...flags(join(dir(), "x"), { theme: "oslo", tone: "granate" }), "--dry-run"]).out).toContain("\nlook: oslo (granate)\n");
+    });
+
+    it("lists --theme and --tone in the help of site new and in the usage line of the script, with the looks and tones of the facts", () => {
+      const oslo = lookOf("oslo");
+      for (const args of [["site", "--help"], ["new", "--help"]]) {
+        const out = run(args).out;
+        expect(out, args.join(" ")).toContain("--theme");
+        expect(out, args.join(" ")).toContain("--tone");
+        for (const t of facts.themes) expect(out, t.id).toContain(t.id);
+        for (const tone of oslo.tones) expect(out, tone).toContain(tone);
+      }
+      expect(read(script).split("\n").slice(0, 20).join("\n")).toMatch(/--theme/);
+    });
+
+    it("refuses a tone with no theme or with Vejer, an unknown theme and an unknown tone, exit 2, and writes nothing", () => {
+      for (const over of [{ tone: "granate" }, { theme: "vejer", tone: "azul" }, { theme: "nord" }, { theme: "oslo", tone: "rojo" }, { theme: "OSLO" }, { theme: "oslo", tone: "" }]) {
+        const d = join(dir(), "never");
+        const r = run(flags(d, over));
+        expect(r.code, JSON.stringify(over)).toBe(2);
+        expect(r.err, JSON.stringify(over)).toMatch(/--theme|--tone/);
+        expect(existsSync(d), JSON.stringify(over)).toBe(false);
+      }
+      // the set it names, from the facts
+      const oslo = lookOf("oslo");
+      const bad = run(flags(join(dir(), "x"), { theme: "oslo", tone: "rojo" }));
+      for (const tone of oslo.tones) expect(bad.err).toContain(tone);
+    });
+
+    it("does not echo a hidden character of a theme it refuses", () => {
+      const r = run(flags(join(dir(), "x"), { theme: "os\u{202E}lo" }));
+      expect(r.code).toBe(2);
+      expect(r.err).not.toMatch(/\u{202E}/u);
+    });
+  });
+
+  describe("the skill", () => {
+    const body = read(join(skill, "SKILL.md"));
+    const part = (from, to) => body.slice(body.indexOf(from), body.indexOf(to));
+
+    it("has a reference on the looks, which SKILL.md names and the package ships, with no version and no address", () => {
+      expect(Object.keys(buildAiFiles({ root }))).toContain("packages/ai/skills/luz/references/themes.md");
+      expect(existsSync(join(skill, "references/themes.md"))).toBe(true);
+      expect(body).toContain("references/themes.md");
+      expect(read(join(root, "packages/ai/pack-files.txt")).split("\n")).toContain("dist/skills/luz/references/themes.md");
+      expect(read(join(skill, "references/themes.md"))).not.toMatch(/\d+\.\d+\.\d+|https?:\/\//);
+    });
+
+    it("says in the reference the looks, the tones of the list, and the flags, and that a brand of its own is a theme and not a tone", () => {
+      const oslo = lookOf("oslo");
+      const text = read(join(skill, "references/themes.md"));
+      for (const w of ["vejer", "oslo", ...oslo.tones, "--theme", "--tone", "data-theme", "data-tone"]) expect(text, w).toContain(w);
+      expect(text).toMatch(/luz-theme/);
+    });
+
+    it("asks for the look in the first round, from the facts, with the tones and the reference", () => {
+      const oslo = lookOf("oslo");
+      const round = part("2. **First round", "3. **Second round");
+      expect(round).toMatch(/the look/i);
+      for (const w of ["facts", "oslo", ...oslo.tones, "references/themes.md"]) expect(round, w).toContain(w);
+    });
+
+    it("writes the starter page, in step 5, with --theme and --tone when the person chose oslo", () => {
+      const step = part("5. **Write the starter page**", "6. **Fill in the page");
+      expect(step).toContain("--theme");
+      expect(step).toContain("--tone");
+    });
+
+    it("cites --theme and --tone in the description of new, in the Script section", () => {
+      const text = part("## The script", "## Steps");
+      const row = text.split("\n").find((l) => l.startsWith("- \x60new "));
+      expect(row).toBeTruthy();
+      expect(row).toContain("--theme");
+      expect(row).toContain("--tone");
+    });
+
+    it("lets magic choose oslo only when the description names it, and keeps Vejer as the default", () => {
+      const magic = part("## Magic", "## The script");
+      expect(magic).toMatch(/oslo/);
+      expect(magic).toMatch(/--theme oslo/);
+      expect(magic).toMatch(/Vejer/);
+      expect(read(join(skill, "references/magic.md"))).toMatch(/\*\*The look\*\*[^\n]*oslo[^\n]*--theme oslo[^\n]*--tone/i);
+    });
+
+    it("tells the design reference that oslo changes the values of the tokens and not the recipes", () => {
+      expect(read(join(skill, "references/design.md"))).toMatch(/oslo[^\n]*references\/themes\.md/);
+    });
   });
 });
 

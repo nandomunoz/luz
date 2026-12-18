@@ -156,10 +156,10 @@ describe("components/<block>.css and its .min.css exist for every new block, and
     expect(exists(`packages/catalog/dist/components/${name}.min.css`), `dist/components/${name}.min.css`).toBe(true);
   });
 
-  it("holds exactly the 44 components of the catalog: the 28 patterns (with the four charts that came from core, 2026-11-03, and the tool, 2026-11-30), the four of F7, the eleven elements and the page transition (theme-time is the color mode's successor), plain and minified", () => {
+  it("holds exactly the 46 components of the catalog: the 30 patterns (with the four charts that came from core, 2026-11-03, the tool, 2026-11-30, and the choice and the tab bar, 2026-12), the four of F7, the eleven elements and the page transition (theme-time is the color mode's successor), plain and minified", () => {
     const built = readdirSync(`${root}packages/catalog/dist/components`).filter((f) => f.endsWith(".css") && !f.endsWith(".min.css")).map((f) => f.replace(/\.css$/, "")).sort();
     expect(built).toEqual([...new Set(NEW)].sort());
-    expect(built).toHaveLength(44);
+    expect(built).toHaveLength(46);
   });
 
   it.each(FILES.map(([old]) => old))("components/%s.css is gone, in src, dist and the tarball list", (old) => {

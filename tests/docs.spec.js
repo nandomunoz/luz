@@ -116,7 +116,8 @@ test.describe('Documentation site', () => {
         const { requests, failed, problems } = await open(page, route);
         expect(failed).toEqual([]);
         expect(problems).toEqual([]);
-        expect(requests.filter((url) => /\/dist\/themes\/|luz-theme-/.test(url))).toEqual([]);
+        // The one theme the docs load is oslo (the specimens of /docs/themes/oslo/ name it themselves): no other theme, and no luz-theme-*.css
+        expect(requests.filter((url) => /\/dist\/themes\/(?!oslo(?:\.min)?\.css)|luz-theme-/.test(url))).toEqual([]);
         // luz.js would apply its own default theme: the modules are imported one by one
         expect(requests.filter((url) => /\/luz(\.min)?\.js/.test(url))).toEqual([]);
         expect(MODES).toContain(await theme(page));
@@ -277,12 +278,12 @@ test.describe('Documentation site', () => {
   });
 
   test.describe('navigation', () => {
-    test('the sidebar shows the seven areas as six links, an accordion with only the current one open, every page listed, and the HTML elements as a group in the fold of Catalog', async ({ page }) => {
+    test('the sidebar shows the eight areas as seven links, an accordion with only the current one open, every page listed, and the HTML elements as a group in the fold of Catalog', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await gotoId(page, 'c-button');
       const areas = page.locator('.docs-nav a.docs-nav__area');
       // The HTML elements keep their area, routes and index, but have no link or fold of their own (owner, 2026-11-25; `nestIn` in site.json)
-      await expect(areas).toHaveText(['Get started', 'AI', 'Tokens', 'Core', 'Catalog', 'Accessibility']);
+      await expect(areas).toHaveText(['Get started', 'AI', 'Tokens', 'Themes', 'Core', 'Catalog', 'Accessibility']);
       await expect(page.locator('.docs-nav > li > a.docs-nav__area[href="/docs/html/"]')).toHaveCount(0);
       // ... they are a labelled group at the end of the fold of Catalog, with their index and their pages
       const htmlGroup = page.locator('.docs-nav > li:has(> a#a-catalog) li.docs-nav__group:has(#nav-html)');
@@ -903,11 +904,13 @@ test.describe('Documentation site', () => {
       // for theme authors, and the accessibility statement names the shipped themes
       const THEMES_PAGE = routeOf('themes');
       const MAKE_PAGE = '/docs/tokens/themes/';
+      // The Themes area (/docs/themes/, and oslo under it) is about themes: its pages, and the links to them, are exempt as the page of the modes is
+      const THEMES_AREA = '/docs/themes/';
       // The pages of /docs/ai/ list luz-theme, a small skill that makes the theme of a brand: a custom theme is its subject there too
-      const EXEMPT = [THEMES_PAGE, MAKE_PAGE, routeOf('t-primitives'), routeOf('h-a11y-checked'), ...ALL.filter((r) => r.startsWith('/docs/ai/'))];
+      const EXEMPT = [THEMES_PAGE, MAKE_PAGE, routeOf('t-primitives'), routeOf('h-a11y-checked'), ...ALL.filter((r) => r.startsWith('/docs/ai/') || r.startsWith(THEMES_AREA))];
       for (const route of ALL.filter((r) => !EXEMPT.includes(r))) {
         await page.goto(route);
-        const offenders = await page.evaluate(([themesPage, exempt]) => {
+        const offenders = await page.evaluate(([themesPage, exempt, themesArea]) => {
           const found = [];
           // A file name or a package path is code even where no <code> can hold it (an aria-label, a rule's text from
           // the checker): a token with a dot extension, a path, an @scope/ or a luz- / --luz- name (also inside data-luz-*
@@ -918,17 +921,20 @@ test.describe('Documentation site', () => {
             const node = walker.currentNode;
             if (!/theme/i.test(prose(node.textContent))) continue;
             if (node.parentElement.closest('code, pre, script, style, #tokens-model')) continue;
-            if (node.parentElement.closest(`a[href^="${themesPage}"], a[href^="/docs/tokens/themes/"]`)) continue;
+            if (node.parentElement.closest(`a[href^="${themesPage}"], a[href^="/docs/tokens/themes/"], a[href^="${themesArea}"]`)) continue;
             if (exempt.some((r) => node.parentElement.closest(`.docs-card:has(a[href="${r}"])`))) continue;
-            // The name of that page, in the A–Z index
-            if (/^(Section of|Another name for) (Color modes and themes|Make your own theme)$/.test(node.textContent.trim())) continue;
+            // A sentence that names the theme oslo in code (its file, `data-theme="oslo"`) is about a theme, as the pages of the Themes area are
+            const host = node.parentElement.closest('td, li, p');
+            if (host && [...host.querySelectorAll('code')].some((c) => /(^|[^\w-])oslo([^\w-]|$)/.test(c.textContent))) continue;
+            // The name of that page, in the A–Z index (and the area Themes, whose index is named for what it is about)
+            if (/^(Section of|Another name for) (Color modes and themes|Make your own theme|Themes)$/.test(node.textContent.trim())) continue;
             // A file name: the JS module tag of a component
             if (/^JS: [\w-]+\.js$/.test(node.textContent.trim())) continue;
             found.push(node.textContent.trim());
           }
           document.querySelectorAll('[aria-label], [title], [alt]').forEach((el) => {
             // "Previous: Color modes and themes" names a link to that page
-            if (el.closest(`a[href^="${themesPage}"], a[href^="/docs/tokens/themes/"]`)) return;
+            if (el.closest(`a[href^="${themesPage}"], a[href^="/docs/tokens/themes/"], a[href^="${themesArea}"]`)) return;
             for (const name of ['aria-label', 'title', 'alt']) {
               const value = el.getAttribute(name) ?? '';
               // "Copy the line for theme-time.min.js": the file name is code, an attribute cannot hold <code>
@@ -936,7 +942,7 @@ test.describe('Documentation site', () => {
             }
           });
           return found;
-        }, [THEMES_PAGE, EXEMPT]);
+        }, [THEMES_PAGE, EXEMPT, THEMES_AREA]);
         expect(offenders, route).toEqual([]);
       }
     });

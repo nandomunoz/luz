@@ -81,6 +81,7 @@ The skill's one executable is the command `luz-ai`. The skill runs it for you, a
 
 ```bash
 npx @luz-ds/ai@latest new --name "Acme" --kind landing --stack vanilla --target ./acme --dry-run
+npx @luz-ds/ai@latest new --name "Acme" --kind app --stack vanilla --target ./acme --theme oslo --tone granate --dry-run
 npx @luz-ds/ai@latest agents
 npx @luz-ds/ai@latest add luz-agent-accessibility --for claude,codex --dry-run
 npx @luz-ds/ai@latest skills
@@ -96,7 +97,7 @@ npx @luz-ds/ai@latest shot --target ./acme
 | Command | What it does |
 | --- | --- |
 | `init` | Puts this skill where your assistant reads it. With `--all` it also writes the five agents (left with their fields to fill) and every small skill; an assistant with no agent file (Cursor, `AGENTS.md`) gets the skills only, and an agent a target cannot take is left out and named. |
-| `new` | Writes the starter page of a kind of site (landing page, blog, app, documentation) for plain HTML or Astro. `magic` is the same command, for `/luz magic`. |
+| `new` | Writes the starter page of a kind of site (landing page, blog, app, documentation) for plain HTML or Astro, in the default look, Vejer, or in oslo with `--theme oslo` and its tone, `--tone azul` or `--tone granate`. `magic` is the same command, for `/luz magic`. |
 | `agents`, `skills`, `add` | Lists the agents of luz-ai (named `luz-agent-<word>`) or its small skills, or writes the one you name: an agent for Claude Code, Gemini CLI and Codex, with the fields you give it filled in (`luz-agent-accessibility` has none: it reads your files as it is), or a skill as a folder in `.agents/skills` and in `.claude/skills`. A field left out stays `[ADAPT: …]`, and the agent stops and asks until it is filled. `luz-agent-optimiza` edits files, after you agree to its list of changes, so it is not written for Gemini CLI yet; the other agents only read. |
 | `list` | What the project has of luz-ai and what it does not: for each piece, the places it is in, or "not installed", and "changed" for a skill that is not the one the package carries. It only reads. |
 | `remove` | Takes an agent or a skill of luz-ai out of the project: it deletes, by name, the files luz-ai wrote, and leaves a file of yours in the same folder. It follows no symbolic link and never removes the luz skill itself. |

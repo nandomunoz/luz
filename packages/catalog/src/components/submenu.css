@@ -53,19 +53,30 @@
 	color: var(--luz-text-primary);
 }
 
-/* Two borders turned to point down, then up when open: empty content,
-   nothing to announce. Physical on purpose: the arrow does not mirror. */
+/* The tokens' chevron, a mask painted with the text colour: it points down,
+   then up when open. Empty content, nothing to announce; it does not mirror. */
 :where(luz-submenu > details > summary)::after {
 	content: "";
-	inline-size: 0.4em;
-	block-size: 0.4em;
-	border: solid;
-	border-width: 0 0.125em 0.125em 0;
-	transform: translateY(-25%) rotate(45deg);
+	flex: none;
+	inline-size: 1em;
+	block-size: 1em;
+	background: currentcolor;
+	mask: var(--luz-icon-chevron);
+	transition: rotate var(--luz-duration-base) var(--luz-easing-standard);
 }
 
 :where(luz-submenu > details[open] > summary)::after {
-	transform: translateY(25%) rotate(225deg);
+	rotate: 180deg;
+}
+
+/* The chevron is a background: forced colors would paint it as the canvas,
+   and currentcolor would keep the author's colour, so it names the system's
+   text */
+@media (forced-colors: active) {
+	:where(luz-submenu > details > summary)::after {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
 }
 
 /* The links, one under the other and indented under their button */
@@ -77,6 +88,27 @@
 	list-style: none;
 }
 
+/* A link may carry a description: <a><strong>Title</strong><span>One line</span></a>.
+   Title over description, both at the start of the link (its row centres what
+   it holds, so each says where it sits). Core's strong gives the title its
+   semibold and the description is a step smaller in the secondary colour: two
+   marks besides colour. The link stays one target, 44px high at least, and its
+   padding keeps two lines off the edges of the row. */
+:where(luz-submenu > details > ul a:has(> strong + :is(span, small))) {
+	flex-direction: column;
+	padding-block: var(--luz-space-xs);
+}
+
+:where(luz-submenu > details > ul a > strong),
+:where(luz-submenu > details > ul a > strong + :is(span, small)) {
+	align-self: flex-start;
+}
+
+:where(luz-submenu > details > ul a > strong + :is(span, small)) {
+	color: var(--luz-text-secondary);
+	font-size: var(--luz-text-sm);
+}
+
 /* From 769px, where the header's links are a row: a box under the button.
    The last item's box opens toward the start, so it stays in the window. */
 @media (min-width: 769px) {
@@ -86,12 +118,12 @@
 
 	:where(luz-submenu > details > ul) {
 		position: absolute;
-		inset-block-start: 100%;
+		inset-block-start: calc(100% + var(--luz-space-2xs));
 		inset-inline-start: calc(-1 * var(--luz-space-md));
 		z-index: var(--luz-z-overlay);
 		inline-size: max-content;
 		max-inline-size: min(22rem, 100vw - var(--luz-space-xl));
-		padding: var(--luz-space-2xs) var(--luz-space-md);
+		padding: var(--luz-space-2xs);
 		border: 1px solid var(--luz-divider);
 		border-radius: var(--luz-radius-md);
 		background: var(--luz-surface);
@@ -100,5 +132,19 @@
 
 	:where(:last-child > luz-submenu > details > ul) {
 		inset-inline: auto calc(-1 * var(--luz-space-md));
+	}
+
+	/* A row of the box, as in core's dropdown: the panel's padding and the
+	   row's own keep the text under the button's, and the hover surface runs
+	   the width of the box */
+	:where(luz-submenu > details > ul a) {
+		display: flex;
+		inline-size: 100%;
+		padding-inline: var(--luz-space-sm);
+		border-radius: var(--luz-radius-sm);
+	}
+
+	:where(luz-submenu > details > ul a):hover {
+		background: var(--luz-surface-hover);
 	}
 }

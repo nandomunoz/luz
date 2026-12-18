@@ -17,6 +17,11 @@
       { "href": "/docs/components/" },
       { "href": "/docs/tokens/figma/" }
     ] },
+    { "id": "themes", "label": "Themes", "slug": "themes", "package": "@luz-ds/tokens", "essentials": [
+      { "href": "/docs/tokens/themes/" },
+      { "href": "/docs/tokens/modes/" },
+      { "href": "/docs/tokens/contrast/" }
+    ] },
     { "id": "components", "label": "Core", "slug": "components", "package": "@luz-ds/core", "groups": [
       { "id": "actions", "label": "Actions and input" },
       { "id": "forms", "label": "Form fields", "sidebar": true },
