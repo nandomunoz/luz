@@ -31,7 +31,7 @@
  *   - a component or pattern page (it has `#markup`): its summary, files and
  *     package, "Known issues", then by id the sections that shape the markup
  *     (`#markup`, `#variants`, `#how`, `#no-js`, `#keyboard`, `#when`,
- *     `#when-not`); never the demo, the computed tables (`#contrast`,
+ *     `#when-not`; `#how` is its first paragraph only); never the demo, the computed tables (`#contrast`,
  *     `#tokens`), "Do and don't" (`#do-dont`) or "Writing the content"
  *     (`#content`): those are for the person who writes the words, on the page.
  *   - the accessibility statement: its summary, the outline of its headings
@@ -696,7 +696,9 @@ function bodyOf(page, options) {
       const to = boundaries[i + 1]?.start ?? page.body.length;
       const fragment = page.body.slice(h.end, to);
       const line = h.endLine;
-      const text = convert(fragment, { file, line, siteUrl, base }).text;
+      const converted = convert(fragment, { file, line, siteUrl, base }).text;
+      // How it works is how its CSS is built: the markup is in "Copy the markup" and the rest stays on the page
+      const text = h.id === "how" ? converted.split("\n\n")[0] : converted;
       if (text) sections.push(`### ${h.text}\n${text}`);
     }
     return sections.join("\n\n");
