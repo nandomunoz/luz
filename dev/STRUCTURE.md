@@ -116,7 +116,10 @@ luz/
     ├── luz-packages.js                ← the published packages in dependency order: PACKAGES (CSS libraries), TOOLS (check), PUBLISHED
     ├── check-dist.js                  ← predev guard (rebuilds if any dist missing)
     ├── check-pack.js                  ← tarball contract: file snapshot, licences, exports, no workspace: ranges
-    └── publish.js                     ← CI-only: publishes versions missing from npm (OIDC + provenance)
+    ├── pack-release.js                ← CI-only (job dist): pnpm pack of every published package + SHA256SUMS
+    ├── release-tarballs.js            ← packRelease / verifyRelease: the tarballs and their checksums between the jobs
+    ├── unpack-dist.js                 ← CI-only (job version): opens the build artifact, only regular files under packages/*/dist
+    └── publish.js                     ← CI-only: publishes versions missing from npm from the verified tarballs (--from; OIDC + provenance)
 ```
 
 ## Dependency Chain

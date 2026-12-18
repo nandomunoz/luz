@@ -77,7 +77,7 @@ describe("verifyRelease()", () => {
       const { out, lines } = release();
       const text = edit(lines).join("\n") + "\n";
       writeFileSync(join(out, "SHA256SUMS"), text);
-      expect(() => verifyRelease(out, { expected: sha(text) })).toThrow(/exactly|lists/i);
+      expect(() => verifyRelease(out, { expected: sha(text) })).toThrow(/exactly|lists|twice/i);
     }
   });
 

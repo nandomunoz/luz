@@ -4,13 +4,22 @@
  * lowest layer first. Already-published versions are skipped, so the script
  * is safe to re-run; any real failure stops the release.
  *
- * Tarballs are created with `pnpm pack` (rewrites the workspace: protocol)
- * and uploaded with `npm publish` (OIDC trusted publishing + provenance).
- * Before upload, the real tarball is checked against pack-files.txt and its
- * manifest against the workspace: protocol, so what ships is what was
- * reviewed (check-pack.js inspects `npm pack --dry-run`, not this file).
+ * Two ways to get the tarballs:
  *
- * Usage: node scripts/publish.js [--dry-run]   (run `pnpm build` first)
+ *   --from <folder>  what CI does. The `dist` job of publish.yml built and packed them (no id-token there);
+ *                    this runs in the job that has the id-token and installs and builds nothing. Before it
+ *                    uploads anything it checks the folder (scripts/release-tarballs.js): SHA256SUMS against
+ *                    the digest in LUZ_TARBALLS_SHA256 (a job output of the build job), each tarball against
+ *                    its sha256, and the name and version inside against this commit's manifest.
+ *   (no flag)        packs each package here with `pnpm pack` (rewrites the workspace: protocol), for a
+ *                    dry run on a machine that has built.
+ *
+ * Either way the real tarball is checked against pack-files.txt and its manifest against the workspace:
+ * protocol before the upload, so what ships is what was reviewed (check-pack.js inspects
+ * `npm pack --dry-run`, not this file), and it is uploaded with `npm publish <tgz>` (OIDC trusted
+ * publishing + provenance).
+ *
+ * Usage: node scripts/publish.js [--dry-run] [--from <folder>]   (without --from, run `pnpm build` first)
  */
 
 import { execFileSync } from "child_process";
@@ -21,28 +30,13 @@ import { fileURLToPath } from "url";
 // Order matters: a package is only published after the ones it depends on
 // (scripts/luz-packages.js lists them in that order)
 import { PUBLISHED } from "./luz-packages.js";
+import { checkTarball, verifyRelease } from "./release-tarballs.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 const dryRun = process.argv.includes("--dry-run");
-
-function checkTarball(tarball, pkgRoot, name) {
-  const shipped = execFileSync("tar", ["-tzf", tarball], { encoding: "utf-8" })
-    .split("\n")
-    .filter((line) => line && !line.endsWith("/"))
-    .map((line) => line.replace(/^package\//, ""))
-    .sort();
-  const expected = readFileSync(resolve(pkgRoot, "pack-files.txt"), "utf-8").split("\n").filter(Boolean).sort();
-  const added = shipped.filter((p) => !expected.includes(p));
-  const removed = expected.filter((p) => !shipped.includes(p));
-  if (added.length || removed.length) {
-    throw new Error(
-      `${name}: tarball differs from pack-files.txt\n  added: ${added.join(", ") || "none"}\n  missing: ${removed.join(", ") || "none"}`,
-    );
-  }
-  const manifest = execFileSync("tar", ["-xzOf", tarball, "package/package.json"], { encoding: "utf-8" });
-  if (manifest.includes("workspace:")) throw new Error(`${name}: tarball manifest still uses the workspace: protocol`);
-}
+const fromAt = process.argv.indexOf("--from");
+const from = fromAt === -1 ? null : process.argv[fromAt + 1];
 
 function isPublished(name, version) {
   try {
@@ -66,6 +60,18 @@ if (placeholders.length) {
   process.exit(1);
 }
 
+// The folder is checked as a whole before the registry is asked about anything
+let tarballs = null;
+if (fromAt !== -1) {
+  try {
+    if (!from || from.startsWith("--")) throw new Error("--from needs the folder of tarballs");
+    tarballs = verifyRelease(resolve(from), { expected: process.env.LUZ_TARBALLS_SHA256, root: repoRoot });
+  } catch (error) {
+    console.error(`✗ ${error.message}. Nothing was published.`);
+    process.exit(1);
+  }
+}
+
 for (const dir of PUBLISHED) {
   const pkgRoot = resolve(repoRoot, "packages", dir);
   const { name, version } = JSON.parse(readFileSync(resolve(pkgRoot, "package.json"), "utf-8"));
@@ -75,9 +81,12 @@ for (const dir of PUBLISHED) {
     continue;
   }
 
-  const outDir = mkdtempSync(join(tmpdir(), "luz-pack-"));
-  execFileSync("pnpm", ["pack", "--pack-destination", outDir], { cwd: pkgRoot, stdio: "inherit" });
-  const tarball = join(outDir, readdirSync(outDir).find((f) => f.endsWith(".tgz")));
+  let tarball = tarballs?.get(dir);
+  if (!tarball) {
+    const outDir = mkdtempSync(join(tmpdir(), "luz-pack-"));
+    execFileSync("pnpm", ["pack", "--pack-destination", outDir], { cwd: pkgRoot, stdio: "inherit" });
+    tarball = join(outDir, readdirSync(outDir).find((f) => f.endsWith(".tgz")));
+  }
   checkTarball(tarball, pkgRoot, name);
 
   const args = ["publish", tarball, "--access", "public", "--provenance"];

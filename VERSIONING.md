@@ -131,8 +131,9 @@ The three packages are versioned together (same version number) with [changesets
 
 3. Merge that PR when you want to release. The workflow then:
    - runs lint, audit, build, unit tests and the tarball contract check
+   - packs the tarballs in a job with no publish rights and uploads them with their sha256
    - waits for approval in the `release` environment
-   - publishes every version that is not on npm yet, tokens first, with provenance
+   - publishes every version that is not on npm yet, tokens first, with provenance, from the tarballs it verified (it builds nothing)
 
 Publishing uses npm trusted publishing (OIDC), so there is no npm token to manage.
 
