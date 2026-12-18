@@ -20,7 +20,9 @@
 }
 
 ::-webkit-scrollbar {
+  /* stylelint-disable-next-line property-disallowed-list -- the scrollbar is drawn by the engine: its logical names are not in every one, and core has no byte to spare for them */
   width: var(--luz-scrollbar-size);
+  /* stylelint-disable-next-line property-disallowed-list -- idem */
   height: var(--luz-scrollbar-size);
 }
 

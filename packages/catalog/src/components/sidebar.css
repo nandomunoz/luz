@@ -17,15 +17,15 @@
   font-family: var(--luz-font-sans); /* UI text: never the body serif */
   /* The browser gives every [popover] a border: the sidebar has none */
   border: 0;
-  width: var(--luz-sidebar-width);
-  min-width: var(--luz-sidebar-width);
+  inline-size: var(--luz-sidebar-width);
+  min-inline-size: var(--luz-sidebar-width);
   background: var(--luz-sidebar-bg);
   color: var(--luz-sidebar-text);
   position: sticky;
   inset: auto;
   inset-block-start: 0;
-  height: 100vh;
-  height: 100dvh; /* the visible viewport on a phone, where 100vh is the large one */
+  block-size: 100vh;
+  block-size: 100dvh; /* the visible viewport on a phone, where 100vh is the large one */
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -36,7 +36,7 @@
 
 .luz-sidebar__brand {
   padding: var(--luz-space-md) var(--luz-space-md) var(--luz-space-sm);
-  border-bottom: 1px solid var(--luz-sidebar-border);
+  border-block-end: 1px solid var(--luz-sidebar-border);
 }
 
 .luz-sidebar__brand-name {
@@ -50,8 +50,8 @@
 }
 
 .luz-sidebar__logo {
-  width: 28px;
-  height: 28px;
+  inline-size: 28px;
+  block-size: 28px;
   background: var(--luz-sidebar-logo-bg);
   border-radius: var(--luz-radius-md);
   display: inline-flex;
@@ -70,7 +70,7 @@
   font-size: var(--luz-text-xs);
   font-family: var(--luz-font-mono);
   color: var(--luz-sidebar-label);
-  margin-top: var(--luz-space-2xs);
+  margin-block-start: var(--luz-space-2xs);
 }
 
 .luz-sidebar__section {
@@ -84,7 +84,7 @@
   text-transform: uppercase;
   color: var(--luz-sidebar-label);
   padding: 0 var(--luz-space-md) var(--luz-space-xs);
-  margin-bottom: var(--luz-space-2xs);
+  margin-block-end: var(--luz-space-2xs);
 }
 
 /* Spacing between letters breaks the joins of Arabic script */
@@ -102,7 +102,7 @@
   transition: background var(--luz-duration-fast),
     color var(--luz-duration-fast);
   cursor: pointer;
-  scroll-margin-top: var(--luz-space-xl);
+  scroll-margin-block-start: var(--luz-space-xl);
   position: relative;
 }
 
@@ -142,9 +142,9 @@
 }
 
 .luz-sidebar__footer {
-  margin-top: auto;
+  margin-block-start: auto;
   padding: var(--luz-space-sm) var(--luz-space-md);
-  border-top: 1px solid var(--luz-sidebar-border);
+  border-block-start: 1px solid var(--luz-sidebar-border);
 }
 
 /* --------------------------------------------------------------------------
@@ -197,8 +197,8 @@
 
 .luz-nav-toggle__bar {
   display: block;
-  width: 100%;
-  height: 1.5px;
+  inline-size: 100%;
+  block-size: 1.5px;
   background: currentcolor;
   transition: transform var(--luz-duration-base),
     opacity var(--luz-duration-base);
@@ -242,9 +242,9 @@
 
   .o-shell > .luz-sidebar:not([popover]) {
     position: static;
-    height: auto;
-    width: 100%;
-    min-width: 0;
+    block-size: auto;
+    inline-size: 100%;
+    min-inline-size: 0;
   }
 }
 
@@ -259,8 +259,8 @@
       inset: 0 auto;
       inset-inline-start: 0;
       margin: 0;
-      height: 100vh;
-      height: 100dvh;
+      block-size: 100vh;
+      block-size: 100dvh;
     }
 
     .luz-sidebar[popover]:not(:popover-open) {

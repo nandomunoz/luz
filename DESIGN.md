@@ -238,6 +238,18 @@ The look of the published system (`@luz-ds/tokens`, `@luz-ds/core`, `@luz-ds/cat
 
 **Exceptions:** the question of the FAQ keeps its plus and minus, and a bare `details` keeps the browser's marker, since it has no class to draw one; the bare `select` keeps its triangle, a background that needs no `appearance: base-select` (owner, 2026-12-10). The chevron of the language switch is the double extra small step from the name, which with the button's own gap of the same step makes the extra small step. In dark mode the pressed surface of the open dropdown button is the resting surface of the secondary button, so the chevron alone shows it is open.
 
+### DR-19 A pixel is for a line
+
+**Rule:** a size, a space or a distance is a token (a step of space, of control height, of text or of radius) or a unit that follows the reader's text size (`rem`, `em`, `ch`). A pixel is written for a thing that must stay a line: a border, an outline and its offset, a text decoration, a stroke, and a hairline of one pixel or less (the clip of a visually hidden box, the pixel that joins a border to the one beside it). Sizes and offsets are logical (`inline-size`, `block-size`, `inset-block-start`), as SR-4 asks; `overflow-x` and `overflow-y` stay until `overflow-inline` and `overflow-block` are in every engine.
+
+**Why:** a size in pixels does not follow the reader's text size or the scale of the page, and the same size typed in two files drifts apart. A line is the one thing that must not scale: a border that becomes a pixel and a third blurs.
+
+**Tokens:** `--luz-space-md`, `--luz-control-md`, `--luz-text-base`, `--luz-radius-md`.
+
+**Look at:** is a pixel in a border or a focus ring, or is it a size? Is there a token or a `rem` for it (a control, a step of space)? Does a new entry in the list of pixels say why it is still one?
+
+**Exceptions:** the marks, icons and controls that are drawn at a fixed size with no size token yet are in `scripts/stylelint/px-allowed.js`, each with its reason (proposed 2026-12-18). `luz/no-px-literal` reads core's components, elements and objects and catalog, and `pnpm lint:css` fails on any other pixel; `tests/css-logical-and-px.test.js` fails on an entry whose declaration is gone, so the list only gets shorter. The scrollbar of core (`::-webkit-scrollbar`) keeps `width` and `height`, with the reason beside it: the engine draws it and core has no byte to spare.
+
 ## Open
 
 Deviations from the rules above that are a mistake and not yet fixed, with the component and the rule.

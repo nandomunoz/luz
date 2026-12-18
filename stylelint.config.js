@@ -59,7 +59,7 @@ const COLOR_FUNCTIONS = ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "okl
 const RL10 = "No primitive token or literal colour or space value in a component: use semantic tokens (red line 10).";
 
 export default {
-  plugins: ["./scripts/stylelint/no-bare-element.js"],
+  plugins: ["./scripts/stylelint/no-bare-element.js", "./scripts/stylelint/no-px-literal.js"],
   rules: {
     "declaration-property-value-disallowed-list": [
       { ...FOCUS, ...MOTION },
@@ -107,10 +107,18 @@ export default {
             // Inset and the four corner radii on the inline axis
             "/^(left|right)$/",
             "/^border-(top|bottom)-(left|right)-radius$/",
+            // The block axis and the sizes, named for the writing mode: inline-size, block-size, inset-block-start,
+            // margin-block-end, border-block-start… Not overflow-x and overflow-y: overflow-inline and overflow-block
+            // are not in every engine yet (#271).
+            "/^(top|bottom)$/",
+            "/^(min-|max-)?(width|height)$/",
+            "/^(margin|padding)-(top|bottom)$/",
+            "/^border-(top|bottom)(-(color|style|width))?$/",
+            "/^scroll-(margin|padding)-(top|bottom)$/",
           ],
           {
             message:
-              "Use the logical property: margin-inline-start, padding-inline-end, border-inline-start, inset-inline-start, border-start-start-radius… (left and right break right-to-left text) — PRINCIPLES.md, SR-4.",
+              "Use the logical property: inline-size, block-size, margin-inline-start, padding-block-end, border-inline-start, inset-block-start, border-start-start-radius… (left, right, top, bottom, width and height break right-to-left text and vertical writing modes) — PRINCIPLES.md, SR-4.",
           },
         ],
         "luz/no-bare-element": true,
@@ -124,6 +132,8 @@ export default {
         "packages/catalog/src/**/*.css",
       ],
       rules: {
+        // DR-19: a pixel is for a line; the sizes that are still pixels are listed, with their reason, in px-allowed.js
+        "luz/no-px-literal": true,
         "color-no-hex": [true, { message: RL10 }],
         "color-named": ["never", { message: RL10 }],
         "function-disallowed-list": [COLOR_FUNCTIONS, { message: RL10 }],
