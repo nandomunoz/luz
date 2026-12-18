@@ -1,0 +1,321 @@
+<!-- luz:page
+title: Direcciones
+description: Correo electrónico, teléfono y URL: el tipo indica al navegador el teclado y la comprobación de una dirección.
+keywords: correo electrónico, teléfono, URL, dirección
+source: 5c9df0639910
+reviewed: false
+-->
+    <div class="docs-component" id="c-form-addresses">
+      <p>Los campos para un correo electrónico, un número de teléfono y una dirección web. Un campo envuelve cada uno en <code>.luz-field</code>, con su etiqueta, su pista y su error, como muestra <a href="/docs/components/form-inputs/">Campos de entrada</a>; el error se marca del mismo modo.</p>
+
+      <div class="docs-control">
+        <h2 id="email">Correo electrónico</h2>
+        <p>Un campo para una dirección de correo electrónico: el navegador comprueba su forma y los teléfonos muestran la arroba.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label luz-field__label--required" for="em-address">Email</label>
+              <input class="luz-input" id="em-address" type="email" placeholder="jane@example.com" required autocomplete="email" aria-describedby="em-address-help">
+              <div class="luz-field__helper" id="em-address-help">We send your receipt here.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de correo electrónico">
+          <a class="luz-tab" href="#email-code-panel" data-docs-view="code">Código</a>
+          <a class="luz-tab" href="#email-design-panel" data-docs-view="design">Diseño</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="email-code-panel">
+          <h3 class="docs-view__title" id="email-code">Código</h3>
+          <h4 id="email-markup">Copiar el marcado</h4>
+          <p>Un campo de texto con <code>type="email"</code>; <code>autocomplete="email"</code> deja que el navegador lo rellene.</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-email" aria-label="Copy the email field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Email field markup"><code id="code-email">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;email&quot;&gt;Email&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; required aria-describedby=&quot;email-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;email-hint&quot;&gt;We send your receipt here.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="email-variants">Variantes y opciones</h4>
+          <ul>
+            <li><code>multiple</code>: varias direcciones, separadas por comas.</li>
+            <li>Las clases y los estados son los del campo de texto: error, obligatorio, desactivado y de solo lectura.</li>
+          </ul>
+          <h4 id="email-how">Cómo funciona</h4>
+          <p>Un <code>&lt;input type="email"&gt;</code> nativo. El navegador comprueba la forma al enviar el formulario, no que la dirección exista.</p>
+          <h4 id="email-no-js">Sin JavaScript</h4>
+          <p>El navegador comprueba la dirección al enviar el formulario, sin ningún script.</p>
+          <h4 id="email-keyboard">Teclado y ARIA</h4>
+          <ul>
+            <li>Tab lleva el foco al campo y Shift+Tab lo saca. En un teléfono, el teclado muestra la arroba.</li>
+            <li>La etiqueta es el nombre; la pista y el error se leen después.</li>
+          </ul>
+          <p class="docs-view__xref">El <a href="#email-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="email-design-panel">
+          <h3 class="docs-view__title" id="email-design">Diseño</h3>
+          <h4 id="email-when">Cuándo usarlo</h4>
+          <p>Usa un campo de correo electrónico siempre que la respuesta sea una dirección de correo.</p>
+          <ul>
+            <li>Registrarse, iniciar sesión, formularios de contacto y recibos.</li>
+            <li>Di en la pista para qué sirve la dirección.</li>
+          </ul>
+          <h4 id="email-when-not">Cuándo no usarlo</h4>
+          <p>Un campo de correo electrónico comprueba la forma de una dirección, no que funcione.</p>
+          <ul>
+            <li>No uses un campo de texto para una dirección: el lector pierde la comprobación y el teclado.</li>
+            <li>No cuentes con él para demostrar que la dirección es real: envía un mensaje y pide confirmación.</li>
+          </ul>
+          <h4 id="email-do-dont">Qué hacer y qué no</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Un error que explica cómo corregir la dirección.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field__error">Enter an email address with an @ and a domain.</div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> Un error que solo dice que algo está mal.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field__error">Invalid.</div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="email-content">Cómo escribir el contenido</h4>
+          <ul>
+            <li>Ponle la etiqueta «Correo electrónico», no «Escribe aquí tu dirección de correo electrónico».</li>
+            <li>La pista dice para qué se usa la dirección.</li>
+            <li>El error dice qué cambiar: una dirección tiene una @ y un dominio.</li>
+          </ul>
+          <h4 id="email-contrast">Contraste y foco</h4>
+          <p>Compartido con los demás campos: <a href="#addresses-contrast">contraste y foco de los campos</a>.</p>
+          <h4 id="email-tokens">Tokens que usa</h4>
+          <p>Compartido con los demás campos: <a href="#addresses-tokens">tokens de los campos</a>.</p>
+          <p class="docs-view__xref">El <a href="#email-keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="tel">Teléfono</h2>
+        <p>Un campo para un número de teléfono: los teléfonos muestran un teclado numérico y el navegador no comprueba ningún formato.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="te-tel">Phone</label>
+              <input class="luz-input" id="te-tel" type="tel" autocomplete="tel" aria-describedby="te-tel-hint">
+              <div class="luz-field__helper" id="te-tel-hint">With the country code, such as +34 600 000 000.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de teléfono">
+          <a class="luz-tab" href="#tel-code-panel" data-docs-view="code">Código</a>
+          <a class="luz-tab" href="#tel-design-panel" data-docs-view="design">Diseño</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="tel-code-panel">
+          <h3 class="docs-view__title" id="tel-code">Código</h3>
+          <h4 id="tel-markup">Copiar el marcado</h4>
+          <p>Un campo de texto con <code>type="tel"</code>; <code>autocomplete="tel"</code> deja que el navegador lo rellene:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-tel" aria-label="Copy the telephone field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Telephone field markup"><code id="code-tel">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;tel&quot;&gt;Phone&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;tel&quot; type=&quot;tel&quot; autocomplete=&quot;tel&quot; aria-describedby=&quot;tel-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;tel-hint&quot;&gt;With the country code, such as +34 600 000 000.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="tel-variants">Variantes y opciones</h4>
+          <ul>
+            <li><code>autocomplete="tel"</code>: el navegador rellena el número del lector.</li>
+            <li><code>pattern</code>: solo cuando conoces el formato, con un error que lo diga; el navegador no comprueba nada más.</li>
+            <li>Los estados son los del <a href="/docs/components/form-inputs/#text">campo de texto</a>: error, obligatorio, desactivado y de solo lectura.</li>
+          </ul>
+          <h4 id="tel-how">Cómo funciona</h4>
+          <p>Un <code>&lt;input type="tel"&gt;</code> nativo. Los números de teléfono varían según el país, así que el navegador solo elige el teclado y no comprueba ningún formato. Comprueba el número en el servidor.</p>
+          <h4 id="tel-no-js">Sin JavaScript</h4>
+          <p>El campo funciona y envía su texto con el formulario.</p>
+          <h4 id="tel-keyboard">Teclado y ARIA</h4>
+          <ul>
+            <li>Tab lleva el foco al campo y Shift+Tab lo saca. En un teléfono, el teclado es un teclado numérico.</li>
+            <li>La etiqueta es el nombre; la pista dice el formato que aceptas y el error dice qué cambiar.</li>
+          </ul>
+          <p class="docs-view__xref">El <a href="#tel-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="tel-design-panel">
+          <h3 class="docs-view__title" id="tel-design">Diseño</h3>
+          <h4 id="tel-when">Cuándo usarlo</h4>
+          <p>Usa un campo de teléfono siempre que la respuesta sea un número de teléfono.</p>
+          <ul>
+            <li>Formularios de contacto, de entrega y de reserva.</li>
+            <li>Di en la pista si hace falta el prefijo del país, o acepta cualquier formato y ordénalo en el servidor.</li>
+          </ul>
+          <h4 id="tel-when-not">Cuándo no usarlo</h4>
+          <p>Un campo de teléfono no comprueba nada, y no es para cualquier número.</p>
+          <ul>
+            <li>Una cantidad que el lector suma: un campo de <a href="/docs/components/form-other/#number">número</a>.</li>
+            <li>Un código o una referencia hecha de dígitos: un <a href="/docs/components/form-inputs/#text">campo de texto</a> con <code>inputmode="numeric"</code>.</li>
+          </ul>
+          <h4 id="tel-do-dont">Qué hacer y qué no</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Una pista que muestra el formato que aceptas.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-te-do">Phone</label><input class="luz-input" id="dd-te-do" type="tel" aria-describedby="dd-te-do-hint"><div class="luz-field__helper" id="dd-te-do-hint">With the country code, such as +34 600 000 000.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> Un patrón de diez dígitos: se rechaza un número escrito con un signo más o con espacios.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <pre class="luz-code-block" data-lang="html"><code>&lt;input type="tel" pattern="[0-9]{10}"&gt;</code></pre>
+              </div>
+            </figure>
+          </div>
+          <h4 id="tel-content">Cómo escribir el contenido</h4>
+          <ul>
+            <li>Ponle la etiqueta «Teléfono», no «Número de teléfono (solo dígitos)».</li>
+            <li>La pista da un ejemplo del formato.</li>
+            <li>El error dice qué cambiar: «Escribe un número de teléfono con el prefijo del país.»</li>
+          </ul>
+          <h4 id="tel-contrast">Contraste y foco</h4>
+          <p>Compartido con los demás campos: <a href="#addresses-contrast">contraste y foco de los campos</a>.</p>
+          <h4 id="tel-tokens">Tokens que usa</h4>
+          <p>Compartido con los demás campos: <a href="#addresses-tokens">tokens de los campos</a>.</p>
+          <p class="docs-view__xref">El <a href="#tel-keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="url">URL</h2>
+        <p>Un campo para una dirección web: el navegador comprueba que lleve un esquema como https:// y los teléfonos muestran una tecla de barra.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="ur-url">Website</label>
+              <input class="luz-input" id="ur-url" type="url" autocomplete="url" placeholder="https://example.com" aria-describedby="ur-url-hint">
+              <div class="luz-field__helper" id="ur-url-hint">Start with https://.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de URL">
+          <a class="luz-tab" href="#url-code-panel" data-docs-view="code">Código</a>
+          <a class="luz-tab" href="#url-design-panel" data-docs-view="design">Diseño</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="url-code-panel">
+          <h3 class="docs-view__title" id="url-code">Código</h3>
+          <h4 id="url-markup">Copiar el marcado</h4>
+          <p>Un campo de texto con <code>type="url"</code>; <code>autocomplete="url"</code> deja que el navegador lo rellene:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-url" aria-label="Copy the URL field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="URL field markup"><code id="code-url">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;url&quot;&gt;Website&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;url&quot; type=&quot;url&quot; autocomplete=&quot;url&quot; placeholder=&quot;https://example.com&quot; aria-describedby=&quot;url-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;url-hint&quot;&gt;Start with https://.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="url-variants">Variantes y opciones</h4>
+          <ul>
+            <li><code>pattern="https://.*"</code>: solo direcciones seguras.</li>
+            <li><code>list</code> con un <code>&lt;datalist&gt;</code>: sugerencias que el lector puede ignorar.</li>
+            <li>Los estados son los del <a href="/docs/components/form-inputs/#text">campo de texto</a>: error, obligatorio, desactivado y de solo lectura.</li>
+          </ul>
+          <h4 id="url-how">Cómo funciona</h4>
+          <p>Un <code>&lt;input type="url"&gt;</code> nativo. Al enviar el formulario, el navegador comprueba que el valor sea una dirección completa con esquema: <code>https://example.com</code> pasa, <code>example.com</code> no. Acepta cualquier esquema, así que, antes de convertir el valor en un enlace, comprueba en el servidor que sea http o https.</p>
+          <h4 id="url-no-js">Sin JavaScript</h4>
+          <p>El navegador comprueba la dirección al enviar el formulario, sin ningún script.</p>
+          <h4 id="url-keyboard">Teclado y ARIA</h4>
+          <ul>
+            <li>Tab lleva el foco al campo y Shift+Tab lo saca. En un teléfono, el teclado muestra la barra y el punto.</li>
+            <li>La etiqueta es el nombre; la pista dice que la dirección empieza por https://.</li>
+          </ul>
+          <p class="docs-view__xref">El <a href="#url-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="url-design-panel">
+          <h3 class="docs-view__title" id="url-design">Diseño</h3>
+          <h4 id="url-when">Cuándo usarlo</h4>
+          <p>Usa un campo de URL cuando la respuesta sea la dirección de una página o de un sitio.</p>
+          <ul>
+            <li>Un sitio web, un perfil o un portafolio.</li>
+            <li>Di en la pista que la dirección empieza por https://: el navegador rechaza una sin esquema.</li>
+          </ul>
+          <h4 id="url-when-not">Cuándo no usarlo</h4>
+          <p>Un campo de URL solo admite una dirección completa, y no demuestra nada sobre el sitio.</p>
+          <ul>
+            <li>Una ruta como /docs/start: un <a href="/docs/components/form-inputs/#text">campo de texto</a>.</li>
+            <li>No te fíes del valor: el navegador no comprueba que el sitio exista ni que sea seguro.</li>
+          </ul>
+          <h4 id="url-do-dont">Qué hacer y qué no</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Di en la pista que la dirección empieza por https://.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-ur-do">Website</label><input class="luz-input" id="dd-ur-do" type="url" aria-describedby="dd-ur-do-hint"><div class="luz-field__helper" id="dd-ur-do-hint">Start with https://.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> Un campo de URL para una ruta: el navegador la rechaza.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <pre class="luz-code-block" data-lang="html"><code>&lt;input type="url" value="/docs/start"&gt;</code></pre>
+              </div>
+            </figure>
+          </div>
+          <h4 id="url-content">Cómo escribir el contenido</h4>
+          <ul>
+            <li>Ponle la etiqueta «Sitio web», no «Escribe la URL de tu sitio web».</li>
+            <li>La pista dice cómo empieza: «Empieza por https://.»</li>
+            <li>El error dice qué cambiar: «Escribe una dirección completa, que empiece por https://.»</li>
+          </ul>
+          <h4 id="url-contrast">Contraste y foco</h4>
+          <p>Compartido con los demás campos: <a href="#addresses-contrast">contraste y foco de los campos</a>.</p>
+          <h4 id="url-tokens">Tokens que usa</h4>
+          <p>Compartido con los demás campos: <a href="#addresses-tokens">tokens de los campos</a>.</p>
+          <p class="docs-view__xref">El <a href="#url-keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
+        </div>
+      </div>
+
+      <div class="docs-family-notes">
+        <h2 id="addresses-contrast">Contraste y foco de las direcciones</h2>
+        <p>La etiqueta y la pista son texto secundario de la página; lo que escribe el lector es texto principal sobre el campo.</p>
+        <div class="luz-table-wrap" role="region" aria-label="Contraste de las direcciones en cada modo" tabindex="0">
+          <table class="luz-table docs-contrast">
+            <thead>
+              <tr><th scope="col">Parte</th><th scope="col">Color sobre el fondo</th><th scope="col">Claro</th><th scope="col">Oscuro</th><th scope="col">Alto contraste</th><th scope="col">Mínimo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Parte"><div>Etiqueta</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>6.2:1</div></td><td data-label="Oscuro"><div>7.5:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Texto escrito</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>16.5:1</div></td><td data-label="Oscuro"><div>14.0:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Marcador de posición</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-muted</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>5.1:1</div></td><td data-label="Oscuro"><div>5.2:1</div></td><td data-label="Alto contraste"><div>9.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Mensaje de error</div></td><td data-label="Color sobre el fondo"><div><code>--luz-color-danger</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5.3:1</div></td><td data-label="Oscuro"><div>11.7:1</div></td><td data-label="Alto contraste"><div>9.3:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Borde inferior del campo</div></td><td data-label="Color sobre el fondo"><div><code>--luz-input-border</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>3.9:1</div></td><td data-label="Oscuro"><div>3.9:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Borde de error</div></td><td data-label="Color sobre el fondo"><div><code>--luz-color-danger</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>5.5:1</div></td><td data-label="Oscuro"><div>10.8:1</div></td><td data-label="Alto contraste"><div>9.3:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Texto desactivado</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-disabled</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>3.7:1</div></td><td data-label="Oscuro"><div>3.9:1</div></td><td data-label="Alto contraste"><div>5.3:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Anillo de foco</div></td><td data-label="Color sobre el fondo"><div><code>--luz-focus-ring</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5.6:1</div></td><td data-label="Oscuro"><div>7.7:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo y redondeado hacia abajo. El mínimo requerido es el de WCAG 2.2 AA: 4,5:1 para texto y 3:1 para anillos de foco, bordes e iconos.</p>
+        <ul>
+          <li><strong>Foco:</strong> un contorno de 2 px <code>--luz-focus-ring</code>, a 2 px fuera del campo; el borde inferior de un campo también adopta el color del anillo.</li>
+          <li><strong>No depende solo del color:</strong> un campo no válido tiene un borde inferior de 2 px y un mensaje con palabras; uno de solo lectura o desactivado lo tiene discontinuo.</li>
+          <li><strong>Objetivo táctil:</strong> un campo mide 44 px de alto.</li>
+        </ul>
+        <h2 id="addresses-tokens">Tokens de las direcciones</h2>
+        <p>Los 18 tokens que leen las reglas de estos controles, agrupados por familia. Cada familia enlaza a su página, donde aparecen los valores de todos los modos.</p>
+        <dl class="docs-uses">
+          <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-input-bg"><code>--luz-input-bg</code></a>, <a href="/docs/tokens/color/#luz-input-border"><code>--luz-input-border</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-muted"><code>--luz-text-muted</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
+          <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code></dd></div>
+          <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-control</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
+          <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-duration-fast</code></dd></div>
+        </dl>
+      </div>
+
+      <h2 id="known-issues">Problemas conocidos</h2>
+      <p>Ninguno conocido.</p>
+    </div>

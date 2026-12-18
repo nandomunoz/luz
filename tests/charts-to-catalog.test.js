@@ -149,8 +149,8 @@ describe("the pages of the four", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("has the Components area with the 31 components, and the Catalog gallery with 46 pages", () => {
-    expect(site.pages.filter((p) => p.meta.area === "components" && p.meta.group && p.meta.group !== "helpers")).toHaveLength(31);
+  it("has the Components area with the 34 components (the 31 of before, and Inputs in four pages), and the Catalog gallery with 46 pages", () => {
+    expect(site.pages.filter((p) => p.meta.area === "components" && p.meta.group && p.meta.group !== "helpers")).toHaveLength(34);
     expect(site.pages.filter((p) => p.meta.area === "catalog")).toHaveLength(46);
   });
 });

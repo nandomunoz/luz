@@ -1,0 +1,504 @@
+<!-- luz:page
+title: Fechas y horas
+description: Fecha, hora, fecha y hora, mes y semana: el tipo indica al navegador el selector y la comprobación.
+keywords: fecha, hora, mes, semana
+source: 193ccd42f4a8
+reviewed: false
+-->
+    <div class="docs-component" id="c-form-dates">
+      <p>Los campos para una fecha, una hora o un periodo. Un campo envuelve cada uno en <code>.luz-field</code>, con su etiqueta, su pista y su error, como muestra <a href="/docs/components/form-inputs/">Campos de entrada</a>; el error se marca del mismo modo.</p>
+
+      <div class="docs-control">
+        <h2 id="date">Fecha</h2>
+        <p>Un campo para una fecha del calendario, con el selector propio del navegador. El valor es siempre año-mes-día.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="da-date">Start date</label>
+              <input class="luz-input" id="da-date" type="date" min="2026-01-01" max="2026-12-31" aria-describedby="da-date-hint">
+              <div class="luz-field__helper" id="da-date-hint">Pick a day in 2026.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de fecha">
+          <a class="luz-tab" href="#date-code-panel" data-docs-view="code">Código</a>
+          <a class="luz-tab" href="#date-design-panel" data-docs-view="design">Diseño</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="date-code-panel">
+          <h3 class="docs-view__title" id="date-code">Código</h3>
+          <h4 id="date-markup">Copiar el marcado</h4>
+          <p>Un campo de texto con <code>type="date"</code>; <code>min</code> y <code>max</code> limitan los días:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-date" aria-label="Copy the date field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Date field markup"><code id="code-date">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;date&quot;&gt;Start date&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;date&quot; type=&quot;date&quot; min=&quot;2026-01-01&quot; max=&quot;2026-12-31&quot; aria-describedby=&quot;date-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;date-hint&quot;&gt;Pick a day in 2026.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="date-variants">Variantes y opciones</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: los días fuera de ellos se rechazan y aparecen atenuados en el selector.</li>
+            <li><code>step</code>: el paso en días.</li>
+            <li>Los estados son los del <a href="/docs/components/form-inputs/#text">campo de texto</a>: error, obligatorio, desactivado y de solo lectura.</li>
+          </ul>
+          <h4 id="date-how">Cómo funciona</h4>
+          <p>Un <code>&lt;input type="date"&gt;</code> nativo. Muestra la fecha en el idioma y el orden del lector, y siempre envía <code>yyyy-mm-dd</code>. El selector es del navegador; su esquema claro u oscuro sigue el modo de color de la página.</p>
+          <h4 id="date-no-js">Sin JavaScript</h4>
+          <p>El campo funciona y se envía con su formulario. Si un navegador que admites no tiene selector de fechas, muestra un campo de texto: di el formato en la pista.</p>
+          <h4 id="date-keyboard">Teclado y ARIA</h4>
+          <ul>
+            <li>Las teclas del propio selector del navegador son las que se aplican.</li>
+            <li>La etiqueta es el nombre; la pista dice los límites.</li>
+          </ul>
+          <p class="docs-view__xref">El <a href="#date-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="date-design-panel">
+          <h3 class="docs-view__title" id="date-design">Diseño</h3>
+          <h4 id="date-when">Cuándo usarlo</h4>
+          <p>Usa un campo de fecha para un día que el lector pueda elegir en un calendario, cerca de hoy.</p>
+          <ul>
+            <li>Una reserva, un plazo o un día de entrega.</li>
+            <li>Fija <code>min</code> y <code>max</code> para que el selector solo ofrezca días válidos.</li>
+          </ul>
+          <h4 id="date-when-not">Cuándo no usarlo</h4>
+          <p>Recorrer un calendario es lento para una fecha lejana a hoy.</p>
+          <ul>
+            <li>Una fecha de nacimiento, o cualquier fecha de hace décadas: tres campos, un número para el día, un <a href="/docs/components/form-choice/#select">selector</a> para el mes y un número para el año.</li>
+            <li>Un mes y un año solos: un campo de <a href="#month">mes</a>.</li>
+          </ul>
+          <h4 id="date-do-dont">Qué hacer y qué no</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Un campo de fecha con sus límites en la pista.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-da-do">Start date</label><input class="luz-input" id="dd-da-do" type="date" min="2026-01-01" max="2026-12-31" aria-describedby="dd-da-do-hint"><div class="luz-field__helper" id="dd-da-do-hint">Pick a day in 2026.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> Un campo de texto para una fecha: cada lector adivina el orden del día y del mes.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <pre class="luz-code-block" data-lang="html"><code>&lt;input type="text" placeholder="dd/mm/yyyy"&gt;</code></pre>
+              </div>
+            </figure>
+          </div>
+          <h4 id="date-content">Cómo escribir el contenido</h4>
+          <ul>
+            <li>Ponle una etiqueta según lo que es la fecha: «Fecha de inicio», «Fecha de entrega».</li>
+            <li>La pista dice los límites, no el formato: el selector ya tiene uno.</li>
+            <li>El error dice qué cambiar: «Elige un día de 2026.»</li>
+          </ul>
+          <h4 id="date-contrast">Contraste y foco</h4>
+          <p>Compartido con los demás campos: <a href="#dates-contrast">contraste y foco de los campos</a>.</p>
+          <h4 id="date-tokens">Tokens que usa</h4>
+          <p>Compartido con los demás campos: <a href="#dates-tokens">tokens de los campos</a>.</p>
+          <p class="docs-view__xref">El <a href="#date-keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="time">Hora</h2>
+        <p>Un campo para una hora del día, en el reloj de 12 o 24 horas del lector, como horas y minutos.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="ti-time">Reminder</label>
+              <input class="luz-input" id="ti-time" type="time" value="09:00" aria-describedby="ti-time-hint">
+              <div class="luz-field__helper" id="ti-time-hint">Your local time.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de hora">
+          <a class="luz-tab" href="#time-code-panel" data-docs-view="code">Código</a>
+          <a class="luz-tab" href="#time-design-panel" data-docs-view="design">Diseño</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="time-code-panel">
+          <h3 class="docs-view__title" id="time-code">Código</h3>
+          <h4 id="time-markup">Copiar el marcado</h4>
+          <p>Un campo de texto con <code>type="time"</code>:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-time" aria-label="Copy the time field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Time field markup"><code id="code-time">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;time&quot;&gt;Reminder&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;time&quot; type=&quot;time&quot; value=&quot;09:00&quot; aria-describedby=&quot;time-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;time-hint&quot;&gt;Your local time.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="time-variants">Variantes y opciones</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: la hora más temprana y la más tardía.</li>
+            <li><code>step</code>: en segundos; <code>step="1"</code> añade segundos, <code>step="900"</code> avanza de cuarto en cuarto de hora.</li>
+            <li>Los estados son los del <a href="/docs/components/form-inputs/#text">campo de texto</a>: error, obligatorio, desactivado y de solo lectura.</li>
+          </ul>
+          <h4 id="time-how">Cómo funciona</h4>
+          <p>Un <code>&lt;input type="time"&gt;</code> nativo. Muestra la hora en el reloj del lector, de 12 o de 24 horas, y siempre envía <code>hh:mm</code>. El valor no lleva zona horaria.</p>
+          <h4 id="time-no-js">Sin JavaScript</h4>
+          <p>El campo funciona y se envía con su formulario. Si un navegador que admites no tiene selector de horas, muestra un campo de texto: di el formato en la pista.</p>
+          <h4 id="time-keyboard">Teclado y ARIA</h4>
+          <ul>
+            <li>Las teclas del propio selector del navegador son las que se aplican.</li>
+            <li>La etiqueta es el nombre; la pista dice la zona horaria.</li>
+          </ul>
+          <p class="docs-view__xref">El <a href="#time-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="time-design-panel">
+          <h3 class="docs-view__title" id="time-design">Diseño</h3>
+          <h4 id="time-when">Cuándo usarlo</h4>
+          <p>Usa un campo de hora para una hora del día: un horario de apertura, una alarma, una cita.</p>
+          <ul>
+            <li>Di la zona horaria en la pista: el campo no la tiene.</li>
+            <li>Usa dos campos, una <a href="#date">fecha</a> y una hora, cuando el lector pueda elegirlas por separado.</li>
+          </ul>
+          <h4 id="time-when-not">Cuándo no usarlo</h4>
+          <p>Un campo de hora es una hora del día, no una duración.</p>
+          <ul>
+            <li>Una duración, como 90 minutos: un campo de <a href="/docs/components/form-other/#number">número</a> con su unidad en la etiqueta.</li>
+            <li>Un día y una hora juntos: <a href="#datetime-local">fecha y hora</a>.</li>
+          </ul>
+          <h4 id="time-do-dont">Qué hacer y qué no</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Di en qué zona horaria está la hora.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-ti-do">Opening time</label><input class="luz-input" id="dd-ti-do" type="time" value="09:00" aria-describedby="dd-ti-do-hint"><div class="luz-field__helper" id="dd-ti-do-hint">Madrid time.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> Un campo de texto para una hora: 9, 9am y 09:00 significan lo mismo para el lector y no para tu código.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <pre class="luz-code-block" data-lang="html"><code>&lt;input type="text" placeholder="hh:mm"&gt;</code></pre>
+              </div>
+            </figure>
+          </div>
+          <h4 id="time-content">Cómo escribir el contenido</h4>
+          <ul>
+            <li>Ponle una etiqueta según lo que es la hora: «Hora de apertura», «Recordatorio».</li>
+            <li>La pista dice la zona horaria: «Hora de Madrid.»</li>
+            <li>El error dice los límites: «Elige una hora entre las 09:00 y las 18:00.»</li>
+          </ul>
+          <h4 id="time-contrast">Contraste y foco</h4>
+          <p>Compartido con los demás campos: <a href="#dates-contrast">contraste y foco de los campos</a>.</p>
+          <h4 id="time-tokens">Tokens que usa</h4>
+          <p>Compartido con los demás campos: <a href="#dates-tokens">tokens de los campos</a>.</p>
+          <p class="docs-view__xref">El <a href="#time-keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="datetime-local">Fecha y hora</h2>
+        <p>Un campo para un día y una hora juntos. El valor no lleva zona horaria.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="dt-starts">Meeting starts</label>
+              <input class="luz-input" id="dt-starts" type="datetime-local" min="2026-01-01T08:00" aria-describedby="dt-starts-hint">
+              <div class="luz-field__helper" id="dt-starts-hint">Madrid time.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de fecha y hora">
+          <a class="luz-tab" href="#datetime-local-code-panel" data-docs-view="code">Código</a>
+          <a class="luz-tab" href="#datetime-local-design-panel" data-docs-view="design">Diseño</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="datetime-local-code-panel">
+          <h3 class="docs-view__title" id="datetime-local-code">Código</h3>
+          <h4 id="datetime-local-markup">Copiar el marcado</h4>
+          <p>Un campo de texto con <code>type="datetime-local"</code>; di la zona horaria en la pista:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-datetime-local" aria-label="Copy the date and time field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Date and time field markup"><code id="code-datetime-local">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;datetime-local&quot;&gt;Meeting starts&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;datetime-local&quot; type=&quot;datetime-local&quot; min=&quot;2026-01-01T08:00&quot; aria-describedby=&quot;datetime-local-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;datetime-local-hint&quot;&gt;Madrid time.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="datetime-local-variants">Variantes y opciones</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: el momento más temprano y el más tardío, como <code>yyyy-mm-ddThh:mm</code>.</li>
+            <li><code>step</code>: en segundos, como en el campo de <a href="#time">hora</a>.</li>
+            <li>Los estados son los del <a href="/docs/components/form-inputs/#text">campo de texto</a>: error, obligatorio, desactivado y de solo lectura.</li>
+          </ul>
+          <h4 id="datetime-local-how">Cómo funciona</h4>
+          <p>Un <code>&lt;input type="datetime-local"&gt;</code> nativo. «Local» significa el reloj del propio lector: envía <code>yyyy-mm-ddThh:mm</code> sin zona horaria. Di la zona en la pista, o guarda la zona junto al valor en el servidor.</p>
+          <h4 id="datetime-local-no-js">Sin JavaScript</h4>
+          <p>El campo funciona y se envía con su formulario. Si un navegador que admites no tiene selector para él, muestra un campo de texto: di el formato en la pista.</p>
+          <h4 id="datetime-local-keyboard">Teclado y ARIA</h4>
+          <ul>
+            <li>Las teclas del propio selector del navegador son las que se aplican.</li>
+            <li>La etiqueta es el nombre; la pista dice la zona horaria.</li>
+          </ul>
+          <p class="docs-view__xref">El <a href="#datetime-local-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="datetime-local-design-panel">
+          <h3 class="docs-view__title" id="datetime-local-design">Diseño</h3>
+          <h4 id="datetime-local-when">Cuándo usarlo</h4>
+          <p>Usa un campo de fecha y hora para un momento que el lector elige, en un solo lugar.</p>
+          <ul>
+            <li>El inicio de un evento, una reserva o un recordatorio.</li>
+            <li>Di la zona horaria en la pista: el valor no la tiene.</li>
+          </ul>
+          <h4 id="datetime-local-when-not">Cuándo no usarlo</h4>
+          <p>El valor no lleva zona horaria, así que no puede decir a qué momento corresponde un evento para lectores de otras zonas.</p>
+          <ul>
+            <li>Un día solo: un campo de <a href="#date">fecha</a>. Una hora sola: un campo de <a href="#time">hora</a>.</li>
+            <li>Una lista corta de franjas: botones de radio con las horas.</li>
+          </ul>
+          <h4 id="datetime-local-do-dont">Qué hacer y qué no</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Di en qué zona horaria está el momento.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-dt-do">Meeting starts</label><input class="luz-input" id="dd-dt-do" type="datetime-local" aria-describedby="dd-dt-do-hint"><div class="luz-field__helper" id="dd-dt-do-hint">Madrid time.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> Una pista que omite la zona horaria: un lector de otra zona lee un momento distinto.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-dt-dont">Meeting starts</label><input class="luz-input" id="dd-dt-dont" type="datetime-local" aria-describedby="dd-dt-dont-hint"><div class="luz-field__helper" id="dd-dt-dont-hint">Pick a day and a time.</div></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="datetime-local-content">Cómo escribir el contenido</h4>
+          <ul>
+            <li>Ponle una etiqueta según el momento: «La reunión empieza», «Entrega antes de».</li>
+            <li>La pista nombra la zona horaria: «Hora de Madrid.»</li>
+            <li>El error dice qué cambiar: «Elige un momento posterior a las 8:00.»</li>
+          </ul>
+          <h4 id="datetime-local-contrast">Contraste y foco</h4>
+          <p>Compartido con los demás campos: <a href="#dates-contrast">contraste y foco de los campos</a>.</p>
+          <h4 id="datetime-local-tokens">Tokens que usa</h4>
+          <p>Compartido con los demás campos: <a href="#dates-tokens">tokens de los campos</a>.</p>
+          <p class="docs-view__xref">El <a href="#datetime-local-keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="month">Mes</h2>
+        <p>Un campo para un mes y un año, como la caducidad de una tarjeta. El valor es año-mes.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="mo-month">Billing month</label>
+              <input class="luz-input" id="mo-month" type="month" min="2026-01" max="2026-12" placeholder="YYYY-MM" pattern="[0-9]{4}-[0-9]{2}" aria-describedby="mo-month-hint">
+              <div class="luz-field__helper" id="mo-month-hint">Month and year, such as 2026-06.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de mes">
+          <a class="luz-tab" href="#month-code-panel" data-docs-view="code">Código</a>
+          <a class="luz-tab" href="#month-design-panel" data-docs-view="design">Diseño</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="month-code-panel">
+          <h3 class="docs-view__title" id="month-code">Código</h3>
+          <h4 id="month-markup">Copiar el marcado</h4>
+          <p>Un campo de texto con <code>type="month"</code>. El marcador de posición y el patrón son para un navegador que muestra un campo de texto en su lugar:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-month" aria-label="Copy the month field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Month field markup"><code id="code-month">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;month&quot;&gt;Billing month&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;month&quot; type=&quot;month&quot; min=&quot;2026-01&quot; max=&quot;2026-12&quot; placeholder=&quot;YYYY-MM&quot; pattern=&quot;[0-9]{4}-[0-9]{2}&quot; aria-describedby=&quot;month-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;month-hint&quot;&gt;Month and year, such as 2026-06.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="month-variants">Variantes y opciones</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: el primer mes y el último, como <code>yyyy-mm</code>.</li>
+            <li><code>step</code>: en meses.</li>
+            <li>Los estados son los del <a href="/docs/components/form-inputs/#text">campo de texto</a>: error, obligatorio, desactivado y de solo lectura.</li>
+          </ul>
+          <h4 id="month-how">Cómo funciona</h4>
+          <p>Un <code>&lt;input type="month"&gt;</code> nativo que envía <code>yyyy-mm</code>. Comprueba los navegadores que admites: uno sin selector de meses muestra un campo de texto. Un navegador con selector ignora <code>placeholder</code> y <code>pattern</code>, y uno sin él los usa.</p>
+          <h4 id="month-no-js">Sin JavaScript</h4>
+          <p>El campo funciona y se envía con su formulario, como selector o como campo de texto.</p>
+          <h4 id="month-keyboard">Teclado y ARIA</h4>
+          <ul>
+            <li>Se aplican las teclas del propio selector del navegador; en un campo de texto, escribe <code>yyyy-mm</code>.</li>
+            <li>La etiqueta es el nombre; la pista dice el formato, para los navegadores con un campo de texto.</li>
+          </ul>
+          <p class="docs-view__xref">El <a href="#month-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="month-design-panel">
+          <h3 class="docs-view__title" id="month-design">Diseño</h3>
+          <h4 id="month-when">Cuándo usarlo</h4>
+          <p>Usa un campo de mes cuando solo importan el mes y el año.</p>
+          <ul>
+            <li>La caducidad de una tarjeta, un mes de facturación o un periodo de un informe.</li>
+            <li>Di el formato en la pista, para los navegadores que muestran un campo de texto.</li>
+          </ul>
+          <h4 id="month-when-not">Cuándo no usarlo</h4>
+          <p>Un campo de mes no tiene día, así que no puede contener una fecha.</p>
+          <ul>
+            <li>Un día: un campo de <a href="#date">fecha</a>.</li>
+            <li>Una lista corta de meses, para un lector cuyo navegador no tiene selector: un <a href="/docs/components/form-choice/#select">selector</a> para el mes y un número para el año.</li>
+          </ul>
+          <h4 id="month-do-dont">Qué hacer y qué no</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Pide un mes y un año cuando no hace falta un día.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-mo-do">Billing month</label><input class="luz-input" id="dd-mo-do" type="month" aria-describedby="dd-mo-do-hint"><div class="luz-field__helper" id="dd-mo-do-hint">Month and year, such as 2026-06.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> Un campo de fecha cuando solo importa el mes: pide un día que el lector puede no tener.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-mo-dont">Billing month</label><input class="luz-input" id="dd-mo-dont" type="date"></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="month-content">Cómo escribir el contenido</h4>
+          <ul>
+            <li>Ponle una etiqueta según lo que es el mes: «Mes de facturación», «Caducidad».</li>
+            <li>La pista da el formato: «Mes y año, como 2026-06.»</li>
+            <li>El error dice qué cambiar: «Escribe un mes y un año, como 2026-06.»</li>
+          </ul>
+          <h4 id="month-contrast">Contraste y foco</h4>
+          <p>Compartido con los demás campos: <a href="#dates-contrast">contraste y foco de los campos</a>.</p>
+          <h4 id="month-tokens">Tokens que usa</h4>
+          <p>Compartido con los demás campos: <a href="#dates-tokens">tokens de los campos</a>.</p>
+          <p class="docs-view__xref">El <a href="#month-keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
+        </div>
+      </div>
+
+      <div class="docs-control">
+        <h2 id="week">Semana</h2>
+        <p>Un campo para una semana de un año, como 2026-W24, para planificar por semanas.</p>
+        <div class="docs-example" data-docs-specimen>
+          <div class="docs-demo__stage">
+            <div class="luz-field">
+              <label class="luz-field__label" for="we-week">Sprint week</label>
+              <input class="luz-input" id="we-week" type="week" min="2026-W01" max="2026-W52" placeholder="YYYY-Www" pattern="[0-9]{4}-W[0-9]{2}" aria-describedby="we-week-hint">
+              <div class="luz-field__helper" id="we-week-hint">Week of the year, such as 2026-W24. Weeks start on Monday.</div>
+            </div>
+          </div>
+        </div>
+        <nav class="luz-tabs docs-view-tabs" aria-label="Documentación de semana">
+          <a class="luz-tab" href="#week-code-panel" data-docs-view="code">Código</a>
+          <a class="luz-tab" href="#week-design-panel" data-docs-view="design">Diseño</a>
+        </nav>
+        <div class="luz-tabpanel docs-view" id="week-code-panel">
+          <h3 class="docs-view__title" id="week-code">Código</h3>
+          <h4 id="week-markup">Copiar el marcado</h4>
+          <p>Un campo de texto con <code>type="week"</code>. El marcador de posición y el patrón son para un navegador que muestra un campo de texto en su lugar:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-week" aria-label="Copy the week field markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Week field markup"><code id="code-week">&lt;div class=&quot;luz-field&quot;&gt;
+  &lt;label class=&quot;luz-field__label&quot; for=&quot;week&quot;&gt;Sprint week&lt;/label&gt;
+  &lt;input class=&quot;luz-input&quot; id=&quot;week&quot; type=&quot;week&quot; min=&quot;2026-W01&quot; max=&quot;2026-W52&quot; placeholder=&quot;YYYY-Www&quot; pattern=&quot;[0-9]{4}-W[0-9]{2}&quot; aria-describedby=&quot;week-hint&quot;&gt;
+  &lt;div class=&quot;luz-field__helper&quot; id=&quot;week-hint&quot;&gt;Week of the year, such as 2026-W24. Weeks start on Monday.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <h4 id="week-variants">Variantes y opciones</h4>
+          <ul>
+            <li><code>min</code>, <code>max</code>: la primera semana y la última, como <code>yyyy-Www</code>.</li>
+            <li><code>step</code>: en semanas.</li>
+            <li>Los estados son los del <a href="/docs/components/form-inputs/#text">campo de texto</a>: error, obligatorio, desactivado y de solo lectura.</li>
+          </ul>
+          <h4 id="week-how">Cómo funciona</h4>
+          <p>Un <code>&lt;input type="week"&gt;</code> nativo que envía <code>yyyy-Www</code>, con las semanas contadas como lo hace ISO 8601: empiezan en lunes. Comprueba los navegadores que admites: uno sin selector de semanas muestra un campo de texto y usa <code>placeholder</code> y <code>pattern</code>.</p>
+          <h4 id="week-no-js">Sin JavaScript</h4>
+          <p>El campo funciona y se envía con su formulario, como selector o como campo de texto.</p>
+          <h4 id="week-keyboard">Teclado y ARIA</h4>
+          <ul>
+            <li>Se aplican las teclas del propio selector del navegador; en un campo de texto, escribe <code>yyyy-Www</code>.</li>
+            <li>La etiqueta es el nombre; la pista dice cómo se cuentan las semanas.</li>
+          </ul>
+          <p class="docs-view__xref">El <a href="#week-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
+        </div>
+        <div class="luz-tabpanel docs-view" id="week-design-panel">
+          <h3 class="docs-view__title" id="week-design">Diseño</h3>
+          <h4 id="week-when">Cuándo usarlo</h4>
+          <p>Usa un campo de semana cuando el lector planifica o informa por semana del año.</p>
+          <ul>
+            <li>Una hoja de horas, un sprint o un calendario de entregas.</li>
+            <li>Di en la pista que las semanas empiezan en lunes.</li>
+          </ul>
+          <h4 id="week-when-not">Cuándo no usarlo</h4>
+          <p>La mayoría de los lectores no sabe en qué semana del año está.</p>
+          <ul>
+            <li>Un día: un campo de <a href="#date">fecha</a>, y calcula la semana en el servidor.</li>
+            <li>Un intervalo de días: dos campos de <a href="#date">fecha</a>, un inicio y un fin.</li>
+          </ul>
+          <h4 id="week-do-dont">Qué hacer y qué no</h4>
+          <div class="luz-do-dont">
+            <figure class="luz-do-dont__item luz-do-dont__item--do">
+              <figcaption><strong class="luz-do-dont__verdict">Hazlo</strong> Di cómo se cuentan las semanas: empiezan en lunes.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-we-do">Sprint week</label><input class="luz-input" id="dd-we-do" type="week" aria-describedby="dd-we-do-hint"><div class="luz-field__helper" id="dd-we-do-hint">Week of the year. Weeks start on Monday.</div></div>
+              </div>
+            </figure>
+            <figure class="luz-do-dont__item luz-do-dont__item--dont">
+              <figcaption><strong class="luz-do-dont__verdict">Evítalo</strong> Pedir a un público general un número de semana: pocos lectores lo saben.</figcaption>
+              <div class="luz-do-dont__stage" inert aria-hidden="true">
+                <div class="luz-field"><label class="luz-field__label" for="dd-we-dont">Week</label><input class="luz-input" id="dd-we-dont" type="week"></div>
+              </div>
+            </figure>
+          </div>
+          <h4 id="week-content">Cómo escribir el contenido</h4>
+          <ul>
+            <li>Ponle una etiqueta según lo que es la semana: «Semana del sprint», «Semana de entrega».</li>
+            <li>La pista da el formato y el primer día de la semana.</li>
+            <li>El error dice qué cambiar: «Escribe una semana, como 2026-W24.»</li>
+          </ul>
+          <h4 id="week-contrast">Contraste y foco</h4>
+          <p>Compartido con los demás campos: <a href="#dates-contrast">contraste y foco de los campos</a>.</p>
+          <h4 id="week-tokens">Tokens que usa</h4>
+          <p>Compartido con los demás campos: <a href="#dates-tokens">tokens de los campos</a>.</p>
+          <p class="docs-view__xref">El <a href="#week-keyboard">teclado y ARIA</a> están en la pestaña Código.</p>
+        </div>
+      </div>
+
+      <div class="docs-family-notes">
+        <h2 id="dates-contrast">Contraste y foco de fechas y horas</h2>
+        <p>La etiqueta y la pista son texto secundario de la página; lo que escribe el lector es texto principal sobre el campo.</p>
+        <div class="luz-table-wrap" role="region" aria-label="Contraste de fechas y horas en cada modo" tabindex="0">
+          <table class="luz-table docs-contrast">
+            <thead>
+              <tr><th scope="col">Parte</th><th scope="col">Color sobre el fondo</th><th scope="col">Claro</th><th scope="col">Oscuro</th><th scope="col">Alto contraste</th><th scope="col">Mínimo</th></tr>
+            </thead>
+            <tbody>
+              <tr><td data-label="Parte"><div>Etiqueta</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>6.2:1</div></td><td data-label="Oscuro"><div>7.5:1</div></td><td data-label="Alto contraste"><div>19.3:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Texto escrito</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>16.5:1</div></td><td data-label="Oscuro"><div>14.0:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Marcador de posición</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-muted</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>5.1:1</div></td><td data-label="Oscuro"><div>5.2:1</div></td><td data-label="Alto contraste"><div>9.0:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Mensaje de error</div></td><td data-label="Color sobre el fondo"><div><code>--luz-color-danger</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5.3:1</div></td><td data-label="Oscuro"><div>11.7:1</div></td><td data-label="Alto contraste"><div>9.3:1</div></td><td data-label="Mínimo"><div>4.5:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Borde inferior del campo</div></td><td data-label="Color sobre el fondo"><div><code>--luz-input-border</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>3.9:1</div></td><td data-label="Oscuro"><div>3.9:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Borde de error</div></td><td data-label="Color sobre el fondo"><div><code>--luz-color-danger</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>5.5:1</div></td><td data-label="Oscuro"><div>10.8:1</div></td><td data-label="Alto contraste"><div>9.3:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Texto desactivado</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-disabled</code> on <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>3.7:1</div></td><td data-label="Oscuro"><div>3.9:1</div></td><td data-label="Alto contraste"><div>5.3:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Anillo de foco</div></td><td data-label="Color sobre el fondo"><div><code>--luz-focus-ring</code> on <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5.6:1</div></td><td data-label="Oscuro"><div>7.7:1</div></td><td data-label="Alto contraste"><div>21.0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo y redondeado hacia abajo. El mínimo requerido es el de WCAG 2.2 AA: 4,5:1 para texto y 3:1 para anillos de foco, bordes e iconos.</p>
+        <ul>
+          <li><strong>Foco:</strong> un contorno de 2 px <code>--luz-focus-ring</code>, a 2 px fuera del campo; el borde inferior de un campo también adopta el color del anillo.</li>
+          <li><strong>No depende solo del color:</strong> un campo no válido tiene un borde inferior de 2 px y un mensaje con palabras; uno de solo lectura o desactivado lo tiene discontinuo.</li>
+          <li><strong>Objetivo táctil:</strong> un campo mide 44 px de alto.</li>
+        </ul>
+        <h2 id="dates-tokens">Tokens de fechas y horas</h2>
+        <p>Los 18 tokens que leen las reglas de estos controles, agrupados por familia. Cada familia enlaza a su página, donde aparecen los valores de todos los modos.</p>
+        <dl class="docs-uses">
+          <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-color-danger"><code>--luz-color-danger</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-input-bg"><code>--luz-input-bg</code></a>, <a href="/docs/tokens/color/#luz-input-border"><code>--luz-input-border</code></a>, <a href="/docs/tokens/color/#luz-text-disabled"><code>--luz-text-disabled</code></a>, <a href="/docs/tokens/color/#luz-text-muted"><code>--luz-text-muted</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
+          <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-lg</code>, <code>--luz-space-2xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code></dd></div>
+          <div><dt><a href="/docs/tokens/typography/">Typography</a></dt><dd><code>--luz-font-sans</code>, <code>--luz-text-control</code>, <code>--luz-text-md</code>, <code>--luz-text-sm</code></dd></div>
+          <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code>, <code>--luz-duration-fast</code></dd></div>
+        </dl>
+      </div>
+
+      <h2 id="known-issues">Problemas conocidos</h2>
+      <p>Ninguno conocido.</p>
+    </div>

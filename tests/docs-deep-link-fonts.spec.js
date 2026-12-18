@@ -2,7 +2,7 @@
 /**
  * A deep link into a page of controls stays where it landed when the web font arrives late (Firefox review, 2026-11).
  *
- * /docs/components/form-inputs/#month-keyboard: the browser scrolls to the target while the page is set in the fallback face.
+ * /docs/components/form-dates/#month-keyboard: the browser scrolls to the target while the page is set in the fallback face.
  * Then ET Book loads, the lines get shorter and the page shrinks by some 190 px. Chromium keeps the target in place by scroll
  * anchoring; Firefox does not compensate, and the target ends under the site header and the stuck tab row. The docs script
  * (apps/docs/view.js) puts the target back where it belongs once the fonts are ready, when the page was opened with a hash and
@@ -19,7 +19,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
-const ROUTE = '/docs/components/form-inputs/#month-keyboard';
+const ROUTE = '/docs/components/form-dates/#month-keyboard';
 const TARGET = 'month-keyboard';
 const FONT = readFileSync(new URL('../packages/tokens/fonts/serif/ETBook-Roman.woff2', import.meta.url));
 

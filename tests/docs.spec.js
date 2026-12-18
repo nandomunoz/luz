@@ -79,7 +79,7 @@ const MODES = ['light', 'dark', 'high-contrast'];
 
 // One guide per core component file, each on its own page
 // (form.css is documented on the four pages of Form fields, Inputs, Choice, Values and Field parts, and select.css on Choice, since 2026-11-05)
-const GUIDE_ID = { 'copy-btn': 'c-copy', 'icon-grid': 'c-icons', form: ['c-form-inputs', 'c-form-choice', 'c-form-values', 'c-form-field-parts'], select: [] };
+const GUIDE_ID = { 'copy-btn': 'c-copy', 'icon-grid': 'c-icons', form: ['c-form-inputs', 'c-form-addresses', 'c-form-dates', 'c-form-other', 'c-form-choice', 'c-form-values', 'c-form-field-parts'], select: [] };
 const guideIds = [...new Set(components.flatMap((file) => GUIDE_ID[file.replace('.css', '')] ?? `c-${file.replace('.css', '')}`))];
 
 const ALL = routes();
@@ -466,7 +466,7 @@ test.describe('Documentation site', () => {
     test('a gallery card is one link, named like its heading (HUB-1; 31: the navbar, sidebar, terminal and timeline went to Catalog, the bar list, the column chart, the stacked bar and the heat map after them, and the form page became the four pages of Form fields, with the select a control of Choice)', async ({ page }) => {
       await open(page, '/docs/components/');
       const cards = page.locator('.docs-card');
-      await expect(cards).toHaveCount(31);
+      await expect(cards).toHaveCount(34);
       for (const card of await cards.all()) {
         await expect(card.getByRole('link')).toHaveCount(1);
       }

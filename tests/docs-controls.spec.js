@@ -18,7 +18,7 @@ const INPUTS = '/docs/components/form-inputs/';
 const CHOICE = '/docs/components/form-choice/';
 const KEY = 'luz-docs-view';
 /** The controls of each page that these tests use, and their titles. */
-const INPUT_CONTROLS = { text: 'Text', email: 'Email', textarea: 'Textarea' };
+const INPUT_CONTROLS = { text: 'Text', password: 'Password', textarea: 'Textarea' };
 const CHOICE_CONTROLS = { checkbox: 'Checkbox', select: 'Select' };
 
 const row = (page, title) => page.getByRole('tablist', { name: `${title} documentation` });
@@ -78,7 +78,7 @@ test.describe('with JavaScript', () => {
 
   test('a click on Design in one row moves every row to Design, and Code moves them back; the choice is remembered', async ({ page }) => {
     await page.goto(INPUTS);
-    await row(page, 'Email').getByRole('tab', { name: 'Design' }).click();
+    await row(page, 'Password').getByRole('tab', { name: 'Design' }).click();
     for (const id of Object.keys(INPUT_CONTROLS)) {
       await expect(page.locator(`#${id}-design-panel`), id).toBeVisible();
       await expect(page.locator(`#${id}-code-panel`), id).toBeHidden();
