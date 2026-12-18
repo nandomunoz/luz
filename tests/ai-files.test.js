@@ -248,7 +248,7 @@ function fixtureSite(files) {
 const FRONT = (title, description, area, extra = "") => `<!-- luz:page\ntitle: ${title}\ndescription: ${description}\narea: ${area}\n${extra}-->\n`;
 
 /** A component page shaped like the real ones (copy of components/button.html). */
-function widgetPage({ how = "<p>HOW-TEXT, with <a href=\"/docs/tokens/color/#modes\">the colour tokens</a>, <code>.luz-widget</code> and <strong>bold</strong>.</p>" } = {}) {
+function widgetPage({ how = "<p>HOW-TEXT, with <a href=\"/docs/tokens/color/#modes\">the colour tokens</a>, <code>.luz-widget</code> and <strong>bold</strong>.</p>", when = "<p>WHEN-TEXT</p>" } = {}) {
   return `${FRONT("Widget", "A widget that does one thing, for the tests.", "components", "files: components/widget.css\ntoc: h2,h3\n")}`.concat(`
 <div class="docs-component" id="c-widget">
   <h2 id="example">Example</h2>
@@ -297,7 +297,7 @@ function widgetPage({ how = "<p>HOW-TEXT, with <a href=\"/docs/tokens/color/#mod
   <div class="luz-tabpanel docs-view" id="design-panel">
     <h2 class="docs-view__title" id="design">Design</h2>
     <h3 id="when">When to use</h3>
-    <p>WHEN-TEXT</p>
+    ${when}
     <h3 id="when-not">When not to use</h3>
     <p>WHEN-NOT-TEXT</p>
     <h3 id="do-dont">Do and don't</h3>
@@ -559,6 +559,10 @@ describe("llms-full.txt: the curated text of the pages, from the real site", () 
     warnIfOver("llms-full.txt (ideal)", bytes(full()), LLMS_FULL_IDEAL);
     warnIfOver("llms-full.txt (ceiling)", bytes(full()), LLMS_FULL_CEILING);
     expect(LLMS_FULL_IDEAL).toBeLessThan(LLMS_FULL_CEILING);
+  });
+
+  it("is under its ceiling of 448 KiB: the warning of `pnpm check:size` is a defect to fix in ai.js, never a number to raise (issue 272)", () => {
+    expect(bytes(full()), `llms-full.txt is ${(bytes(full()) / 1024).toFixed(1)} KiB`).toBeLessThanOrEqual(LLMS_FULL_CEILING);
   });
 
   it("keeps its ideal at 416 KiB and its ceiling at 448 KiB, in this file, in budgets.json and in the table of PRINCIPLES.md: moving either is a visible edit", () => {
@@ -872,6 +876,46 @@ describe("llms-full.txt: what a page contributes, on a fixture", () => {
     expect(parsed.sections[2].items.map((i) => i.url)).toEqual([`${FIXTURE_URL}docs/`]);
   });
 
+  describe("How it works on a page with markup", () => {
+    const catalogSite = JSON.stringify({
+      areas: [
+        { id: "components", label: "Components", slug: "components" },
+        { id: "catalog", label: "Catalog", slug: "catalog" },
+        { id: "tokens", label: "Tokens", slug: "tokens" },
+      ],
+    });
+    const how = '<p>HOW-FIRST, the file and the script.</p>\n<p>HOW-SECOND, the CSS in detail.</p>\n<ul><li>HOW-ITEM</li></ul>';
+    const gadget = (text) => text.replace("title: Widget", "title: Gadget").replace("area: components", "area: catalog");
+    const files = (extra = {}) =>
+      fixtureFiles({
+        "site.json": catalogSite,
+        "pages/catalog/gadget.html": gadget(widgetPage({ how })),
+        "pages/components/widget.html": widgetPage({ how }),
+        ...extra,
+      });
+
+    it("keeps its first paragraph on a component page and on a catalog page: the rest is how the CSS is built and stays on the page (issue 272)", () => {
+      const { scan } = fixtureSite(files());
+      const entries = entriesOf(renderLlmsFull(scan(), options));
+      for (const title of ["Widget", "Gadget"]) {
+        const text = entries.find((e) => e.title === title).text;
+        expect(text, title).toContain("### How it works\nHOW-FIRST");
+        expect(text, title).not.toContain("HOW-SECOND");
+        expect(text, title).not.toContain("HOW-ITEM");
+        // the other sections of the page are whole
+        for (const kept of ["NOJS-TEXT", "KEY-ONE", "WHEN-TEXT", "WHEN-NOT-TEXT", "Widget markup"]) expect(text, `${title}: ${kept}`).toContain(kept);
+      }
+    });
+
+    it("still throws on an element it does not know, in the part it leaves out", () => {
+      const odd = widgetPage({ how: "<p>HOW-FIRST</p><p><marquee>ODD-ELEMENT</marquee></p>" });
+      const { scan } = fixtureSite(files({ "pages/components/widget.html": odd }));
+      const message = thrownBy(() => renderLlmsFull(scan(), options));
+      expect(message).toContain("apps/docs/pages/components/widget.html:");
+      expect(message).toMatch(/marquee/);
+    });
+  });
+
   it("throws, with the page's file and line, on an element no section can say", () => {
     const odd = widgetPage({ how: "<marquee>ODD-ELEMENT</marquee>" });
     const { scan } = fixtureSite(fixtureFiles({ "pages/components/widget.html": odd }));
@@ -884,7 +928,7 @@ describe("llms-full.txt: what a page contributes, on a fixture", () => {
 
   const pageOf = (target) => {
     const paragraph = `<p>${"lorem ipsum dolor ".repeat(60)}</p>\n`;
-    return widgetPage({ how: paragraph.repeat(Math.ceil(target / paragraph.length) + 20) });
+    return widgetPage({ when: paragraph.repeat(Math.ceil(target / paragraph.length) + 20) });
   };
 
   it("warns over the ceiling, naming the file and the numbers, and still returns the text (owner, 2026-11-02: to optimise, not a failure)", () => {
