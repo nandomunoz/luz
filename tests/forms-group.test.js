@@ -1,5 +1,5 @@
 /**
- * The group "Form fields" (Spanish "Campos de formulario") of Core, in the docs: seven pages of controls, Inputs, Addresses, Dates and times, Other inputs, Choice, Values and
+ * The group "Form fields" (Spanish "Campos de formulario") of Core, in the docs: seven pages of controls, Inputs, Addresses, Dates and times, Other fields, Choice, Values and
  * Field parts (the select is a control of Choice since 2026-11-05), left "Actions and input" for a group of their own, right after
  * it. Button, copy-button and dropdown stay in Actions.
  *
@@ -35,7 +35,7 @@ describe("the group Form fields of Core", () => {
     expect(forms.sidebar).toBe(true);
   });
 
-  it("holds exactly the seven pages Inputs, Addresses, Dates and times, Other inputs, Choice, Values and Field parts, in that order, and Actions keeps button, copy-button and dropdown", () => {
+  it("holds exactly the seven pages Inputs, Addresses, Dates and times, Other fields, Choice, Values and Field parts, in that order, and Actions keeps button, copy-button and dropdown", () => {
     expect(membersOf("components", "forms")).toEqual(FORMS);
     const actions = membersOf("components", "actions");
     for (const slug of ["button", "copy-button", "dropdown"]) expect(actions, slug).toContain(slug);
