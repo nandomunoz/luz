@@ -46,7 +46,8 @@
 }
 
 :where(:is(button:not([type]), button[type="submit"], input[type="submit"]):not([class*="luz-"])) {
-  background: var(--luz-brand-fill);
+  /* --luz-sheen: a theme's soft gradient over the fill, as on .luz-btn--primary */
+  background: var(--luz-sheen,) var(--luz-brand-fill);
   color: var(--luz-text-on-fill);
 }
 
@@ -57,11 +58,11 @@
 }
 
 :where(:is(button:not([type]), button[type="submit"], input[type="submit"]):not([class*="luz-"]):hover) {
-  background: var(--luz-brand-fill-hover);
+  background-color: var(--luz-brand-fill-hover);
 }
 
 :where(:is(button:not([type]), button[type="submit"], input[type="submit"]):not([class*="luz-"]):active) {
-  background: var(--luz-brand-fill-active);
+  background-color: var(--luz-brand-fill-active);
 }
 
 :where(:is(button, input:is([type="button"], [type="submit"], [type="reset"])):not([class*="luz-"]):focus-visible) {
@@ -166,13 +167,9 @@
   border: 0;
   border-block-end: 1px solid var(--luz-input-border);
   border-radius: 0;
-  background-color: var(--luz-input-bg);
   /* The arrow is one triangle, a conic gradient from its point: two
      gradients side by side left a notch where they met */
-  background-image: conic-gradient(from -45deg at 50% 100%, currentcolor 90deg, transparent 0);
-  background-position: calc(100% - 0.75em) 50%;
-  background-size: 0.9em 0.45em;
-  background-repeat: no-repeat;
+  background: conic-gradient(from -45deg at 50% 100%, currentcolor 90deg, transparent 0) calc(100% - 0.75em) 50% / 0.9em 0.45em no-repeat var(--luz-input-bg);
   color: var(--luz-text-primary);
   color-scheme: var(--luz-scheme, light);
   font-family: var(--luz-font-sans);

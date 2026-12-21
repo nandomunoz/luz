@@ -95,6 +95,12 @@
   --luz-sidebar-label: #b9cdf0;
   --luz-sidebar-logo-bg: #2563eb;
 
+  /* Sheen: a soft gradient over the action fill and the dark bar. It only
+     drifts the hue and darkens toward its end, so the text on it keeps its
+     contrast; read by the primary button and the sidebar */
+  --luz-sheen: linear-gradient(135deg, transparent 15%, rgb(55 48 163 / 0.45));
+  --luz-sidebar-sheen: linear-gradient(160deg, rgb(37 99 235 / 0.35), transparent 70%);
+
   /* Status: green, amber and red mean a status and nothing else */
   --luz-color-success: #166c2f;
   --luz-color-success-bg: #dff3e4;
@@ -189,6 +195,12 @@
   --luz-sidebar-label: #e9b9c3;
   --luz-sidebar-logo-bg: #be123c;
 
+  /* Sheen: a soft gradient over the action fill and the dark bar. It only
+     drifts the hue and darkens toward its end, so the text on it keeps its
+     contrast; read by the primary button and the sidebar */
+  --luz-sheen: linear-gradient(135deg, transparent 15%, rgb(88 12 70 / 0.45));
+  --luz-sidebar-sheen: linear-gradient(160deg, rgb(190 18 60 / 0.35), transparent 70%);
+
   /* Status: green, amber and red mean a status and nothing else */
   --luz-color-info: #9f1239;
   --luz-color-info-bg: #fdeef0;
@@ -256,6 +268,12 @@
   --luz-sidebar-border: #24365a;
   --luz-sidebar-label: #9db0d0;
   --luz-sidebar-logo-bg: #2563eb;
+
+  /* Sheen: a soft gradient over the action fill and the dark bar. It only
+     drifts the hue and darkens toward its end, so the text on it keeps its
+     contrast; read by the primary button and the sidebar */
+  --luz-sheen: linear-gradient(135deg, transparent 15%, rgb(55 48 163 / 0.45));
+  --luz-sidebar-sheen: linear-gradient(160deg, rgb(37 99 235 / 0.35), transparent 70%);
 
   /* Status: green, amber and red mean a status and nothing else */
   --luz-color-success: #6fd99a;
@@ -350,6 +368,12 @@
   --luz-sidebar-label: #cfa5ad;
   --luz-sidebar-logo-bg: #be123c;
 
+  /* Sheen: a soft gradient over the action fill and the dark bar. It only
+     drifts the hue and darkens toward its end, so the text on it keeps its
+     contrast; read by the primary button and the sidebar */
+  --luz-sheen: linear-gradient(135deg, transparent 15%, rgb(88 12 70 / 0.45));
+  --luz-sidebar-sheen: linear-gradient(160deg, rgb(190 18 60 / 0.35), transparent 70%);
+
   /* Status: green, amber and red mean a status and nothing else */
   --luz-color-info: #ff9fb2;
   --luz-color-info-bg: #35131c;
@@ -417,6 +441,10 @@
   --luz-sidebar-border: #000;
   --luz-sidebar-label: var(--luz-gray-70);
   --luz-sidebar-logo-bg: #000;
+
+  /* Sheen: high contrast stays flat */
+  --luz-sheen: none;
+  --luz-sidebar-sheen: none;
 
   /* Status: green, amber and red mean a status and nothing else */
   --luz-color-success: #105224;

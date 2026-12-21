@@ -1809,7 +1809,7 @@ h2.docs-demo__title {
   align-items: center;
   gap: var(--luz-space-xs);
   padding: var(--luz-space-xs) var(--luz-space-sm);
-  background: var(--luz-sidebar-bg);
+  background: var(--luz-sidebar-sheen,) var(--luz-sidebar-bg);
   color: var(--luz-sidebar-text);
   border: 1px solid var(--luz-sidebar-border);
   border-radius: var(--luz-radius-md);

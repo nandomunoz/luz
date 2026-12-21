@@ -19,7 +19,8 @@
   border: 0;
   inline-size: var(--luz-sidebar-width);
   min-inline-size: var(--luz-sidebar-width);
-  background: var(--luz-sidebar-bg);
+  /* A theme may lay a soft gradient over the colour (--luz-sidebar-sheen, oslo) */
+  background: var(--luz-sidebar-sheen,) var(--luz-sidebar-bg);
   color: var(--luz-sidebar-text);
   position: sticky;
   inset: auto;

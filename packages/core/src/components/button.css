@@ -50,15 +50,17 @@
 }
 
 /* Variants */
+/* A theme may lay a soft gradient over the fill (--luz-sheen, oslo); hover
+   and active change the colour under it */
 .luz-btn--primary {
-  background: var(--luz-brand-fill);
+  background: var(--luz-sheen,) var(--luz-brand-fill);
   color: var(--luz-text-on-fill);
 }
 .luz-btn--primary:hover {
-  background: var(--luz-brand-fill-hover);
+  background-color: var(--luz-brand-fill-hover);
 }
 .luz-btn--primary:active {
-  background: var(--luz-brand-fill-active);
+  background-color: var(--luz-brand-fill-active);
 }
 
 .luz-btn--secondary {
