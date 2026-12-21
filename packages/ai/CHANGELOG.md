@@ -1,5 +1,18 @@
 # @luz-ds/ai
 
+## 0.4.0
+
+### Minor Changes
+
+- 34ace01: How to work with LUZ, by default. The luz skill has a new reference, `references/working.md`, with nine ways of working (W1 to W9) that its steps cite: the simplest thing first, a check after every step, a stop after three rounds on the same finding, one section at a time, a reviewer who is not the writer, and done means seen working. Every `init` now also writes a short LUZ section in `AGENTS.md` with the same in five points, so an assistant works that way when nobody types `/luz`; an `AGENTS.md` that exists is never touched, and the section is printed to add by hand unless the file already has it. `doctor` warns when a project has the skill and no section.
+- 90a78d9: `/luz` offers the look when a site starts: Vejer, the default, or oslo in its two tones, azul or granate. `luz-ai new` (and `site new` and `magic`) take `--theme oslo` and `--tone azul|granate`: the starter page gets `data-theme` and `data-tone` on `<html>` and, after the tokens, the stylesheet of the theme and the small script of `@luz-ds/core` that writes the mode before the first paint. The skill has a new reference, `references/themes.md`, and `facts` lists the looks. `luz-check` no longer reads a theme file of tokens (`themes/oslo.min.css`) as tokens, so it neither counts it as the tokens nor warns `load/order` when it is linked after core.
+
+### Patch Changes
+
+- 147bb83: Two neutral lines after a legal review: `luz-money` says that contributions made under MIT are not a contributor licence agreement and that a change of licence then stops and asks a lawyer, and the presets of the four kinds of site say to ask the person what a lawyer should review when the page has a form, prices, comments, accounts or a script from another origin, and not to write legal text.
+- ddd523b: The block "For AI agents" of every README tells an agent to add the accessibility reviewer with `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists), instead of a redirect into `.claude/agents/`, which overwrote a file that was already there without a word.
+- 6307db0: The first round of `/luz` also asks the name of the site and the folder to write it in, which the later steps and `site new --name` already relied on.
+
 ## 0.3.4
 
 ### Patch Changes
