@@ -1,5 +1,33 @@
 # @luz-ds/core
 
+## 0.7.0
+
+### Minor Changes
+
+- c2f5dff: One chevron for every control that opens something. `@luz-ds/tokens` has a new primitive, `--luz-icon-chevron`: an SVG in a `data:` URL that a component uses as a mask and paints with the text colour, so one value serves the three modes.
+  
+  - Core: the button of `.luz-dropdown` shows the chevron after its label, turned over and on the pressed surface while the list is open. `.luz-accordion` draws it after the summary's text (to the end of the line when closed, down when open) and no longer needs the two SVGs in the markup: the old `.luz-accordion__end` and `.luz-accordion__down` are hidden, so existing pages show one chevron; remove them when you can. `.luz-select`, where the browser has `appearance: base-select`, uses it as its picker icon, turned over while open. The triangle of a bare `select` is one shape now, with no notch in the middle.
+  - Catalog: `<luz-submenu>` draws the same chevron instead of two turned borders, and `<luz-lang-switch>` shows it after the language's name.
+  - Floating lists of choices are built the same way: the dropdown, the picker of `.luz-select`, the box of `<luz-submenu>` and the list of `<luz-lang-switch>` open a small step from their control, with the same padding, a divider edge, the medium radius and the medium shadow, and rows with the small radius and the hover surface.
+  - The tooltip paints over a sticky sidebar or bar next to its control (`z-index: var(--luz-z-toast)`), and, where the browser has anchor positioning, stays inside the window when its control is near an edge (`justify-self: anchor-center` instead of a translate).
+  
+  `@luz-ds/check` ships the refreshed manifests of tokens and core.
+  
+  Core and catalog 0.7 need `@luz-ds/tokens` 0.7: the three share one version and are published together, but with an earlier tokens the chevron is a filled square (`--luz-icon-chevron` is not defined). Install the three at the same version.
+  
+  The chevron of the language switch shows from a window of 400 px; below it the button keeps its old look, so a header with a brand, the name and a login link stays on one row on a phone.
+  
+  A site whose Content-Security-Policy has an `img-src` without `data:` gets no chevron: add `data:` to `img-src`.
+- 4453e18: oslo: a soft sheen over its flat colours. The primary button (with its class or bare) and the sidebar now draw a gradient over their fill when a theme sets `--luz-sheen` or `--luz-sidebar-sheen`; oslo sets them in light and dark (azul drifts to indigo, granate to plum) and to `none` in high contrast. The hue only drifts and darkens, so the text on the fill keeps its contrast. Hover and active change the colour under the sheen. Vejer names neither token, so a page with no theme is unchanged. The bare select's background is now one shorthand, the same result in fewer bytes, which pays for the new hook in core. `luz-check` ships the new snapshot of the packages.
+- 2cfb8ae: An opt-in theme, oslo, in `@luz-ds/tokens/themes/oslo.css` (+ `.min.css`, layer `luz.themes`; not part of `luz-tokens.css` or `luz.css`). Set `<html data-theme="oslo" data-tone="azul">` (azul is the default tone; `granate` is the other) with `data-mode` for light, dark and high contrast, or leave the mode to `<luz-theme-mode>`. It is a pale tinted page, white cards, a dark sidebar, one action colour, tinted soft shadows, the system rounded face (`ui-rounded`, no font loaded) and green, amber and red for status only; one high contrast for both tones, black on white with borders and the very dark shade of the tone for actions. `luz-tokens check-contrast` reads `data-tone` and measures it in two tones by three modes (WCAG AA 4.5:1 and 3:1). Vejer stays the default. Its pages are /docs/themes/ and /docs/themes/oslo/, in English and Spanish.
+
+### Patch Changes
+
+- 26b1a76: `luz.min.css` and `luz.conditional.min.css` are about 120 bytes smaller gzipped, with no visible change: the build removes the white space esbuild leaves and CSS does not need (after the colon of a custom property and after a comma in its value, around `*` and `/` in a value, before the condition of `@supports` and `@container`); core's sources write one spelling for one thing (logical size and offset properties, `border: 0`, `flex: none`); and the dropdown's anchor positioning condition no longer tests the popover API, which every browser with anchor positioning has.
+- ddd523b: The block "For AI agents" of every README tells an agent to add the accessibility reviewer with `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists), instead of a redirect into `.claude/agents/`, which overwrote a file that was already there without a word.
+- 0f3867a: `sideEffects` lists the boot scripts (`theme-boot.js` of core, `theme-time-boot.js` of catalog) and their `.min.js`: they run when they load, so a bundler that reads the field no longer drops an import of them and the colour mode is kept. `@luz-ds/check` takes the new snapshot of the manifests.
+- 54263b3: The tooltip wraps (WCAG 1.4.10): a long tip is at most 40ch wide and never wider than the viewport, a short one stays on one line. `@luz-ds/check` ships the refreshed core manifest.
+
 ## 0.6.1
 
 No changes in this release.
