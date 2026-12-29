@@ -87,6 +87,19 @@ describe("the CSP of the Pages site and the Embed page", () => {
     expect(html.replace(/\n {2}<meta http-equiv="Content-Security-Policy"[^>]*>/, "")).toBe(HTML);
   });
 
+  it("a page with the question about visits may load Cloudflare's script and send it the visit, and nothing else changes (owner decision L-04)", () => {
+    const asks = HTML.replace("<body>", "<body><template data-site-consent></template>");
+    for (const path of ["/apps/landing/index.html", "/apps/docs/pages/catalog/faq.html"]) {
+      const html = plugin().transformIndexHtml.handler(asks, { path });
+      const { "script-src": script, "connect-src": connect, ...others } = parse(html.match(/Content-Security-Policy" content="([^"]*)"/)[1]);
+      const shared = Object.fromEntries(Object.entries(parse(PAGES_CSP)).filter(([name]) => !["script-src", "connect-src"].includes(name)));
+      expect(script).toEqual(["'self'", "https://static.cloudflareinsights.com/beacon.min.js"]);
+      expect(connect).toEqual(["'self'", "https://cloudflareinsights.com/cdn-cgi/rum"]);
+      expect(others).toEqual(shared);
+    }
+    expect(PAGES_CSP).not.toMatch(/cloudflare/i);
+  });
+
   it("no other directive names a third-party host: default-src, script-src, connect-src, img-src and the rest stay as they are", () => {
     for (const path of EMBED_PAGES) {
       const others = Object.fromEntries(Object.entries(policyOf(path)).filter(([name]) => name !== "frame-src"));

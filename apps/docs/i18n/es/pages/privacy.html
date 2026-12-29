@@ -1,19 +1,19 @@
 <!-- luz:page
 title: Privacidad y almacenamiento
-description: Quién gestiona este sitio, qué guarda en tu navegador y qué ocurre cuando reproduces un vídeo de YouTube. Última revisión del texto en inglés: 27 de noviembre de 2026.
-keywords: privacidad, cookies, almacenamiento local, RGPD, YouTube, consentimiento
-source: dcbfc46e7360
+description: Quién gestiona este sitio, qué guarda en tu navegador, cómo se cuentan las visitas si aceptas y qué ocurre cuando reproduces un vídeo de YouTube. Última revisión del texto en inglés: 29 de diciembre de 2026.
+keywords: privacidad, cookies, almacenamiento local, RGPD, analítica web, Cloudflare, YouTube, consentimiento
+source: 69f4e9312d79
 reviewed: false
 -->
     <div data-docs-specimen lang="es">
       <luz-cookie-consent>
         <section class="luz-cookie-consent" data-luz-consent aria-labelledby="privacy-consent-title" hidden>
           <div data-luz-consent-ask>
-            <h2 class="luz-cookie-consent__title" id="privacy-consent-title">Vídeos de YouTube</h2>
-            <p>Una página de este sitio puede reproducir un vídeo alojado en YouTube (Google). Si lo permites, YouTube recibe tu dirección IP y datos de tu navegador, y puede guardar información en tu dispositivo. Nosotros no recibimos nada de eso. <a href="#videos">Lee más sobre los vídeos de fuera</a>.</p>
+            <h2 class="luz-cookie-consent__title" id="privacy-consent-title">Recuento de visitas y vídeos de YouTube</h2>
+            <p>Este sitio usa dos servicios de fuera, solo si los permites. Cloudflare cuenta las visitas a este sitio: recibe tu dirección IP, la dirección de la página, la página de la que vienes y datos de tu navegador. YouTube (Google) puede reproducir un vídeo en una página: recibe tu dirección IP y datos de tu navegador, y puede guardar información en tu dispositivo. Lee más sobre <a href="#visits">cómo se cuentan las visitas</a> y <a href="#videos">los vídeos de fuera</a>.</p>
             <form class="o-actions">
-              <button class="luz-btn luz-btn--primary" type="submit" value="all">Permitir vídeos de YouTube</button>
-              <button class="luz-btn luz-btn--primary" type="submit" value="none">No permitir vídeos de YouTube</button>
+              <button class="luz-btn luz-btn--primary" type="submit" value="all">Permitir los dos servicios</button>
+              <button class="luz-btn luz-btn--primary" type="submit" value="none">No permitir ninguno de los dos</button>
             </form>
             <details class="luz-cookie-consent__choices">
               <summary>Elegir por categoría</summary>
@@ -21,6 +21,7 @@ reviewed: false
                 <fieldset class="luz-fieldset">
                   <legend>Servicios de fuera</legend>
                   <div class="luz-check-group">
+                    <label class="luz-check-item"><input type="checkbox" value="analytics"> Recuento de visitas de Cloudflare</label>
                     <label class="luz-check-item"><input type="checkbox" value="youtube"> Vídeos de YouTube</label>
                   </div>
                 </fieldset>
@@ -38,10 +39,10 @@ reviewed: false
       </luz-cookie-consent>
     </div>
     <div class="docs-block docs-prose-chapter" id="privacy">
-      <p class="docs-lead">Quién gestiona este sitio, qué guarda en tu navegador y qué ocurre cuando reproduces un vídeo de YouTube. Última revisión del texto en inglés: 27 de noviembre de 2026.</p>
+      <p class="docs-lead">Quién gestiona este sitio, qué guarda en tu navegador, cómo se cuentan las visitas si aceptas y qué ocurre cuando reproduces un vídeo de YouTube. Última revisión del texto en inglés: 29 de diciembre de 2026.</p>
 
       <h2 id="who">Quién gestiona este sitio</h2>
-      <p>Este sitio lo gestiona Fernando Muñoz (GitHub: nandomunoz), que también escribe LUZ. No tiene anuncios, ni analítica, ni cuentas, y no te pide datos personales. Este sitio no establece cookies por sí mismo.</p>
+      <p>Este sitio lo gestiona Fernando Muñoz (GitHub: nandomunoz), que también escribe LUZ. No tiene anuncios ni cuentas, y no te pide datos personales. <a href="#visits">Cuenta las visitas</a> solo si aceptas. Este sitio no establece cookies por sí mismo.</p>
 
       <h2 id="hosting">Dónde está alojado</h2>
       <p>El sitio está alojado en GitHub Pages. GitHub registra en sus servidores la dirección IP de quienes lo visitan, por seguridad, y nosotros no podemos ver esos registros. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages">Cómo trata GitHub Pages los datos de los visitantes</a> se explica en GitHub.</p>
@@ -57,11 +58,16 @@ reviewed: false
             <tr><td data-label="Clave"><div><code>luz-theme</code></div></td><td data-label="Qué guarda"><div>El modo de color que elegiste: claro, oscuro o alto contraste</div></td><td data-label="Cuándo se escribe"><div>Eliges un modo con el control del modo de color</div></td><td data-label="Cómo quitarla"><div>Elige Auto en el control del modo de color</div></td></tr>
             <tr><td data-label="Clave"><div><code>luz-light</code></div></td><td data-label="Qué guarda"><div>La hora del día que fijaste con el control deslizante de <code>&lt;luz-theme-time variant="bar"&gt;</code></div></td><td data-label="Cuándo se escribe"><div>Fijas una hora con ese control deslizante. Ninguna página de este sitio tiene ahora el control deslizante, así que este sitio no escribe la clave; un valor que dejó una visita anterior sigue aplicándose en Auto</div></td><td data-label="Cómo quitarla"><div>Elige un modo de color, o Auto, en el control del modo de color</div></td></tr>
             <tr><td data-label="Clave"><div><code>luz-docs-view</code></div></td><td data-label="Qué guarda"><div>La pestaña que abriste por última vez en una página de componente: Código o Diseño</div></td><td data-label="Cuándo se escribe"><div>Abres una de las dos pestañas</div></td><td data-label="Cómo quitarla"><div>Borra los datos de este sitio en tu navegador</div></td></tr>
-            <tr><td data-label="Clave"><div><code>luz-consent</code></div></td><td data-label="Qué guarda"><div>Tu respuesta sobre los vídeos de YouTube, durante 180 días</div></td><td data-label="Cuándo se escribe"><div>Respondes a la pregunta sobre los vídeos de YouTube</div></td><td data-label="Cómo quitarla"><div>Cambia tu respuesta en <a href="#cookie-settings">Ajustes de cookies</a>, o borra los datos de este sitio en tu navegador</div></td></tr>
+            <tr><td data-label="Clave"><div><code>luz-consent</code></div></td><td data-label="Qué guarda"><div>Tus respuestas sobre el recuento de visitas y los vídeos de YouTube, durante 180 días</div></td><td data-label="Cuándo se escribe"><div>Respondes a la pregunta sobre el recuento de visitas, o a la de esta página sobre los dos servicios</div></td><td data-label="Cómo quitarla"><div>Cambia tu respuesta en <a href="#cookie-settings">Ajustes de cookies</a>, o borra los datos de este sitio en tu navegador</div></td></tr>
             <tr><td data-label="Clave"><div><code>luz-consent-demo</code></div></td><td data-label="Qué guarda"><div>Tu respuesta a las preguntas de ejemplo de las páginas Consentimiento para cookies y Contenido incrustado, durante 180 días</div></td><td data-label="Cuándo se escribe"><div>Respondes a una pregunta de ejemplo</div></td><td data-label="Cómo quitarla"><div>Borra los datos de este sitio en tu navegador</div></td></tr>
           </tbody>
         </table>
       </div>
+
+      <h2 id="visits">Cómo se cuentan las visitas</h2>
+      <p>Si aceptas, las páginas de inicio y la documentación cargan un script de Cloudflare Web Analytics, un servicio de Cloudflare, una empresa de Estados Unidos. No se pide nada a Cloudflare hasta que aceptas, y el sitio funciona igual si no lo haces.</p>
+      <p>Cloudflare recibe tu dirección IP, la dirección de la página, la página de la que vienes, datos de tu navegador y de tu dispositivo, y cuánto tardó en cargar la página. Cuando leímos el script, el 29 de diciembre de 2026, no escribía cookies ni nada en el almacenamiento de tu navegador. Usamos los recuentos para saber qué páginas se leen y a qué velocidad cargan. Vemos totales por página, país, navegador, sistema operativo y tipo de dispositivo, no tu dirección IP. A partir de ese momento se aplica <a href="https://www.cloudflare.com/privacypolicy/">la política de privacidad de Cloudflare</a>.</p>
+      <p>Puedes cambiar tu respuesta en cualquier momento en <a href="#cookie-settings">Ajustes de cookies</a>. Si la retiras, el script deja de cargarse a partir de la siguiente página que abras.</p>
 
       <h2 id="videos">Vídeos de fuera</h2>
       <p>Una página de este sitio, <a href="/docs/catalog/embed/">Incrustado</a>, puede reproducir un vídeo de YouTube. No se pide nada a YouTube hasta que pulsas reproducir y aceptas.</p>
@@ -69,15 +75,16 @@ reviewed: false
       <p>Sin JavaScript, el vídeo es un enlace a YouTube. Si lo sigues, sales de este sitio.</p>
 
       <h2 id="cookie-settings">Ajustes de cookies</h2>
-      <p>La única elección que te pregunta este sitio es la de los vídeos de YouTube. Si no has respondido, la pregunta está en la parte inferior de esta ventana. Usa el botón para verla de nuevo y cambiar tu respuesta.</p>
-      <p class="o-actions"><button class="luz-btn luz-btn--outline" type="button" data-luz-consent-open hidden>Cambiar mi respuesta sobre los vídeos de YouTube</button></p>
-      <p>Sin JavaScript, la pregunta y el botón permanecen ocultos, porque el vídeo es solo un enlace y el sitio no guarda nada.</p>
+      <p>Este sitio te pregunta por dos servicios de fuera: el recuento de visitas y los vídeos de YouTube. Si no has respondido sobre los dos, la pregunta está en la parte inferior de esta ventana. Usa el botón para verla de nuevo y cambiar tu respuesta.</p>
+      <p class="o-actions"><button class="luz-btn luz-btn--outline" type="button" data-luz-consent-open hidden>Cambiar mis respuestas sobre los servicios de fuera</button></p>
+      <p>Sin JavaScript, la pregunta y el botón permanecen ocultos, porque no se cuentan las visitas, el vídeo es solo un enlace y el sitio no guarda nada.</p>
 
       <h2 id="links">Enlaces</h2>
       <ul>
         <li><a href="https://github.com/nandomunoz/luz">LUZ en GitHub</a>, donde está el código de este sitio.</li>
         <li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages">Acerca de GitHub Pages</a>, el servicio que aloja este sitio.</li>
         <li><a href="https://policies.google.com/privacy">Política de privacidad de Google</a>, para YouTube.</li>
+        <li><a href="https://www.cloudflare.com/privacypolicy/">Política de privacidad de Cloudflare</a>, para el recuento de visitas.</li>
         <li><a href="/docs/components/">Componentes de LUZ</a>, el sistema de diseño que muestra este sitio.</li>
       </ul>
 

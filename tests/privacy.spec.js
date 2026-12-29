@@ -3,7 +3,7 @@
  * The Privacy and storage page, /docs/privacy/ and /es/docs/privacy/ (its sources and its table are
  * tests/privacy-page.test.js). In `chromium` and `chromium-nojs`:
  *
- * - With JavaScript, a visitor with no stored answer is asked about YouTube videos in the band at the end of the
+ * - With JavaScript, a visitor with no stored answer is asked about visit counts and YouTube videos in the band at the end of the
  *   window; Accept and Reject are the same button (same classes, same height, same colors); answering writes
  *   `luz-consent` and no other key; with an answer stored the band stays away and the button in #cookie-settings
  *   brings it back.
@@ -36,7 +36,7 @@ for (const { route, lang } of PAGES) {
     test('reads in full: the sections, the table of keys and the contact, whatever the script does', async ({ page }) => {
       await page.goto(route);
       await expect(page.locator('h1')).toBeVisible();
-      for (const id of ['who', 'hosting', 'storage', 'videos', 'cookie-settings', 'questions']) await expect(page.locator(`h2#${id}`), id).toBeVisible();
+      for (const id of ['who', 'hosting', 'storage', 'visits', 'videos', 'cookie-settings', 'questions']) await expect(page.locator(`h2#${id}`), id).toBeVisible();
       const rows = page.locator('h2#storage ~ div table tbody tr');
       expect(await rows.locator('code').first().textContent()).toBe('luz-theme');
       await expect(page.locator('main a[href="https://github.com/nandomunoz/luz/issues"]')).toHaveCount(1);
@@ -58,14 +58,13 @@ for (const { route, lang } of PAGES) {
     test.describe('with JavaScript', () => {
       test.skip(() => jsOff(), 'needs JavaScript');
 
-      test('asks a visitor who has not answered, in a band that offers YouTube as the one category', async ({ page }) => {
+      test('asks a visitor who has not answered, in a band that offers visit counts and YouTube, neither ticked', async ({ page }) => {
         await page.goto(route);
         const band = page.locator(BAND);
         await expect(band).toBeVisible();
         await expect(band.locator('[data-luz-consent-ask]')).toBeVisible();
-        await expect(band.locator('input[type=checkbox]')).toHaveCount(1);
-        await expect(band.locator('input[type=checkbox]')).toHaveAttribute('value', 'youtube');
-        expect(await band.locator('input[type=checkbox]').evaluate((input) => /** @type {HTMLInputElement} */ (input).checked), 'not ticked').toBe(false);
+        expect(await band.locator('input[type=checkbox]').evaluateAll((inputs) => inputs.map((input) => [/** @type {HTMLInputElement} */ (input).value, /** @type {HTMLInputElement} */ (input).checked])))
+          .toEqual([['analytics', false], ['youtube', false]]);
         await expect(page.locator('luz-cookie-consent')).toHaveCount(1);
       });
 
@@ -94,7 +93,7 @@ for (const { route, lang } of PAGES) {
         expect(Math.abs(reject.height - accept.height)).toBeLessThanOrEqual(1);
       });
 
-      for (const [value, granted] of [['all', ['youtube']], ['none', []]]) {
+      for (const [value, granted] of [['all', ['analytics', 'youtube']], ['none', []]]) {
         test(`answering ${value === 'all' ? 'Accept' : 'Reject'} writes ${KEY} and no other key, and says the answer is saved`, async ({ page }) => {
           await page.goto(route);
           const before = await keys(page);
@@ -104,7 +103,7 @@ for (const { route, lang } of PAGES) {
           await expect(page.locator(`${BAND} [data-luz-consent-done]`)).toBeVisible();
           expect(await keys(page)).toEqual([...before, KEY].sort());
           const answer = await stored(page);
-          expect(answer.asked).toEqual(['youtube']);
+          expect(answer.asked).toEqual(['analytics', 'youtube']);
           expect(answer.granted).toEqual(granted);
           expect(answer.expires).toBeGreaterThan(Date.now());
         });
@@ -113,7 +112,7 @@ for (const { route, lang } of PAGES) {
       test('with an answer stored the band stays away, and the button in #cookie-settings asks again', async ({ page }) => {
         await page.addInitScript((k) => {
           if (!sessionStorage.getItem('seeded')) {
-            localStorage.setItem(k, JSON.stringify({ version: 1, asked: ['youtube'], granted: [], expires: Date.now() + 864e5 }));
+            localStorage.setItem(k, JSON.stringify({ version: 1, asked: ['analytics', 'youtube'], granted: [], expires: Date.now() + 864e5 }));
             sessionStorage.setItem('seeded', '1');
           }
         }, KEY);

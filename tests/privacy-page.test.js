@@ -8,8 +8,8 @@
  *   read from the sources, so a key added to the code without a row fails here.
  * - Contact is GitHub Issues only: no e-mail address and no mailto: link. It makes no compliance claim ("GDPR") and
  *   says the site "does not set cookies itself", never the absolute "does not set cookies".
- * - The banner on the page: one <luz-cookie-consent> for one category, youtube; Accept and Reject are both primary
- *   buttons; the checkbox is not ticked; it sits in a [data-docs-specimen], so the generator does not read it as the
+ * - The banner on the page: one <luz-cookie-consent> for the two outside services, analytics and youtube; Accept and Reject are both primary
+ *   buttons; no checkbox is ticked; it sits in a [data-docs-specimen], so the generator does not read it as the
  *   page's own markup; the whole site builds with it.
  * - The Spanish translation is a page of its own: unreviewed, with its notice, and a `source` that is the hash of
  *   the English body it translates.
@@ -171,7 +171,7 @@ describe("the banner on the page", () => {
     describe(name, () => {
       const tree = () => parse(get().body);
 
-      it("is one <luz-cookie-consent> of one category, youtube, inside a [data-docs-specimen]", () => {
+      it("is one <luz-cookie-consent> of two categories, analytics and youtube, inside a [data-docs-specimen]", () => {
         const hosts = queryAll(tree(), "luz-cookie-consent");
         expect(hosts).toHaveLength(1);
         let inside = false;
@@ -179,13 +179,11 @@ describe("the banner on the page", () => {
         expect(inside, "wrapped in data-docs-specimen").toBe(true);
         expect(findAll(hosts[0], (n) => n.attrs.has("data-luz-consent"))).toHaveLength(1);
         const boxes = findAll(hosts[0], isCheckbox);
-        expect(boxes).toHaveLength(1);
-        expect(boxes[0].attrs.get("value")).toBe("youtube");
+        expect(boxes.map((box) => box.attrs.get("value"))).toEqual(["analytics", "youtube"]);
       });
 
-      it("has the checkbox not ticked", () => {
-        const [box] = findAll(tree(), isCheckbox);
-        expect(box.attrs.has("checked")).toBe(false);
+      it("has no checkbox ticked", () => {
+        for (const box of findAll(tree(), isCheckbox)) expect(box.attrs.has("checked")).toBe(false);
       });
 
       it("offers Accept and Reject as two buttons that are both primary, with the same classes", () => {

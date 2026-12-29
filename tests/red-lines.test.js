@@ -202,6 +202,32 @@ describe("RL-12: the clause about the one frame an app may open", () => {
   });
 });
 
+/* ---- RL-12: the visit count of the site (owner decision L-04) -------------- */
+
+describe("RL-12: the clause about the visit count of the site", () => {
+  const clause = read("PRINCIPLES.md").split("\n").find((line) => /^12\. \*\*No third-party network request\*\*/.test(line)) ?? "";
+
+  it("allows one script, on the published site, after the visitor agrees, and records the decision", () => {
+    expect(clause).toMatch(/one script/i);
+    expect(clause).toContain("luzds.com");
+    expect(clause).toMatch(/only after the visitor agrees/i);
+    expect(clause).toMatch(/owner decision L-04, 2026-12-29/);
+  });
+
+  it("no package names the service, and one file of the apps does", () => {
+    const naming = filesIn(["apps", "packages"], [".js", ".css"]).filter((path) => /cloudflareinsights/.test(readFileSync(path, "utf-8"))).map(rel);
+    expect(naming).toEqual(["apps/site/analytics.js"]);
+  });
+
+  it("the privacy page says what Cloudflare receives, in English and Spanish", () => {
+    for (const [file, word] of [["apps/docs/pages/privacy.html", /Cloudflare receives your IP address/], ["apps/docs/i18n/es/pages/privacy.html", /Cloudflare recibe tu dirección IP/]]) {
+      expect(read(file)).toMatch(word);
+      expect(read(file)).toContain('id="visits"');
+      expect(read(file)).not.toMatch(/no analytics|ni analítica/i);
+    }
+  });
+});
+
 /* ---- RL-13: bundled fonts are MIT only ------------------------------------ */
 
 describe("RL-13: every bundled font has an MIT-only licence next to it", () => {
@@ -295,7 +321,7 @@ describe("§3: no inline scripts in the apps", () => {
 describe("Pages site: Content-Security-Policy", () => {
   // Every HTML file of the published site, wherever the generator put it
   const pages = filesIn(["docs"], [".html"]).map(rel).sort();
-  it("every published page has a CSP that only runs the site's own scripts", () => {
+  it("every published page has a CSP that only runs the site's own scripts, and the visit count where the page asks about it (L-04)", () => {
     expect(pages).toContain("docs/docs/index.html");
     for (const page of pages) {
       // The home's pages are written without the quotes a value does not need: read them with the quotes back
@@ -303,7 +329,8 @@ describe("Pages site: Content-Security-Policy", () => {
       const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1];
       expect(csp, `${page} has no CSP meta`).toBeTruthy();
       const scriptSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src"));
-      expect(scriptSrc, page).toBe("script-src 'self'");
+      const asks = /<template data-site-consent\b/.test(html);
+      expect(scriptSrc, page).toBe(asks ? "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js" : "script-src 'self'");
       expect(html.indexOf("Content-Security-Policy"), `${page}: the CSP must come before any script`).toBeLessThan(html.search(/<script\b/i) === -1 ? Infinity : html.search(/<script\b/i));
     }
   });

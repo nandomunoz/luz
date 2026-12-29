@@ -19,6 +19,8 @@ import { activateTab, initTabs } from "/packages/core/dist/tabs.js";
 // search button wires itself when it connects
 import "/packages/catalog/dist/search.js";
 import { initSiteHeader } from "/apps/site/header.js";
+// The visit count: on the published site only, once the visitor agrees
+import { initAnalytics } from "/apps/site/analytics.js";
 // The terminal of the fourth level: its lines appear one by one, once
 import { initCli } from "/apps/landing/cli.js";
 // The hero's tunnel: paused off screen, tilted by a desktop pointer (it flies by CSS alone)
@@ -267,6 +269,7 @@ initDayBand();
 
 // Color mode, menu drawer and header height (shared with the docs)
 initSiteHeader();
+initAnalytics();
 initTunnel(document.querySelector(".landing-tunnel"));
 initCopy();
 initCopyCommands();

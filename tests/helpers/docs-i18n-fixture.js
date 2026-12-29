@@ -218,7 +218,7 @@ export const PAGES = {
   },
   "privacy.html": {
     meta: { title: "Privacy and storage", description: "What is stored in your browser.", area: "hub", toc: "false" },
-    body: (t) => `<h2 id="storage">${t("Storage")}</h2>\n<p>${t("Nothing leaves your browser.")}</p>`,
+    body: (t) => `<h2 id="storage">${t("Storage")}</h2>\n<p>${t("Nothing leaves your browser.")}</p>\n<h2 id="visits">${t("Visits")}</h2>\n<p>${t("Counted only if you agree.")}</p>\n<h2 id="cookie-settings">${t("Cookie settings")}</h2>\n<p>${t("Change your answer here.")}</p>`,
   },
   "get-started/index.html": {
     meta: { title: "Get started", description: "Start here and install LUZ.", area: "get-started", generate: "gallery" },
