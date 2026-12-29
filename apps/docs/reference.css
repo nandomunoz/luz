@@ -17,6 +17,16 @@
    Layout
    -------------------------------------------------------------------------- */
 
+/* The question about visits (apps/site/analytics.js): in a window under 30rem
+   tall the band is in the flow, so it takes a row of its own before the
+   shell's first, above the header, as on the home page. In a taller window it
+   is fixed and the row is empty. */
+.luz-docs-layout > :where(luz-cookie-consent) {
+  grid-column: 1 / -1;
+  grid-row: span 1 / 1;
+  min-inline-size: 0;
+}
+
 /* The shell is catalog's (.luz-docs-layout: the header, the sidebar,
    main, the rail and the footer in its tracks). The app gives it the site
    frame (--site-max, --site-edge: apps/site/header.css), the same as the

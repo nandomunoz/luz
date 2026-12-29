@@ -50,7 +50,7 @@ export const SITE_URL = `https://luzds.com${PAGES_BASE}`;
  * Content-Security-Policy for the published GitHub Pages site. Pages cannot
  * send headers, so it goes in a <meta>; only the pages build gets it (the
  * dev server needs its own websocket and client). Scripts come only from
- * the site itself; inline styles stay allowed for the demos' style
+ * the site itself (and the visit count, below, on the pages that ask about it); inline styles stay allowed for the demos' style
  * attributes and the HTML elements page's <style> example.
  */
 export const PAGES_CSP = [
@@ -80,13 +80,25 @@ export const PAGES_CSP = [
 const EMBED_PAGE = /^\/apps\/docs\/(?:pages|_virtual\/[a-z]{2,3}(?:-[a-z0-9]+)*)\/catalog\/embed\.html$/;
 export const EMBED_FRAME_ORIGIN = "https://www.youtube-nocookie.com";
 
+/**
+ * The visit count of the site (owner decision L-04, apps/site/analytics.js): a page that carries its question, the
+ * <template data-site-consent> of apps/site/_partials/consent.html, may load Cloudflare's script and send it the
+ * visit. By exact address, not by host. The pages with no question (404, manifesto, debug, the examples) keep
+ * PAGES_CSP as it is.
+ */
+const ASKS_TO_COUNT = /<template data-site-consent\b/;
+export const COUNT_SCRIPT = "https://static.cloudflareinsights.com/beacon.min.js";
+export const COUNT_ENDPOINT = "https://cloudflareinsights.com/cdn-cgi/rum";
+
 function pagesCsp() {
   return {
     name: "pages-csp",
     transformIndexHtml: {
       order: "post",
       handler: (html, ctx) => {
-        const csp = EMBED_PAGE.test(ctx?.path ?? "") ? PAGES_CSP.replace("frame-src 'self'", `frame-src 'self' ${EMBED_FRAME_ORIGIN}`) : PAGES_CSP;
+        let csp = PAGES_CSP;
+        if (EMBED_PAGE.test(ctx?.path ?? "")) csp = csp.replace("frame-src 'self'", `frame-src 'self' ${EMBED_FRAME_ORIGIN}`);
+        if (ASKS_TO_COUNT.test(html)) csp = csp.replace("script-src 'self'", `script-src 'self' ${COUNT_SCRIPT}`).replace("connect-src 'self'", `connect-src 'self' ${COUNT_ENDPOINT}`);
         return html.replace(/(<meta charset="[^"]*">)/i, `$1\n  <meta http-equiv="Content-Security-Policy" content="${csp}">`);
       },
     },

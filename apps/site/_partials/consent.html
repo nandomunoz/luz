@@ -1,0 +1,20 @@
+<template data-site-consent>
+  <luz-cookie-consent>
+    <section class="luz-cookie-consent" id="site-consent" data-luz-consent aria-labelledby="site-consent-title" hidden>
+      <div data-luz-consent-ask>
+        <h2 class="luz-cookie-consent__title" id="site-consent-title">{{t:consent.title}}</h2>
+        <p>{{t:consent.text}} <a href="/docs/privacy/#visits">{{t:consent.more}}</a>.</p>
+        <form class="o-actions">
+          <!-- One category, so the two buttons are the whole choice: the component reads its name here -->
+          <input type="checkbox" value="analytics" hidden>
+          <button class="luz-btn luz-btn--primary" type="submit" value="all">{{t:consent.accept}}</button>
+          <button class="luz-btn luz-btn--primary" type="submit" value="none">{{t:consent.reject}}</button>
+        </form>
+      </div>
+      <div data-luz-consent-done tabindex="-1" hidden>
+        <p>{{t:consent.saved}} <a href="/docs/privacy/#cookie-settings">{{t:consent.change}}</a>.</p>
+        <button class="luz-btn luz-btn--secondary" type="button" data-luz-consent-close>{{t:consent.close}}</button>
+      </div>
+    </section>
+  </luz-cookie-consent>
+</template>

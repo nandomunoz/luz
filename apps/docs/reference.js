@@ -23,10 +23,12 @@ import { initSidebar } from "/packages/catalog/dist/sidebar.js";
 // Defines <luz-search> at once, not on idle as catalog.js would: the header's
 // search button is on every page, and wires itself when it connects
 import "/packages/catalog/dist/search.js";
-// Defines <luz-cookie-consent>, for the live example of the Cookie consent page
-// (its answer is stored under its own key, luz-consent-demo)
+// Defines <luz-cookie-consent>: the site's question about visits (analytics.js), and the live example of the
+// Cookie consent page (its answer is stored under its own key, luz-consent-demo)
 import "/packages/catalog/dist/cookie-consent.js";
 import { initSiteChrome } from "/apps/site/header.js";
+// The visit count: on the published site only, once the visitor agrees
+import { initAnalytics } from "/apps/site/analytics.js";
 import { initDocsView } from "./view.js";
 import { initPrintPreview } from "./print-preview.js";
 
@@ -564,6 +566,7 @@ function initSlotDemo() {
 // Menu drawer and header height (shared with the home page); the colour-mode
 // button is the footer's <luz-theme-mode>, named by the markup
 initSiteChrome();
+initAnalytics();
 // The specimens stay in Vejer whatever the light; the canvas demo paints with
 // the token values, so it repaints per mode and light
 initSpecimenTheme();

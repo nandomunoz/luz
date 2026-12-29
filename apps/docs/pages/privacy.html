@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Privacy and storage
-description: Who runs this site, what it stores in your browser and what happens when you play a video from YouTube. Last reviewed on 27 November 2026.
-keywords: privacy, cookies, local storage, GDPR, YouTube, consent
+description: Who runs this site, what it stores in your browser, how visits are counted if you agree and what happens when you play a video from YouTube. Last reviewed on 29 December 2026.
+keywords: privacy, cookies, local storage, GDPR, analytics, Cloudflare, YouTube, consent
 area: hub
 lead: false
 -->
@@ -9,11 +9,11 @@ lead: false
       <luz-cookie-consent>
         <section class="luz-cookie-consent" data-luz-consent aria-labelledby="privacy-consent-title" hidden>
           <div data-luz-consent-ask>
-            <h2 class="luz-cookie-consent__title" id="privacy-consent-title">Videos from YouTube</h2>
-            <p>One page of this site can play a video hosted by YouTube (Google). If you allow it, YouTube receives your IP address and details of your browser, and may store information on your device. We receive none of it. <a href="#videos">Read more about videos from outside</a>.</p>
+            <h2 class="luz-cookie-consent__title" id="privacy-consent-title">Visit counts and videos from YouTube</h2>
+            <p>This site uses two outside services, only if you allow them. Cloudflare counts the visits to this site: it receives your IP address, the address of the page, the page you came from and details of your browser. YouTube (Google) can play a video on one page: it receives your IP address and details of your browser, and may store information on your device. Read more about <a href="#visits">how visits are counted</a> and <a href="#videos">videos from outside</a>.</p>
             <form class="o-actions">
-              <button class="luz-btn luz-btn--primary" type="submit" value="all">Allow YouTube videos</button>
-              <button class="luz-btn luz-btn--primary" type="submit" value="none">Do not allow YouTube videos</button>
+              <button class="luz-btn luz-btn--primary" type="submit" value="all">Allow both services</button>
+              <button class="luz-btn luz-btn--primary" type="submit" value="none">Do not allow either service</button>
             </form>
             <details class="luz-cookie-consent__choices">
               <summary>Choose by category</summary>
@@ -21,6 +21,7 @@ lead: false
                 <fieldset class="luz-fieldset">
                   <legend>Outside services</legend>
                   <div class="luz-check-group">
+                    <label class="luz-check-item"><input type="checkbox" value="analytics"> Visit counts by Cloudflare</label>
                     <label class="luz-check-item"><input type="checkbox" value="youtube"> Videos from YouTube</label>
                   </div>
                 </fieldset>
@@ -38,10 +39,10 @@ lead: false
       </luz-cookie-consent>
     </div>
     <div class="docs-block docs-prose-chapter" id="privacy">
-      <p class="docs-lead">Who runs this site, what it stores in your browser and what happens when you play a video from YouTube. Last reviewed on 27 November 2026.</p>
+      <p class="docs-lead">Who runs this site, what it stores in your browser, how visits are counted if you agree and what happens when you play a video from YouTube. Last reviewed on 29 December 2026.</p>
 
       <h2 id="who">Who runs this site</h2>
-      <p>This site is run by Fernando Muñoz (GitHub: nandomunoz), who also writes LUZ. It has no ads, no analytics and no accounts, and it does not ask you for personal data. This site does not set cookies itself.</p>
+      <p>This site is run by Fernando Muñoz (GitHub: nandomunoz), who also writes LUZ. It has no ads and no accounts, and it does not ask you for personal data. It <a href="#visits">counts visits</a> only if you agree. This site does not set cookies itself.</p>
 
       <h2 id="hosting">Where it is hosted</h2>
       <p>The site is hosted on GitHub Pages. GitHub records the IP address of visitors to its servers for security, and we cannot see those records. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages">How GitHub Pages treats visitor data</a> is explained on GitHub.</p>
@@ -57,11 +58,16 @@ lead: false
             <tr><td data-label="Key"><div><code>luz-theme</code></div></td><td data-label="What it keeps"><div>The color mode you chose: light, dark or high contrast</div></td><td data-label="Written when"><div>You choose a mode with the color mode control</div></td><td data-label="How to remove it"><div>Choose Auto in the color mode control</div></td></tr>
             <tr><td data-label="Key"><div><code>luz-light</code></div></td><td data-label="What it keeps"><div>The hour of the day you fixed with the slider of <code>&lt;luz-theme-time variant="bar"&gt;</code></div></td><td data-label="Written when"><div>You fix an hour with that slider. No page of this site has the slider now, so this site does not write the key; a value left by an earlier visit still applies in Auto</div></td><td data-label="How to remove it"><div>Choose a color mode, or Auto, in the color mode control</div></td></tr>
             <tr><td data-label="Key"><div><code>luz-docs-view</code></div></td><td data-label="What it keeps"><div>The tab you last opened on a component page: Code or Design</div></td><td data-label="Written when"><div>You open one of the two tabs</div></td><td data-label="How to remove it"><div>Clear the data of this site in your browser</div></td></tr>
-            <tr><td data-label="Key"><div><code>luz-consent</code></div></td><td data-label="What it keeps"><div>Your answer about YouTube videos, for 180 days</div></td><td data-label="Written when"><div>You answer the question about YouTube videos</div></td><td data-label="How to remove it"><div>Change your answer under <a href="#cookie-settings">Cookie settings</a>, or clear the data of this site in your browser</div></td></tr>
+            <tr><td data-label="Key"><div><code>luz-consent</code></div></td><td data-label="What it keeps"><div>Your answers about visit counts and YouTube videos, for 180 days</div></td><td data-label="Written when"><div>You answer the question about visit counts, or the one on this page about both services</div></td><td data-label="How to remove it"><div>Change your answer under <a href="#cookie-settings">Cookie settings</a>, or clear the data of this site in your browser</div></td></tr>
             <tr><td data-label="Key"><div><code>luz-consent-demo</code></div></td><td data-label="What it keeps"><div>Your answer to the example questions on the Cookie consent and Embed pages, for 180 days</div></td><td data-label="Written when"><div>You answer an example question</div></td><td data-label="How to remove it"><div>Clear the data of this site in your browser</div></td></tr>
           </tbody>
         </table>
       </div>
+
+      <h2 id="visits">How visits are counted</h2>
+      <p>If you agree, the home pages and the documentation load a script from Cloudflare Web Analytics, a service of Cloudflare, a company in the United States. Nothing is requested from Cloudflare until you agree, and the site works the same if you do not.</p>
+      <p>Cloudflare receives your IP address, the address of the page, the page you came from, details of your browser and device, and how long the page took to load. When we read the script on 29 December 2026, it wrote no cookies and nothing in your browser’s storage. We use the counts to learn which pages are read and how fast they load. We see totals by page, country, browser, operating system and type of device, not your IP address. From then on, <a href="https://www.cloudflare.com/privacypolicy/">the privacy policy of Cloudflare</a> applies.</p>
+      <p>You can change your answer at any time under <a href="#cookie-settings">Cookie settings</a>. If you withdraw it, the script is not loaded from the next page you open.</p>
 
       <h2 id="videos">Videos from outside</h2>
       <p>One page of this site, <a href="/docs/catalog/embed/">Embed</a>, can play a video from YouTube. Nothing is requested from YouTube until you press play and agree.</p>
@@ -69,15 +75,16 @@ lead: false
       <p>Without JavaScript, the video is a link to YouTube. If you follow it, you leave this site.</p>
 
       <h2 id="cookie-settings">Cookie settings</h2>
-      <p>The only choice this site asks you about is the one for YouTube videos. If you have not answered, the question is at the bottom of this window. Use the button to see it again and change your answer.</p>
-      <p class="o-actions"><button class="luz-btn luz-btn--outline" type="button" data-luz-consent-open hidden>Change my answer about YouTube videos</button></p>
-      <p>Without JavaScript the question and the button stay hidden, because the video is only a link and the site stores nothing.</p>
+      <p>This site asks you about two outside services: visit counts and YouTube videos. If you have not answered about both, the question is at the bottom of this window. Use the button to see it again and change your answer.</p>
+      <p class="o-actions"><button class="luz-btn luz-btn--outline" type="button" data-luz-consent-open hidden>Change my answers about outside services</button></p>
+      <p>Without JavaScript the question and the button stay hidden, because visits are not counted, the video is only a link and the site stores nothing.</p>
 
       <h2 id="links">Links</h2>
       <ul>
         <li><a href="https://github.com/nandomunoz/luz">LUZ on GitHub</a>, where the code of this site is.</li>
         <li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages">About GitHub Pages</a>, the host of this site.</li>
         <li><a href="https://policies.google.com/privacy">Privacy policy of Google</a>, for YouTube.</li>
+        <li><a href="https://www.cloudflare.com/privacypolicy/">Privacy policy of Cloudflare</a>, for the visit counts.</li>
         <li><a href="/docs/components/">LUZ components</a>, the design system that this site shows.</li>
       </ul>
 
