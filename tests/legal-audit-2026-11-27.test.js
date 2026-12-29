@@ -111,11 +111,11 @@ describe("R-03: no page of this site has the slider of the day, and the texts do
     });
   }
 
-  it("the privacy page was reviewed on 27 November 2026, in English and in Spanish", () => {
-    expect((PRIVACY.en.match(/Last reviewed on 27 November 2026\./g) ?? []).length).toBe(2);
-    expect(PRIVACY.es).toContain("Última revisión del texto en inglés: 27 de noviembre de 2026.");
-    expect(PRIVACY.en).not.toContain("1 November 2026");
-    expect(PRIVACY.es).not.toContain("1 de noviembre de 2026");
+  it("the privacy page says when it was last reviewed (29 December 2026, with the visit count), in English and in Spanish", () => {
+    expect((PRIVACY.en.match(/Last reviewed on 29 December 2026\./g) ?? []).length).toBe(2);
+    expect(PRIVACY.es).toContain("Última revisión del texto en inglés: 29 de diciembre de 2026.");
+    expect(PRIVACY.en).not.toContain("November 2026");
+    expect(PRIVACY.es).not.toContain("de noviembre de 2026");
   });
 });
 
