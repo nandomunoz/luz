@@ -22,7 +22,9 @@ import "@luz-ds/catalog/components/hero.css";
 
 // The scripts
 import "@luz-ds/core/theme-boot";
+import "@luz-ds/core/theme-boot.min.js";
 import "@luz-ds/catalog/theme-time-boot";
+import "@luz-ds/catalog/theme-time-boot.min.js";
 import "@luz-ds/catalog";
 import { MODES, applyTheme, initTabs as initTabsOfEntry } from "@luz-ds/core";
 import { copyToClipboard, initCopyButtons } from "@luz-ds/core/clipboard";

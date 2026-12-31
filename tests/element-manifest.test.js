@@ -366,7 +366,7 @@ describe("the source tags in the header comment (D5-A), cross-checked with the c
       ["data-luz-consent", "data-luz-consent-ask", "data-luz-consent-close", "data-luz-consent-days", "data-luz-consent-done", "data-luz-consent-key", "data-luz-consent-open", "data-luz-consent-policy"].sort(),
     );
     expect(names("luz-theme-time")).toEqual(["latitude", "longitude", "no-remember", "place", "show", "variant"]);
-    expect(names("luz-theme-mode")).toEqual(["inline", "no-remember"]);
+    expect(names("luz-theme-mode")).toEqual(["default-mode", "inline", "no-remember", "storage-key"]);
     expect(names("luz-announcement")).toEqual(["tone"]);
     expect(names("luz-lang-switch")).toEqual([]);
     expect(names("luz-submenu")).toEqual([]);
