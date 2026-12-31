@@ -45,7 +45,9 @@ The skill is tested only in Claude Code. The other assistants get it written fro
 | `/luz remove <name>` | Takes the agent or the skill you name out of your project, only the files luz-ai wrote. | yes, after "go" |
 | `/luz help` | This table. | no |
 
-Each one has a real conversation, and what the script prints, on https://luzds.com/docs/ai/commands/. `init` runs only in a terminal.
+Each one has a real conversation, and what the script prints, on https://luzds.com/docs/ai/commands/. `init` and `upgrade` run only in a terminal.
+
+To update LUZ in a project, run `npx @luz-ds/ai@latest upgrade` in its folder. It only reads: it compares the versions of the project with the latest, says when tokens, core and catalog are not at one version, and lists what changes in the pieces the project uses, what breaks first. https://luzds.com/docs/get-started/upgrade/ has the steps.
 
 ## The agents
 

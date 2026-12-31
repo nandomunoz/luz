@@ -1,0 +1,48 @@
+<!-- luz:page
+title: Upgrade LUZ
+description: How to know your version, what each release asks of you, and how to check your site afterwards.
+area: get-started
+order: 13
+toc: h2,h3
+generate: upgrade
+keywords: upgrade, update, version, changelog, breaking changes
+-->
+    <section class="docs-block" id="command" aria-labelledby="command-title">
+      <h2 class="docs-chapter__title" id="command-title">See what changes for you</h2>
+      <p class="docs-lead">One command compares your version with the latest and lists only what touches your project.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">Terminal</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-upgrade" aria-label="Copy the upgrade command">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="shell" tabindex="0" role="region" aria-label="The upgrade command"><code id="code-upgrade">npx @luz-ds/ai@latest upgrade</code></pre>
+      </div>
+      <p>The command came with <code>@luz-ds/ai</code> 0.4.0; an older one says it does not know it. It only reads. It looks for the classes, elements and files of LUZ in your code, and lists what breaks or changes to the eye first. Then it gives you the commands to run. It cannot see a class that a script builds in pieces, so look at your pages too.</p>
+      <p>To know your version without it, run <code>npm ls @luz-ds/tokens @luz-ds/core @luz-ds/catalog</code>. With a CDN, the version is the number after <code>@</code> in the address.</p>
+    </section>
+
+    <section class="docs-block" id="steps" aria-labelledby="steps-title">
+      <h2 class="docs-chapter__title" id="steps-title">Upgrade in order</h2>
+      <h3 class="docs-subhead" id="one-version">Move the three packages together</h3>
+      <p>Keep <code>@luz-ds/tokens</code>, <code>@luz-ds/core</code> and <code>@luz-ds/catalog</code> at one version. They are released together and tested only together, and npm does not warn you when they differ. <code>luz-check</code> does.</p>
+      <ol>
+        <li>Commit your work, so you can go back.</li>
+        <li>Read <a href="#releases">what each release asks of you</a>, from your version up.</li>
+        <li>Install the new version of every LUZ package you use. With a CDN, change the number in every address, and copy the new <code>integrity</code> hash if you use one: <a href="/docs/get-started/snippet/">Choose your snippet</a> has them.</li>
+        <li>Make the changes the releases ask for, then check.</li>
+      </ol>
+      <h3 class="docs-subhead" id="check">Check afterwards</h3>
+      <ul>
+        <li>Run <code>npx @luz-ds/check@0.5.1</code> in your project. It finds old names, missing files and packages at different versions.</li>
+        <li>If you set your own colors, run <code>npx @luz-ds/tokens@0.6.1 check-contrast my-theme.css</code>. A release can add a color your file does not set.</li>
+        <li>Look at your main pages in light and in dark, on a phone and on a wide screen.</li>
+      </ul>
+    </section>
+
+    <section class="docs-block" id="releases" aria-labelledby="releases-title">
+      <h2 class="docs-chapter__title" id="releases-title">What each release asks of you</h2>
+      <p class="docs-lead">The newest first. Read every release above yours; skip a piece you do not use.</p>
+      <!-- luz:releases -->
+      <h3 class="docs-subhead" id="before">From 0.2 or older</h3>
+      <p>0.3.0 changed the names of the catalog and gave each component its own stylesheet. The tables with the old and the new names are in <a href="https://github.com/nandomunoz/luz/blob/main/packages/catalog/CHANGELOG.md#030">the changelog of the catalog</a>. <code>luz-check</code> tells you the new name when it finds an old one.</p>
+    </section>

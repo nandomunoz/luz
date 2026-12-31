@@ -10,7 +10,9 @@
  * unpublished for that package, so a doubt keeps the old behaviour and never skips a release; the script
  * never exits non-zero because of the network.
  *
- * Prints one line per package and, when GITHUB_OUTPUT is set, appends `unpublished=true|false` to it.
+ * Prints one line per package and, when GITHUB_OUTPUT is set, appends `unpublished=true|false` to it. When the
+ * registry says 404 for the version tokens, core and catalog share, it also appends `tag=v<version>`, which the job
+ * `tag` creates once they are published; a doubt writes no tag, and neither does a release of a tool alone.
  *
  * Usage: node scripts/has-unpublished.js      (Node 20 or later, no dependency)
  */
@@ -18,7 +20,7 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PUBLISHED } from "./luz-packages.js";
+import { BASE, PUBLISHED } from "./luz-packages.js";
 
 const REGISTRY = "https://registry.npmjs.org";
 const TIMEOUT_MS = 15_000;
@@ -67,10 +69,11 @@ export async function hasUnpublished({
 
 /** Runs the check, prints the verdict and appends it to $GITHUB_OUTPUT when there is one. Returns the verdict. */
 export async function run({ env = process.env, log = console.log, ...options } = {}) {
-  const { unpublished } = await hasUnpublished({ ...options, log });
-  const line = `unpublished=${unpublished}`;
-  log(line);
-  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `${line}\n`);
+  const { unpublished, packages } = await hasUnpublished({ ...options, log });
+  const fresh = packages.find((p) => BASE.some((name) => p.name === `@luz-ds/${name}`) && p.reason === "not on npm");
+  const lines = [...(fresh ? [`tag=v${fresh.version}`] : []), `unpublished=${unpublished}`];
+  lines.forEach((line) => log(line));
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `${lines.join("\n")}\n`);
   return unpublished;
 }
 

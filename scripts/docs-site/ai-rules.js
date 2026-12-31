@@ -35,6 +35,7 @@ export const RULE_FINDS = {
   "load/layer-statement": "A <style> that declares the layers after the first LUZ stylesheet, when the order of the layers is already fixed.",
   "load/no-stylesheet": "Checked files that load no LUZ stylesheet at all, so a class can only be told from your own by its name.",
   "load/order": "LUZ stylesheets linked out of order; the order is tokens, core, catalog, then the package for your kind of site.",
+  "load/versions": "tokens, core and catalog are at different versions, in the CDN addresses of a page or in the packages of the project.",
   "load/package-missing": "A class or tag from a package whose stylesheet the page does not load, such as a site class with no site stylesheet.",
   "load/tokens-missing": "A page that links core, catalog or a package for one kind of site and does not link @luz-ds/tokens.",
   "misuse/host-element": "A class on an element it is not made for, such as a button class on a <div>; classes.json lists each class's elements.",

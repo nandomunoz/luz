@@ -5,6 +5,8 @@
  * `packages/ai/skills/luz/`:
  *
  *   assets/facts.json              the versions of the packages, the kinds of site and the stacks the skill offers
+ *   assets/changes.json            what each release changed, from the CHANGELOG.md of tokens, core and catalog (scripts/changelog.js):
+ *                                  the versions, whether it breaks, one line and the names of the pieces it is about, for `upgrade`
  *   assets/templates/<kind>.html.tpl a starter page per kind of site: the head (the stylesheets and scripts of the kind,
  *                                  in the order of the cascade) and the skeleton of its preset, with {{lang}} and
  *                                  {{title}} for the script to fill
@@ -30,7 +32,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildAgent } from "./build-check.js";
-import { PUBLISHED } from "./luz-packages.js";
+import { entryNames, isBreaking, mergeReleases, summary } from "./changelog.js";
+import { BASE, PUBLISHED } from "./luz-packages.js";
 import { CASCADE, FITS_KINDS, fileKinds, isKindFile, kindPatterns } from "./docs-site/kinds.js";
 import { FILES, catalogComponents, catalogFilesIn, minified } from "./docs-site/snippets.js";
 import { decodeEntities } from "./docs-site/html.js";
@@ -39,6 +42,7 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL = "packages/ai/skills/luz";
 export { BY_NEED, SKILL_NEED };
 export const FACTS_FILE = `${SKILL}/assets/facts.json`;
+export const CHANGES_FILE = `${SKILL}/assets/changes.json`;
 
 const readJson = (root, file) => JSON.parse(readFileSync(join(root, file), "utf-8"));
 
@@ -48,8 +52,21 @@ export function buildAiFacts({ root = repo } = {}) {
   return { versions, kinds: [...FITS_KINDS], stacks, themes: themesFacts(root) };
 }
 
+/**
+ * What changed in each release of tokens, core and catalog, newest first, for `upgrade`: { in: { package: version }, breaking,
+ * text, names }. No `names` is a change to every page. A changelog is text for people: the skill carries one short
+ * line of each entry, never the steps or the tables, and `upgrade` prints it as data.
+ */
+export function buildAiChanges({ root = repo } = {}) {
+  const logs = Object.fromEntries(BASE.map((pkg) => [pkg, readFileSync(join(root, "packages", pkg, "CHANGELOG.md"), "utf-8")]));
+  return mergeReleases(logs).map((entry) => {
+    const breaking = isBreaking(entry);
+    const text = summary(entry, breaking ? 320 : 160).replaceAll("**", "");
+    return { in: entry.in, breaking, text, names: entryNames(entry) };
+  });
+}
+
 const CDN = "https://cdn.jsdelivr.net/npm";
-const BASE = ["tokens", "core", "catalog"];
 const versionOf = (root, pkg) => readJson(root, `packages/${pkg}/package.json`).version;
 
 /**
@@ -423,6 +440,7 @@ function componentsReferences(root) {
 export function buildAiFiles({ root = repo } = {}) {
   const facts = buildAiFacts({ root });
   const files = { [FACTS_FILE]: `${JSON.stringify(facts, null, 2)}\n` };
+  files[CHANGES_FILE] = `[\n${buildAiChanges({ root }).map((change) => `  ${JSON.stringify(change)}`).join(",\n")}\n]\n`;
   for (const kind of facts.kinds) {
     files[`${SKILL}/assets/templates/${kind}.html.tpl`] = template(kind, root);
     files[`${SKILL}/references/kinds/${kind}.md`] = kindReference(kind, root);

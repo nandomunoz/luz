@@ -8,6 +8,7 @@ dist/skills/luz/assets/agents/luz-agent-legal.md
 dist/skills/luz/assets/agents/luz-agent-optimiza.md
 dist/skills/luz/assets/agents/luz-agent-seogeo.md
 dist/skills/luz/assets/agents/luz-agent-ux.md
+dist/skills/luz/assets/changes.json
 dist/skills/luz/assets/examples/landing-service/app.js
 dist/skills/luz/assets/examples/landing-service/index.html.tpl
 dist/skills/luz/assets/facts.json

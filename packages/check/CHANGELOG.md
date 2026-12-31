@@ -37,7 +37,7 @@
 
 - 0249bce: `.luz-accordion`: a summary can hold two chevrons of the Icons page, `.luz-accordion__end` (shown while the panel is closed; `data-luz-flip` mirrors it in right-to-left text) and `.luz-accordion__down` (shown while it is open). The glyphs sit at the end of the row and replace the browser's marker, only in a summary that holds `.luz-accordion__end`: an accordion without them, and a bare `details`, keep the native marker. It is CSS only and works without JavaScript.
 
-  The same release shortens the core stylesheet by 62 B with no visual change: block-axis properties written as logical ones, a few dead fallbacks removed (`-webkit-overflow-scrolling`, the `vh` lines before `dvh`) and some rules merged. `@luz-ds/check` knows the two new classes.
+  The same release shortens the core stylesheet by 62 B: block-axis properties written as logical ones, a dead fallback removed (`-webkit-overflow-scrolling`), the `vh` lines before `dvh` removed and some rules merged. Nothing changes in a browser that has `dvh`. In one that lacks it (Chrome before 108, Firefox before 101, Safari before 15.4) `.luz-modal` no longer fills a small screen and a bare `dialog` loses its height limit; the `vh` lines are back in the release after 0.6.1. `@luz-ds/check` knows the two new classes.
 
 - a0c23d2: `.luz-accordion`: the chevron of a summary keeps its size. At 320 px, when the summary's text wrapped onto two lines, the glyph shrank, from 20 px to 13 px with a short second line and to a few pixels with a long one, because an SVG that is a flex child can shrink; it is now `flex: none`. It costs 7 B of the core stylesheet. `@luz-ds/check` is released with it because it carries a snapshot of the core's classes.
 - a6a6c29: `.luz-badge`: the text is centred in its box whatever the mono face. The padding above the text only fitted one face, so the digits and the words of a badge rode about 0.7 px high in the others. Where the browser supports `text-box`, the box of the text is trimmed to the height of the capitals and figures and the padding is the same above and below; the other browsers keep the flex centring they had.
@@ -48,6 +48,8 @@
 - ff6500a: The site is at luzds.com: the links of the READMEs and the documentation URL of each rule of `luz-check` point there, not to nandomunoz.github.io/luz/.
 - 04acff8: The repository moved to github.com/nandomunoz/luz: the `repository`, `homepage` and `bugs` of every package, and the links of the READMEs, point there.
 - f13387b: The sidebar is the colour of the page in light, in high contrast and in the morning and sunset moments: `--luz-sidebar-bg` is the page's own colour there, its links are read on it, and the current link is a filled one. Dark keeps its darker panel. A theme of your own that set the sidebar tokens for a dark panel in light keeps working; `packages/core/src/themes/_template.css` shows the new defaults.
+
+  **Breaking:** in light and in high contrast `.luz-sidebar` is no longer a dark panel. To keep it dark, set the `--luz-sidebar-*` tokens in your own CSS, with the values they had in `@luz-ds/tokens` 0.4.1.
 
 ## 0.3.2
 
@@ -80,6 +82,8 @@
 - 6e5ed98: **Breaking:** the four chart sheets move from core to catalog. `.luz-bar-list`, `.luz-column-chart`, `.luz-stacked-bar` and `.luz-heat-map` leave `@luz-ds/core/components/*` and are now `@luz-ds/catalog/components/bar-list.css`, `column-chart.css`, `stacked-bar.css` and `heat-map.css` (and their `.min.css`), each an independent stylesheet in the `luz.catalog` layer, linked after `luz.css` and only where a page uses it. Change the `href` (or the `@import`) of the ones you link: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@<version>/dist/components/bar-list.min.css">`. The CSS and the markup are the same; the sheets still read only tokens, and a page that links them must also link `@luz-ds/catalog`'s peers (tokens and core). The rule is now that core is what every page needs and fits in `luz.css`, and what a page links on its own when it uses it is catalog; the docs pages of the four are at `/docs/catalog/<name>/`. `luz-check` takes the classes of the four from catalog.
 - 72ee74a: The snapshot of the facts that `luz-check` carries for a project with no `node_modules/@luz-ds` is smaller (31 KB instead of 57 KB, whose ceiling was 56 KiB): a class no longer repeats what its name says (the kind of its prefix, its BEM block, part and modifier), and the custom properties are lists of names, root and component. The messages of the tool are the same for the same input; the reader still reads an entry written in full.
 - b2e5b22: The default color mode now follows the system, with no script. A page that names no mode is dark when the system is dark, high contrast when the system asks for more contrast (`prefers-contrast: more` wins over dark), and light otherwise. Before, only the script looked at the system, so with no JavaScript, or before it ran, the page was always light.
+
+  **Breaking:** a page that names no mode can come out dark, or in high contrast, where it was always light. To keep it light, write `<html data-theme="light">`.
 
   **Who sees a difference:** people whose system is dark or high contrast, on a page that names no mode.
 
