@@ -3,7 +3,7 @@
  * sizes are only reported by `pnpm check:size`. The rows are tested in tests/size-guard.test.js; this file holds the
  * words that say so, where a reader or an agent will look for them:
  *   - PRINCIPLES.md red line 17 and section 8,
- *   - AGENTS.md (rule 4 and the catalog JS paragraph), dev/TESTING.md, dev/CORE-JS.md,
+ *   - AGENTS.md (rule 4), dev/CATALOG-JS.md, dev/TESTING.md, dev/CORE-JS.md,
  *   - the docs page "How LUZ is built", in English and in Spanish,
  *   - the home's claim about size ceilings, in its three catalogs.
  */
@@ -58,8 +58,8 @@ describe("AGENTS.md and the contributor guides", () => {
     expect(agents).toMatch(/tokens and core keep their ceilings/);
   });
 
-  it("AGENTS.md no longer says a catalog chunk has a budget row of its own, and says it is reported", () => {
-    const paragraph = agents.split("\n").find((line) => /^- Catalog JS:/.test(line));
+  it("dev/CATALOG-JS.md does not say a catalog chunk has a budget row of its own, and says it is reported", () => {
+    const paragraph = read("dev/CATALOG-JS.md").split("\n").find((line) => /^- Catalog JS:/.test(line));
     expect(paragraph, "the catalog JS paragraph").toBeDefined();
     expect(paragraph).not.toMatch(/budget row \(`catalog JS lazy chunk/);
     expect(paragraph).not.toMatch(/has its own budget row/);
@@ -82,7 +82,8 @@ describe("the docs page How LUZ is built promises a ceiling for tokens and core,
     const page = read("apps/docs/pages/get-started/how-luz-is-built.html");
     expect(page).not.toMatch(/A file that grows past its ceiling fails/);
     expect(page).not.toMatch(/Size budgets are a red line: a check fails when a file grows past its ceiling/);
-    expect(page).toMatch(/Size budgets[\s\S]{0,80}tokens or core[^.]*ceiling[^.]*fails/i);
+    expect(page).toMatch(/Size budgets[\s\S]{0,80}tokens file or a core script[^.]*ceiling[^.]*fails/i);
+    expect(page, "core's CSS warns (owner, 2026-12-31)").toMatch(/Core's CSS past its ceiling is a warning/);
     expect(page).toMatch(/Catalog has no limit/);
     expect(page).toMatch(/red line for tokens and core/);
   });
@@ -91,7 +92,8 @@ describe("the docs page How LUZ is built promises a ceiling for tokens and core,
     const page = read("apps/docs/i18n/es/pages/get-started/how-luz-is-built.html");
     expect(page).not.toMatch(/Si un archivo supera su límite, la comprobación falla/);
     expect(page).not.toMatch(/una comprobación falla si un archivo supera su límite/);
-    expect(page).toMatch(/tokens o core[^.]*límite/);
+    expect(page).toMatch(/archivo de tokens o un script de core[^.]*límite falla/);
+    expect(page).toMatch(/CSS de core pasa el suyo, es un aviso/);
     expect(page).toMatch(/Catalog solo se informa, sin límite/);
     expect(page).toMatch(/línea roja para tokens y core/);
   });

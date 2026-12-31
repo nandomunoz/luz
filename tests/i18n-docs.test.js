@@ -7,7 +7,7 @@
  *
  *   - packages/core/README.md: the "Keys:" list is the keys of `en`; Spanish
  *     is not "built in"; loadLocales(), and the rule of the standalone modules
- *   - AGENTS.md: "Adding a language to core's scripts", beside "Adding a
+ *   - dev/LANGUAGES.md: "Adding a language to core's scripts", beside "Adding a
  *     language to the home page", with the JSON checklist and the value rules
  *   - VERSIONING.md: loadLocales() and @luz-ds/core/i18n/<code> are public
  *   - get-started/javascript.html: an h3 #js-languages (an h3 is not a row of
@@ -89,23 +89,24 @@ describe("packages/core/README.md, the Language section", () => {
   });
 });
 
-/* ---- AGENTS.md -------------------------------------------------------------- */
+/* ---- dev/LANGUAGES.md, which AGENTS.md sends to ------------------------------- */
 
-describe("AGENTS.md", () => {
+describe("dev/LANGUAGES.md", () => {
   const agents = read("AGENTS.md");
-  const HOME = "### Adding a language to the home page";
-  const CORE = "### Adding a language to core's scripts";
+  const guide = read("dev/LANGUAGES.md");
+  const HOME = "## Adding a language to the home page";
+  const CORE = "## Adding a language to core's scripts";
 
-  it("has \"Adding a language to core's scripts\" beside \"Adding a language to the home page\", under Common workflows", () => {
-    expect(agents).toContain(HOME);
-    expect(agents).toContain(CORE);
+  it("has \"Adding a language to core's scripts\" beside \"Adding a language to the home page\", and Common workflows of AGENTS.md sends to both", () => {
+    expect(guide).toContain(HOME);
+    expect(guide).toContain(CORE);
     const workflows = section(agents, "## Common workflows", /\n## /);
-    expect(workflows).toContain(HOME);
-    expect(workflows).toContain(CORE);
+    expect(workflows).toContain("./dev/LANGUAGES.md#adding-a-language-to-the-home-page");
+    expect(workflows).toContain("./dev/LANGUAGES.md#adding-a-language-to-cores-scripts");
   });
 
   describe("its checklist", () => {
-    const list = () => section(agents, CORE, /\n#{1,3} |\n---\n/);
+    const list = () => section(guide, CORE, /\n#{1,3} |\n---\n/);
 
     it("starts from a JSON file: packages/core/src/i18n/<code>.json, never a JavaScript file", () => {
       expect(list()).toContain("packages/core/src/i18n/<code>.json");
@@ -160,9 +161,10 @@ describe("AGENTS.md", () => {
 // stay red until the docs phase of the work (phase 10 of the design).
 describe("AGENTS.md, the docs in three languages", () => {
   const agents = read("AGENTS.md");
+  const guide = read("dev/LANGUAGES.md");
   const workflows = () => section(agents, "## Common workflows", /\n## /);
-  const ADD = "### Adding a language to the docs";
-  const TRANSLATE = "### Translating a docs page";
+  const ADD = "## Adding a language to the docs";
+  const TRANSLATE = "## Translating a docs page";
 
   it("no longer says that the docs and the 404 are English, or that the docs render the shared partials with the English catalog", () => {
     expect(agents).not.toContain("the docs and the 404 are English");
@@ -171,9 +173,10 @@ describe("AGENTS.md, the docs in three languages", () => {
     expect(agents).not.toMatch(/Links from another language into the docs get `hreflang="en"` automatically;/);
   });
 
-  it("has \"Adding a language to the docs\" and \"Translating a docs page\" beside the other two language workflows, under Common workflows", () => {
-    const text = workflows();
-    for (const heading of ["### Adding a language to the home page", "### Adding a language to core's scripts", ADD, TRANSLATE]) expect(text, heading).toContain(heading);
+  it("has \"Adding a language to the docs\" and \"Translating a docs page\" beside the other two language recipes, and Common workflows of AGENTS.md sends to them", () => {
+    for (const heading of ["## Adding a language to the home page", "## Adding a language to core's scripts", ADD, TRANSLATE]) expect(guide, heading).toContain(heading);
+    expect(workflows()).toContain("./dev/LANGUAGES.md#translating-a-docs-page");
+    expect(workflows()).toMatch(/core's scripts or to the docs/);
   });
 
   // The bullet moved out of AGENTS.md into dev/DOCS-SITE.md (owner, 2026-10-19); Arabic docs are planned, the home page alone is in Arabic for now
@@ -188,7 +191,7 @@ describe("AGENTS.md, the docs in three languages", () => {
   });
 
   describe("Adding a language to the docs", () => {
-    const text = () => section(agents, ADD, /\n#{1,3} |\n---\n/);
+    const text = () => section(guide, ADD, /\n#{1,3} |\n---\n/);
 
     it("starts from the folder, which is the opt-in: apps/docs/i18n/<code>/ with strings.json, and the language in the home's registry", () => {
       expect(text()).toContain("apps/docs/i18n/<code>/");
@@ -213,7 +216,7 @@ describe("AGENTS.md, the docs in three languages", () => {
   });
 
   describe("Translating a docs page", () => {
-    const text = () => section(agents, TRANSLATE, /\n#{1,3} |\n---\n/);
+    const text = () => section(guide, TRANSLATE, /\n#{1,3} |\n---\n/);
 
     it("puts the translation in apps/docs/i18n/<code>/pages/ under the same path as the English page, with title, description, source, reviewed and reviewer", () => {
       expect(text()).toContain("apps/docs/i18n/<code>/pages/");
@@ -247,7 +250,7 @@ describe("AGENTS.md, the docs in three languages", () => {
   });
 
   it("keeps the rule for core's own language files: not accepted without a reader of the language who says so", () => {
-    expect(agents).toContain("A machine translation is not accepted without a reader of the language who says so.");
+    expect(guide).toContain("A machine translation is not accepted without a reader of the language who says so.");
   });
 });
 

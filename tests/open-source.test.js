@@ -243,7 +243,7 @@ describe("CONTRIBUTING.md is short and says the five things a stranger needs", (
     for (const target of ["CODE_OF_CONDUCT.md", "dev/TESTING.md", "dev/DEFINITION-OF-DONE.md", "VERSIONING.md", "AGENTS.md"]) {
       expect(t, target).toContain(`](./${target}`);
     }
-    expect(t).toMatch(/AGENTS\.md#[^)]*adding-a-language-to-cores-scripts/);
+    expect(t).toMatch(/dev\/LANGUAGES\.md#adding-a-language-to-cores-scripts/);
   });
 
   it("every relative link points at a file that exists (GitHub's ../../issues style aside)", () => {

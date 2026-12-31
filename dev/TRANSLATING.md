@@ -87,4 +87,4 @@ Add a term when you choose a word twice. Change a term only with the owner: it c
 
 ## Adding a language
 
-See "Adding a language to the docs" in [AGENTS.md](../AGENTS.md). In short: add the language to the home's registry, create `apps/docs/i18n/<code>/strings.json` from the English catalog, add its terms to the glossary, then translate the pages in the order of the owner's batches (indexes, then Get started, then the accessibility statement). For a right-to-left language, check a long page, the A–Z index and a table page at 320 px.
+See [Adding a language to the docs](./LANGUAGES.md#adding-a-language-to-the-docs). In short: add the language to the home's registry, create `apps/docs/i18n/<code>/strings.json` from the English catalog, add its terms to the glossary, then translate the pages in the order of the owner's batches (indexes, then Get started, then the accessibility statement). For a right-to-left language, check a long page, the A–Z index and a table page at 320 px.

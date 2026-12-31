@@ -3,7 +3,7 @@
  *
  *  - PRINCIPLES.md section 8 and budgets.json name no command, folder or row that is gone (`pnpm check:prompts`,
  *    `<home-light>`, "the five prompts").
- *  - AGENTS.md lists every lazy chunk the catalog loader starts and the catalog exports (embed and chart too).
+ *  - dev/CATALOG-JS.md lists every lazy chunk the catalog loader starts and the catalog exports (embed and chart too).
  *  - SECURITY.md says, for each published package, the minor that gets security fixes, and it is the one in its package.json.
  *  - SECURITY.md has one table of versions, VERSIONING.md states the peer ranges the packages declare and the EN 301 549 mapping
  *    as published, DESIGN.md names no package that is gone, and PRINCIPLES.md sends known issues where they are kept.
@@ -31,7 +31,7 @@ describe("PRINCIPLES.md section 8 and budgets.json", () => {
   });
 });
 
-describe("AGENTS.md: the catalog chunks", () => {
+describe("AGENTS.md and dev/CATALOG-JS.md: the catalog chunks", () => {
   const agents = read("AGENTS.md");
   const exported = Object.keys(JSON.parse(read("packages/catalog/package.json")).exports)
     .map((key) => /^\.\/(embed|chart|search|cookie-consent|theme-time|timeline|sidebar)$/.exec(key)?.[1])
@@ -44,7 +44,7 @@ describe("AGENTS.md: the catalog chunks", () => {
   for (const name of exported) {
     it(`names ${name}.js in the layering paragraph and in the "Catalog JS" bullet`, () => {
       const layering = agents.split("\n").find((l) => l.startsWith("`tokens` is standalone")) ?? "";
-      const bullet = agents.split("\n").find((l) => l.startsWith("- Catalog JS:")) ?? "";
+      const bullet = read("dev/CATALOG-JS.md").split("\n").find((l) => l.startsWith("- Catalog JS:")) ?? "";
       if (["embed", "chart"].includes(name)) expect(layering, "layering paragraph").toMatch(new RegExp(`\\b${name}\\b`));
       expect(bullet, "Catalog JS bullet").toContain(`\`${name}.js\``);
     });

@@ -13,7 +13,7 @@ const TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash";
 // A model that can write into .claude/ or .git/ can plant code that a later command runs (the skill's script, or a git
 // config key such as core.fsmonitor): the Edit rule covers every tool that edits a file, Write included. A pattern with a
 // slash is anchored to the folder of the run, so "**/" is what reaches a nested .claude/ or .git/, and a bare .git is a file
-// that points to a repository somewhere else (gitdir: g). .github/ stays writable: luz-money writes .github/FUNDING.yml
+// that points to a repository somewhere else (gitdir: g). .github/ stays writable: nothing in a run reads it
 // An .mcp.json written by a model is started by the next turn (`-p` does not wait for the approval of a server): it is denied,
 // and --strict-mcp-config makes the run ignore any server that is not on the command
 const DENIED_EDIT = "Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json)";
@@ -48,7 +48,7 @@ const deniedReads = ({ dir, configDir, binDir, home = homedir() } = {}) => {
 const denied = (o) => [DENIED_EDIT, ...deniedReads(o)].join(",");
 // Read, Write and Edit only inside the folder of the run: a bare Write would reach the stubs of the PATH (the npx the run can
 // execute), the config folder and the rest of the disk, and a bare Read would reach the keys and the credentials of the owner
-const ALLOWED = "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(cd *),Bash(git status *)";
+const ALLOWED = "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(cd *),Bash(git status *)";
 
 /** `tools` narrows the closed list (a trigger or an agent run needs fewer); `maxTurns` bounds the assistant's own turns. */
 // The skill says to run its script by the path of its folder, and a model writes either the relative path or the absolute one of the
@@ -152,14 +152,11 @@ export function createSandbox({ caseDef, root, credentials = defaultCredentials(
     const check = join(root, "packages/check/dist/luz-check.js");
     const q = (p) => `'${p.replaceAll("'", "'\\''")}'`;
     writeFileSync(join(binDir, "luz-check"), `#!/bin/sh\nexec ${q(process.execPath)} ${q(check)} "$@"\n`, { mode: 0o755 });
-    // npx reaches the checker, and one command of @luz-ds/ai, "money scan", which runs the script of the skill installed in the
-// folder of the run (it only reads: tests/ai-money-scan.test.js); nothing else of that package and no other package
-    const skill = join(dir, ".claude/skills/luz/scripts/luz.mjs");
+    // npx reaches the checker and no other package
     writeFileSync(join(binDir, "npx"), `#!/bin/sh
 [ "$1" = "--yes" ] || [ "$1" = "-y" ] && shift
 case "$1" in luz-check|@luz-ds/check|@luz-ds/check@*) shift; exec luz-check "$@";; esac
-case "$1" in @luz-ds/ai|@luz-ds/ai@*) if [ "$2" = "money" ] && [ "$3" = "scan" ]; then shift; exec ${q(process.execPath)} ${q(skill)} "$@"; fi;; esac
-echo "npx: only luz-check and money scan of @luz-ds/ai are available in this sandbox" >&2
+echo "npx: only luz-check is available in this sandbox" >&2
 exit 1
 `, { mode: 0o755 });
   } catch (error) {

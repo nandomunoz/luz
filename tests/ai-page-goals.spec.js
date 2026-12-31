@@ -17,7 +17,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readdirSync } from 'node:fs';
 
-// The cards are the pieces of the package, never typed: a skill or an agent added to it adds a card (luz-money, 2026-12-03)
+// The cards are the pieces of the package, never typed: a skill or an agent added to it adds a card
 const ASSETS = new URL('../packages/ai/skills/luz/assets/', import.meta.url);
 const AGENTS = readdirSync(new URL('agents/', ASSETS)).filter((f) => f.endsWith('.md')).length;
 const SKILLS = readdirSync(new URL('skills/', ASSETS), { withFileTypes: true }).filter((e) => e.isDirectory()).length;

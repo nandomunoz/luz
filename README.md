@@ -204,7 +204,7 @@ LUZ is open source under the MIT licence. Pick the row that fits; [CONTRIBUTING.
 | Report a bug | [Open an issue](../../issues/new/choose) with the bug or accessibility form. A security problem goes private: see [SECURITY.md](./SECURITY.md). |
 | Propose a change | Start in [Discussions](../../discussions) with the proposal form: the problem, who it affects, and what the platform already does. |
 | Send a pull request | Commit a failing `test:` first, then the change that makes it pass. Run `pnpm check:all`. |
-| Add a language | One JSON file of strings, never JavaScript, checked by a reader of the language ([the recipe](./AGENTS.md#adding-a-language-to-cores-scripts)). |
+| Add a language | One JSON file of strings, never JavaScript, checked by a reader of the language ([the recipe](./dev/LANGUAGES.md#adding-a-language-to-cores-scripts)). |
 | Review in Safari/Firefox | Pick an issue labelled `needs-browser-review`, test the files it names and write what you see. |
 
 Everyone taking part follows the [Code of Conduct](./CODE_OF_CONDUCT.md).
