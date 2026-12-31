@@ -623,6 +623,8 @@ function runDoctor(dir) {
   if (SKILL_PLACES.some((p) => existsSync(join(dir, p, SELF, "SKILL.md"))) && !hasLuzSection(agentsMd)) warnings.push(`AGENTS.md has no "${AGENTS_MD_HEADING}" section, so an assistant works the LUZ way only when someone types /luz: tell the person, who gets the section with npx @luz-ds/ai@latest init --target agents-md --dry-run`);
   // A skill is written as a copy in two places: the copies must stay the same
   // the files of the project are read through readText (LUZ_AI_ROOT); the script's own files, wherever it is installed, are not
+  // The folder of a skill that left luz-ai is not compared: init never deletes a file, so a luz skill updated over an older one keeps
+  // that folder, and doctor would ask for an update that cannot put it right
   const tree = (root, read = readText) => new Map(readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name)).filter((p) => !isRetired(relative(root, p))).map((p) => [relative(root, p), read(p)]));
   const [first, second] = SKILL_PLACES.map((p) => join(dir, p));
   if (existsSync(first) && existsSync(second) && !isLink(first) && !isLink(second)) {
