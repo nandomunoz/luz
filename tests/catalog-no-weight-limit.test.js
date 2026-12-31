@@ -83,7 +83,7 @@ describe("the docs page How LUZ is built promises a ceiling for tokens and core,
     expect(page).not.toMatch(/A file that grows past its ceiling fails/);
     expect(page).not.toMatch(/Size budgets are a red line: a check fails when a file grows past its ceiling/);
     expect(page).toMatch(/Size budgets[\s\S]{0,80}tokens file or a core script[^.]*ceiling[^.]*fails/i);
-    expect(page, "core's CSS warns (owner, 2026-12-31)").toMatch(/Core's CSS past its ceiling is a warning/);
+    expect(page, "core's CSS warns (owner, 2026-12-31)").toMatch(/Core's CSS only warns/);
     expect(page).toMatch(/Catalog has no limit/);
     expect(page).toMatch(/red line for tokens and core/);
   });
@@ -93,7 +93,7 @@ describe("the docs page How LUZ is built promises a ceiling for tokens and core,
     expect(page).not.toMatch(/Si un archivo supera su límite, la comprobación falla/);
     expect(page).not.toMatch(/una comprobación falla si un archivo supera su límite/);
     expect(page).toMatch(/archivo de tokens o un script de core[^.]*límite falla/);
-    expect(page).toMatch(/CSS de core pasa el suyo, es un aviso/);
+    expect(page).toMatch(/CSS de core solo avisa/);
     expect(page).toMatch(/Catalog solo se informa, sin límite/);
     expect(page).toMatch(/línea roja para tokens y core/);
   });

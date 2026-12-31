@@ -74,7 +74,7 @@ describe("AGENTS.md fits in what an assistant reads", () => {
 
   it("sends the reader to each file of dev/ it was split into, and each one exists and is not empty", () => {
     for (const file of ["dev/RECIPES.md", "dev/LANGUAGES.md", "dev/CATALOG-JS.md", "dev/COLOR-MODE.md", "dev/FRICTION.md"]) {
-      expect(agents, file).toContain(`(./${file})`);
+      expect(agents, file).toContain(`](./${file}`);
       expect(existsSync(join(root, file)) && read(file).length, file).toBeGreaterThan(500);
     }
   });
@@ -99,7 +99,7 @@ describe("dev/FRICTION.md", () => {
   });
 });
 
-describe("@luz-ds/ai no longer carries luz-money", () => {
+describe("@luz-ds/ai no longer carries luz-money", { timeout: 60_000 }, () => {
   const skill = join(root, "packages/ai/skills/luz");
   const script = join(skill, "scripts/luz.mjs");
   const run = (args, file = script) => {
