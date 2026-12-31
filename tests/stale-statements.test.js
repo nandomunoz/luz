@@ -5,6 +5,8 @@
  *    `<home-light>`, "the five prompts").
  *  - AGENTS.md lists every lazy chunk the catalog loader starts and the catalog exports (embed and chart too).
  *  - SECURITY.md says, for each published package, the minor that gets security fixes, and it is the one in its package.json.
+ *  - SECURITY.md has one table of versions, VERSIONING.md states the peer ranges the packages declare and the EN 301 549 mapping
+ *    as published, DESIGN.md names no package that is gone, and PRINCIPLES.md sends known issues where they are kept.
  *  - Every pnpm override is bounded (no `>=`), and dev/OVERRIDES.md gives its advisory and a date to review it.
  */
 import { readFileSync } from "node:fs";
@@ -61,6 +63,44 @@ describe("SECURITY.md: supported versions", () => {
       expect(row).toContain(`${major}.${minor}.x`);
     });
   }
+});
+
+describe("the rule documents do not contradict each other or the packages", () => {
+  it("SECURITY.md calls no old minor current: it has one table of versions, with its header", () => {
+    const security = read("SECURITY.md");
+    const table = security.slice(security.indexOf("## Supported Versions"), security.indexOf("## Security Best Practices"));
+    expect(table).not.toMatch(/\|\s*Current\s*\|/);
+    expect(table.match(/^\|?-{3,}.*\|/gm)).toHaveLength(1);
+  });
+
+  it("VERSIONING.md describes the peer ranges as the packages write them, one caret per minor", () => {
+    expect(JSON.parse(read("packages/catalog/package.json")).peerDependencies["@luz-ds/core"]).toMatch(/^\^0\.\d+\.0( \|\| \^0\.\d+\.0)+$/);
+    const section = read("VERSIONING.md").split("## One version for three packages")[1].split("\n---")[0];
+    expect(section).not.toContain("literal (`^X.0.0`)");
+    expect(section).toContain("||");
+  });
+
+  it("VERSIONING.md says the EN 301 549 mapping is published, while its page exists", () => {
+    expect(read("apps/docs/pages/accessibility-map.html")).toMatch(/301 549/);
+    const row = read("VERSIONING.md").split("\n").find((l) => l.startsWith("| 3 | The EN 301 549 mapping"));
+    expect(row).toContain("**Done");
+    expect(row).toContain("/docs/accessibility-map/");
+  });
+
+  it("DESIGN.md puts no package that is gone out of its scope", () => {
+    expect(read("DESIGN.md")).not.toMatch(/packages for one kind of site \(`landing`/);
+  });
+
+  it("PRINCIPLES.md sends known issues to the accessibility statement and EXCEPTIONS.md, not to an empty CHANGELOG.md", () => {
+    const rule = read("PRINCIPLES.md").split("\n").find((l) => l.startsWith("- **Known issues are public.**"));
+    expect(rule).not.toContain("CHANGELOG.md");
+    expect(rule).toContain("accessibility statement");
+    expect(rule).toContain("EXCEPTIONS.md");
+  });
+
+  it("EXCEPTIONS.md is one table: no blank line cuts its rows", () => {
+    expect(read("EXCEPTIONS.md")).not.toMatch(/^\| EX-.*\n\n\| EX-/m);
+  });
 });
 
 describe("pnpm overrides", () => {
