@@ -71,8 +71,10 @@
  * @attr {string} data-luz-consent-key - On the banner: the storage key, which must start with "luz-"; "luz-consent" by default.
  * @attr {number} data-luz-consent-days - On the banner: days a choice lasts, 180 by default and 395 at most.
  * @attr {string} data-luz-consent-policy - On the banner: version of the policy shown (32 characters of letters, digits, . _ -), stored with the choice.
- * @fires luz:consent {CustomEvent} - On document when a choice is saved; detail is { asked, granted, withdrawn, expires, given, policy? }.
+ * @fires luz:consent {CustomEvent<ConsentChange>} - On document when a choice is saved; detail is { asked, granted, withdrawn, expires, given, policy? }.
  */
+
+/** @typedef {{ asked: string[], granted: string[], withdrawn: string[], expires: number, given: string, policy?: string }} ConsentChange */
 
 const KEY = /^luz-[\w-]+$/;
 const NAME = /^[a-z][a-z\d-]{0,31}$/;
@@ -83,6 +85,7 @@ const names = (list) => Array.isArray(list) && list.every((n) => NAME.test(n));
  * The stored choice: { asked, granted, expires }, or null when there is
  * none, it has expired, it is malformed or storage is blocked.
  * @param {string} [key] the storage key, "luz-consent" by default
+ * @returns {{ asked: string[], granted: string[], expires: number } | null}
  */
 export function getConsent(key = "luz-consent") {
   try {

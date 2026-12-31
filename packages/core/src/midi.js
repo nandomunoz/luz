@@ -55,7 +55,23 @@ async function readLimited(res, limit) {
 }
 const MAX_EVENTS     = 500_000;
 
+/**
+ * One event of a track; the fields depend on the type.
+ * @typedef {object} MidiEvent
+ * @property {number} tick
+ * @property {"tempo" | "end" | "noteOn" | "noteOff"} type
+ * @property {number} [usPerBeat] - of a tempo
+ * @property {number} [channel] - of a note
+ * @property {number} [note]
+ * @property {number} [velocity]
+ */
+/** @typedef {{ format: number, ticksPerBeat: number, tracks: MidiEvent[][] }} MidiFile */
+
 export class MidiParser {
+  /**
+   * @param {ArrayBuffer} buffer
+   * @returns {MidiFile}
+   */
   static parse(buffer) {
     if (buffer.byteLength > MAX_FILE_BYTES) throw new Error('MIDI file too large');
 
@@ -193,6 +209,10 @@ export class MidiParser {
    Applies tempo map correctly across multiple tempo changes.
    ============================================================ */
 
+/**
+ * @param {MidiFile} midi
+ * @returns {{ timeline: (MidiEvent & { time: number })[], duration: number }} in seconds
+ */
 export function buildTimeline(midi) {
   const { ticksPerBeat, tracks } = midi;
 
@@ -296,11 +316,17 @@ export class MidiPlayer {
 
   /* ---- Properties ---- */
 
+  /**
+   * @returns {number} seconds
+   */
   get duration()    { return this._duration; }
   get paused()      { return !this._playing; }
   get muted()       { return this._muted; }
   get volume()      { return this._volume; }
 
+  /**
+   * @returns {number} seconds
+   */
   get currentTime() {
     if (!this._playing || !this._ctx) return this._pauseOffset;
     return Math.min(
@@ -311,6 +337,11 @@ export class MidiPlayer {
 
   /* ---- Event emitter ---- */
 
+  /**
+   * @param {string} event - "timeupdate", "play", "pause", "ended", "loadedmetadata", "volumechange" or "error"
+   * @param {(error?: unknown) => void} fn
+   * @returns {this}
+   */
   on(event, fn) {
     (this._listeners[event] ??= []).push(fn);
     return this;
@@ -322,6 +353,10 @@ export class MidiPlayer {
 
   /* ---- Load ---- */
 
+  /**
+   * @param {string} url
+   * @returns {Promise<this>}
+   */
   async load(url) {
     try {
       const res    = await fetch(url, { redirect: "error" });
@@ -403,6 +438,9 @@ export class MidiPlayer {
 
   /* ---- Seek ---- */
 
+  /**
+   * @param {number} ratio - 0 to 1 of the duration
+   */
   seek(ratio) {
     const wasPlaying = this._playing;
     if (wasPlaying) {
@@ -417,6 +455,9 @@ export class MidiPlayer {
 
   /* ---- Volume / Mute ---- */
 
+  /**
+   * @param {number} v - 0 to 1
+   */
   setVolume(v) {
     this._volume = Math.max(0, Math.min(1, v));
     if (this._masterGain && !this._muted) {
@@ -425,6 +466,9 @@ export class MidiPlayer {
     this._emit('volumechange');
   }
 
+  /**
+   * @param {boolean} muted
+   */
   setMute(muted) {
     this._muted = !!muted;
     if (this._masterGain) {
@@ -550,6 +594,10 @@ export class MidiPlayer {
 
   /* ---- Static factory ---- */
 
+  /**
+   * @param {string} url
+   * @returns {Promise<MidiPlayer>}
+   */
   static async load(url) {
     return new MidiPlayer().load(url);
   }

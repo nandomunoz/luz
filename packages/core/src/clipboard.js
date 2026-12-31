@@ -49,6 +49,13 @@ function announce(message, el) {
   }, 2000);
 }
 
+/**
+ * Copy `text`, show it on `el` (its label, or only a class for a swatch or a token) and say it in a live region.
+ * @param {string} text
+ * @param {HTMLElement} el - what the visitor pressed
+ * @param {"btn" | "swatch" | "token"} [type="btn"]
+ * @returns {Promise<void>}
+ */
 export async function copyToClipboard(text, el, type = "btn") {
   try {
     await navigator.clipboard.writeText(text);

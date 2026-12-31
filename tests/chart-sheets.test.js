@@ -72,7 +72,7 @@ describe.each(CHARTS)("the sheet of the $name is a stylesheet of catalog", ({ na
     for (const file of [`dist/components/${name}.css`, `dist/components/${name}.min.css`]) expect(catalog, file).toContain(file);
     for (const pkg of ["tokens", "core"]) expect(read(`packages/${pkg}/pack-files.txt`).split("\n").filter((f) => f.includes(name)), pkg).toEqual([]);
     // `@luz-ds/catalog/components/<name>.css` is `./dist/components/<name>.css`
-    expect(json("packages/catalog/package.json").exports["./components/*"]).toBe("./dist/components/*");
+    expect(json("packages/catalog/package.json").exports["./components/*"].default).toBe("./dist/components/*");
   });
 
   it("reads only tokens: no colour, no length and no font typed (a 1px edge in forced colors and the em of letter-spacing aside)", () => {

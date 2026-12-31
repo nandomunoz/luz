@@ -354,6 +354,9 @@ function scriptClasses(text) {
   return names;
 }
 
+/** The file an entry of `exports` names: itself, or its `default` (a stylesheet's entry also has `types`). */
+const fileOf = (entry) => (typeof entry === "string" ? entry : entry?.default);
+
 /** The layer a package's own scripts' classes belong to: the one its components are in. */
 const ownLayerOf = (name) => (name === "core" ? "luz.components" : `luz.${name}`);
 
@@ -366,7 +369,7 @@ export function buildClassManifest(name, { root = repoRoot } = {}) {
   const pkgRoot = join(root, "packages", name);
   const dist = join(pkgRoot, "dist");
   const pkg = JSON.parse(readFileSync(join(pkgRoot, "package.json"), "utf-8"));
-  const exported = pkg.exports?.["./css"];
+  const exported = fileOf(pkg.exports?.["./css"]);
   const bundle = typeof exported === "string" && exported.startsWith("./dist/") ? exported.slice("./dist/".length) : null;
 
   // The bundle first: the first rule that defines a class is read in the
@@ -424,7 +427,7 @@ export function buildClassManifest(name, { root = repoRoot } = {}) {
   }
 
   // What the unminified scripts name that no stylesheet lists
-  const exportedScript = typeof pkg.exports?.["."] === "string" ? pkg.exports["."] : pkg.exports?.["."]?.default;
+  const exportedScript = fileOf(pkg.exports?.["."]);
   const script = typeof exportedScript === "string" && exportedScript.startsWith("./dist/") && exportedScript.endsWith(".js") ? exportedScript.slice("./dist/".length) : null;
   const named = new Map();
   for (const file of unminified(dist, ".js")) {

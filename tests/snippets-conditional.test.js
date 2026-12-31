@@ -65,7 +65,7 @@ describe("the snippet generator offers luz.conditional.min.css", () => {
 
   it("is a file core ships and exports under that name", () => {
     expect(readFileSync(join(repo, "packages/core/pack-files.txt"), "utf-8").split("\n").map((l) => l.trim())).toContain(`dist/${FILE}`);
-    expect(core.exports["./conditional.css"]).toBe("./dist/luz.conditional.css");
+    expect(core.exports["./conditional.css"].default).toBe("./dist/luz.conditional.css");
   });
 
   it("fails with the file name and \"run pnpm build\" when the file is missing", () => {

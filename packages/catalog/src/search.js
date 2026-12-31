@@ -75,11 +75,26 @@
  * @attr {string} data-luz-label-capped - What the status says when more results match than are shown; {n} is the count and {shown} the number listed.
  */
 
+/**
+ * One result of an index.
+ * @typedef {object} SearchResult
+ * @property {number} g - its group: 0 pages, 1 sections, 2 elements
+ * @property {string} name - the folded text and meta, which the search reads
+ * @property {string} text
+ * @property {string | false} meta
+ * @property {string} href
+ * @property {string | false} lang
+ */
+
 /** Result groups, in their order on screen. */
 const GROUPS = ["pages", "sections", "elements"];
 const LANG = /^[a-z]{2,8}(-[a-z\d]{1,8})*$/i;
 
-/** Lowercase, without accents, words separated by single spaces. */
+/**
+ * Lowercase, without accents, words separated by single spaces.
+ * @param {string} text
+ * @returns {string}
+ */
 export const fold = (text) =>
   text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
@@ -87,7 +102,12 @@ const str = (value) => typeof value === "string";
 /** At most 300 characters of a string from the index (SEC-IDX-8). */
 const cut = (text) => text.slice(0, 300);
 
-/** `raw` resolved against `base`, if that is an http(s) URL; else falsy. */
+/**
+ * `raw` resolved against `base`, if that is an http(s) URL; else falsy.
+ * @param {string} raw
+ * @param {string} base
+ * @returns {URL | false | undefined}
+ */
 export function safeUrl(raw, base) {
   try {
     const url = new URL(raw, base);
@@ -103,6 +123,9 @@ export function safeUrl(raw, base) {
  * and `elements`, of [text, url, meta?, lang?]; URLs are relative to `base`,
  * the URL of the index. A result: { g (its group), name (folded text and
  * meta), text, meta, href, lang }. At most 10,000 results, 300 characters a string.
+ * @param {unknown} data
+ * @param {string} base
+ * @returns {SearchResult[] | null}
  */
 export function readIndex(data, base) {
   if (data?.version !== 1 || !Array.isArray(data.pages)) return null;
@@ -121,7 +144,12 @@ export function readIndex(data, base) {
   return out;
 }
 
-/** JSON text → results, or null: over 1,000,000 characters, not JSON or not an index. */
+/**
+ * JSON text → results, or null: over 1,000,000 characters, not JSON or not an index.
+ * @param {string} text
+ * @param {string} base
+ * @returns {SearchResult[] | null}
+ */
 export function parseIndex(text, base) {
   if (!str(text) || text.length > 1e6) return null;
   try {
@@ -136,6 +164,9 @@ export function parseIndex(text, base) {
  * group, best first: the earlier the query appears in the name, the better
  * (so a name that starts with it comes first), then the shorter title, not
  * counting its meta (so an exact match comes first of all).
+ * @param {SearchResult[]} results
+ * @param {string} query
+ * @returns {SearchResult[][]}
  */
 export function search(results, query) {
   const terms = fold(query).split(" ").filter(Boolean).slice(0, 8);
@@ -151,6 +182,8 @@ export function search(results, query) {
  * Whether a keydown is the search shortcut: Ctrl+K or ⌘K, without Alt or
  * Shift, not during IME composition, not already handled, and not typed in
  * a textarea or editable content (PRINCIPLES.md §3).
+ * @param {KeyboardEvent} e
+ * @returns {boolean}
  */
 export const isShortcut = (e) =>
   (e.ctrlKey || e.metaKey) &&

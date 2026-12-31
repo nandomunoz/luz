@@ -91,6 +91,8 @@ A `<link rel="modulepreload" integrity>` is not a guard outside Chromium: Safari
 - **`./sidebar`** → `sidebar.js` — exports `initSidebar()`: the scroll spy that marks the link of the section on screen (`.luz-sidebar__link`, and every in-page link inside `[data-luz-spy]`), and closes the drawer when a link is chosen. The loader calls it when the page has a `.luz-sidebar`; call it yourself for a sidebar added later. The drawer itself is a native popover and works without it. Importing it has no side effects
 - **`./components/*`** → `dist/components/` — the package's only CSS: one stylesheet per component, `<name>.css` and `<name>.min.css`, its screen rules in `luz.catalog` and what it does on paper in `luz.print`: `announcement`, `cookie-consent`, `embed`, `faq`, `lang-switch`, `navbar`, `page-transition`, `search`, `sidebar`, `social`, `submenu`, `terminal`, `theme-time`, `timeline` and the patterns of a kind of site, each named by its block (`hero`, `site-header`, `page-rail` and the others of the table below). `classes.json` says the file of each class (`files`) and `custom-elements.json` the file of each tag (`stylesheet`)
 
+Every export has its TypeScript types, the stylesheets included, and each `<luz-*>` element is typed by its tag once you import `@luz-ds/catalog`: nothing to install or declare.
+
 There is no `./css`, `./css/min` or `./print.css` since 0.3: link the components instead.
 
 The four packages `@luz-ds/landing`, `@luz-ds/cms`, `@luz-ds/app` and `@luz-ds/docs` are not published any more; see [Patterns of a kind of site](#patterns-of-a-kind-of-site).

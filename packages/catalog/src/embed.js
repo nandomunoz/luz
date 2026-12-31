@@ -50,7 +50,7 @@
  * @attr {number} data-luz-consent-days - On the cookie banner of the page: days "always" lasts, 180 by default and 395 at most.
  * @attr {string} data-luz-consent-policy - On the cookie banner of the page: version of the policy shown, stored with "always".
  * @attr {boolean} data-luz-embed-ask - On the block with the question: buttons once, always, cancel.
- * @fires luz:consent {CustomEvent} - On document when "always" is chosen; detail is { asked, granted, withdrawn, expires, given, policy? }.
+ * @fires luz:consent {CustomEvent<ConsentChange>} - On document when "always" is chosen; detail is { asked, granted, withdrawn, expires, given, policy? }.
  */
 
 const KEY = /^luz-[\w-]+$/;
@@ -59,10 +59,13 @@ const wired = new WeakSet();
 const near = new Set();
 const given = new Set();
 
+/** @typedef {{ asked: string[], granted: string[], withdrawn: string[], expires: number, given: string, policy?: string }} ConsentChange */
+
 /**
  * The address of the player, or null: https, or http/https of the page's own
  * origin. Never a javascript: or data: address, or an http one elsewhere.
  * @param {Element} el a <luz-embed>
+ * @returns {string | null}
  */
 export function playerURL(el) {
   try {

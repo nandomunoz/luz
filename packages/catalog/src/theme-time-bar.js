@@ -148,7 +148,10 @@ function build(host) {
   tick();
 }
 
-/** Build the bar of every variant="bar" element under `root` that has none. */
+/**
+ * Build the bar of every variant="bar" element under `root` that has none.
+ * @param {ParentNode} [root=document]
+ */
 export function initThemeTimeBar(root = document) {
   customElements.whenDefined("luz-theme-time").then(() => {
     for (const host of root.querySelectorAll('luz-theme-time[variant="bar"]')) build(host);

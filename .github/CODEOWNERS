@@ -24,6 +24,9 @@ scripts/build-catalog.js @nandomunoz
 # The shared builder of catalog
 scripts/build-package.js @nandomunoz
 
+# The TypeScript declarations of tokens, core and catalog
+scripts/build-types.js @nandomunoz
+
 # Dev tools (published, no CSS; own version, out of the fixed group)
 packages/check/          @nandomunoz
 scripts/build-check.js   @nandomunoz

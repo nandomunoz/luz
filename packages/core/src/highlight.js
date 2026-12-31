@@ -86,6 +86,7 @@ const LANGS = {
 
 /**
  * Highlight a single pre.luz-code-block element (language via data-lang).
+ * @param {HTMLElement} pre
  */
 export function highlightBlock(pre) {
   const code = pre.querySelector("code");

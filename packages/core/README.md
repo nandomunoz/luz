@@ -139,7 +139,7 @@ Every stylesheet puts its rules in a layer of one container layer, `luz`: `luz.t
 ## Package exports
 
 - **`.`** → `luz.js` — Entry: re-exports the full API + auto-initializes everything
-- **`./css`** → `luz.css` — Full CSS bundle (`./css/min` for the minified twin)
+- **`./css`** → `luz.css` — Full CSS bundle (`./css/min` for the minified twin); also `./luz.css` and `./luz.min.css`
 - **`./base.css`** → Settings + reset + elements: the prerequisite for per-component CSS
 - **`./components/*`** → Per-component CSS files (standalone use)
 - **`./print.css`** → Print styles alone, for pages that load components one by one (`luz.css` already includes them)
@@ -152,6 +152,8 @@ Every stylesheet puts its rules in a layer of one container layer, `luz`: `luz.t
 - **`./table-sort`** → `table-sort.js` — `initTableSort(root, t)`: sorts a table whose headings carry `data-luz-sort` (lazy-loaded by `luz.js`; no imports, so pass the `t` of `./i18n` when you load it on its own)
 - **`./utils`** → Pure helper functions (`formatTime`, `escapeHtml`, …)
 - **`./themes/*`** → `_template.css`, the starting point for a theme of your own
+
+Every export has its TypeScript types, the CSS ones included, and `<luz-theme-mode>` is typed by its tag (`document.querySelector("luz-theme-mode")`): nothing to install or declare.
 
 ## Components included
 

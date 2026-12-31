@@ -10,14 +10,38 @@
   "style": "./dist/luz-tokens.css",
   "exports": {
     ".": {
+      "types": "./dist/css.d.ts",
       "style": "./dist/luz-tokens.css",
       "default": "./dist/luz-tokens.css"
     },
-    "./css": "./dist/luz-tokens.css",
-    "./css/min": "./dist/luz-tokens.min.css",
-    "./tokens.css": "./dist/tokens.css",
-    "./fonts.css": "./dist/fonts.css",
-    "./themes/*.css": "./dist/themes/*.css",
+    "./css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz-tokens.css"
+    },
+    "./css/min": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz-tokens.min.css"
+    },
+    "./luz-tokens.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz-tokens.css"
+    },
+    "./luz-tokens.min.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz-tokens.min.css"
+    },
+    "./tokens.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/tokens.css"
+    },
+    "./fonts.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/fonts.css"
+    },
+    "./themes/*.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/themes/*.css"
+    },
     "./tokens.json": "./dist/tokens.json",
     "./dtcg": "./dist/luz-tokens.dtcg.json",
     "./dtcg/resolver": "./dist/luz-tokens.resolver.json",

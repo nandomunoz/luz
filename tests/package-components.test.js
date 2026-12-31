@@ -37,7 +37,7 @@ for (const name of PACKAGES) {
     });
 
     it("exports ./components/* from dist/components, as core does", () => {
-      expect(manifest.exports["./components/*"]).toBe("./dist/components/*");
+      expect(manifest.exports["./components/*"].default).toBe("./dist/components/*");
     });
 
     it("lists every component, plain and minified, in pack-files.txt", () => {

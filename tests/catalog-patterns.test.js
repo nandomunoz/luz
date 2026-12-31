@@ -102,7 +102,7 @@ describe("the 30 patterns are stylesheets of catalog, named for their block", ()
 
   it("is reached by `@luz-ds/catalog/components/<block>.css`, with the stylesheets marked as having side effects", () => {
     const manifest = json("packages/catalog/package.json");
-    expect(manifest.exports["./components/*"]).toBe("./dist/components/*");
+    expect(manifest.exports["./components/*"].default).toBe("./dist/components/*");
     expect(manifest.sideEffects).toContain("./dist/components/*.css");
   });
 

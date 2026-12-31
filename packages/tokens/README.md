@@ -30,7 +30,7 @@ Loading LUZ from a CDN sends your visitors' IP addresses to the CDN. If you do n
 
 ## Package exports
 
-- **`.`**, **`./css`** → `luz-tokens.css` — fonts + primitives + semantic tokens (`./css/min` for the minified twin)
+- **`.`**, **`./css`** → `luz-tokens.css` — fonts + primitives + semantic tokens (`./css/min` for the minified twin); also `./luz-tokens.css` and `./luz-tokens.min.css`
 - **`./tokens.css`** → primitives + semantic tokens, without any `@font-face` (bring your own fonts)
 - **`./fonts.css`** → the `@font-face` declarations only
 - **`./tokens.json`** → the primitives source, for tooling

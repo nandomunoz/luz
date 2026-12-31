@@ -98,7 +98,7 @@ describe("the file the build writes", () => {
   });
 
   it("is an export of @luz-ds/tokens, as ./themes/*.css", () => {
-    expect(JSON.parse(read("packages/tokens/package.json")).exports["./themes/*.css"]).toBe("./dist/themes/*.css");
+    expect(JSON.parse(read("packages/tokens/package.json")).exports["./themes/*.css"].default).toBe("./dist/themes/*.css");
   });
 });
 

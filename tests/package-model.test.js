@@ -221,7 +221,7 @@ describe("catalog after F8: nine `<luz-*>` elements, the 22 patterns of the four
       "./chart": "./dist/chart.js",
       "./classes.json": "./dist/classes.json",
       "./custom-elements.json": "./dist/custom-elements.json",
-      "./components/*": "./dist/components/*",
+      "./components/*": { types: "./dist/css.d.ts", default: "./dist/components/*" },
       "./package.json": "./package.json",
     });
   });

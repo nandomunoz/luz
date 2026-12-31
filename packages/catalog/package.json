@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "main": "dist/catalog.js",
+  "types": "dist/catalog.d.ts",
   "customElements": "dist/custom-elements.json",
   "exports": {
     ".": "./dist/catalog.js",
@@ -17,7 +18,10 @@
     "./timeline": "./dist/timeline.js",
     "./embed": "./dist/embed.js",
     "./chart": "./dist/chart.js",
-    "./components/*": "./dist/components/*",
+    "./components/*": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/components/*"
+    },
     "./classes.json": "./dist/classes.json",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./package.json": "./package.json"

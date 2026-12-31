@@ -67,7 +67,7 @@ describe.each(CHARTS)("the sheet of the %s", (name) => {
 describe("core has nothing of the four", () => {
   it("names none in its exports, and `./components/*` is still its one export of the sheets", () => {
     const manifest = json("packages/core/package.json");
-    expect(manifest.exports["./components/*"]).toBe("./dist/components/*");
+    expect(manifest.exports["./components/*"].default).toBe("./dist/components/*");
     expect(JSON.stringify(manifest.exports)).not.toMatch(/bar-list|column-chart|stacked-bar|heat-map/);
     expect(JSON.stringify(manifest.files ?? [])).not.toMatch(/bar-list|column-chart|stacked-bar|heat-map/);
   });

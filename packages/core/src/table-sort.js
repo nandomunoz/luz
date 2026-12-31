@@ -53,7 +53,7 @@ function sortBy(th, status, translate) {
 /**
  * Upgrade every `th[data-luz-sort]` under `root`. Idempotent.
  * @param {ParentNode} [root]
- * @param {(key: string, el?: Element, vars?: object) => string} [translate] - core's `t`
+ * @param {(key: string, el?: Element, vars?: Record<string, string>) => string} [translate] - core's `t`
  */
 export function initTableSort(root = document, translate) {
   root.querySelectorAll("table:has(th[data-luz-sort])").forEach((table) => {

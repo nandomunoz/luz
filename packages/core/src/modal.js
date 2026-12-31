@@ -28,6 +28,7 @@ const bound = new WeakSet();
 /**
  * Fallback for button[commandfor][command="show-modal|close|request-close"]
  * on <dialog> targets. Idempotent; scoped to `root`.
+ * @param {ParentNode} [root=document]
  */
 export function initModals(root = document) {
   if (supportsCommands() || bound.has(root)) return;

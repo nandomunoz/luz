@@ -19,6 +19,7 @@ Every package here is a development-only tool (build, lint, test) of the reposit
 | rollup | 4.70.2 | MIT | . |
 | stylelint | 18.2.0 | MIT | . |
 | stylelint-config-standard | 41.1.0 | MIT | . |
+| typescript | 6.0.3 | Apache-2.0 | . |
 | vite | 6.4.6 | MIT | . |
 | vitest | 5.1.2 | MIT | . |
 
