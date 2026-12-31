@@ -33,10 +33,13 @@ test.describe('a button with a long label on a phone', () => {
       const found = await page.locator('#long > .luz-btn').evaluateAll((all) => all.map((el) => {
         const r = el.getBoundingClientRect();
         const box = el.parentElement.getBoundingClientRect();
-        return { inside: r.left >= box.left - 0.5 && r.right <= box.right + 0.5, own: el.scrollWidth <= el.clientWidth + 1, align: getComputedStyle(el).textAlign, tall: r.height > 45 };
+        // The label itself, two lines or more: a tall button holds two within its minimum height. The text of an <input> has no range
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return { inside: r.left >= box.left - 0.5 && r.right <= box.right + 0.5, own: el.scrollWidth <= el.clientWidth + 1, align: getComputedStyle(el).textAlign, wraps: el.localName === 'input' || text.getBoundingClientRect().height > 1.8 * parseFloat(getComputedStyle(el).fontSize) };
       }));
       expect(found).toHaveLength(4);
-      for (const [i, button] of found.entries()) expect.soft(button, `button ${i + 1}`).toEqual({ inside: true, own: true, align: 'center', tall: true });
+      for (const [i, button] of found.entries()) expect.soft(button, `button ${i + 1}`).toEqual({ inside: true, own: true, align: 'center', wraps: true });
     });
   }
 
