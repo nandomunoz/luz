@@ -10,7 +10,7 @@
 
 ## One version for three packages
 
-`@luz-ds/tokens`, `@luz-ds/core` and `@luz-ds/catalog` always share one version (changesets `fixed`), and the peer ranges are literal (`^X.0.0`). A breaking change in one is a major for all three, so a consumer never mixes a tokens `3` with a core `4`.
+`@luz-ds/tokens`, `@luz-ds/core` and `@luz-ds/catalog` always share one version (changesets `fixed`), and the peer ranges are literal: while LUZ is in 0.x, one caret per minor (`^0.5.0 || ^0.6.0 || ^0.7.0`), and from 1.0.0 one per major (`^1.0.0`). The range says what installs, not what was tested together: install the three at the same version. From 1.0.0, a breaking change in one is a major for all three, so a consumer never mixes a tokens `3` with a core `4`.
 
 ---
 
@@ -82,7 +82,7 @@ LUZ leaves beta when every line is ticked and the maintainer says it is stable. 
 | --- | --- | --- | --- |
 | 1 | Every red line (RL-1 to RL-18) has a check that fails when it is broken, and the list of which check covers which line is written down | **Done, with limits**: the table is in PRINCIPLES.md ("Which check covers which red line"), kept in step by `tests/red-line-map.test.js`, and each row says what its check does not see | The table and the test |
 | 2 | SR-6 done for every component: tested by hand with NVDA + Firefox, VoiceOver + Safari, TalkBack + Chrome and Orca + Firefox, with the evidence kept | **Open**: no assistive technology has been used on any release (the accessibility statement says so) | One filled `tests/manual/SR-6-evidence-template.md` per component |
-| 3 | The EN 301 549 mapping is published, clause by clause | **Open**: the statement names the standard and the WCAG 2.2 target; there is no clause table | A page of the docs |
+| 3 | The EN 301 549 mapping is published, clause by clause | **Done** on 2026-11-07: `/docs/accessibility-map/` gives each WCAG 2.2 A and AA criterion its clause and the tests that check it; it covers clause 9 (web) | The page, and `tests/stale-statements.test.js` |
 | 4 | The browser review pending list is empty: Safari and Firefox have both reviewed every component and file | **Open**: it was done on 2026-10-11 (Firefox 155 and WebKit 26.6 and 27.2 reviewed every row, the must-fix findings were fixed) and it reopens with every change to CSS or JS; the rows waiting for review are in the "Open" section of `dev/BROWSER-REVIEWS.md` | The "Open" section and the `needs-browser-review` issues of `dev/BROWSER-REVIEWS.md`, and the security audit's OK (AGENTS.md section 6) |
 | 5 | The contrast check for a consumer's own colors is published and documented | **Built, not released**: `npx @luz-ds/tokens check-contrast` and the page `/docs/tokens/contrast/` exist in the repository | A release that contains them |
 | 6 | The cascade layers are documented and their names are frozen | **Built, not released**: the Cascade layers page and `tests/layers.*` exist | A release that contains them |
