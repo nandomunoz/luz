@@ -457,6 +457,21 @@ describe("a11y/role-on-generic", () => {
     expect(A11Y(check({ "index.html": html }))).toEqual([]);
   });
 
+  it("leaves a link that is disabled for now: role=\"link\" with aria-disabled=\"true\" and no href", () => {
+    const html = page(body('<span role="link" aria-disabled="true">Next</span>', '<div role="link" aria-disabled="TRUE" tabindex="0">Next</div>'));
+    expect(A11Y(check({ "index.html": html }))).toEqual([]);
+  });
+
+  it.each([
+    ["not disabled", '<span role="link" aria-disabled="false">x</span>'],
+    ["with no aria-disabled", '<span role="link">x</span>'],
+    ["with an href, which does nothing on it", '<span role="link" aria-disabled="true" href="/x/">x</span>'],
+    ["a button, which has disabled", '<span role="button" aria-disabled="true">x</span>'],
+    ["that a script still follows", '<span role="link" aria-disabled="true" onclick="go()">x</span>'],
+  ])("still warns about a role on a span: %s", (_, markup) => {
+    expect(A11Y(check({ "index.html": page(body(markup)) })).map((f) => f.rule)).toEqual(["a11y/role-on-generic"]);
+  });
+
   it("is not reported twice for an element host-element already reported", () => {
     const html = page(body('<div class="luz-btn" role="button" tabindex="0">a</div>', '<span class="luz-btn" onclick="go()">b</span>', '<div role="button" tabindex="0">c</div>'));
     const result = check({ "index.html": html });

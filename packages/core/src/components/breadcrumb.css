@@ -10,7 +10,7 @@
    current page last, with aria-current="page". The separator is drawn by CSS
    with no content, so screen readers do not read it out. */
 .luz-breadcrumb {
-  font-family: var(--luz-font-sans); /* UI text: never the body serif */
+  font-family: var(--luz-font-ui); /* UI text: never the body serif */
   display: flex;
   align-items: center;
   flex-wrap: wrap;

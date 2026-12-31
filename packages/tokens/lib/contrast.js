@@ -147,6 +147,7 @@ export const PAIRS = [
   { fg: ["sidebar-text", "sidebar-label", "sidebar-text-hover"], bg: ["sidebar-bg"], min: 4.5, kind: "text" },
   { fg: ["sidebar-text-hover"], bg: ["sidebar-hover"], min: 4.5, kind: "text" },
   { fg: ["sidebar-active-text"], bg: ["sidebar-active-bg"], min: 4.5, kind: "text" },
+  { fg: ["sidebar-logo-text"], bg: ["sidebar-logo-bg"], min: 4.5, kind: "text" },
   // Status text on its tint (alerts, tags), also on a hovered row
   ...STATUS.map((s) => ({
     fg: [`color-${s}`],

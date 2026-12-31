@@ -78,7 +78,7 @@ describe("make-it-yours: every token it names exists", () => {
 
   const BY_SECTION = {
     how: [],
-    fonts: ["--luz-font-body", "--luz-font-heading", "--luz-font-sans", "--luz-font-serif", "--luz-font-mono"],
+    fonts: ["--luz-font-body", "--luz-font-heading", "--luz-font-ui", "--luz-font-sans", "--luz-font-serif", "--luz-font-mono"],
     sizes: ["--luz-type-base", "--luz-type-ratio", "--luz-space-unit"],
     corners: Object.keys(tokens.radius).map((k) => `--luz-radius-${k}`),
     shadows: ["--luz-shadow-sm", "--luz-shadow-md", "--luz-shadow-lg"],

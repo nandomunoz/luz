@@ -108,12 +108,10 @@
   z-index: 1;
 }
 
-/* A button's label wraps in a card, which can be narrow, and a long word
-   breaks (WCAG 1.4.4, 1.4.10) */
+/* A card can be narrow: a long word of a button breaks at any letter
+   (WCAG 1.4.4, 1.4.10) */
 .luz-card .luz-btn {
-  white-space: normal;
   overflow-wrap: anywhere;
-  text-align: center;
 }
 
 /* The link keeps its own ring; the card gets one too. An outline, so it

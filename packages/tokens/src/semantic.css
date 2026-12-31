@@ -71,6 +71,7 @@
   --luz-sidebar-border: #e3d4b8;
   --luz-sidebar-label: #6b5a48;
   --luz-sidebar-logo-bg: #2365a6; /* shares the active link's colour */
+  --luz-sidebar-logo-text: var(--luz-sidebar-active-text);
 
   /* Status */
   --luz-color-success: #177734;
@@ -182,6 +183,7 @@
   --luz-sidebar-border: #2e261f;
   --luz-sidebar-label: #a8977f; /* 6.7:1 */
   --luz-sidebar-logo-bg: #8cc4f5;
+  --luz-sidebar-logo-text: var(--luz-sidebar-active-text);
 
   /* Status */
   --luz-color-success: var(--luz-green-30);
@@ -278,6 +280,7 @@
   --luz-sidebar-border: #000;
   --luz-sidebar-label: var(--luz-gray-70);
   --luz-sidebar-logo-bg: #000;
+  --luz-sidebar-logo-text: var(--luz-sidebar-active-text);
 
   /* Status */
   --luz-color-success: #105224;

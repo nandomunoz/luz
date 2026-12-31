@@ -210,18 +210,18 @@ test.describe('landing hero', () => {
     expect(copy.left).toBeGreaterThan(media.right);
   });
 
-  test('the title steps down: 4xl, 3xl below 1024 px, 2xl at 640 px and below', async ({ page: p }) => {
-    const size = (token) => p.evaluate((t) => {
-      const probe = Object.assign(document.createElement('div'), { style: `font-size: var(${t})` });
+  test('the title has the display size: 3xl at least, growing with the window up to 1.6 times 4xl', async ({ page: p }) => {
+    const size = () => p.evaluate((t) => {
+      const probe = Object.assign(document.createElement('div'), { style: `font-size: ${t}` });
       document.body.append(probe);
       const value = getComputedStyle(probe).fontSize;
       probe.remove();
       return value;
-    }, token);
+    }, 'clamp(var(--luz-text-3xl), calc(var(--luz-text-2xl) + 3vw), calc(var(--luz-text-4xl) * 1.6))');
     const title = () => p.locator('#hero-title').evaluate((el) => getComputedStyle(el).fontSize);
-    for (const [width, token] of [[1280, '--luz-text-4xl'], [1000, '--luz-text-3xl'], [640, '--luz-text-2xl']]) {
+    for (const width of [1920, 1280, 1000, 640, 320]) {
       await open(p, width);
-      expect(await title(), `${width} px`).toBe(await size(token));
+      expect(await title(), `${width} px`).toBe(await size());
     }
   });
 });

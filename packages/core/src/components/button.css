@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--luz-space-xs);
-  font-family: var(--luz-font-sans);
+  font-family: var(--luz-font-ui);
   font-size: var(--luz-text-md);
   font-weight: 400;
   border: 1px solid transparent;
@@ -20,11 +20,25 @@
   cursor: pointer;
   /* min-height: the label can grow with the user's font size */
   min-block-size: var(--luz-control-lg);
-  padding: 0 var(--luz-space-lg);
+  padding: var(--luz-space-2xs) var(--luz-space-lg);
+  text-align: center;
   text-decoration: none;
   transition: background var(--luz-duration-fast),
     border-color var(--luz-duration-fast), color var(--luz-duration-fast);
-  white-space: nowrap;
+  /* A long label wraps between words (WCAG 1.4.10); said out loud because an
+     <input> keeps its label on one line */
+  max-inline-size: 100%;
+  white-space: normal;
+  /* A button beside a text keeps its label on one line: the text gives way */
+  flex: none;
+}
+
+/* Buttons side by side, and a full-width one, share the row and wrap before
+   they leave it */
+.luz-btn + .luz-btn,
+.luz-btn:has(+ .luz-btn),
+.luz-btn--block {
+  flex-shrink: 1;
 }
 
 .luz-btn:focus-visible {
@@ -99,34 +113,27 @@
 .luz-btn--sm {
   min-block-size: var(--luz-control-md);
   font-size: var(--luz-text-sm);
-  padding: 0 var(--luz-space-sm);
+  padding: var(--luz-space-2xs) var(--luz-space-sm);
 }
 
 .luz-btn--lg {
   min-block-size: var(--luz-control-xl);
   font-size: var(--luz-text-base);
-  padding: 0 var(--luz-space-xl);
+  padding: var(--luz-space-2xs) var(--luz-space-xl);
 }
 
 /* Full width of the container: a form's submit, a button in a card or a drawer.
-   The label wraps and a long word breaks, so the box can be narrow (WCAG 1.4.4,
-   1.4.10); a wrapped label keeps a little air above and below. After the sizes,
-   so its block padding wins over theirs. */
+   A long word breaks at any letter and the box shrinks with its row, so it can
+   be narrow (WCAG 1.4.4, 1.4.10). */
 .luz-btn--block {
   inline-size: 100%;
-  padding-block: var(--luz-space-2xs);
-  white-space: normal;
   overflow-wrap: anywhere;
-  text-align: center;
 }
 
 /* At 640px and below an action group (.o-actions) is a column of
-   full-width actions: its buttons wrap there as --block does */
+   full-width actions: a long word breaks there as in --block */
 @media (max-width: 640px) {
   .o-actions > .luz-btn {
-    padding-block: var(--luz-space-2xs);
-    white-space: normal;
     overflow-wrap: anywhere;
-    text-align: center;
   }
 }

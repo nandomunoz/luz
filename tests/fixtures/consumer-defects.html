@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Defects a consumer finds: button, typeface, sidebar, hero</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/sidebar.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/hero.css">
+  <link rel="stylesheet" href="/packages/catalog/dist/components/tabbar.css">
+  <style>
+    .row { display: flex; gap: 8px; }
+    [data-face] { --luz-font-ui: monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="long">
+      <a class="luz-btn luz-btn--primary" href="/x/">Create an account and start the free trial of thirty days today</a>
+      <button class="luz-btn luz-btn--sm" type="button">Create an account and start the free trial of thirty days today</button>
+      <button class="luz-btn luz-btn--lg" type="button">Create an account and start the free trial of thirty days today</button>
+      <input class="luz-btn" type="submit" value="Create an account and start the free trial of thirty days today">
+    </div>
+    <div class="row" id="pair"><a class="luz-btn" href="/a/">Compare all the plans we have</a><a class="luz-btn" href="/b/">Start your free trial today</a></div>
+    <div class="row" id="beside"><p>A sentence long enough to take three or four lines on the screen of a phone, beside its action.</p><button class="luz-btn" id="short" type="button">Get started</button></div>
+    <div class="o-row" id="row"><button class="luz-btn" type="button">Save it</button><button class="luz-btn" type="button">Try again</button></div>
+
+    <div data-face id="face">
+      <button class="luz-btn" type="button">Button</button>
+      <button type="button">Bare button</button>
+      <div class="luz-field"><label class="luz-field__label" for="f1">Label</label><input class="luz-input" id="f1"></div>
+      <label for="f2">Bare label</label><input id="f2">
+      <select class="luz-select" aria-label="Plan"><option>One</option></select>
+      <div class="luz-tabs"><a class="luz-tab" href="#face">Tab</a></div>
+      <nav class="luz-tabbar" aria-label="Views"><a href="#face">View</a></nav>
+      <table><tbody><tr><td id="cell">A table is not a control</td></tr></tbody></table>
+    </div>
+
+    <nav class="luz-sidebar" id="sidebar" aria-label="Main">
+      <span class="luz-sidebar__logo" id="logo">L</span>
+      <a class="luz-sidebar__link" id="current" href="/here/" aria-current="page">Here</a>
+      <a class="luz-sidebar__link is-active" id="active" href="#long">In view</a>
+      <a class="luz-sidebar__link" id="other" href="/other/">Other</a>
+    </nav>
+
+    <section class="luz-hero o-grid o-grid--split"><div class="luz-hero__copy"><h1 class="luz-hero__title" id="title">Accessible components for responsible organisations</h1></div></section>
+  </main>
+</body>
+</html>

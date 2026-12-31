@@ -43,7 +43,7 @@ describe("the stylesheets", () => {
   });
 
   it("a button of the header and the title of the chart are in the sans of the system, whatever the table's own font", () => {
-    expect(valueOf(chart(), ".luz-chart__pick", "font-family")).toBe("var(--luz-font-sans)");
+    expect(valueOf(chart(), ".luz-chart__pick", "font-family")).toBe("var(--luz-font-ui)");
     expect(valueOf(chart(), ".luz-chart__title", "font-family")).toBe("var(--luz-font-sans)");
   });
 

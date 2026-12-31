@@ -56,6 +56,13 @@
 	color: var(--luz-text-primary);
 }
 
+/* The display size, larger than any step of the scale: it grows with the
+   window and with the reader's text size (WCAG 1.4.4), from 3xl on a phone */
+.luz-hero__title {
+	font-size: clamp(var(--luz-text-3xl), calc(var(--luz-text-2xl) + 3vw), calc(var(--luz-text-4xl) * 1.6));
+	line-height: 1.05;
+}
+
 /* The mono has no Arabic letters; spacing between letters breaks the joins */
 .luz-hero__eyebrow:lang(ar),
 .luz-section__eyebrow:lang(ar) {
@@ -67,6 +74,11 @@
 .luz-hero__title:lang(ar),
 .luz-section__title:lang(ar) {
 	letter-spacing: 0;
+}
+
+/* Arabic letters reach higher and lower: the lines need more room */
+.luz-hero__title:lang(ar) {
+	line-height: 1.25;
 }
 
 .luz-hero__lead,
@@ -118,20 +130,12 @@
 		padding-block-start: calc(var(--luz-space-xl) + var(--luz-space-xs));
 	}
 
-	.luz-hero__title {
-		font-size: var(--luz-text-3xl);
-	}
-
 	.luz-hero__lead {
 		font-size: var(--luz-text-lg);
 	}
 }
 
 @media (max-width: 640px) {
-	.luz-hero__title {
-		font-size: var(--luz-text-2xl);
-	}
-
 	.luz-hero__lead {
 		font-size: var(--luz-text-base);
 	}

@@ -94,6 +94,7 @@
   --luz-sidebar-border: #0f2f6b;
   --luz-sidebar-label: #b9cdf0;
   --luz-sidebar-logo-bg: #2563eb;
+  --luz-sidebar-logo-text: #fff;
 
   /* Sheen: a soft gradient over the action fill and the dark bar. It only
      drifts the hue and darkens toward its end, so the text on it keeps its
@@ -194,6 +195,7 @@
   --luz-sidebar-border: #5b1022;
   --luz-sidebar-label: #e9b9c3;
   --luz-sidebar-logo-bg: #be123c;
+  --luz-sidebar-logo-text: #fff;
 
   /* Sheen: a soft gradient over the action fill and the dark bar. It only
      drifts the hue and darkens toward its end, so the text on it keeps its
@@ -268,6 +270,7 @@
   --luz-sidebar-border: #24365a;
   --luz-sidebar-label: #9db0d0;
   --luz-sidebar-logo-bg: #2563eb;
+  --luz-sidebar-logo-text: #fff;
 
   /* Sheen: a soft gradient over the action fill and the dark bar. It only
      drifts the hue and darkens toward its end, so the text on it keeps its
@@ -367,6 +370,7 @@
   --luz-sidebar-border: #4a2a33;
   --luz-sidebar-label: #cfa5ad;
   --luz-sidebar-logo-bg: #be123c;
+  --luz-sidebar-logo-text: #fff;
 
   /* Sheen: a soft gradient over the action fill and the dark bar. It only
      drifts the hue and darkens toward its end, so the text on it keeps its
@@ -441,6 +445,7 @@
   --luz-sidebar-border: #000;
   --luz-sidebar-label: var(--luz-gray-70);
   --luz-sidebar-logo-bg: #000;
+  --luz-sidebar-logo-text: #fff;
 
   /* Sheen: high contrast stays flat */
   --luz-sheen: none;

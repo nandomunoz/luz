@@ -117,7 +117,9 @@ export function misuseRules(ctx) {
       const role = record.attrs.get("role");
       const word = role === undefined ? "" : role.value.trim().toLowerCase().split(SPACE)[0];
       const onclick = record.attrs.get("onclick");
-      if (ROLES.has(word)) {
+      // A link that is disabled for now has no href: a role and aria-disabled are the way to say it
+      const disabledLink = word === "link" && record.attrs.get("aria-disabled")?.value.trim().toLowerCase() === "true" && !has(record.attrs, "href");
+      if (ROLES.has(word) && !disabledLink) {
         found.push(finding("a11y/role-on-generic", { file, line: role.line, column: role.column, vars: { role: word, tag: record.name, element: ROLES.get(word) } }));
       } else if (onclick !== undefined && !has(record.attrs, "tabindex")) {
         found.push(finding("a11y/role-on-generic:onclick", { file, line: onclick.line, column: onclick.column, vars: { attribute: "onclick", tag: record.name } }));

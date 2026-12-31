@@ -241,7 +241,7 @@ luz-chart[data-luz-view="table"] :is(.luz-chart__figure, .luz-chart__title) {
 	background: none;
 	color: var(--luz-text-secondary);
 	font: inherit;
-	font-family: var(--luz-font-sans);
+	font-family: var(--luz-font-ui);
 	font-size: var(--luz-text-xs);
 	text-align: start;
 	cursor: pointer;

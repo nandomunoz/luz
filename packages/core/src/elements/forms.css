@@ -27,7 +27,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--luz-space-xs);
-  font-family: var(--luz-font-sans);
+  font-family: var(--luz-font-ui);
   font-size: var(--luz-text-md);
   font-weight: 400;
   border: 1px solid transparent;
@@ -90,7 +90,7 @@
   border: 0;
   border-block-end: 1px solid var(--luz-input-border);
   color: var(--luz-text-primary);
-  font-family: var(--luz-font-sans);
+  font-family: var(--luz-font-ui);
   font-size: var(--luz-text-control);
   padding: 0 var(--luz-space-sm);
   transition: border-color var(--luz-duration-fast), background var(--luz-duration-base);
@@ -172,7 +172,7 @@
   background: conic-gradient(from -45deg at 50% 100%, currentcolor 90deg, transparent 0) calc(100% - 0.75em) 50% / 0.9em 0.45em no-repeat var(--luz-input-bg);
   color: var(--luz-text-primary);
   color-scheme: var(--luz-scheme, light);
-  font-family: var(--luz-font-sans);
+  font-family: var(--luz-font-ui);
   font-size: var(--luz-text-control);
   cursor: pointer;
 }
@@ -234,7 +234,7 @@
 
 :where(label:not([class*="luz-"])) {
   display: block;
-  font-family: var(--luz-font-sans);
+  font-family: var(--luz-font-ui);
   font-size: var(--luz-text-md);
   color: var(--luz-text-secondary);
   margin-block-end: var(--luz-space-2xs);
@@ -293,7 +293,7 @@
 
 :where(fieldset:not([class*="luz-"]), .luz-fieldset) {
   min-inline-size: 0;
-  font-family: var(--luz-font-sans);
+  font-family: var(--luz-font-ui);
   border: 1px solid var(--luz-divider);
   border-radius: var(--luz-radius-md);
   padding: var(--luz-space-md) var(--luz-space-lg);

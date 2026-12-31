@@ -107,6 +107,7 @@
   --luz-sidebar-border: #eadab4;
   --luz-sidebar-label: #6d6153;
   --luz-sidebar-logo-bg: #ae630c;
+  --luz-sidebar-logo-text: #fff;
 
 
   /* Inputs */
@@ -184,6 +185,7 @@
   --luz-sidebar-border: #e8c4a2;
   --luz-sidebar-label: #7a4d38;
   --luz-sidebar-logo-bg: #ad3f17;
+  --luz-sidebar-logo-text: #fff;
 
 
   /* Inputs */
@@ -260,6 +262,7 @@
   --luz-sidebar-border: #272c50;
   --luz-sidebar-label: #a99fbd;
   --luz-sidebar-logo-bg: #f2a7b8;
+  --luz-sidebar-logo-text: #10132a;
 
 
   /* Inputs */
@@ -337,6 +340,7 @@
   --luz-sidebar-border: #3f2753;
   --luz-sidebar-label: #b09ec1;
   --luz-sidebar-logo-bg: #fbb685;
+  --luz-sidebar-logo-text: #241430;
 
 
   /* Inputs */
@@ -545,6 +549,12 @@
   syntax: "<color>";
   inherits: true;
   initial-value: #2365a6;
+}
+
+@property --luz-sidebar-logo-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
 }
 
 @property --luz-color-success {
@@ -766,6 +776,7 @@
       --luz-sidebar-border,
       --luz-sidebar-label,
       --luz-sidebar-logo-bg,
+      --luz-sidebar-logo-text,
       --luz-color-success,
       --luz-color-success-bg,
       --luz-color-danger,
