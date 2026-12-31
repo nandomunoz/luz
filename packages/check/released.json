@@ -1,0 +1,22 @@
+{
+  "version": "0.5.1",
+  "exports": [
+    "./agents/accessibility.md",
+    "./package.json"
+  ],
+  "names": [],
+  "files": {
+    "LICENSE": "",
+    "README.md": "",
+    "dist/agents/luz-agent-accessibility.md": "",
+    "dist/data/catalog/classes.json": "",
+    "dist/data/catalog/custom-elements.json": "",
+    "dist/data/core/classes.json": "",
+    "dist/data/core/custom-elements.json": "",
+    "dist/data/index.json": "",
+    "dist/data/tokens/classes.json": "",
+    "dist/data/tokens/tokens.css": "",
+    "dist/luz-check.js": "",
+    "package.json": ""
+  }
+}

@@ -18,6 +18,9 @@
  * (`npx @luz-ds/check@0.2.0 <files>`, `npx @luz-ds/tokens@0.2.0 check-contrast`) name the version too, in a page
  * as in a README: a version of the tool that was not the one the project pinned must not run by itself.
  *
+ * It also writes the record of the release, `packages/<name>/released.json` (scripts/released.js), for each package
+ * whose version moved: the version commit is the one that gets published, and `dist/` is its build.
+ *
  *   syncVersions(root)   write the versions; returns the files it changed, as paths from `root` with `/`
  *   releaseDrift(root)   "file:line: …" for each CDN URL that does not say the version of its package
  *
@@ -28,6 +31,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { sourceHash } from "./docs-site/docs-i18n.js";
 import { PUBLISHED } from "./luz-packages.js";
+import { writeReleased } from "./released.js";
 
 const CDN_URL = /(https:\/\/cdn\.jsdelivr\.net\/npm\/@luz-ds\/)([a-z]+)@([0-9A-Za-z.+-]+)(\/dist\/)/g;
 const PINNED = /(@luz-ds\/)([a-z]+)@(\d+\.\d+\.\d+[0-9A-Za-z.+-]*)/g;
@@ -145,4 +149,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const changed = syncVersions(root);
   console.log(changed.length ? `release-sync: ${changed.length} page(s) take the new versions\n${changed.map((f) => `  ${f}`).join("\n")}` : "release-sync: the pages already say the versions of the packages");
+  const records = writeReleased(root);
+  if (records.length) console.log(`release-sync: the record of the release\n${records.map((f) => `  ${f}`).join("\n")}`);
 }

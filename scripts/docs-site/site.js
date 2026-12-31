@@ -39,6 +39,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { notOnNpm } from "../released.js";
 import { HtmlError, compactHtml, readHtml, tags } from "./html.js";
 import { panel as chartsBlock } from "./catalog-blocks/charts.js";
 import { panel as contentBlock } from "./catalog-blocks/content.js";
@@ -1574,12 +1575,39 @@ function renderPageIn(page, site, options) {
       endnav: renderEndNav(site, page),
       pagefoot: notFound ? "" : renderPageFoot(site, page, { dev: options.dev === true }),
       generated,
-      notice: notFound ? "" : renderNotice(site, page),
+      notice: notFound ? "" : renderReleaseNotice(site, page) + renderNotice(site, page),
       contentattrs: page.fallback ? ' lang="en" dir="ltr"' : "",
     },
   });
   // In a language the links the partials and the layout carry (/docs/, the home) go to that language's pages
   return site.locale ? localizeLinks(out, site.locale) : out;
+}
+
+/** An alert before the content of a page, with no role: it is there when the page loads. `body` is markup. */
+const noticeBox = (variant, className, icon, body) =>
+  [
+    `<div class="luz-alert luz-alert--${variant} ${className}">`,
+    `    <div class="luz-alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">${icon}</svg></div>`,
+    "    <div>",
+    `      <div class="luz-alert__body">${body}</div>`,
+    "    </div>",
+    "  </div>",
+    "  ",
+  ].join("\n");
+
+/**
+ * What a page says before its content when it teaches a file, an export or a
+ * name the last release on npm does not have (scripts/released.js). Nobody
+ * writes it and nobody removes it: the record of the next release does.
+ */
+function renderReleaseNotice(site, page) {
+  const t = tOf(site);
+  t.mark("release.");
+  const missing = notOnNpm(site, page);
+  if (!missing.length) return "";
+  const names = missing.map((name) => `<code dir="ltr">${escapeHtml(name)}</code>`).join(", ");
+  const body = `<strong>${say(t, "release.title")}</strong> ${names}. ${say(t, "release.next")} <a href="${REPO_URL}/releases">${say(t, "release.link")}</a>`;
+  return noticeBox("warning", "docs-release", '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.01"/>', body);
 }
 
 /**
@@ -1597,15 +1625,7 @@ function renderNotice(site, page) {
   const text = page.fallback
     ? [t("notice.untranslated")]
     : [t("notice.pending"), ...(canonical === `${DOCS_ROUTE}accessibility/` ? [t("notice.pending-statement")] : [])];
-  return [
-    '<div class="luz-alert luz-alert--info docs-notice">',
-    '    <div class="luz-alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg></div>',
-    "    <div>",
-    `      <div class="luz-alert__body">${escapeHtml(text.join(" "))} <a href="${escapeHtml(canonical)}" hreflang="en">${say(t, "notice.english")}</a></div>`,
-    "    </div>",
-    "  </div>",
-    "  ",
-  ].join("\n");
+  return noticeBox("info", "docs-notice", '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.01"/>', `${escapeHtml(text.join(" "))} <a href="${escapeHtml(canonical)}" hreflang="en">${say(t, "notice.english")}</a>`);
 }
 
 /**

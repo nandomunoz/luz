@@ -52,6 +52,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BASE, PACKAGES } from "../luz-packages.js";
+import { notOnNpm } from "../released.js";
 import { HtmlError, VOID, decodeEntities, tags } from "./html.js";
 import { SITE_URL } from "../../packages/check/src/messages.js";
 import { ruleRows } from "./ai-rules.js";
@@ -125,13 +126,16 @@ function sectionsOfSite(site) {
 /* ---- llms.txt --------------------------------------------------------------- */
 
 /**
- * llms.txt: `# LUZ`, a summary, one details paragraph, one `##` per area in
+ * llms.txt: `# LUZ`, a summary, one details paragraph, the pages that teach
+ * something npm does not have yet when there are some, one `##` per area in
  * site.json order (each page, in the reading order of Previous / Next, as
  * `- [title](url): description`), the hub's home under `## Documentation`,
  * and `## Optional`.
  */
 export function renderLlmsTxt(site, { siteUrl = "" } = {}) {
   const out = ["# LUZ", "", summaryOf(site), "", DETAILS, ""];
+  const next = sectionsOfSite(site).flatMap(({ pages }) => pages).filter((page) => notOnNpm(site, page).length);
+  if (next.length) out.push(`These pages teach something that is not on npm yet, and each says what: ${next.map((page) => page.meta.title).join(", ")}.`, "");
   for (const { title, pages } of sectionsOfSite(site)) {
     out.push(`## ${title}`);
     for (const page of pages) out.push(`- [${page.meta.title}](${urlOf(page.route, siteUrl)}): ${page.meta.description}`);
@@ -716,6 +720,13 @@ function wholeBody(page, { siteUrl, base, values = true }) {
   return text.startsWith(page.meta.description) ? text.slice(page.meta.description.length).replace(/^\s+/, "") : text;
 }
 
+/** What the page's notice says to a person (site.js, renderReleaseNotice), for an agent: the same names, the same words. */
+function releaseLines(site, page) {
+  const missing = notOnNpm(site, page);
+  const t = page.fallback ? englishT() : tOf(site); // a page not translated yet is English, all of it
+  return missing.length ? [`${t("release.title")} ${missing.map(codeSpan).join(", ")}. ${t("release.next")}`, ""] : [];
+}
+
 /**
  * llms-full.txt: `# LUZ`, then one entry per page of every area but the hub,
  * in the order of llms.txt: `## title`, `URL:`, `Example:` (a page with
@@ -732,7 +743,7 @@ export function renderLlmsFull(site, { siteUrl = "" } = {}) {
       if (hasMarkup(page)) header.push(`Example: ${urlOf(exampleRouteOf(page), siteUrl)}`);
       const files = filesOf(page, packageName);
       if (files) header.push(files);
-      out.push(header.join("\n"), "", page.meta.description, "");
+      out.push(header.join("\n"), "", page.meta.description, "", ...releaseLines(site, page));
       const body = bodyOf(page, { siteUrl, base: url });
       if (body) out.push(body, "");
     }
@@ -757,7 +768,7 @@ export function renderLlmsFull(site, { siteUrl = "" } = {}) {
 export function renderPageMarkdown(site, page, { siteUrl = "" } = {}) {
   const url = urlOf(page.route, siteUrl);
   const body = bodyOf(page, { siteUrl, base: url });
-  return `${[`# ${page.meta.title}`, "", page.meta.description, ...(body ? ["", body] : [])].join("\n").trimEnd()}\n`;
+  return `${[`# ${page.meta.title}`, "", page.meta.description, "", ...releaseLines(site, page), body].join("\n").trimEnd()}\n`;
 }
 
 /* ---- examples/ and manifests/ ----------------------------------------------- */

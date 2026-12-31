@@ -210,13 +210,20 @@ h3.docs-subhead {
    "This page is not translated yet", or "This translation is pending review".
    main already spaces its blocks with a gap, so the alert's own bottom margin
    would double it */
-.docs-notice {
+.docs-notice,
+.docs-release {
   margin-block-end: 0;
+}
+
+/* A name of a file has no space to break at */
+.docs-release code {
+  overflow-wrap: anywhere;
 }
 
 /* The sentence and its link are running text of the page, not a small note:
    they take the page's text size, the same as the paragraphs under them */
-.docs-notice .luz-alert__body {
+.docs-notice .luz-alert__body,
+.docs-release .luz-alert__body {
   font-size: var(--luz-text-body);
 }
 

@@ -35,6 +35,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { readReleases } from "../released.js";
 import { FITS_KINDS, kindPatterns } from "./kinds.js";
 import { englishT } from "./strings.js";
 
@@ -138,9 +139,12 @@ const PLACEHOLDER = "sha384-(run pnpm build)";
  * encoding); `dev`: warn about a missing dist file instead of throwing; `warn`: where.
  * Returns { entries, kindFiles }: "<pkg>/<file>" → { pkg, version, file, url, integrity };
  * the files of each kind of site's patterns, by kind (kinds.js), in order.
+ * The URL is npm's, so where the last release has the file (released.json) the hash is the released file's, not the
+ * one of this build, and a pattern npm does not have yet is left out until its release.
  */
 export function snippetData({ root, readFile, dev = false, warn = console.warn }) {
   const entries = {};
+  const releases = readReleases(root);
   let components = [];
   let patterns = {};
   try {
@@ -166,7 +170,8 @@ export function snippetData({ root, readFile, dev = false, warn = console.warn }
       const path = join(root, "packages", pkg, "dist", file);
       let integrity;
       try {
-        integrity = `sha384-${createHash("sha384").update(readFile(path)).digest("base64")}`;
+        const built = `sha384-${createHash("sha384").update(readFile(path)).digest("base64")}`;
+        integrity = releases?.integrityOf(pkg, version, `dist/${file}`) ?? built;
       } catch {
         const message = `packages/${pkg}/dist/${file} is missing: run pnpm build`;
         if (!dev) throw new Error(message);
@@ -176,7 +181,8 @@ export function snippetData({ root, readFile, dev = false, warn = console.warn }
       entries[`${pkg}/${file}`] = { pkg, version, file, url: `${CDN}/@luz-ds/${pkg}@${version}/dist/${file}`, integrity };
     }
   }
-  return { entries, kindFiles: patterns };
+  const kindFiles = Object.fromEntries(Object.entries(patterns).map(([kind, files]) => [kind, files.filter((file) => releases?.has("catalog", `dist/${file}`) ?? true)]));
+  return { entries, kindFiles };
 }
 
 /* ---- Markup -------------------------------------------------------------- */

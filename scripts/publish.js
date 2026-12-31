@@ -31,6 +31,7 @@ import { fileURLToPath } from "url";
 // (scripts/luz-packages.js lists them in that order)
 import { PUBLISHED } from "./luz-packages.js";
 import { checkTarball, verifyRelease } from "./release-tarballs.js";
+import { releaseMismatch } from "./released.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
@@ -78,6 +79,8 @@ if (fromAt !== -1) {
   }
 }
 
+// Every tarball is checked before the first one is uploaded: a release is not left half made
+const pending = [];
 for (const dir of PUBLISHED) {
   const pkgRoot = resolve(repoRoot, "packages", dir);
   const { name, version } = JSON.parse(readFileSync(resolve(pkgRoot, "package.json"), "utf-8"));
@@ -94,7 +97,16 @@ for (const dir of PUBLISHED) {
     tarball = join(outDir, readdirSync(outDir).find((f) => f.endsWith(".tgz")));
   }
   checkTarball(tarball, pkgRoot, name);
+  // The docs give the hash of the record for the CDN: a tarball with other bytes would break every tag copied from them
+  const other = releaseMismatch(repoRoot, dir, (file) => execFileSync("tar", ["-xzOf", tarball, `package/${file}`], { maxBuffer: 1 << 26 }));
+  if (other.length) {
+    console.error(`✗ ${name}@${version}: packages/${dir}/released.json is not the record of this tarball (${other.join(", ")}). Nothing was published. Run pnpm build, delete that file, run node scripts/release-sync.js and commit it.`);
+    process.exit(1);
+  }
+  pending.push({ name, version, tarball });
+}
 
+for (const { name, version, tarball } of pending) {
   const args = ["publish", tarball, "--access", "public", "--provenance", "--ignore-scripts"];
   if (dryRun) args.push("--dry-run");
   execFileSync("npm", args, { stdio: "inherit" });
