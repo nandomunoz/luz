@@ -17,3 +17,5 @@ Also:
 - In a page in Arabic, a typeface that a theme sets on the root (`--luz-font-body`, `--luz-font-heading`) now reaches the whole page. The switch to the sans is made once, where Arabic starts, and no longer again on every element.
 - New token `--luz-sidebar-logo-text`, the text on `--luz-sidebar-logo-bg`: it is the colour of the text of the current link unless a theme sets it. In oslo it is white, because the letter of the logo was too dark on its blue and its red. `luz-tokens check-contrast` measures the pair.
 - `luz-check` no longer warns about `role="link"` with `aria-disabled="true"` and no `href` on a `<div>` or a `<span>`, a link that is disabled for now.
+
+`luz.min.css` is a few bytes over its target of 11.50 kB: the wrapping of a button is what every page needs, so it belongs in core.
