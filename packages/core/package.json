@@ -48,6 +48,10 @@
     "./theme": "./dist/theme.js",
     "./theme-mode": "./dist/theme-mode.js",
     "./theme-boot": "./dist/theme-boot.js",
+    "./theme-boot.min.js": {
+      "types": "./dist/theme-boot.d.ts",
+      "default": "./dist/theme-boot.min.js"
+    },
     "./clipboard": "./dist/clipboard.js",
     "./modal": "./dist/modal.js",
     "./highlight": "./dist/highlight.js",

@@ -145,7 +145,7 @@ Every stylesheet puts its rules in a layer of one container layer, `luz`: `luz.t
 - **`./print.css`** → Print styles alone, for pages that load components one by one (`luz.css` already includes them)
 - **`./conditional.css`** → `luz.css` with the reset and the bare elements only inside `[data-luz]`, for a project that already has a design
 - **`./theme-mode`** → `theme-mode.js` — defines `<luz-theme-mode>`, the color mode (Auto, light, dark, high contrast); a lazy chunk that `luz.js` loads when the page has the element
-- **`./theme-boot`** → `theme-boot.js` — an optional classic script for the `<head>` that writes `data-mode` (and `data-theme`, with no brand) before the first paint
+- **`./theme-boot`** → `theme-boot.js` — an optional classic script for the `<head>` that writes `data-mode` (and `data-theme`, with no brand) before the first paint; **`./theme-boot.min.js`** is the file to link or to inline
 - **`./theme`**, **`./clipboard`**, **`./modal`**, **`./highlight`**, **`./player`**, **`./tabs`** → Individual JS behavior modules (no side effects on import)
 - **`./i18n`** → Strings for the JS-generated text (`t`, `getLang`, `registerLocale`, `loadLocales`); **`./i18n/*`** → one language LUZ ships, as a dictionary (`@luz-ds/core/i18n/es`)
 - **`./midi`** → `midi.js` — MIDI player (lazy-loaded)
@@ -166,7 +166,7 @@ Every export has its TypeScript types, the CSS ones included, and `<luz-theme-mo
 
 ## Color mode
 
-`<luz-theme-mode>` holds the radios of the color mode (`auto`, `light`, `dark`, `high-contrast`, `name="luz-theme-mode"`). Without JavaScript they change the mode through the tokens; with it, `luz.js` loads `theme-mode.min.js` and the element becomes one round button, fixed at the end corner of the window (`inline` keeps it in the flow, `no-remember` stops it storing the choice under `luz-theme`). It writes `data-mode` on `<html>`, and `data-theme` when the page names no brand, and fires `luz-theme-mode:change`. The optional `theme-boot.min.js`, a classic script in the `<head>`, applies the stored or system mode before the first paint. The markup and the options are on the [Theme mode](https://luzds.com/docs/components/theme-mode/) page. To give Auto the time of day, wrap it in `<luz-theme-time>` from `@luz-ds/catalog`.
+`<luz-theme-mode>` holds the radios of the color mode (`auto`, `light`, `dark`, `high-contrast`, `name="luz-theme-mode"`). Without JavaScript they change the mode through the tokens; with it, `luz.js` loads `theme-mode.min.js` and the element becomes one round button, fixed at the end corner of the window (`inline` keeps it in the flow, `no-remember` stops it storing the choice under `luz-theme`). It writes `data-mode` on `<html>`, and `data-theme` when the page names no brand, and fires `luz-theme-mode:change`. The optional `theme-boot.min.js`, a classic script in the `<head>`, applies the stored or system mode before the first paint; it can be inlined as it is. `default-mode` and `storage-key` on the element, and the same two with `data-` on the script, set the first mode and the storage key; the Auto radio may be left out. The markup and the options are on the [Theme mode](https://luzds.com/docs/components/theme-mode/) page. To give Auto the time of day, wrap it in `<luz-theme-time>` from `@luz-ds/catalog`.
 
 ## Themes
 

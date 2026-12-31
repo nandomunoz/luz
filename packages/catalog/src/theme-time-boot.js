@@ -12,9 +12,11 @@
  * starts after midnight also running back from the last. A `*` after the base
  * marks the moment a chosen mode shows (data-default in the markup):
  *
- *   <script src="…/theme-boot.min.js"></script>
- *   <script src="…/theme-time-boot.min.js"
- *           data-moments="dawn@05:00=dark morning@07:30=light afternoon@12:00=light* sunset@17:30=light dusk@20:30=dark night@22:30=dark*"></script>
+ *   data-moments="dawn@05:00=dark morning@07:30=light afternoon@12:00=light* sunset@17:30=light dusk@20:30=dark night@22:30=dark*"
+ *
+ * Link the file or paste it into a script tag: nothing in it closes one, and no
+ * comment here may name that tag. A page that gives core's script a
+ * data-storage-key gives this one the same.
  *
  *   1. a mode stored under "luz-theme" shows its default moment;
  *   2. else, with an hour pinned under "luz-light" (minutes of the day,
@@ -33,7 +35,8 @@
 (() => {
   const html = document.documentElement;
   const tag = document.currentScript;
-  const moments = ((tag && tag.getAttribute("data-moments")) || "")
+  const option = (name) => (tag && tag.getAttribute(name)) || "";
+  const moments = option("data-moments")
     .split(/\s+/)
     .map((token) => /^([\w-]+)@(\d{1,2}):(\d{2})=(light|dark)(\*?)$/.exec(token))
     .filter(Boolean)
@@ -45,7 +48,7 @@
   let mode = null;
   let pinned = null;
   try {
-    mode = localStorage.getItem("luz-theme");
+    mode = localStorage.getItem(option("data-storage-key") || "luz-theme");
     pinned = localStorage.getItem("luz-light");
   } catch (_) {}
   const timed = !modes.includes(mode) && /^\d{1,4}$/.test(pinned || "") && +pinned < 1440;

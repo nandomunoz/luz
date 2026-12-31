@@ -36,9 +36,10 @@ describe.each(PACKAGES)("@luz-ds/%s: what it exports has a type", (name) => {
     }
   });
 
-  it("every script has its declaration beside it", () => {
+  it("every script has its declaration beside it, or names the one of the script it is the minified copy of", () => {
     for (const [key, entry] of entries.filter(([, e]) => /\.js$/.test(targetOf(e)))) {
-      const declared = targetOf(entry).replace("./", "").replace(/\.js$/, ".d.ts");
+      const declared = (entry.types ?? targetOf(entry).replace(/\.js$/, ".d.ts")).replace("./", "");
+      if (entry.types) expect(declared, key).toBe(targetOf(entry).replace("./", "").replace(/\.min\.js$/, ".d.ts"));
       const [head, tail] = declared.split("*");
       const found = shipped(name).filter((f) => (tail === undefined ? f === declared : f.startsWith(head) && f.endsWith(tail)));
       expect(found, `${key}: ${declared}`).not.toEqual([]);

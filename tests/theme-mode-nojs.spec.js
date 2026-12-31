@@ -55,6 +55,18 @@ test.describe('the radios', () => {
     expect(await token(page, '--luz-surface-page'), 'Auto again').toBe(surface(page, 'light'));
   });
 
+  test('work on a page that starts in dark (the dark radio checked), as the docs say', async ({ page }) => {
+    await page.route(`**${PAGE}`, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace('value="auto" checked', 'value="auto"').replace('value="dark"', 'value="dark" checked');
+      await route.fulfill({ response, body });
+    });
+    await page.goto(PAGE);
+    expect(await token(page, '--luz-surface-page')).toBe(surface(page, 'dark'));
+    await option(page, 'Light').click();
+    expect(await token(page, '--luz-surface-page')).toBe(surface(page, 'light'));
+  });
+
   test('are a radio group for the keyboard: Tab enters it once and the arrows choose', async ({ page }) => {
     await page.goto(PAGE);
     await page.locator('#before').focus();

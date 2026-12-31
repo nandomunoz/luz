@@ -215,6 +215,7 @@ describe("catalog after F8: nine `<luz-*>` elements, the 22 patterns of the four
       "./theme-time": "./dist/theme-time.js",
       "./theme-time-bar": "./dist/theme-time-bar.js",
       "./theme-time-boot": "./dist/theme-time-boot.js",
+      "./theme-time-boot.min.js": { types: "./dist/theme-time-boot.d.ts", default: "./dist/theme-time-boot.min.js" },
       "./sidebar": "./dist/sidebar.js",
       "./timeline": "./dist/timeline.js",
       "./embed": "./dist/embed.js",

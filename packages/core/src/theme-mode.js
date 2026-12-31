@@ -31,8 +31,18 @@
  * and its blocks answer to data-mode. Auto follows the system:
  * prefers-contrast: more, then prefers-color-scheme. If the boot script
  * (theme-boot.js) already wrote data-mode, the first Auto adopts it instead of
- * writing again. The choice is stored under "luz-theme" (Auto removes it)
- * unless the element has `no-remember`.
+ * writing again. The choice is stored under "luz-theme" (Auto removes it), or
+ * under the name in `storage-key`, unless the element has `no-remember`.
+ *
+ * `default-mode` is the mode of a visitor who has chosen nothing, in place of
+ * Auto; prefers-contrast: more still wins over it. It is not stored. Auto is
+ * then a choice like the others, so it is stored as "auto". The boot script
+ * takes the same two, as data-default-mode and data-storage-key.
+ *
+ * The Auto radio is optional: without it, while nothing is chosen, the button
+ * and the checked radio are those of the mode in use, and the page still
+ * follows the system. A mode with no radio of its own (high contrast left out)
+ * shows as Light.
  *
  * Another script can own what Auto means: it sets `autoMode`, a function that
  * returns "light" or "dark" (or nothing, for the system), and calls
@@ -44,6 +54,8 @@
  * @element luz-theme-mode - The color mode: Auto, light, dark or high contrast.
  * @attr {boolean} inline - Keep the round button in the flow, not fixed at the end corner.
  * @attr {boolean} no-remember - Do not store the choice.
+ * @attr {"light"|"dark"|"high-contrast"} default-mode - The mode while the visitor has chosen nothing; without it, the system's.
+ * @attr {string} storage-key - The name the choice is stored under: luz-theme by default.
  * @fires luz-theme-mode:change {CustomEvent<ThemeModeChange>} - Bubbles on every change, with detail { mode, auto, user }.
  */
 
@@ -51,40 +63,33 @@
 /** @typedef {"auto" | ThemeMode} ThemeChoice */
 /** @typedef {{ mode: ThemeMode, auto: boolean, user: boolean }} ThemeModeChange */
 
-const KEY = "luz-theme";
 const MODES = ["light", "dark", "high-contrast"];
 const CHOICES = ["auto", ...MODES];
 
-/** Storage may throw (sandboxed iframes): no value reads, null removes, a string stores. */
-function store(value) {
-  try {
-    if (value === undefined) return localStorage.getItem(KEY);
-    if (value) localStorage.setItem(KEY, value);
-    else localStorage.removeItem(KEY);
-  } catch {
-    // No persistence, the same page
-  }
-  return null;
-}
-
 const radios = (el) => [...el.querySelectorAll("input[type=radio]")];
 
-/** The mode in use: the choice, or in Auto the system's (or what `autoMode` says). */
+/** The system has a say: in Auto, and while `default-mode` stands for a choice nobody made (`n`). */
+const open = (el) => el.c === "auto" || el.n;
+
+/** The mode in use: the choice or the default, or in Auto the system's (or what `autoMode` says). */
 function modeOf(el) {
-  if (el.c !== "auto") return el.c;
-  return el.m[0].matches ? "high-contrast" : el.autoMode?.() || (el.m[1].matches ? "dark" : "light");
+  if (open(el) && el.m[0].matches) return "high-contrast";
+  return el.c !== "auto" ? el.c : el.autoMode?.() || (el.m[1].matches ? "dark" : "light");
 }
 
-function render(el, user) {
+function render(el, user, first) {
   const { dataset } = document.documentElement;
   // The first Auto adopts what the boot script wrote, so a clock's mode is not drawn over by the system's
-  const mode = (el.f && el.c === "auto" && dataset.mode) || modeOf(el);
-  el.f = false;
+  const auto = el.c === "auto";
+  const mode = (first && auto && dataset.mode) || modeOf(el);
   dataset.mode = mode;
   // No brand: the tokens read the mode from data-theme. A brand stays.
   if (!dataset.theme || MODES.includes(dataset.theme)) dataset.theme = mode;
-  const input = el.querySelector(`input[value="${el.c}"]`);
+  // With no Auto radio, the one of the mode in use; the button steps from the one shown (`v`)
+  const find = (value) => el.querySelector(`input[value="${value}"]`);
+  const input = (auto && find("auto")) || find(mode) || find("light");
   if (input) input.checked = true;
+  el.v = input?.value;
   const label = input?.closest("label");
   const icon = label?.querySelector(".luz-theme-mode__icon");
   el.b.replaceChildren(...(icon ? [icon.cloneNode(true)] : []));
@@ -96,7 +101,6 @@ function render(el, user) {
     clearTimeout(el.t);
     el.t = setTimeout(() => (el.s.textContent = ""), 3e3);
   }
-  const auto = el.c === "auto";
   if (user || mode + auto !== el.k) {
     el.k = mode + auto;
     el.dispatchEvent(new CustomEvent("luz-theme-mode:change", { bubbles: true, detail: { mode, auto, user: !!user } }));
@@ -104,14 +108,19 @@ function render(el, user) {
 }
 
 function choose(el, value) {
+  // Storage may throw (sandboxed iframes): no persistence, the same page
+  try {
+    // Auto is what nothing stored means, unless the element names another default
+    if (el.y) value !== "auto" || el.d ? localStorage.setItem(el.y, value) : localStorage.removeItem(el.y);
+  } catch {}
   el.c = value;
-  el.f = false;
-  if (el.r) store(value === "auto" ? null : value);
+  el.n = false;
   render(el, true);
   // Another <luz-theme-mode> on the page follows
   for (const other of document.querySelectorAll("luz-theme-mode")) {
-    if (other.b && other.c !== value) {
+    if (other.b && other !== el) {
       other.c = value;
+      other.n = false;
       render(other);
     }
   }
@@ -125,22 +134,26 @@ if (!customElements.get("luz-theme-mode")) {
       connectedCallback() {
         // Moved in the page: the same button and listeners
         if (this.b) return render(this);
-        this.r = !this.hasAttribute("no-remember");
-        const saved = this.r && store();
-        this.c = MODES.includes(saved) ? saved : "auto";
-        this.f = true;
+        this.y = !this.hasAttribute("no-remember") && (this.getAttribute("storage-key") || "luz-theme");
+        this.d = MODES.find((mode) => mode === this.getAttribute("default-mode"));
+        let saved;
+        try {
+          saved = this.y && localStorage.getItem(this.y);
+        } catch {}
+        this.n = !CHOICES.includes(saved);
+        this.c = this.n ? this.d || "auto" : saved;
         this.k = "";
         this.m = [window.matchMedia("(prefers-contrast: more)"), window.matchMedia("(prefers-color-scheme: dark)")];
-        for (const q of this.m) q.addEventListener("change", () => this.c === "auto" && render(this));
+        for (const q of this.m) q.addEventListener("change", () => open(this) && render(this));
         // A radio checked by the keyboard or by a script (the button hides them, a page may still click one)
-        this.addEventListener("change", (e) => e.target.checked && CHOICES.includes(e.target.value) && e.target.value !== this.c && choose(this, e.target.value));
+        this.addEventListener("change", (e) => e.target.checked && CHOICES.includes(e.target.value) && e.target.value !== this.v && choose(this, e.target.value));
         const button = document.createElement("button");
         button.type = "button";
         button.className = "luz-theme-mode__button";
         button.classList.toggle("luz-theme-mode__button--fixed", !this.hasAttribute("inline"));
         button.addEventListener("click", () => {
           const values = radios(this).filter((r) => !r.disabled).map((r) => r.value);
-          if (values.length) choose(this, values[(values.indexOf(this.c) + 1) % values.length]);
+          if (values.length) choose(this, values[(values.indexOf(this.v) + 1) % values.length]);
         });
         this.s = document.createElement("span");
         this.s.className = "luz-theme-mode__status";
@@ -149,12 +162,12 @@ if (!customElements.get("luz-theme-mode")) {
         // A radio that has focus when the script arrives is about to be hidden: focus goes to the button, not to the page
         const had = this.contains(document.activeElement);
         this.prepend(button, this.s);
-        render(this);
+        render(this, false, true);
         if (had) button.focus();
       }
 
       /**
-       * What the visitor chose; set it to choose.
+       * What the visitor chose, or `default-mode` while they chose nothing; set it to choose.
        * @type {ThemeChoice}
        */
       get choice() {
@@ -175,7 +188,6 @@ if (!customElements.get("luz-theme-mode")) {
 
       /** Apply again: what `autoMode` returns may have changed. */
       refresh() {
-        this.f = false;
         if (this.b) render(this);
       }
     },

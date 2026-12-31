@@ -339,11 +339,11 @@ describe("dist/data: the snapshot of this release, beside the bundle", () => {
     expect(JSON.stringify(copy)).not.toMatch(/"(?:description|demos|type|default|exports|readme|superclass)":/);
   });
 
-  it("core's custom-elements.json in the snapshot holds luz-theme-mode and its two attributes, and catalog's holds luz-timeline with its stylesheet", () => {
+  it("core's custom-elements.json in the snapshot holds luz-theme-mode and its four attributes, and catalog's holds luz-timeline with its stylesheet", () => {
     expect(built.error).toBeNull();
     const mode = snapshot("core", "custom-elements.json").modules.flatMap((m) => m.declarations ?? []);
     expect(mode.map((d) => d.tagName)).toEqual(["luz-theme-mode"]);
-    expect(mode[0].attributes.map((a) => a.name).sort()).toEqual(["inline", "no-remember"]);
+    expect(mode[0].attributes.map((a) => a.name).sort()).toEqual(["default-mode", "inline", "no-remember", "storage-key"]);
     const timeline = snapshot("catalog", "custom-elements.json").modules.flatMap((m) => m.declarations ?? []).find((d) => d.tagName === "luz-timeline");
     expect(timeline?.stylesheet).toBe("components/timeline.css");
   });

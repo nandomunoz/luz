@@ -114,6 +114,11 @@ describe("luz.js loads the chunk only on demand", () => {
 describe("the package", () => {
   const pkg = json("packages/core/package.json");
 
+  it("exports the minified boot script, core's and catalog's: the file a page links or inlines", () => {
+    expect(pkg.exports["./theme-boot.min.js"]).toEqual({ types: "./dist/theme-boot.d.ts", default: "./dist/theme-boot.min.js" });
+    expect(json("packages/catalog/package.json").exports["./theme-time-boot.min.js"]).toEqual({ types: "./dist/theme-time-boot.d.ts", default: "./dist/theme-time-boot.min.js" });
+  });
+
   it("exports ./theme-mode and ./theme-boot", () => {
     expect(pkg.exports["./theme-mode"]).toBe("./dist/theme-mode.js");
     expect(pkg.exports["./theme-boot"]).toBe("./dist/theme-boot.js");
@@ -132,7 +137,7 @@ describe("the package", () => {
     const manifest = json("packages/core/dist/custom-elements.json");
     const decl = manifest.modules.flatMap((m) => m.declarations ?? []).find((d) => d.tagName === "luz-theme-mode");
     expect(decl, "luz-theme-mode in custom-elements.json").toBeDefined();
-    expect(decl.attributes.map((a) => a.name).sort()).toEqual(["inline", "no-remember"]);
+    expect(decl.attributes.map((a) => a.name).sort()).toEqual(["default-mode", "inline", "no-remember", "storage-key"]);
     expect(decl.events.map((e) => e.name)).toEqual(["luz-theme-mode:change"]);
   });
 });

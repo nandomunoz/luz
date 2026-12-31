@@ -147,6 +147,7 @@ keywords: time of day, dawn, sunset, hour, clock, automatic dark mode
             <ul>
               <li><strong><code>data-moments</code>:</strong> <code>value@HH:MM=base</code> for each moment, in markup order; <code>*</code> marks <code>data-default</code>.</li>
               <li><strong>What it writes:</strong> <code>data-moment</code> on <code>&lt;html&gt;</code> and, for a pinned hour (<code>luz-light</code>), <code>data-mode</code> (and <code>data-theme</code>, with no brand) of that moment's base. A stored mode, or Auto with no pinned hour, shows the default moment of its mode; <code>prefers-contrast: more</code> wins. It never writes the storage. It blocks rendering as core's does, under the same exception (EX-012).</li>
+              <li><strong>Its options:</strong> if core's script has <code>data-storage-key</code>, give this one the same. It can be <a href="/docs/components/theme-mode/#boot-inline">inlined</a> too.</li>
             </ul>
             <h3 id="moments">The six example moments</h3>
             <p>By the visitor's clock, as the markup above and the footer of this site declare them. Night runs through midnight, and <code>data-moment</code> on <code>&lt;html&gt;</code> takes the name.</p>
