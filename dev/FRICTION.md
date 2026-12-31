@@ -25,5 +25,5 @@ The register of friction: one line for each thing that got in the way of a real 
 | 2026-12-31 | An agent rebuilt pieces LUZ already has (a dialog, a file field, a column of amounts) because it did not find them | Vue apps, a React app, plain HTML pages | 0.3.0 to 0.6.1 | Open |
 | 2026-12-31 | Pieces an application needs were made by hand: an icon-only button, a toast that opens and closes, a mixed checkbox | Vue apps, an Astro site, a Vite app | 0.6.1 | Open |
 | 2026-12-31 | Small defects: a long button label overflows on a phone, a theme's font does not reach the buttons, the active link of the sidebar needs a class besides `aria-current` | Found reading the code of LUZ | 0.6.1 | Open |
-| 2026-12-31 | The process of LUZ weighed more than what projects ask for: a size ceiling decided where a piece lives, and AGENTS.md was longer than an assistant reads | LUZ itself | 0.6.1 | Fixed with this register |
+| 2026-12-31 | The process of LUZ weighed more than what projects ask for: a size ceiling decided where a piece lives, and AGENTS.md was longer than an assistant reads | LUZ itself | 0.6.1 | PR #314 |
 | 2026-12-31 | The rule documents contradicted each other and the packages (supported versions, peer ranges, known issues) | LUZ itself | 0.6.1 | PR #313 |
