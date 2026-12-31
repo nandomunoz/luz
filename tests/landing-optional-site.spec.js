@@ -91,11 +91,11 @@ test.describe('landing without site', () => {
     expect(panelTop).toBeGreaterThanOrEqual(headerBottom - 1);
   });
 
-  test('the hero renders: two columns at 1280 px, one at 768, the title at 4xl', async ({ page }) => {
+  test('the hero renders: two columns at 1280 px, one at 768, the title at the display size', async ({ page }) => {
     await page.goto(FIXTURE);
     const columns = () => page.locator('#hero').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
     expect(await columns()).toBe(2);
-    expect(await style(page, '#hero-title', 'fontSize')).toBe(`${await px(page, 'var(--luz-text-4xl)')}px`);
+    expect(parseFloat(await style(page, '#hero-title', 'fontSize'))).toBeCloseTo(await px(page, 'clamp(var(--luz-text-3xl), calc(var(--luz-text-2xl) + 3vw), calc(var(--luz-text-4xl) * 1.6))'), 1);
     await page.setViewportSize({ width: 768, height: 900 });
     expect(await columns()).toBe(1);
     // The picture is core's frame: its ratio, drawn with no file of site

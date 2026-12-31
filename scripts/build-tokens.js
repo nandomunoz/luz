@@ -167,7 +167,9 @@ function generatePrimitives(tokens) {
   return `:root {\n${lines.join("\n")}\n}${supports}${languageRoles(tokens)}${reducedMotion(tokens)}`;
 }
 
-/* A role's value for a language: one :where(:lang()) rule per language */
+/* A role's value for a language: one rule per language, on the element where
+   the language starts (its parent is not in it) and inherited from there. On
+   the root it has the weight of :root, which declares the defaults. */
 function languageRoles(tokens) {
   const byLang = {};
   for (const [key, token] of Object.entries(tokens.role)) {
@@ -176,10 +178,11 @@ function languageRoles(tokens) {
   const notes = {
     ar: `/* Arabic: ET Book has no Arabic letters, so running text and headings take
    the system sans, which has them on every platform (no bundled font, red
-   line 13). Zero specificity: your own rule, outside LUZ's layers, still wins. */`,
+   line 13). Only where the language starts, so a theme's typeface set on the
+   root reaches the page. Your own rule, outside LUZ's layers, still wins. */`,
   };
   return Object.entries(byLang)
-    .map(([lang, decls]) => `\n\n${notes[lang] ?? `/* ${lang} */`}\n:where(:lang(${lang})) {\n${decls.join("\n")}\n}`)
+    .map(([lang, decls]) => `\n\n${notes[lang] ?? `/* ${lang} */`}\n:root:where(:lang(${lang})),\n:where(:lang(${lang}):not(:lang(${lang}) > *)) {\n${decls.join("\n")}\n}`)
     .join("");
 }
 

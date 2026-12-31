@@ -16,7 +16,7 @@ Needs `components/sidebar.css` of catalog.
 <nav class="luz-sidebar" id="site-nav" popover aria-label="Main">
   <div class="luz-sidebar__section">
     <div class="luz-sidebar__section-label">Account</div>
-    <a class="luz-sidebar__link is-active" href="/profile/" aria-current="page">Profile</a>
+    <a class="luz-sidebar__link" href="/profile/" aria-current="page">Profile</a>
     <a class="luz-sidebar__link" href="/billing/">Billing</a>
   </div>
 </nav>

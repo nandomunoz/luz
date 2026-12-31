@@ -54,7 +54,7 @@ pnpm lint:js        # ESLint
 ### Theme-Independent Tokens (`tokens.json`)
 - Breakpoints (reference values; a media query cannot read them): `--luz-mq-sm` (640), `--luz-mq-md` (768), `--luz-mq-lg` (1024), `--luz-mq-xl` (1280), `--luz-mq-xxl` (1536), `--luz-mq-xxxl` (1920)
 - Motion: `--luz-duration-*` (all `0s` under `prefers-reduced-motion: reduce`), `--luz-easing-*`
-- Fonts: `--luz-font-heading`, `--luz-font-body` (both the sans under `:lang(ar)`), `--luz-font-sans|serif|mono`
+- Fonts: `--luz-font-heading`, `--luz-font-body` (both the sans where Arabic starts), `--luz-font-ui` (controls and navigation, the sans), `--luz-font-sans|serif|mono`
 
 ### Configuration (Core Settings, `settings/_settings.css`)
 - Z-index: `--luz-z-base`, `--luz-z-raised`, `--luz-z-overlay`, `--luz-z-sidebar`, `--luz-z-modal`, `--luz-z-toast`

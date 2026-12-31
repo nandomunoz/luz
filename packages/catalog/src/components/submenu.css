@@ -37,7 +37,7 @@
 	padding: 0;
 	background: none;
 	color: var(--luz-text-secondary);
-	font-family: var(--luz-font-sans);
+	font-family: var(--luz-font-ui);
 	font-size: var(--luz-text-md);
 	font-weight: 400;
 	list-style: none;

@@ -31,8 +31,8 @@
    high-contrast block takes the value of the light block, which is rarely
    what you want on a dark surface.
 
-   Optional, and not here: --luz-font-body, --luz-font-heading and
-   --luz-font-serif (fonts), --luz-radius-sm and -md (corners), and
+   Optional, and not here: --luz-font-body, --luz-font-heading, --luz-font-ui
+   (controls) and --luz-font-serif (fonts), --luz-radius-sm and -md (corners), and
    --luz-shadow-sm, -md and -lg. Add them to the first block to change them.
 
    Sizes (--luz-type-base, --luz-type-ratio, --luz-space-unit) are set on
@@ -91,6 +91,7 @@
   --luz-sidebar-border: #e3d4b8;
   --luz-sidebar-label: #6b5a48;
   --luz-sidebar-logo-bg: #2365a6; /* shares the active link's colour */
+  --luz-sidebar-logo-text: var(--luz-sidebar-active-text);
 
   /* Status */
   --luz-color-success: #177734;
@@ -196,6 +197,7 @@
   --luz-sidebar-border: #2e261f;
   --luz-sidebar-label: #a8977f; /* 6.7:1 */
   --luz-sidebar-logo-bg: #8cc4f5;
+  --luz-sidebar-logo-text: var(--luz-sidebar-active-text);
 
   /* Status */
   --luz-color-success: var(--luz-green-30);
@@ -292,6 +294,7 @@
   --luz-sidebar-border: #000;
   --luz-sidebar-label: var(--luz-gray-70);
   --luz-sidebar-logo-bg: #000;
+  --luz-sidebar-logo-text: var(--luz-sidebar-active-text);
 
   /* Status */
   --luz-color-success: #105224;

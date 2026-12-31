@@ -38,7 +38,7 @@
 	align-items: center;
 	gap: var(--luz-space-xs);
 	min-block-size: var(--luz-control-lg);
-	font-family: var(--luz-font-sans);
+	font-family: var(--luz-font-ui);
 	font-size: var(--luz-text-sm);
 }
 
@@ -59,7 +59,7 @@
 	background: var(--luz-input-bg);
 	color: var(--luz-text-secondary);
 	font: inherit;
-	font-family: var(--luz-font-sans);
+	font-family: var(--luz-font-ui);
 	font-size: var(--luz-text-sm);
 	cursor: pointer;
 }
@@ -158,7 +158,7 @@
 	gap: var(--luz-space-xs);
 	min-block-size: 0;
 	/* Controls and navigation: the sans, not the running-text serif */
-	font-family: var(--luz-font-sans);
+	font-family: var(--luz-font-ui);
 }
 
 .luz-search__head {

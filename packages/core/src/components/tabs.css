@@ -7,7 +7,7 @@
 
 
 .luz-tabs {
-  font-family: var(--luz-font-sans); /* UI text: never the body serif */
+  font-family: var(--luz-font-ui); /* UI text: never the body serif */
   display: flex;
   border-block-end: 2px solid var(--luz-divider);
   margin-block-end: var(--luz-space-md);

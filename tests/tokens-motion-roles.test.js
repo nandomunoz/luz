@@ -45,6 +45,7 @@ const BREAKPOINTS = { sm: "640px", md: "768px", lg: "1024px", xl: "1280px", xxl:
 const ROLES = {
   "--luz-font-heading": "var(--luz-font-serif)",
   "--luz-font-body": "var(--luz-font-serif)",
+  "--luz-font-ui": "var(--luz-font-sans)",
   "--luz-text-body": "calc(var(--luz-text-base) * 1.0625)",
 };
 
@@ -114,8 +115,9 @@ describe("tokens.json holds motion, roles and breakpoints", () => {
     expect(Object.fromEntries(Object.entries(tokens.breakpoint).map(([k, t]) => [k, t.value]))).toEqual(BREAKPOINTS);
   });
 
-  it("has the three roles, the faces as the serif and the Arabic switch as the sans", () => {
-    expect(Object.keys(tokens.role).sort()).toEqual(["font-body", "font-heading", "text-body"]);
+  it("has the four roles, the faces as the serif and the Arabic switch as the sans", () => {
+    expect(Object.keys(tokens.role).sort()).toEqual(["font-body", "font-heading", "font-ui", "text-body"]);
+    expect(tokens.role["font-ui"]).toMatchObject({ type: "fontFamily", from: "var(--luz-font-sans)" });
     for (const key of ["font-heading", "font-body"]) {
       expect(tokens.role[key].type, key).toBe("fontFamily");
       expect(tokens.role[key].from, key).toBe("var(--luz-font-serif)");
@@ -150,9 +152,9 @@ describe.skipIf(!built)("the built stylesheets of @luz-ds/tokens carry them", ()
         for (const [name, value] of zeroed) expect(value, name).toMatch(/^0m?s$/);
       });
 
-      it("switches both faces to the sans on :where(:lang(ar)), a selector of specificity 0", () => {
+      it("switches both faces to the sans where Arabic starts: on the root, with the weight of :root, and on an element whose parent is not Arabic, with none", () => {
         const rules = rulesOf(css).filter((r) => r.prelude.includes(":lang("));
-        expect(rules.map((r) => r.prelude.replace(/\s+/g, ""))).toEqual([":where(:lang(ar))"]);
+        expect(rules.map((r) => r.prelude.replace(/\s+/g, ""))).toEqual([":root:where(:lang(ar)),:where(:lang(ar):not(:lang(ar)>*))"]);
         const set = decls(rules[0].body);
         expect([...set.keys()].sort()).toEqual(["--luz-font-body", "--luz-font-heading"]);
         for (const [name, value] of set) expect(value, name).toBe("var(--luz-font-sans)");

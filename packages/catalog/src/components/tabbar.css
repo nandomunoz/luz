@@ -19,7 +19,7 @@
 	padding-block-end: env(safe-area-inset-bottom);
 	border-block-start: 1px solid var(--luz-divider);
 	background: var(--luz-surface);
-	font-family: var(--luz-font-sans);
+	font-family: var(--luz-font-ui);
 	font-size: var(--luz-text-sm);
 }
 

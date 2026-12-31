@@ -725,6 +725,7 @@
    Not the filled "active" style, which marks the section in view. */
 .page-nav__site .luz-sidebar__link[aria-current],
 .page-nav__langs a[aria-current] {
+  background: transparent;
   color: var(--luz-sidebar-text-hover);
   text-decoration: underline;
   text-decoration-thickness: 2px;

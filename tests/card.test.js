@@ -33,8 +33,9 @@ describe("card.css", () => {
     expect(css).toMatch(/\.luz-card__title a::after\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/);
   });
 
-  it("wraps a button's label, so a long one stays in its card (WCAG 1.4.4, 1.4.10)", () => {
-    expect(css).toMatch(/\.luz-card \.luz-btn\s*\{[^}]*white-space:\s*normal/);
+  it("leaves a button's label to wrap as it does everywhere, so a long one stays in its card (WCAG 1.4.4, 1.4.10)", () => {
+    expect(readFileSync(new URL("../packages/core/src/components/button.css", import.meta.url), "utf-8")).toMatch(/\.luz-btn\s*\{[^}]*white-space:\s*normal/);
+    expect(css).not.toMatch(/\.luz-card \.luz-btn\s*\{[^}]*white-space/);
   });
 
   it("breaks a word longer than the card too (K1 of the button review)", () => {

@@ -36,7 +36,7 @@
 	background: transparent;
 	color: var(--luz-text-secondary);
 	font: inherit;
-	font-family: var(--luz-font-sans);
+	font-family: var(--luz-font-ui);
 	font-size: var(--luz-text-md);
 	cursor: pointer;
 }
@@ -130,7 +130,7 @@
 	background: var(--luz-surface);
 	color: var(--luz-text-primary);
 	box-shadow: var(--luz-shadow-md);
-	font-family: var(--luz-font-sans);
+	font-family: var(--luz-font-ui);
 }
 
 @supports (position-anchor: --luz-lang-switch) {

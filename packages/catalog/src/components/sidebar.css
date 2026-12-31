@@ -14,7 +14,7 @@
 }
 
 .luz-sidebar {
-  font-family: var(--luz-font-sans); /* UI text: never the body serif */
+  font-family: var(--luz-font-ui); /* UI text: never the body serif */
   /* The browser gives every [popover] a border: the sidebar has none */
   border: 0;
   inline-size: var(--luz-sidebar-width);
@@ -61,9 +61,7 @@
   font-size: var(--luz-text-sm);
   font-family: var(--luz-font-mono);
   font-weight: 500;
-  /* The logo shares its background with the active link in every theme;
-     --luz-text-on-fill was white on white in high contrast */
-  color: var(--luz-sidebar-active-text);
+  color: var(--luz-sidebar-logo-text);
   flex-shrink: 0;
 }
 
@@ -112,7 +110,8 @@
   color: var(--luz-sidebar-text-hover);
 }
 
-.luz-sidebar__link.is-active {
+/* aria-current="page" alone marks the page; .is-active is the scroll spy's */
+.luz-sidebar__link:is(.is-active, [aria-current="page"]) {
   background: var(--luz-sidebar-active-bg);
   color: var(--luz-sidebar-active-text);
   font-weight: 500;

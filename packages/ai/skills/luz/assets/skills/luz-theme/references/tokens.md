@@ -18,7 +18,7 @@ The headings of the template, in its order: **Surfaces**, **Text** (icons use th
 
 ## Optional, in the first block only
 
-Fonts (`--luz-font-body`, `--luz-font-heading`, `--luz-font-serif`), corners (`--luz-radius-sm`, `--luz-radius-md`) and shadows (`--luz-shadow-sm`, `-md`, `-lg`). A font for a script ET Book lacks (Arabic, for one) goes in the stack with its own `lang` rule in the person's CSS.
+Fonts (`--luz-font-body`, `--luz-font-heading`, `--luz-font-ui`, `--luz-font-serif`), corners (`--luz-radius-sm`, `--luz-radius-md`) and shadows (`--luz-shadow-sm`, `-md`, `-lg`). A font for a script ET Book lacks (Arabic, for one) goes in the stack with its own `lang` rule in the person's CSS.
 
 ## How the brand maps
 

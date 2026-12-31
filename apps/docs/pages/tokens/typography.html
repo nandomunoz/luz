@@ -83,12 +83,13 @@ group: families
     <div class="docs-block" id="t-roles">
           <h2 id="font-roles" class="docs-subhead">Font roles</h2>
           <ul class="docs-scale-list">
-            <li class="docs-scale docs-scale--note"><code class="u-select-all">--luz-font-body</code><span>var(--luz-font-serif)</span><span class="docs-scale__note">Running text: the serif. Controls, labels, tables and navigation keep the sans</span></li>
+            <li class="docs-scale docs-scale--note"><code class="u-select-all">--luz-font-body</code><span>var(--luz-font-serif)</span><span class="docs-scale__note">Running text: the serif. Controls and navigation take <code>--luz-font-ui</code>; tables keep the sans</span></li>
             <li class="docs-scale docs-scale--note"><code class="u-select-all">--luz-font-heading</code><span>var(--luz-font-serif)</span><span class="docs-scale__note">Heading font family</span></li>
+            <li class="docs-scale docs-scale--note"><code class="u-select-all">--luz-font-ui</code><span>var(--luz-font-sans)</span><span class="docs-scale__note">Controls: buttons, fields and labels, tabs, pagination, menus and the links of the navigation. The sans</span></li>
             <li class="docs-scale docs-scale--note"><code class="u-select-all">--luz-text-body</code><span>calc(var(--luz-text-base) * 1.0625)</span><span class="docs-scale__note">Running text, 17px at the defaults: a step above the base, because ET Book's x-height is small. It follows the base knob</span></li>
             <li class="docs-scale docs-scale--note"><code class="u-select-all">--luz-text-control</code><span>var(--luz-text-md)</span><span class="docs-scale__note">Form field text; at least 16px (max(1rem, --luz-text-base)) at 768px and below and on touch screens</span></li>
           </ul>
-          <p class="docs-demo__note">The first three ship with tokens, with the switch to the sans on an element marked <code class="luz-code-inline">lang="ar"</code>; <code class="luz-code-inline">--luz-text-control</code> ships with core.</p>
+          <p class="docs-demo__note">All but the last ship with tokens; <code class="luz-code-inline">--luz-text-control</code> ships with core. Where Arabic starts (<code class="luz-code-inline">lang="ar"</code> on the page or on a block), the body and heading fonts switch to the sans; a font your theme sets on the root of an Arabic page wins.</p>
     </div>
 
     <div class="docs-prose" id="tokens-typography">
