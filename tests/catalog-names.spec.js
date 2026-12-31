@@ -14,7 +14,8 @@
  *      (`--publication`), the masthead, the two footers and the blocks beside them are drawn with the numbers the base
  *      (`main` before F8) drew them with, at 1280, 768 and 375 px, in light and dark: tests/fixtures/catalog-names-geometry.json,
  *      read from the fixtures as they were (tests/helpers/catalog-geometry.js), with the one font the repository ships
- *      (ET Book) in place of every font token, so a machine's own fonts change nothing.
+ *      (ET Book) in place of every font token, so a machine's own fonts change nothing. The title of the hero has its display
+ *      size of 2026-12-31 there, not the base's.
  *   4  The union is one component: the blog bar is the landing bar with `--publication`, and `--publication` is what
  *      keeps the heading font, the larger size, the underline on hover; the masthead is not a modifier of the bar.
  *
