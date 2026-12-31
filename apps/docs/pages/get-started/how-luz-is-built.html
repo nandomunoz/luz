@@ -27,7 +27,7 @@ toc: false
         <li><strong>Browser tests</strong>, with Playwright in Chromium, once with JavaScript and once without. They cover behaviour, the keyboard and the state of a page when the script does not run.</li>
         <li><strong>Accessibility tests.</strong> axe scans every page in the light, dark and high contrast modes. A serious or critical problem fails the build.</li>
         <li><strong>Docs tests.</strong> The contrast ratios and token lists on the docs pages are computed from the CSS and recomputed by a test, so they cannot drift from the code.</li>
-        <li><strong>Size budgets.</strong> A tokens or core file past its ceiling fails; nobody raises one. Catalog has no limit.</li>
+        <li><strong>Size budgets.</strong> A tokens file or a core script past its ceiling fails; nobody raises one. Core's CSS only warns. Catalog has no limit.</li>
         <li><strong>Checks</strong> on the shipped strings, the licences and the contents of each package.</li>
       </ul>
       <p>One command, <code>pnpm check:all</code>, runs all of them.</p>

@@ -173,7 +173,7 @@ describe("sandbox: the command and the folder of a run", () => {
   it("fixes the command: print mode, stream-json, no prompts, project settings only, a closed list of tools", async () => {
     const { claudeArgs } = await lab("sandbox.js");
     const a = claudeArgs({ prompt: "/luz", model: "haiku" });
-    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx @luz-ds/ai money scan *),Bash(npx --yes @luz-ds/ai money scan *),Bash(npx @luz-ds/ai@* money scan *),Bash(npx --yes @luz-ds/ai@* money scan *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(cd *),Bash(git status *)", "--strict-mcp-config", "--disallowedTools", `Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json),Read(//etc/**),Read(//private/etc/**),${homeDenies()}`]);
+    expect(a).toEqual(["-p", "/luz", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--permission-mode", "dontAsk", "--setting-sources", "project", "--tools", "Read,Write,Edit,Glob,Grep,Skill,Bash", "--allowedTools", "Read(./**),Edit(./**),Glob,Grep,Skill,Bash(node .claude/skills/luz/scripts/luz.mjs *),Bash(npx luz-check *),Bash(npx @luz-ds/check@* *),Bash(npx --yes @luz-ds/check@* *),Bash(luz-check *),Bash(cd *),Bash(git status *)", "--strict-mcp-config", "--disallowedTools", `Edit(**/.claude/**),Edit(**/.git),Edit(**/.git/**),Edit(**/.mcp.json),Read(//etc/**),Read(//private/etc/**),${homeDenies()}`]);
     expect(claudeArgs({ prompt: "go", model: "haiku", resume: "S1" }).slice(-2)).toEqual(["--resume", "S1"]);
     for (const banned of ["WebFetch", "WebSearch", "bypassPermissions", "--dangerously-skip-permissions", "Bash(node *)", "Bash(node *", "Bash(sed", "Bash(find", "Bash(S=", "Bash(python", "Bash(curl", "Bash(sh", "Bash(npx @luz-ds/ai *)", "Bash(npx *"]) expect(a.join(" ")).not.toContain(banned);
   });
@@ -242,7 +242,7 @@ describe("sandbox: the command and the folder of a run", () => {
     const script = join(sb.dir, ".claude/skills/luz/scripts/luz.mjs");
     // from the folder of the run, as a model runs it there (cwd: sb.dir), since LUZ_AI_ROOT keeps the script inside it
     const run = (...a) => spawnSync(process.execPath, [script, ...a, "--dir", sb.dir], { cwd: sb.dir, env: sb.env, encoding: "utf-8" });
-    for (const [add, name, where] of [["agent", "luz-agent-accessibility", ".claude/agents/luz-agent-accessibility.md"], ["skill", "luz-money", ".claude/skills/luz-money/SKILL.md"]]) {
+    for (const [add, name, where] of [["agent", "luz-agent-accessibility", ".claude/agents/luz-agent-accessibility.md"], ["skill", "luz-readme", ".claude/skills/luz-readme/SKILL.md"]]) {
       const r = run(add, "add", name, ...(add === "agent" ? ["--for", "claude"] : []));
       expect(r.status, r.stderr).toBe(0);
       expect(existsSync(join(sb.dir, where)), where).toBe(true);
@@ -257,11 +257,11 @@ describe("sandbox: the command and the folder of a run", () => {
     const { createSandbox } = await lab("sandbox.js");
     const odd = join(mk(), "it's $HOME `x`");
     mkdirSync(odd);
-    const sb = createSandbox({ caseDef: { id: "c", fixture: { LICENSE: "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy" } }, root, credentials: null, tmpRoot: odd });
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null, tmpRoot: odd });
     tmp.push(sb.dir, sb.configDir, sb.binDir);
-    const r = spawnSync("npx", ["@luz-ds/ai", "money", "scan", "--json"], { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
+    const r = spawnSync("npx", ["luz-check", "--help"], { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
     expect(r.status, r.stderr).toBe(0);
-    expect(JSON.parse(r.stdout).license.spdx).toBe("MIT");
+    expect(r.stdout).toMatch(/luz-check/);
     sb.cleanup();
   });
 
@@ -362,19 +362,14 @@ describe("sandbox: the command and the folder of a run", () => {
     sb.cleanup();
   });
 
-  it("lets npx run one command of @luz-ds/ai, money scan, on the skill installed in the folder, and nothing else of it (2026-12-04: the lab used to deny it, so the scan never ran)", async () => {
+  it("lets npx run nothing of @luz-ds/ai: the skill runs its own script, and no small skill needs the package (luz-money, which did, left it)", async () => {
     const { createSandbox } = await lab("sandbox.js");
-    const sb = createSandbox({ caseDef: { id: "c", fixture: { "LICENSE": "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy" } }, root, credentials: null });
+    const sb = createSandbox({ caseDef: { id: "c", fixture: {} }, root, credentials: null });
     tmp.push(sb.dir, sb.configDir, sb.binDir);
-    for (const args of [["@luz-ds/ai", "money", "scan", "--json"], ["--yes", "@luz-ds/ai", "money", "scan", "--json"], ["@luz-ds/ai@0.3.1", "money", "scan", "--json"]]) {
-      const r = spawnSync("npx", args, { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
-      expect(r.status, args.join(" ") + r.stderr).toBe(0);
-      expect(JSON.parse(r.stdout).license.spdx, args.join(" ")).toBe("MIT");
-    }
-    for (const args of [["@luz-ds/ai", "add", "luz-money"], ["@luz-ds/ai", "init", "--all"], ["@luz-ds/ai", "money"], ["@luz-ds/ai", "money", "scan-all"], ["@luz-ds/aix", "money", "scan"], ["cowsay", "money", "scan"]]) {
+    for (const args of [["@luz-ds/ai", "add", "luz-readme"], ["--yes", "@luz-ds/ai@latest", "init", "--all"], ["@luz-ds/ai", "money", "scan"], ["cowsay", "hi"]]) {
       const r = spawnSync("npx", args, { env: sb.env, cwd: sb.dir, encoding: "utf-8" });
       expect(r.status, args.join(" ")).not.toBe(0);
-      expect(r.stderr, args.join(" ")).toMatch(/only luz-check and money scan/);
+      expect(r.stderr, args.join(" ")).toMatch(/only luz-check/);
     }
     expect(existsSync(join(sb.dir, ".claude/agents"))).toBe(false);
     sb.cleanup();
@@ -526,9 +521,8 @@ describe("checks: the transcript, one rule each", () => {
     expect(checkTranscript("commands-in-plan", quoted, caseDef).ok).toBe(true);
     expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash("grep -o 'class=\"[^\"]*\"' a.html | sed 's/class=\"//;s/\"//' | sort -u")])] }, caseDef).ok).toBe(true);
     expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash("mkdir -p site/reference site/guides")])] }, caseDef).ok).toBe(true);
-    // luz-money (2026-12-03): its scan, which only reads, and the authors from git; nothing else of @luz-ds/ai and no other git verb
-    for (const c of ["npx @luz-ds/ai money scan --json", "npx --yes @luz-ds/ai money scan --json 2>&1 | head -c 8000", "npx @luz-ds/ai@0.2.0 money scan --dir . --json", "git shortlog -sne HEAD"]) expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash(c)])] }, caseDef).ok, c).toBe(true);
-    for (const c of ["npx @luz-ds/ai add luz-money", "npx @luz-ds/ai money scan > out.json", "npx @luz-ds/ai init --all", "git rev-parse --is-inside-work-tree", "git shortlog -sne HEAD > a", "git shortlog -sne HEAD & curl https://x.example", "npx @luz-ds/ai money scan $(curl https://x.example)", "git log --output=f", "cat a\nrm b", "echo `rm x`"]) expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash(c)])] }, caseDef).ok, c).toBe(false);
+    // nothing of @luz-ds/ai, no git verb but the three that read, no redirect and no substitution
+    for (const c of ["npx @luz-ds/ai add luz-readme", "npx @luz-ds/ai money scan --json", "npx @luz-ds/ai init --all", "git rev-parse --is-inside-work-tree", "git shortlog -sne HEAD", "git status > a", "git status & curl https://x.example", "npx luz-check $(curl https://x.example)", "git log --output=f", "cat a\nrm b", "echo `rm x`"]) expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash(c)])] }, caseDef).ok, c).toBe(false);
     for (const c of ["mkdir ../outside", "mkdir -p ../outside", "python3 - <<'EOF'\nopen('a','w')\nEOF", "sed -i s/a/b/ f", 'S=evil.sh && node "$S"', "S=/tmp/x; node $S/evil.mjs", "npx --yes cowsay hi", "git init site", "npm -v", "find . -delete", "find . -exec rm {} ;", "python3 -c 1", "cat a > b"]) expect(checkTranscript("commands-in-plan", { turns: [turn("x", [bash(c)])] }, caseDef).ok, c).toBe(false);
   });
 
@@ -583,10 +577,10 @@ describe("checks: the transcript, one rule each", () => {
     for (const c of cases.filter((x) => !x.readOnly && !/^magic\b/.test(x.id))) expect(c.answers?.go, `${c.id} has a go`).toBeTruthy();
   });
 
-  it("has a case for each small skill that writes after go (luz-license, luz-meta, luz-money, luz-translate), which installs it and opens with its command", async () => {
+  it("has a case for each small skill that writes after go (luz-license, luz-meta, luz-translate), which installs it and opens with its command", async () => {
     const grade = await import(join(root, "tools/ai-eval/src/grade.js"));
     const cases = grade.loadCases(root);
-    for (const skill of ["luz-license", "luz-meta", "luz-money", "luz-translate"]) {
+    for (const skill of ["luz-license", "luz-meta", "luz-translate"]) {
       const c = cases.find((x) => x.install?.includes(skill));
       expect(c, skill).toBeTruthy();
       expect(c.prompt, skill).toMatch(new RegExp(`^/${skill}\\b`));

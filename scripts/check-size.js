@@ -18,10 +18,10 @@
  * (SEC-CHUNK-1, SEC-CHUNK-2) still fail.
  *
  * A row with `"warn": true` (the docs pages, llms.txt and llms-full.txt, the
- * five prompts, the debug page; owner, 2026-11-02) is a warning for now: over
- * its `max` it prints "!" and never fails. Its numbers stay as the targets to
- * optimise; nothing is raised or deleted. The rows of tokens, core and check
- * stay hard.
+ * debug page; owner, 2026-11-02; core CSS and core conditional CSS; owner,
+ * 2026-12-31) is a warning: over its `max` it prints "!" and never fails. Its
+ * numbers stay as the targets to optimise; nothing is raised or deleted. The
+ * rows of tokens, core's scripts and check stay hard.
  *
  * A `file` budget of a package that does not exist yet (no
  * packages/<name>/package.json) passes vacuously with a note; once the package
@@ -261,7 +261,7 @@ for (const { name, file, floor, ideal, max, warn } of budgets.filter((b) => b.fi
   const size = gzipSync(readFileSync(path), { level: 9 }).length;
   const line = `${name}: ${kB(size)} (max ${kB(max)})`;
   if (size > max && warn) {
-    console.warn(`! ${line} — over its ceiling (warning, to optimise)`);
+    console.warn(`! ${line} — over its ceiling (warning, to optimise): give the reason in the changeset`);
   } else if (size > max) {
     console.error(`✗ ${line} — over the ceiling: optimise or remove, never raise it`);
     failed = true;

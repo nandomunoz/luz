@@ -36,8 +36,8 @@ describe("npx @luz-ds/ai with no version", () => {
   });
 
   it("is what the guard sees: a bare name, with --yes or not, and not a version or latest", () => {
-    for (const bare of ["npx @luz-ds/ai init", "npx --yes @luz-ds/ai money scan", "npx -y @luz-ds/ai list"]) expect(bare.match(BARE), bare).not.toBeNull();
-    for (const ok of ["npx @luz-ds/ai@latest init", "npx @luz-ds/ai@0.3.1 init --target claude", "npx --yes @luz-ds/ai@latest money scan", "npx @luz-ds/ai"]) expect(ok.match(BARE), ok).toBeNull();
+    for (const bare of ["npx @luz-ds/ai init", "npx --yes @luz-ds/ai doctor", "npx -y @luz-ds/ai list"]) expect(bare.match(BARE), bare).not.toBeNull();
+    for (const ok of ["npx @luz-ds/ai@latest init", "npx @luz-ds/ai@0.3.1 init --target claude", "npx --yes @luz-ds/ai@latest doctor", "npx @luz-ds/ai"]) expect(ok.match(BARE), ok).toBeNull();
   });
 
   it("is told to a person who has an old copy: the README says why @latest, once", () => {

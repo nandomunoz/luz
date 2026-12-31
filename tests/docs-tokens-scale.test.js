@@ -217,7 +217,7 @@ describe("the knobs are named where a reader looks for them", () => {
     "the theme template (packages/core/src/themes/_template.css)": "packages/core/src/themes/_template.css",
     "the tokens README (packages/tokens/README.md)": "packages/tokens/README.md",
     "VERSIONING.md (the knobs are public tokens)": "VERSIONING.md",
-    "AGENTS.md (the recipe for a type or space scale)": "AGENTS.md",
+    "dev/RECIPES.md (the recipe for a type or space scale)": "dev/RECIPES.md",
   };
   for (const [label, file] of Object.entries(SOURCES)) {
     it(`${label} names ${KNOBS.join(", ")}`, () => {

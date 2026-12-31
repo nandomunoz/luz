@@ -41,7 +41,7 @@ Tick every line. An unticked line needs an `EXCEPTIONS.md` row or blocks the mer
 - [ ] No hand edit to `dist/` or `docs/`; no size ceiling raised in `budgets.json`
 - [ ] No third-party network request, no browser sniffing
 
-**Vanilla checklist** ([AGENTS.md](../AGENTS.md)), for any JS
+**Vanilla checklist** ([dev/RECIPES.md](../dev/RECIPES.md#adding-a-new-component)), for any JS
 
 - [ ] Zero runtime dependencies added (`package.json` unchanged)
 - [ ] No `import` of external libraries in any `.js` file

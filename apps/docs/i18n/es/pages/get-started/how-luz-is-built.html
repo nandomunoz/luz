@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Cómo se construye LUZ
 description: Tres compromisos detrás de cada versión: se crea pensando primero en las personas y también para que la entiendan los agentes de IA; cada cambio empieza con una prueba que falla; y nada se ejecuta en tu página si no lo has cargado.
-source: 0cb753a95d90
+source: a72f99844c4b
 reviewed: false
 -->
     <section class="docs-block" id="human-first" aria-labelledby="human-first-title">
@@ -26,7 +26,7 @@ reviewed: false
         <li><strong>Pruebas en navegador</strong> con Playwright en Chromium, una vez con JavaScript y otra sin él. Comprueban el comportamiento, el teclado y el estado de la página cuando el script no se ejecuta.</li>
         <li><strong>Pruebas de accesibilidad.</strong> axe analiza cada página en los modos claro, oscuro y de alto contraste. Un problema grave o crítico hace fallar la compilación.</li>
         <li><strong>Pruebas de documentación.</strong> Las relaciones de contraste y las listas de tokens de las páginas de documentación se calculan a partir del CSS y una prueba vuelve a calcularlas para evitar que se desvíen del código.</li>
-        <li><strong>Presupuestos de tamaño.</strong> Un archivo de tokens o core que pasa su límite falla; nadie lo aumenta. Catalog solo se informa, sin límite.</li>
+        <li><strong>Presupuestos de tamaño.</strong> Un archivo de tokens o un script de core que pasa su límite falla; nadie lo aumenta. El CSS de core solo avisa. Catalog solo se informa, sin límite.</li>
         <li><strong>Comprobaciones</strong> de los textos publicados, las licencias y el contenido de cada paquete.</li>
       </ul>
       <p>Un solo comando, <code>pnpm check:all</code>, las ejecuta todas.</p>

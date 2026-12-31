@@ -41,7 +41,6 @@ describe("LUZ_AI_ROOT keeps the script inside one folder", () => {
     ["remove --dir outside", ["remove", "luz-agent-accessibility", "--dir", outside]],
     ["list --dir outside", ["list", "--dir", outside]],
     ["doctor --dir outside", ["doctor", "--dir", outside]],
-    ["money scan --dir outside", ["money", "scan", "--dir", outside]],
     ["lint of a file outside", ["lint", join(outside, "SKILL.md")]],
     ["new --target outside", ["new", "--name", "Acme", "--kind", "landing", "--stack", "vanilla", "--target", join(outside, "acme")]],
     ["shot --target outside", ["shot", "--target", outside]],
@@ -66,7 +65,6 @@ describe("LUZ_AI_ROOT keeps the script inside one folder", () => {
     mkdirSync(join(box, "sub"));
     expect(run(box, ["list", "--dir", join(box, "sub")], env).status).toBe(0);
     expect(run(box, ["lint", ".claude/skills/luz/SKILL.md"], env).status).toBe(0);
-    expect(run(box, ["money", "scan"], env).status).toBe(0);
   });
 
   it("refuses a run started outside the folder with no path at all", () => {
@@ -114,17 +112,6 @@ describe("LUZ_AI_ROOT also holds below a folder it accepts (prompt-injection-aud
     const r = run(box, ["lint"], { LUZ_AI_ROOT: box });
     expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/LUZ_AI_ROOT/);
-  });
-
-  // money scan already reads no file through a symbolic link (readSoft): the licence reached by one is not read
-  it("does not read a licence that leads outside, in money scan", () => {
-    const box = dir();
-    const outside = dir();
-    writeFileSync(join(outside, "LICENSE"), "GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3\n");
-    symlinkSync(join(outside, "LICENSE"), join(box, "LICENSE"));
-    const r = run(box, ["money", "scan", "--json"], { LUZ_AI_ROOT: box });
-    expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).not.toMatch(/AGPL/);
   });
 
   it("puts the pictures of shot with no --out inside the folder", () => {

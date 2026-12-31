@@ -182,20 +182,23 @@ describe("the AI-ready rows of budgets.json and PRINCIPLES.md section 8", () => 
     expect(kib(cells[2])).toBe(230 * KiB);
   });
 
-  it("keeps the numbers of the page and AI-reading rows and marks them `warn: true` (owner, 2026-11-02): they are warnings to optimise, and no number moved", () => {
-    const WARN = [last, "llms.txt and llms-full.txt (each, uncompressed)", "debug page HTML (docs/debug/index.html, uncompressed)"];
+  it("keeps the numbers of the page and AI-reading rows and marks them `warn: true` (owner, 2026-11-02), and the two of core's CSS (owner, 2026-12-31): they are warnings to optimise, and no number moved", () => {
+    const CORE_CSS = ["core CSS", "core conditional CSS (luz.css with the reset and the elements inside [data-luz])"];
+    const WARN = [...CORE_CSS, last, "llms.txt and llms-full.txt (each, uncompressed)", "debug page HTML (docs/debug/index.html, uncompressed)"];
     expect(budgets.filter((b) => b.warn).map((b) => b.name)).toEqual(WARN);
     for (const name of WARN) expect(budgets.find((b) => b.name === name).warn, name).toBe(true);
     expect(budgets.filter((b) => b.warn).map((b) => [b.ideal, b.max])).toEqual([
+      [8.75 * KiB, 11.5 * KiB],
+      [8.75 * KiB, 11.5 * KiB],
       [60 * KiB, 80 * KiB],
       [416 * KiB, 448 * KiB],
       [230 * KiB, 240 * KiB],
     ]);
   });
 
-  it("leaves the rows of tokens, core and the check CLI as hard limits: no `warn`", () => {
-    const hard = budgets.filter((b) => /^(tokens CSS|core |check CLI)/.test(b.name));
-    expect(hard.length).toBeGreaterThanOrEqual(10);
+  it("leaves the rows of tokens, core's scripts and the check CLI as hard limits: no `warn`", () => {
+    const hard = budgets.filter((b) => /^(tokens CSS|core (?!CSS|conditional CSS)|check CLI)/.test(b.name));
+    expect(hard.length).toBeGreaterThanOrEqual(8);
     for (const row of hard) expect(row, row.name).not.toHaveProperty("warn");
   });
 

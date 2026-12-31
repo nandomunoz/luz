@@ -390,8 +390,11 @@ describe("the texts that say how the site follows the system", () => {
     expect(docsSite).toMatch(/apps\/site\/_partials/);
   });
 
-  it("AGENTS.md describes the site's colour mode with the two elements and the two scripts for the head, not <luz-color-mode> or boot.js", () => {
+  it("AGENTS.md describes the site's colour mode with the two elements and the two scripts for the head, and sends to dev/COLOR-MODE.md; neither names <luz-color-mode> or boot.js", () => {
     const agents = read("AGENTS.md");
+    expect(agents).toContain("./dev/COLOR-MODE.md");
+    const mode = read("dev/COLOR-MODE.md");
+    for (const word of ["luz-color-mode", "apps/site/boot.js"]) expect(mode, word).not.toContain(word);
     expect(agents).toContain("<luz-theme-time>");
     expect(agents).toContain("<luz-theme-mode>");
     expect(agents).toContain("theme-boot");

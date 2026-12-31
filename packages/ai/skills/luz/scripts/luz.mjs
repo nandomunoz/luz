@@ -75,7 +75,6 @@ Commands:
   doctor    the project, the assistants it has and whether their skills and agents pass lint
   lint      the front matter and the body of skills (SKILL.md) and subagents (.md)
   shot      pictures and measures of a page at 390, 820 and 1440 px, with the browser of the machine (in a new folder)
-  money     money scan: the facts of a repository (licence, kind, funding) that the luz-money skill reads; it only reads
 
 Options:
   --json        one JSON object on stdout
@@ -225,22 +224,6 @@ against references/done.md.
 
 Example:
   luz-ai shot --target ./acme
-`;
-
-const HELP_MONEY = `luz-ai money: the facts of a repository that the luz-money skill reads before it suggests ways to earn money from it. It only reads.
-
-Usage:
-  luz-ai money scan [--dir <folder>] [--json]
-
-It reads the licence (its SPDX id, its family, whether the OSI approves it), the kind of project, whether it uses LUZ or is LUZ
-itself (the skill is for a project made with LUZ), what it
-already has to be paid (.github/FUNDING.yml, the funding field of package.json, SPONSORS.md, a sponsors section in the README),
-SUPPORT, SECURITY, GOVERNANCE and CONTRIBUTING (a CLA or a DCO), and whether the folder is a git repository.
-No word of a file is printed: only facts about it. It runs no program and uses no network: the authors (git shortlog) and
-the stars of GitHub (gh) are commands the skill runs itself, in the plan the person sees.
-
-Example:
-  luz-ai money scan --dir . --json
 `;
 
 const HELP_FACTS = `luz-ai facts: the versions of the LUZ packages, the kinds of site and the stacks of this release.
@@ -640,7 +623,9 @@ function runDoctor(dir) {
   if (SKILL_PLACES.some((p) => existsSync(join(dir, p, SELF, "SKILL.md"))) && !hasLuzSection(agentsMd)) warnings.push(`AGENTS.md has no "${AGENTS_MD_HEADING}" section, so an assistant works the LUZ way only when someone types /luz: tell the person, who gets the section with npx @luz-ds/ai@latest init --target agents-md --dry-run`);
   // A skill is written as a copy in two places: the copies must stay the same
   // the files of the project are read through readText (LUZ_AI_ROOT); the script's own files, wherever it is installed, are not
-  const tree = (root, read = readText) => new Map(readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => [relative(root, join(e.parentPath, e.name)), read(join(e.parentPath, e.name))]));
+  // The folder of a skill that left luz-ai is not compared: init never deletes a file, so a luz skill updated over an older one keeps
+  // that folder, and doctor would ask for an update that cannot put it right
+  const tree = (root, read = readText) => new Map(readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name)).filter((p) => !isRetired(relative(root, p))).map((p) => [relative(root, p), read(p)]));
   const [first, second] = SKILL_PLACES.map((p) => join(dir, p));
   if (existsSync(first) && existsSync(second) && !isLink(first) && !isLink(second)) {
     for (const entry of readdirSync(first, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(second, e.name)) && !isLink(join(second, e.name)))) {
@@ -958,7 +943,12 @@ const ADAPT_LINE = /\[ADAPT:.*\]\s*$/;
 
 const agentNames = () => readdirSync(join(ASSETS, "agents")).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
 // The small skills of luz-ai, one folder each in assets/skills (this skill, luz, installs itself with init and is not one of them)
-const skillNames = () => readdirSync(join(ASSETS, "skills"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+const skillNames = () => readdirSync(join(ASSETS, "skills"), { withFileTypes: true }).filter((e) => e.isDirectory() && !Object.hasOwn(RETIRED, e.name)).map((e) => e.name).sort();
+// A skill luz-ai no longer carries, and the last version that has it. A project keeps the copy it has: nothing here deletes it or
+// warns about it, and its folder may still be inside a luz skill that was updated over an older one
+const RETIRED = { "luz-money": "0.3.4" };
+const isRetired = (rel) => Object.keys(RETIRED).some((name) => rel.split(sep).join("/").startsWith(`assets/skills/${name}/`));
+const retiredText = (name) => `${name} is no longer part of luz-ai: ${RETIRED[name]} is the last version that has it. A copy already in a project keeps working and is the person's: to take it out, delete its folder`;
 // This skill adds itself too: its folder is the name of its parent, and its evals stay behind
 const SELF = basename(join(HERE, ".."));
 // What the skill carries when it adds itself: these, and no file or folder that starts with a dot. Nothing else in its
@@ -1134,7 +1124,7 @@ function skillFiles(places) {
     .filter((e) => e.isFile())
     .map((e) => relative(root, join(e.parentPath, e.name)).split(sep).join("/"))
     .filter((rel) => !rel.split("/").some((part) => part.startsWith(".")))
-    .filter((rel) => CARRIES.includes(rel.split("/")[0]))
+    .filter((rel) => CARRIES.includes(rel.split("/")[0]) && !isRetired(rel))
     .sort();
   return places.flatMap((place) => rels.map((rel) => ({ path: `${place}/${SELF}/${rel}`, content: readFileSync(join(root, rel), "utf-8") })));
 }
@@ -1452,194 +1442,6 @@ function initText({ dryRun, places, files, notes, next }) {
 }
 
 
-// ---- money scan: the facts of a repository for the luz-money skill ---------------------------------------------
-// It reads files only: it runs no program and uses no network (the history and GitHub are the skill's own commands,
-// git shortlog and gh, which the person sees in the plan). No word of a file reaches the output, only facts about it (a licence by its SPDX id, a heading by its presence), so a file that talks to an AI
-// never reaches the skill as words.
-
-const MONEY_SKIP = new Set(["node_modules", ".git", "dist", "build", "vendor", "coverage", "target", "__pycache__", ".venv", "venv", ".next", ".nuxt"]);
-const LICENSE_TESTS = [
-  // The GNU licences are told by their title, at the start of a line: the text of the GPL names the Affero licence in its section 13
-  ["AGPL-3.0", /^\s*GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3/im],
-  ["LGPL-3.0", /^\s*GNU LESSER GENERAL PUBLIC LICENSE\s+Version 3/im],
-  ["LGPL-2.1", /^\s*GNU LESSER GENERAL PUBLIC LICENSE\s+Version 2\.1/im],
-  ["GPL-3.0", /^\s*GNU GENERAL PUBLIC LICENSE\s+Version 3/im],
-  ["GPL-2.0", /^\s*GNU GENERAL PUBLIC LICENSE\s+Version 2/im],
-  ["MPL-2.0", /Mozilla Public License,? Version 2\.0/i],
-  ["Apache-2.0", /Apache License\s+Version 2\.0/i],
-  ["BUSL-1.1", /Business Source License 1\.1/i],
-  ["FSL-1.1", /Functional Source License/i],
-  ["SSPL-1.0", /Server Side Public License/i],
-  ["Elastic-2.0", /Elastic License 2\.0/i],
-  ["MIT", /Permission is hereby granted, free of charge/i],
-  ["ISC", /Permission to use, copy, modify, and\/or distribute this software for any purpose/i],
-  ["BSD-3-Clause", /Redistribution and use in source and binary forms[\s\S]*Neither the name/i],
-  ["BSD-2-Clause", /Redistribution and use in source and binary forms/i],
-  ["Unlicense", /This is free and unencumbered software/i],
-  ["CC0-1.0", /CC0 1\.0 Universal/i],
-];
-const LICENSE_FAMILY = {
-  permissive: ["MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "Unlicense", "CC0-1.0", "0BSD"],
-  copyleft: ["GPL-2.0", "GPL-3.0", "AGPL-3.0"],
-  "weak-copyleft": ["LGPL-2.1", "LGPL-3.0", "MPL-2.0", "EPL-2.0"],
-  "source-available": ["BUSL-1.1", "FSL-1.1", "SSPL-1.0", "Elastic-2.0"],
-};
-// Approved by the OSI (opensource.org/licenses): CC0 is not, and no source-available licence is
-const OSI = new Set(["MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "Unlicense", "0BSD", "GPL-2.0", "GPL-3.0", "AGPL-3.0", "LGPL-2.1", "LGPL-3.0", "MPL-2.0", "EPL-2.0"]);
-const PAID_APIS = /^(openai|@anthropic-ai\/sdk|@google\/generative-ai|@google\/genai|replicate|twilio|@aws-sdk\/.+|@mistralai\/.+|cohere-ai)$/;
-const PAYMENTS = /^(stripe|@stripe\/.+|@paddle\/.+|@polar-sh\/.+|@lemonsqueezy\/.+)$/;
-// The keys GitHub reads in FUNDING.yml (docs.github.com, checked on 2026-12-03): any other word is not printed
-const FUNDING_KEYS = new Set(["github", "patreon", "open_collective", "ko_fi", "tidelift", "community_bridge", "liberapay", "issuehunt", "polar", "buy_me_a_coffee", "thanks_dev", "custom", "lfx_crowdfunding", "otechie"]);
-const ROOT_FILES = ["SUPPORT.md", "SECURITY.md", "ROADMAP.md", "GOVERNANCE.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md"];
-
-/** The files under a folder, relative, breadth first, without the folders of dependencies and builds (at most `max`). */
-function moneyWalk(base, max = 4000, depth = 4) {
-  const out = [];
-  let level = [""];
-  for (let d = 0; d <= depth && level.length && out.length < max; d++) {
-    const next = [];
-    for (const rel of level) {
-      let entries;
-      try {
-        entries = readdirSync(join(base, rel), { withFileTypes: true });
-      } catch {
-        continue;
-      }
-      for (const e of entries) {
-        const path = rel ? `${rel}/${e.name}` : e.name;
-        if (e.isSymbolicLink()) continue;
-        if (e.isDirectory()) {
-          if (!MONEY_SKIP.has(e.name) && (!e.name.startsWith(".") || e.name === ".github")) next.push(path);
-        } else if (e.isFile() && out.length < max) out.push(path);
-      }
-    }
-    level = next;
-  }
-  return out;
-}
-
-// A file is read only when it is a plain file: never through a symbolic link
-const readSoft = (path) => {
-  try {
-    if (lstatSync(path).isSymbolicLink()) return null;
-    return readText(path);
-  } catch {
-    return null;
-  }
-};
-
-// Only a known id leaves the scan: any other value of package.json is text of the project, and is never printed
-function licenseOf(spdx) {
-  const id = typeof spdx === "string" ? spdx.trim().replace(/-(only|or-later)$/, "").replace(/\+$/, "") : null;
-  const family = Object.entries(LICENSE_FAMILY).find(([, ids]) => ids.includes(id))?.[0];
-  return family ? { spdx: id, family, osi: OSI.has(id) } : { spdx: null, family: "unknown", osi: null };
-}
-
-export function runMoneyScan(dir) {
-  const base = resolve(dir);
-  const files = moneyWalk(base);
-  const at = (rel) => files.includes(rel);
-  const root = files.filter((f) => !f.includes("/"));
-  const pkg = (() => {
-    try {
-      return JSON.parse(readSoft(join(base, "package.json")) ?? "null");
-    } catch {
-      return null;
-    }
-  })();
-  const deps = Object.keys({ ...(pkg?.dependencies ?? {}), ...(pkg?.devDependencies ?? {}), ...(pkg?.peerDependencies ?? {}) });
-
-  // The licence: the file at the root first, then the field of package.json
-  const licenseFile = root.find((f) => /^(LICENSE|LICENCE|COPYING)(\.(md|txt))?$/i.test(f)) ?? null;
-  let license;
-  if (licenseFile) {
-    const text = readSoft(join(base, licenseFile)) ?? "";
-    const found = LICENSE_TESTS.find(([, re]) => re.test(text))?.[0] ?? null;
-    license = found ? licenseOf(found) : { spdx: null, family: "unknown", osi: null };
-  } else if (typeof pkg?.license === "string" && pkg.license !== "UNLICENSED") license = licenseOf(pkg.license);
-  else if (pkg?.license === "UNLICENSED" || (pkg?.private && !pkg?.license)) license = { spdx: null, family: "proprietary", osi: false };
-  else license = { spdx: null, family: "none", osi: false };
-  let eeFolder = false;
-  try {
-    eeFolder = statSync(join(base, "ee")).isDirectory();
-  } catch {}
-  license = { file: licenseFile, ...license, commercialFile: root.some((f) => /^LICEN[CS]E[-_.]COMMERCIAL/i.test(f)), eeFolder };
-
-  // The kinds of project, from their files
-  const kinds = new Set();
-  const pyproject = readSoft(join(base, "pyproject.toml"));
-  const cargo = readSoft(join(base, "Cargo.toml"));
-  if (pkg?.bin || /\[project\.scripts\]/.test(pyproject ?? "") || at("src/main.rs")) kinds.add("cli");
-  if ((pkg && !pkg.private && (pkg.main || pkg.exports || pkg.module)) || (pyproject && !/\[project\.scripts\]/.test(pyproject)) || (cargo && at("src/lib.rs"))) kinds.add("library");
-  const docker = root.some((f) => /^(Dockerfile|docker-compose\.ya?ml|compose\.ya?ml)$/.test(f));
-  const data = files.some((f) => /(^|\/)(migrations|migrate)\//.test(f) || f.endsWith("prisma/schema.prisma"));
-  const webDeps = deps.some((d) => /^(next|nuxt|@sveltejs\/kit|@remix-run\/.+|express|fastify|koa|hono|@nestjs\/core)$/.test(d)) || /django|flask|fastapi|rails/i.test(pyproject ?? "");
-  if ((docker && (data || webDeps)) || (data && webDeps) || deps.some((d) => /^(next|nuxt|@sveltejs\/kit|@remix-run\/.+)$/.test(d))) kinds.add("web-app");
-  const manifest = (() => {
-    try {
-      return JSON.parse(readSoft(join(base, "manifest.json")) ?? "null");
-    } catch {
-      return null;
-    }
-  })();
-  if (pkg?.engines?.vscode || manifest?.manifest_version || at("shopify.app.toml") || files.some((f) => /(^|\/)META-INF\/plugin\.xml$/.test(f) || f === "plugin.xml")) kinds.add("extension");
-  if (files.some((f) => /(^|\/)(openapi|swagger)\.(ya?ml|json)$/.test(f))) kinds.add("api");
-  if ((pkg?.style || (pkg?.keywords ?? []).some((k) => /^(css|ui|components|design-system)$/i.test(k)))) kinds.add("ui");
-  if (at("index.html") || files.some((f) => f.endsWith(".html") && !f.includes("node_modules"))) kinds.add("site");
-
-  const htmls = files.filter((f) => f.endsWith(".html")).slice(0, 50);
-  const usesLuz = deps.some((d) => d.startsWith("@luz-ds/")) || htmls.some((f) => (readSoft(join(base, f)) ?? "").includes("@luz-ds/"));
-  // luz-money is for a project made with LUZ, not for LUZ itself: its packages are @luz-ds/*
-  const corePkg = (() => {
-    try {
-      return JSON.parse(readSoft(join(base, "packages/core/package.json")) ?? "null");
-    } catch {
-      return null;
-    }
-  })();
-  const luzItself = (typeof pkg?.name === "string" && pkg.name.startsWith("@luz-ds/")) || corePkg?.name === "@luz-ds/core";
-
-  // What the project already has to be paid
-  const fundingText = readSoft(join(base, ".github/FUNDING.yml")) ?? readSoft(join(base, "FUNDING.yml"));
-  const fundingYml = fundingText === null ? null : [...new Set(fundingText.split(/\r?\n/).map((l) => l.match(/^([a-z_]+)\s*:/)?.[1]).filter((k) => FUNDING_KEYS.has(k)))].sort();
-  const readme = root.find((f) => /^README(\.[a-z]+)?$/i.test(f));
-  const readmeSection = readme ? /^#{1,6}\s*(sponsor|backer|funding|donat|support the|patrocin)/im.test(readSoft(join(base, readme)) ?? "") : false;
-  const funding = { fundingYml, packageJson: Boolean(pkg?.funding), files: root.filter((f) => /^(SPONSORS|BACKERS)\.md$/i.test(f)), readmeSection };
-  const present = ROOT_FILES.flatMap((f) => (at(f) ? [f] : at(`.github/${f}`) ? [`.github/${f}`] : []));
-  const contributingText = readSoft(join(base, "CONTRIBUTING.md")) ?? readSoft(join(base, ".github/CONTRIBUTING.md")) ?? "";
-  const contributing = { cla: /Contributor License Agreement|\bCLA\b/.test(contributingText), dco: /Developer Certificate of Origin|\bDCO\b|Signed-off-by/.test(contributingText) };
-
-  return {
-    dir: base,
-    license,
-    kinds: [...kinds].sort(),
-    usesLuz,
-    luzItself,
-    funding,
-    files: present,
-    contributing,
-    dependencies: { paidApis: deps.filter((d) => PAID_APIS.test(d)).sort(), payments: deps.filter((d) => PAYMENTS.test(d)).sort() },
-    git: existsSync(join(base, ".git")),
-  };
-}
-
-function moneyText(f) {
-  const l = f.license;
-  const licence = l.spdx ? `${l.spdx} (${l.family}, ${l.osi ? "OSI" : "not OSI"})` : l.family === "unknown" ? `not recognised (${l.file})` : l.family === "proprietary" ? "proprietary (UNLICENSED or private)" : "none found";
-  const has = [f.funding.fundingYml ? `.github/FUNDING.yml (${f.funding.fundingYml.join(", ") || "empty"})` : "", f.funding.packageJson ? "funding in package.json" : "", ...f.funding.files, f.funding.readmeSection ? "a sponsors section in the README" : ""].filter(Boolean);
-  const out = [
-    `money scan: ${f.dir}`,
-    `licence: ${licence}${l.commercialFile ? "; a commercial licence file" : ""}${l.eeFolder ? "; an ee/ folder" : ""}`,
-    `kinds: ${f.kinds.join(", ") || "none recognised"}; uses LUZ: ${f.usesLuz ? "yes" : "no"}`,
-    ...(f.luzItself ? ["note: this is LUZ itself; luz-money is for a project made with LUZ"] : []),
-    `funding: ${has.length ? has.join("; ") : "none yet"}`,
-    `files: ${f.files.join(", ") || "none of SUPPORT, SECURITY, ROADMAP, GOVERNANCE, CONTRIBUTING"}${f.contributing.cla ? "; a CLA" : ""}${f.contributing.dco ? "; a DCO" : ""}`,
-    `git: ${f.git ? "a repository (the authors: git shortlog -sn HEAD)" : "not a git repository"}`,
-    "next: the luz-money skill reads these facts with --json and writes the report",
-  ];
-  return `${out.join("\n")}\n`;
-}
-
 // ---- main -----------------------------------------------------------------------------------------------------
 
 /** The real path of a path that may not exist yet: the real path of its nearest part that exists, and the rest as given. */
@@ -1710,8 +1512,10 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
   else if (argv[0] === "add") argv = [argv.slice(1).some((a) => skillNames().includes(a)) ? "skill" : "agent", "add", ...argv.slice(1)];
   const [command, ...rest] = argv;
   if (command === "--help" || command === "-h") return show(banner(tty) + HELP);
+  // The scan luz-money ran left with it: the version that has the skill still has the command
+  if (command === "money") return usage(`${retiredText("luz-money")}. Its scan is in that version: npx @luz-ds/ai@${RETIRED["luz-money"]} money scan --json`);
   if (!command) return usage("a command is missing (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, doctor or lint)", true);
-  if (!["init", "site", "agent", "skill", "facts", "doctor", "lint", "list", "remove", "shot", "money"].includes(command)) return usage(`"${command}" is not a command (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, doctor, lint, shot, money)`, true);
+  if (!["init", "site", "agent", "skill", "facts", "doctor", "lint", "list", "remove", "shot"].includes(command)) return usage(`"${command}" is not a command (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, doctor, lint, shot)`, true);
   let args;
   try {
     args = parseArgs({
@@ -1747,21 +1551,15 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
     const v = values[flag];
     if (v !== undefined && (/[\r\n]/.test(v) || HIDDEN.test(v) || v.startsWith("-"))) return usage(`--${flag} is a path on one line, with no control or hidden character, and not starting with "-"`);
   }
-  if (values.help) return show({ init: HELP_INIT, site: HELP_SITE, agent: HELP_AGENT, skill: HELP_SKILL, facts: HELP_FACTS, doctor: HELP_DOCTOR, lint: HELP_LINT, list: HELP_LIST, remove: HELP_REMOVE, shot: HELP_SHOT, money: HELP_MONEY }[command]);
+  if (values.help) return show({ init: HELP_INIT, site: HELP_SITE, agent: HELP_AGENT, skill: HELP_SKILL, facts: HELP_FACTS, doctor: HELP_DOCTOR, lint: HELP_LINT, list: HELP_LIST, remove: HELP_REMOVE, shot: HELP_SHOT }[command]);
+  const retired = ["agent", "skill", "remove"].includes(command) && positionals.find((p) => Object.hasOwn(RETIRED, p));
+  if (retired) return usage(retiredText(retired));
   if (values.all && command !== "init") return usage("--all is only for init");
   // H2: under LUZ_AI_ROOT (the eval lab sets it to the folder of a run) the folder the script runs from and every path it is
   // given resolve inside that folder by their real path, so a .. or a symbolic link cannot lead out. Unset, nothing changes
   const given = [".", values.dir, values.out, ["site", "shot"].includes(command) ? values.target : undefined, ...(command === "lint" ? positionals : [])];
   const outside = outsideRoot(given.filter((p) => p !== undefined));
   if (outside) return usage(outside);
-  if (command === "money") {
-    if (positionals[0] !== "scan" || positionals.length > 1) return usage('"money" takes one word: scan');
-    const base = resolve(values.dir ?? ".");
-    if (!existsSync(base)) return usage(`${base} was not found`);
-    const facts = runMoneyScan(base);
-    process.stdout.write(values.json ? `${JSON.stringify(facts, null, 2)}\n` : moneyText(facts));
-    return 0;
-  }
   if (magic && !values.help) {
     if (values.force) return usage("magic never takes --force: it writes only into a folder that does not exist yet");
     if (!values.target) return usage("--target is missing: magic writes only into a folder that does not exist yet, so it needs the folder it will make. Example: luz-ai magic --name Acme --kind landing --stack vanilla --target ./acme");

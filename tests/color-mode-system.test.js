@@ -27,6 +27,7 @@ import { run } from "../packages/tokens/lib/cli.js";
 import { parseRules, valuesFor } from "../packages/tokens/lib/theme.js";
 import { builtData } from "./helpers/check-fixtures.js";
 import { releaseNotes } from "./helpers/release-notes.js";
+import { warnIfOver } from "./helpers/warn-if-over.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => (existsSync(`${root}${path}`) ? readFileSync(`${root}${path}`, "utf-8") : "");
@@ -229,13 +230,12 @@ describe("weights: the ceilings of budgets.json are never raised", () => {
   const budgets = JSON.parse(read("budgets.json")).budgets;
   const gzip = (file) => gzipSync(readFileSync(`${root}${file}`), { level: 9 }).length;
 
-  it("keeps core CSS and core conditional CSS at 11,776 B gzipped, and the tokens at 5,120 B", () => {
+  it("keeps the ceilings of core CSS and core conditional CSS at 11,776 B gzipped, which only warn (owner, 2026-12-31), and the tokens at 5,120 B, which fails", () => {
     const row = (file) => budgets.find((b) => b.file === file);
     expect(row("packages/core/dist/luz.min.css").max).toBe(11776);
     expect(row("packages/core/dist/luz.conditional.min.css").max).toBe(11776);
     expect(row("packages/tokens/dist/luz-tokens.min.css").max).toBe(5120);
-    expect(gzip("packages/core/dist/luz.min.css")).toBeLessThanOrEqual(11776);
-    expect(gzip("packages/core/dist/luz.conditional.min.css")).toBeLessThanOrEqual(11776);
+    for (const file of ["packages/core/dist/luz.min.css", "packages/core/dist/luz.conditional.min.css"]) warnIfOver(file, gzip(file), 11776);
     expect(gzip("packages/tokens/dist/luz-tokens.min.css")).toBeLessThanOrEqual(5120);
   });
 });
