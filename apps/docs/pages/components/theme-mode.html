@@ -69,7 +69,9 @@ keywords: dark mode, mode switcher, light and dark
                 <tbody>
                   <tr><td data-label="Class or attribute"><div><code>&lt;luz-theme-mode&gt;</code></div></td><td data-label="Effect"><div>The element. It holds the radios; with scripting on it adds one round button, fixed at the end corner.</div></td></tr>
                   <tr><td data-label="Class or attribute"><div><code>inline</code></div></td><td data-label="Effect"><div>A boolean. The button stays where the markup puts it: a footer, a navbar, a sidebar.</div></td></tr>
-                  <tr><td data-label="Class or attribute"><div><code>no-remember</code></div></td><td data-label="Effect"><div>A boolean. The choice is not read or stored under <code>luz-theme</code>: the page starts in Auto.</div></td></tr>
+                  <tr><td data-label="Class or attribute"><div><code>no-remember</code></div></td><td data-label="Effect"><div>A boolean. The choice is not read or stored under <code>luz-theme</code>: the page starts in Auto, or in <code>default-mode</code>.</div></td></tr>
+                  <tr><td data-label="Class or attribute"><div><code>default-mode</code></div></td><td data-label="Effect"><div><code>light</code>, <code>dark</code> or <code>high-contrast</code>: the mode while the visitor has chosen nothing. Without it, Auto. See <a href="#first-mode">The first mode</a>.</div></td></tr>
+                  <tr><td data-label="Class or attribute"><div><code>storage-key</code></div></td><td data-label="Effect"><div>The name the choice is stored under, in place of <code>luz-theme</code>: for two sites on one origin. <code>applyTheme()</code> keeps <code>luz-theme</code>.</div></td></tr>
                   <tr><td data-label="Class or attribute"><div><code>name="luz-theme-mode"</code></div></td><td data-label="Effect"><div>Keep it: without JavaScript the tokens read it to change the mode.</div></td></tr>
                   <tr><td data-label="Class or attribute"><div><code>value</code></div></td><td data-label="Effect"><div><code>auto</code>, <code>light</code>, <code>dark</code> or <code>high-contrast</code>. The button steps through the radios in markup order and skips a disabled one.</div></td></tr>
                   <tr><td data-label="Class or attribute"><div><code>.luz-theme-mode__group</code></div></td><td data-label="Effect"><div>The fieldset of radios; without the button, a row of options.</div></td></tr>
@@ -78,6 +80,25 @@ keywords: dark mode, mode switcher, light and dark
                 </tbody>
               </table>
             </div>
+            <h4 id="first-mode">The first mode, and leaving Auto out</h4>
+            <p>To start in dark, say it in three places: the script for the head, the element, and the checked radio, which is what a page without JavaScript reads. Do not write <code>data-theme</code> or <code>data-mode</code> on <code>&lt;html&gt;</code>: they win over the radios.</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-theme-dark" aria-label="Copy the markup to start in dark">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Start in dark"><code id="code-theme-dark">&lt;!-- In the head --&gt;
+&lt;script src=&quot;/theme-boot.min.js&quot; data-default-mode=&quot;dark&quot;&gt;&lt;/script&gt;
+
+&lt;!-- In the body, with checked on the dark radio --&gt;
+&lt;luz-theme-mode default-mode=&quot;dark&quot;&gt;…&lt;/luz-theme-mode&gt;</code></pre>
+            </div>
+            <ul>
+              <li><strong>Until the visitor chooses,</strong> the button shows that mode and nothing is stored. The color scheme of the system does not change it, but a system that asks for more contrast still gets high contrast.</li>
+              <li><strong>Auto is then a choice:</strong> it follows the system and is stored as <code>auto</code>.</li>
+              <li><strong>To leave Auto out,</strong> delete its radio and check none. The button shows the mode in use, and the page follows the system until the visitor chooses. After that there is no way back to the system.</li>
+              <li><strong>Keep high contrast.</strong> Without its radio, a system that asks for more contrast still gets it, and the button says Light.</li>
+            </ul>
             <h4 id="api">Properties, methods and event</h4>
             <div class="luz-table-wrap" role="region" aria-label="Properties, methods and event" tabindex="0">
               <table class="luz-table">
@@ -100,6 +121,7 @@ keywords: dark mode, mode switcher, light and dark
               <li><strong>Auto follows the system,</strong> also while the page is open: <code>prefers-contrast: more</code> gives <code>high-contrast</code>, else <code>prefers-color-scheme: dark</code> gives <code>dark</code>, else <code>light</code>.</li>
               <li><strong>What it writes on <code>&lt;html&gt;</code>:</strong> the mode in <code>data-mode</code>, and with no brand the same value in <code>data-theme</code>, as the tokens read it. A page that names a brand (<code>data-theme="my-brand"</code>, a <a href="/docs/tokens/themes/">theme of your own</a> made from <code>_template.css</code>) keeps it, and the blocks of the brand answer to <code>data-mode</code>.</li>
               <li><strong>The choice is remembered</strong> under <code>luz-theme</code> in <code>localStorage</code>; Auto removes it and <code>no-remember</code> turns it off. If the script for the head has written <code>data-mode</code>, the first Auto adopts it. A second <code>&lt;luz-theme-mode&gt;</code> follows the first.</li>
+              <li><strong>Nothing moves when it loads,</strong> if the page has the <a href="#boot">script for the head</a>: the radios stay hidden until the element is ready, and an <code>inline</code> button has its place kept. Without that script the radios show first, because they work.</li>
               <li><strong>Where the button sits:</strong> unless <code>inline</code>, at the end corner of the window (bottom left in a right-to-left page), at <code>--luz-z-raised</code>: above the content, below the sidebar, the dialogs and the toasts.</li>
               <li><strong>Keep the corner free.</strong> Give the footer an end padding of <code>calc(var(--luz-control-lg) + var(--luz-space-md) * 2)</code> under <code>@media (scripting: enabled)</code>. The stylesheet adds <code>scroll-padding-block-end</code> to <code>&lt;html&gt;</code>, so Tab never leaves a focused element under the button; over a showing <a href="/docs/catalog/cookie-consent/"><code>&lt;luz-cookie-consent&gt;</code></a> the button rides above the banner.</li>
               <li><strong>In a sidebar</strong> it takes the colours of catalog's <a href="/docs/catalog/sidebar/">sidebar</a>; elsewhere on a dark surface, set the <code>--luz-theme-mode-*</code> properties.</li>
@@ -129,6 +151,25 @@ keywords: dark mode, mode switcher, light and dark
               <li><strong>What it writes:</strong> <code>data-mode</code> on <code>&lt;html&gt;</code>, and <code>data-theme</code> with the same value unless the page names a brand. The mode is the one stored under <code>luz-theme</code>, else the system's (as Auto, above). It never writes the storage.</li>
               <li><strong>Why it blocks rendering:</strong> it is a classic script, not a module, and a few hundred bytes: the browser runs it before the first paint. That is the one documented exception to no JavaScript on the critical path (EX-009), and a site opts in. Without it the element writes the same attributes after the first paint, so a dark visitor sees the page light for a moment.</li>
               <li><strong>Your own origin:</strong> under a Content-Security-Policy (CSP) without <code>'unsafe-inline'</code>, serve the file from your own origin. A blocking script from another host delays the first paint and needs that host in <code>script-src</code>.</li>
+            </ul>
+            <h4 id="boot-inline">Inline it</h4>
+            <p>The file has no text that closes a script tag, so you can paste it into the page and save a request. Under a CSP, add its hash to <code>script-src</code>. In your build:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">JavaScript</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-theme-inline" aria-label="Copy the code that inlines the script">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Inline the script for the head, with its hash"><code id="code-theme-inline">import { createHash } from &quot;node:crypto&quot;;
+import { readFileSync } from &quot;node:fs&quot;;
+
+const file = new URL(import.meta.resolve(&quot;@luz-ds/core/theme-boot.min.js&quot;));
+const boot = readFileSync(file, &quot;utf8&quot;).trim();
+const tag = `&lt;script&gt;${boot}&lt;/script&gt;`; // in the &lt;head&gt;, before the stylesheets
+const source = `'sha256-${createHash(&quot;sha256&quot;).update(boot).digest(&quot;base64&quot;)}'`; // in script-src</code></pre>
+            </div>
+            <ul>
+              <li><strong>Take the hash of what the page has,</strong> to the byte, and again after each update of LUZ. The attributes of the tag are not part of it.</li>
+              <li><strong>Options,</strong> linked or inline: <code>data-default-mode</code> and <code>data-storage-key</code> on the tag, with the same values as <code>default-mode</code> and <code>storage-key</code> on the element.</li>
             </ul>
             <h3 id="extend">Extend it with the catalog: day moments and the bar</h3>
             <p><a href="/docs/catalog/theme-time/"><code>&lt;luz-theme-time&gt;</code></a>, in <code>@luz-ds/catalog</code>, wraps this element. It adds the time of day as a choice, in moments you declare (dawn, morning, sunset), and can add a slider of the 24 hours. Auto stays the system’s. This element does not need it: if the catalog does not load, the button works as it does here.</p>

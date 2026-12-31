@@ -2,7 +2,7 @@
 title: Con un empaquetador o framework
 description: Importa el CSS y el script de LUZ en Astro o en cualquier herramienta que resuelva nombres de paquetes, y conserva el orden de las capas y las fuentes.
 keywords: vite, astro, empaquetador, framework, import
-source: 0947248185f2
+source: 028d31f05050
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="imports">
@@ -66,6 +66,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./theme</code></div></td><td data-label="Qué es"><div>Aspectos propios: <code>initThemeSystem</code>, <code>applyTheme</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./theme-mode</code></div></td><td data-label="Qué es"><div>El elemento <code>&lt;luz-theme-mode&gt;</code>, que se carga bajo demanda</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./theme-boot</code></div></td><td data-label="Qué es"><div>El script para la cabecera: el modo de color, antes del primer pintado</div></td></tr>
+            <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./theme-boot.min.js</code></div></td><td data-label="Qué es"><div>El mismo script, minificado: el archivo que se enlaza o se incrusta</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./clipboard</code></div></td><td data-label="Qué es"><div>Botones de copia: <code>initCopyButtons</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./modal</code></div></td><td data-label="Qué es"><div>Alternativa para <code>command</code> y <code>commandfor</code> en un diálogo: <code>initModals</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./highlight</code></div></td><td data-label="Qué es"><div>Resaltado de código: <code>initHighlight</code></div></td></tr>
@@ -84,6 +85,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Paquete"><div><code>@luz-ds/catalog</code></div></td><td data-label="Exportación"><div><code>./theme-time</code></div></td><td data-label="Qué es"><div>El elemento <code>&lt;luz-theme-time&gt;</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/catalog</code></div></td><td data-label="Exportación"><div><code>./theme-time-bar</code></div></td><td data-label="Qué es"><div>El deslizador de <code>&lt;luz-theme-time&gt;</code>: <code>initThemeTimeBar</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/catalog</code></div></td><td data-label="Exportación"><div><code>./theme-time-boot</code></div></td><td data-label="Qué es"><div>El script para la cabecera: el momento, antes del primer pintado</div></td></tr>
+            <tr><td data-label="Paquete"><div><code>@luz-ds/catalog</code></div></td><td data-label="Exportación"><div><code>./theme-time-boot.min.js</code></div></td><td data-label="Qué es"><div>El mismo script, minificado: el archivo que se enlaza o se incrusta</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/catalog</code></div></td><td data-label="Exportación"><div><code>./sidebar</code></div></td><td data-label="Qué es"><div>Seguimiento del desplazamiento y cajón: <code>initSidebar</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/catalog</code></div></td><td data-label="Exportación"><div><code>./timeline</code></div></td><td data-label="Qué es"><div>El elemento <code>&lt;luz-timeline&gt;</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/catalog</code></div></td><td data-label="Exportación"><div><code>./embed</code></div></td><td data-label="Qué es"><div>El elemento <code>&lt;luz-embed&gt;</code> y <code>playerURL()</code></div></td></tr>

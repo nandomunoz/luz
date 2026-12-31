@@ -3,7 +3,7 @@ title: Modo de color según la hora del día
 description: Añade la hora del día al modo de color: quien lee elige un momento que declaras o arrastra un deslizador por las horas, y Automático sigue al sistema.
 fits: cuando el sitio tiene un selector de modo y quiere un aspecto para cada momento del día
 keywords: momento del día, amanecer, atardecer, hora, reloj, modo oscuro automático
-source: 0b5bce6f2108
+source: 1c785f851225
 reviewed: false
 -->
     <div class="docs-component" id="p-theme-time">
@@ -142,6 +142,7 @@ reviewed: false
             <ul>
               <li><strong><code>data-moments</code>:</strong> <code>value@HH:MM=base</code> por cada momento, en el orden del marcado; <code>*</code> marca <code>data-default</code>.</li>
               <li><strong>Qué escribe:</strong> <code>data-moment</code> en <code>&lt;html&gt;</code> y, con una hora fijada (<code>luz-light</code>), <code>data-mode</code> (y <code>data-theme</code>, sin marca) con la base de ese momento. Un modo guardado, o Automático sin hora fijada, muestra el momento por defecto de su modo; <code>prefers-contrast: more</code> gana. Nunca escribe en el almacenamiento. Bloquea el renderizado como el de core, bajo la misma excepción (EX-012).</li>
+              <li><strong>Sus opciones:</strong> si el script de core tiene <code>data-storage-key</code>, pon la misma en este. También se puede <a href="/docs/components/theme-mode/#boot-inline">incrustar</a>.</li>
             </ul>
             <h3 id="moments">Los seis momentos de ejemplo</h3>
             <p>Según el reloj de quien visita la página, como los declaran el marcado de arriba y el pie de este sitio. La noche pasa por la medianoche, y <code>data-moment</code> en <code>&lt;html&gt;</code> toma el nombre.</p>

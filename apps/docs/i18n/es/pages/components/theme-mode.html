@@ -2,7 +2,7 @@
 title: Modo de color
 description: Permite elegir Automático, claro, oscuro o alto contraste: con botones de opción que funcionan sin JavaScript o con un botón redondo que los recorre.
 keywords: modo oscuro, selector de modo, claro y oscuro
-source: 04df143d0f59
+source: b2077cbadbbf
 reviewed: false
 -->
     <div class="docs-component" id="c-theme-mode">
@@ -66,7 +66,9 @@ reviewed: false
                 <tbody>
                   <tr><td data-label="Clase o atributo"><div><code>&lt;luz-theme-mode&gt;</code></div></td><td data-label="Efecto"><div>El elemento. Contiene los botones de opción; con scripting activado añade un botón redondo, fijo en la esquina final.</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>inline</code></div></td><td data-label="Efecto"><div>Un booleano. El botón se queda donde lo pone el marcado: un pie de página, una barra de navegación, una barra lateral.</div></td></tr>
-                  <tr><td data-label="Clase o atributo"><div><code>no-remember</code></div></td><td data-label="Efecto"><div>Un booleano. La elección no se lee ni se guarda en <code>luz-theme</code>: la página empieza en Automático.</div></td></tr>
+                  <tr><td data-label="Clase o atributo"><div><code>no-remember</code></div></td><td data-label="Efecto"><div>Un booleano. La elección no se lee ni se guarda en <code>luz-theme</code>: la página empieza en Automático, o en <code>default-mode</code>.</div></td></tr>
+                  <tr><td data-label="Clase o atributo"><div><code>default-mode</code></div></td><td data-label="Efecto"><div><code>light</code>, <code>dark</code> o <code>high-contrast</code>: el modo mientras la persona no haya elegido nada. Sin él, Automático. Consulta <a href="#first-mode">El primer modo</a>.</div></td></tr>
+                  <tr><td data-label="Clase o atributo"><div><code>storage-key</code></div></td><td data-label="Efecto"><div>El nombre con el que se guarda la elección, en lugar de <code>luz-theme</code>: para dos sitios en un mismo origen. <code>applyTheme()</code> mantiene <code>luz-theme</code>.</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>name="luz-theme-mode"</code></div></td><td data-label="Efecto"><div>Mantenlo: sin JavaScript, los tokens lo leen para cambiar el modo.</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>value</code></div></td><td data-label="Efecto"><div><code>auto</code>, <code>light</code>, <code>dark</code> o <code>high-contrast</code>. El botón recorre los botones de opción en el orden del marcado y se salta los desactivados.</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>.luz-theme-mode__group</code></div></td><td data-label="Efecto"><div>El fieldset de botones de opción; sin el botón, una fila de opciones.</div></td></tr>
@@ -75,6 +77,25 @@ reviewed: false
                 </tbody>
               </table>
             </div>
+            <h4 id="first-mode">El primer modo, y prescindir de Automático</h4>
+            <p>Para empezar en oscuro, dilo en tres sitios: el script para la cabecera, el elemento y el botón de opción marcado, que es lo que lee una página sin JavaScript. No escribas <code>data-theme</code> ni <code>data-mode</code> en <code>&lt;html&gt;</code>: ganan a los botones de opción.</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-theme-dark" aria-label="Copy the markup to start in dark">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Start in dark"><code id="code-theme-dark">&lt;!-- In the head --&gt;
+&lt;script src=&quot;/theme-boot.min.js&quot; data-default-mode=&quot;dark&quot;&gt;&lt;/script&gt;
+
+&lt;!-- In the body, with checked on the dark radio --&gt;
+&lt;luz-theme-mode default-mode=&quot;dark&quot;&gt;…&lt;/luz-theme-mode&gt;</code></pre>
+            </div>
+            <ul>
+              <li><strong>Hasta que la persona elige,</strong> el botón muestra ese modo y no se guarda nada. El esquema de color del sistema no lo cambia, pero un sistema que pide más contraste sigue recibiendo alto contraste.</li>
+              <li><strong>Automático pasa a ser una elección:</strong> sigue al sistema y se guarda como <code>auto</code>.</li>
+              <li><strong>Para prescindir de Automático,</strong> borra su botón de opción y no marques ninguno. El botón muestra el modo en uso y la página sigue al sistema hasta que la persona elige. Después no hay vuelta al sistema.</li>
+              <li><strong>Conserva el alto contraste.</strong> Sin su botón de opción, un sistema que pide más contraste lo sigue recibiendo, y el botón dice Claro.</li>
+            </ul>
             <h4 id="api">Propiedades, métodos y evento</h4>
             <div class="luz-table-wrap" role="region" aria-label="Propiedades, métodos y evento" tabindex="0">
               <table class="luz-table">
@@ -97,6 +118,7 @@ reviewed: false
               <li><strong>Automático sigue el sistema,</strong> también mientras la página está abierta: <code>prefers-contrast: more</code> da <code>high-contrast</code>; si no, <code>prefers-color-scheme: dark</code> da <code>dark</code>; si no, <code>light</code>.</li>
               <li><strong>Qué escribe en <code>&lt;html&gt;</code>:</strong> el modo en <code>data-mode</code> y, sin marca, el mismo valor en <code>data-theme</code>, que es el que leen los tokens. Una página que nombra una marca (<code>data-theme="my-brand"</code>, un <a href="/docs/tokens/themes/">tema propio</a> hecho a partir de <code>_template.css</code>) la conserva, y los bloques de la marca responden a <code>data-mode</code>.</li>
               <li><strong>La elección se recuerda</strong> en <code>luz-theme</code>, en <code>localStorage</code>; Automático la elimina y <code>no-remember</code> lo desactiva. Si el script de la cabecera ya ha escrito <code>data-mode</code>, el primer Automático lo adopta. Un segundo <code>&lt;luz-theme-mode&gt;</code> sigue al primero.</li>
+              <li><strong>Nada se mueve al cargar,</strong> si la página tiene el <a href="#boot">script para la cabecera</a>: los botones de opción quedan ocultos hasta que el elemento está listo, y un botón <code>inline</code> tiene su sitio reservado. Sin ese script los botones de opción se ven primero, porque funcionan.</li>
               <li><strong>Dónde está el botón:</strong> salvo con <code>inline</code>, en la esquina final de la ventana (abajo a la izquierda en una página de derecha a izquierda), en <code>--luz-z-raised</code>: por encima del contenido y por debajo de la barra lateral, los diálogos y los avisos.</li>
               <li><strong>Deja libre la esquina.</strong> Dale al pie de página un relleno final de <code>calc(var(--luz-control-lg) + var(--luz-space-md) * 2)</code> dentro de <code>@media (scripting: enabled)</code>. La hoja de estilos añade <code>scroll-padding-block-end</code> a <code>&lt;html&gt;</code>, así que con Tab ningún elemento con foco queda bajo el botón; con <a href="/docs/catalog/cookie-consent/"><code>&lt;luz-cookie-consent&gt;</code></a> visible, el botón se coloca sobre el banner.</li>
               <li><strong>En una barra lateral</strong> toma los colores de la <a href="/docs/catalog/sidebar/">barra lateral</a> del catálogo; en otra superficie oscura, define las propiedades <code>--luz-theme-mode-*</code>.</li>
@@ -126,6 +148,25 @@ reviewed: false
               <li><strong>Qué escribe:</strong> <code>data-mode</code> en <code>&lt;html&gt;</code> y <code>data-theme</code> con el mismo valor, salvo que la página nombre una marca. El modo es el guardado en <code>luz-theme</code> o, si no, el del sistema (como Automático, arriba). Nunca escribe en el almacenamiento.</li>
               <li><strong>Por qué bloquea el renderizado:</strong> es un script clásico, no un módulo, de unos cientos de bytes: el navegador lo ejecuta antes del primer pintado. Es la única excepción documentada a no usar JavaScript en la ruta crítica (EX-009), y cada sitio decide si lo usa. Sin él, el elemento escribe los mismos atributos después del primer pintado, así que una persona con modo oscuro ve la página clara durante un instante.</li>
               <li><strong>Tu propio origen:</strong> con una Content-Security-Policy (CSP) sin <code>'unsafe-inline'</code>, sirve el archivo desde tu propio origen. Un script bloqueante de otro servidor retrasa el primer pintado y necesita ese servidor en <code>script-src</code>.</li>
+            </ul>
+            <h4 id="boot-inline">Incrústalo</h4>
+            <p>El archivo no tiene ningún texto que cierre una etiqueta de script, así que puedes pegarlo en la página y ahorrar una petición. Con una CSP, añade su hash a <code>script-src</code>. En tu compilación:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">JavaScript</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-theme-inline" aria-label="Copy the code that inlines the script">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Inline the script for the head, with its hash"><code id="code-theme-inline">import { createHash } from &quot;node:crypto&quot;;
+import { readFileSync } from &quot;node:fs&quot;;
+
+const file = new URL(import.meta.resolve(&quot;@luz-ds/core/theme-boot.min.js&quot;));
+const boot = readFileSync(file, &quot;utf8&quot;).trim();
+const tag = `&lt;script&gt;${boot}&lt;/script&gt;`; // in the &lt;head&gt;, before the stylesheets
+const source = `'sha256-${createHash(&quot;sha256&quot;).update(boot).digest(&quot;base64&quot;)}'`; // in script-src</code></pre>
+            </div>
+            <ul>
+              <li><strong>Calcula el hash de lo que tiene la página,</strong> byte a byte, y otra vez tras cada actualización de LUZ. Los atributos de la etiqueta no forman parte de él.</li>
+              <li><strong>Opciones,</strong> enlazado o incrustado: <code>data-default-mode</code> y <code>data-storage-key</code> en la etiqueta, con los mismos valores que <code>default-mode</code> y <code>storage-key</code> en el elemento.</li>
             </ul>
             <h3 id="extend">Amplíalo con el catálogo: momentos del día y la barra</h3>
             <p><a href="/docs/catalog/theme-time/"><code>&lt;luz-theme-time&gt;</code></a>, de <code>@luz-ds/catalog</code>, envuelve a este elemento. Añade la hora del día como una elección, en los momentos que declares (amanecer, mañana, atardecer), y puede añadir un deslizador de las 24 horas. Automático sigue siendo el del sistema. Este elemento no lo necesita: si el catálogo no carga, el botón funciona como aquí.</p>

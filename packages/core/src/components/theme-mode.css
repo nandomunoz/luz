@@ -15,6 +15,8 @@
    The colours come from the surface it sits on (the page by default; a dark
    surface, as catalog's sidebar, sets these properties itself). */
 :where(luz-theme-mode) {
+  display: contents;
+
   --luz-theme-mode-line: var(--luz-outline);
   --luz-theme-mode-hover: var(--luz-surface-hover);
   --luz-theme-mode-focus: var(--luz-focus-ring);
@@ -50,31 +52,37 @@
   letter-spacing: 0;
 }
 
+.luz-theme-mode__option,
+.luz-theme-mode__button {
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--luz-duration-fast), color var(--luz-duration-fast);
+}
+
 .luz-theme-mode__option {
   position: relative;
   display: flex;
   flex: 1;
-  align-items: center;
-  justify-content: center;
   gap: var(--luz-space-2xs);
   min-block-size: 28px;
   border: 1px solid var(--luz-theme-mode-line);
   border-radius: var(--luz-radius-md);
   font-family: var(--luz-font-mono);
   font-size: var(--luz-text-xs);
-  cursor: pointer;
-  transition: background var(--luz-duration-fast), color var(--luz-duration-fast);
 }
 
-/* The radio is visually hidden but stays focusable and clickable */
-.luz-theme-mode__input {
+/* Out of sight: the radio, which stays focusable and clickable, and the live
+   region the script writes */
+.luz-theme-mode__input,
+.luz-theme-mode__status {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
   margin: -1px;
   overflow: hidden;
   clip-path: inset(50%);
-  opacity: 0;
+  white-space: nowrap;
 }
 
 /* Hover and focus are the same on an option and on the button. Kept before
@@ -117,21 +125,18 @@
 }
 
 /* With the button the radios are its memory, not a control: they keep the
-   state and the names, and the button is the one thing on the page. The tag
-   leaves no empty block behind. */
-:where(luz-theme-mode):has(> .luz-theme-mode__button) {
-  display: contents;
-}
-
-.luz-theme-mode__button ~ .luz-theme-mode__group {
+   state and the names, and the button is the one thing on the page. Until the
+   element is defined they are out too, but only when <html> has a data-mode
+   (the boot script wrote it): the tokens no longer listen to the radios then,
+   so nothing that works is hidden. Without it they stay, and work. */
+.luz-theme-mode__button ~ .luz-theme-mode__group,
+:root[data-mode] :not(:defined) > .luz-theme-mode__group {
   display: none;
 }
 
 .luz-theme-mode__button {
   display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
   inline-size: var(--luz-control-lg);
   block-size: var(--luz-control-lg);
   padding: 0;
@@ -139,23 +144,21 @@
   border-radius: var(--luz-radius-full);
   background: var(--luz-theme-mode-bg);
   color: var(--luz-theme-mode-text);
-  cursor: pointer;
-  transition: background var(--luz-duration-fast), color var(--luz-duration-fast);
+}
+
+/* The place of an inline button until it comes: the same box, on the baseline
+   of its icon (half of 1.25rem under the middle). Padding alone makes the box,
+   so a flex row cannot shrink it. */
+:root[data-mode] :where(luz-theme-mode)[inline]:not(:defined)::before {
+  content: "";
+  display: inline-block;
+  padding: calc(var(--luz-control-lg) / 2);
+  vertical-align: calc(0.625rem - var(--luz-control-lg) / 2);
 }
 
 .luz-theme-mode__button .luz-theme-mode__icon {
   inline-size: 1.25rem;
   block-size: 1.25rem;
-}
-
-.luz-theme-mode__status {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Unless the markup says `inline` (the script adds --fixed otherwise), the button is fixed at the end corner
