@@ -35,9 +35,9 @@ describe("the domain", () => {
     try {
       // Written or escaped in a regular expression (nandomunoz\.github\.io)
       // This file and the changesets name the old address on purpose: the one to look for, the one that went.
-      // So does the CHANGELOG.md of each package (exactly packages/*/CHANGELOG.md, no other file): the version step
+      // So does the CHANGELOG.md of each package (exactly packages/*/CHANGELOG.md, and changes.json of the skill, generated from them): the version step
       // writes the consumed changesets there, and those that moved the domain say what moved, as history
-      hits = execFileSync("git", ["grep", "-l", "-E", "nandomunoz(\\\\)?\\.github(\\\\)?\\.io", "--", ".", ":!tests/site-domain.test.js", ":!.changeset", ":(exclude,glob)packages/*/CHANGELOG.md"], { cwd: repo, encoding: "utf-8" });
+      hits = execFileSync("git", ["grep", "-l", "-E", "nandomunoz(\\\\)?\\.github(\\\\)?\\.io", "--", ".", ":!tests/site-domain.test.js", ":!.changeset", ":(exclude,glob)packages/*/CHANGELOG.md", ":!packages/ai/skills/luz/assets/changes.json"], { cwd: repo, encoding: "utf-8" });
     } catch {
       hits = ""; // git grep exits 1 when nothing matches
     }

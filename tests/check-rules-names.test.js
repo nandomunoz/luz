@@ -754,8 +754,8 @@ describe("a page that loads a LUZ release newer than the snapshot", () => {
     const head = CDN("0.1.0") + '  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/catalog@0.2.0/dist/components/pager.min.css">\n';
     const result = check({ "index.html": page('  <p class="luz-docs-shiny-new-thing">x</p>', head) }, { snapshot: { version: "0.1.0" } });
     expect(result.code).toBe(0);
-    expect(result.findings.map((f) => [f.rule, f.severity])).toEqual([["class/unknown", "warn"]]);
-    expect(JSON.stringify(result.findings[0].details)).toContain("0.2.0");
+    expect(result.findings.map((f) => [f.rule, f.severity])).toEqual([["load/versions", "warn"], ["class/unknown", "warn"]]); // the page has tokens and core at 0.1.0
+    expect(JSON.stringify(result.findings[1].details)).toContain("0.2.0");
     // The same page with catalog at the release the snapshot is: the class is unknown, and blocks
     const same = check({ "index.html": page('  <p class="luz-docs-shiny-new-thing">x</p>', head.replace("catalog@0.2.0", "catalog@0.1.0")) }, { snapshot: { version: "0.1.0" } });
     expect(same.findings.map((f) => [f.rule, f.severity])).toEqual([["class/unknown", "block"]]);

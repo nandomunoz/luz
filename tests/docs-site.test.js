@@ -826,9 +826,9 @@ describe("the LUZ docs site", () => {
     }
     // F4 (D7): Install, Choose your snippet, organised, how to read, Make it yours, bundler, JavaScript, layers, print,
     // Migrate a project to LUZ, then (F7 step 7, f7-open-source.md) How LUZ is built, then More questions (the FAQ the home
-    // sends the rest of its questions to), then the area AI (Working with AI, the commands, the agents and the four kinds of
+    // sends the rest of its questions to), then Upgrade LUZ, then the area AI (Working with AI, the commands, the agents and the four kinds of
     // site), which follows Get started
-    expect(order.slice(0, 19)).toEqual([
+    expect(order.slice(0, 20)).toEqual([
       "/docs/get-started/",
       "/docs/get-started/snippet/",
       "/docs/get-started/structure/",
@@ -841,6 +841,7 @@ describe("the LUZ docs site", () => {
       "/docs/get-started/migrate/",
       "/docs/get-started/how-luz-is-built/",
       "/docs/get-started/faq/",
+      "/docs/get-started/upgrade/",
       "/docs/ai/",
       "/docs/ai/commands/",
       "/docs/ai/agents/",
@@ -849,11 +850,11 @@ describe("the LUZ docs site", () => {
       "/docs/ai/app/",
       "/docs/ai/docs/",
     ]);
-    expect(order.slice(19, 20)).toEqual(["/docs/tokens/"]);
+    expect(order.slice(20, 21)).toEqual(["/docs/tokens/"]);
     expect(order.at(-1)).toBe("/docs/accessibility/");
   });
 
-  it("numbers the Get started pages 1 to 12 (12 pages: 10 is Migrate a project to LUZ, 11 is How LUZ is built, 12 is More questions; Working with AI and the commands are the area AI) in the reading order, with these titles", () => {
+  it("numbers the Get started pages 1 to 13 (13 pages: 10 is Migrate a project to LUZ, 11 is How LUZ is built, 12 is More questions, 13 is Upgrade LUZ; Working with AI and the commands are the area AI) in the reading order, with these titles", () => {
     const pages = readingOrder(site).filter((p) => p.meta.area === "get-started" && p.route !== "/docs/get-started/");
     const all = [site.byRoute.get("/docs/get-started/"), ...pages];
     expect(all.map((p) => [p.meta.order, p.meta.title])).toEqual([
@@ -869,6 +870,7 @@ describe("the LUZ docs site", () => {
       ["10", "Migrate a project to LUZ"],
       ["11", "How LUZ is built"],
       ["12", "More questions"],
+      ["13", "Upgrade LUZ"],
     ]);
   });
 
@@ -917,7 +919,7 @@ describe("the LUZ docs site", () => {
     }
     // Get started → AI → Tokens → Components → Catalog → HTML elements → Accessibility
     expect(endOf(rendered.get("/docs/tokens/")).prev?.[0]).toBe("/docs/ai/docs/");
-    expect(endOf(rendered.get("/docs/ai/")).prev?.[0]).toBe("/docs/get-started/faq/");
+    expect(endOf(rendered.get("/docs/ai/")).prev?.[0]).toBe("/docs/get-started/upgrade/");
     expect(endOf(rendered.get("/docs/tokens/")).next?.[0]).toBe("/docs/tokens/color/");
     expect(endOf(rendered.get("/docs/ai/")).next?.[0]).toBe("/docs/ai/commands/");
     expect(endOf(rendered.get("/docs/ai/commands/")).prev?.[0]).toBe("/docs/ai/");
@@ -930,7 +932,8 @@ describe("the LUZ docs site", () => {
     expect(endOf(rendered.get("/docs/get-started/how-luz-is-built/")).prev?.[0]).toBe("/docs/get-started/migrate/");
     expect(endOf(rendered.get("/docs/get-started/how-luz-is-built/")).next?.[0]).toBe("/docs/get-started/faq/");
     expect(endOf(rendered.get("/docs/get-started/faq/")).prev?.[0]).toBe("/docs/get-started/how-luz-is-built/");
-    expect(endOf(rendered.get("/docs/get-started/faq/")).next?.[0]).toBe("/docs/ai/");
+    expect(endOf(rendered.get("/docs/get-started/faq/")).next?.[0]).toBe("/docs/get-started/upgrade/");
+    expect(endOf(rendered.get("/docs/get-started/upgrade/")).next?.[0]).toBe("/docs/ai/");
     expect(endOf(rendered.get("/docs/html/")).prev?.[0]).toMatch(/^\/docs\/catalog\//);
     // Themes (the opt-in theme oslo) sits between Tokens and Core: the page before Core is the last of Themes
     expect(rendered.has("/docs/themes/"), "the Themes area has its index").toBe(true);

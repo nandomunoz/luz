@@ -234,6 +234,56 @@ describe("breakingChanges(changelog) reads the top version of a changelog", () =
   });
 });
 
+/* ---- What broke before the top version ----------------------------------- */
+
+const THREE = `# @luz-ds/core
+
+## 0.6.1
+
+### Patch Changes
+
+- 4d4d4d4: Fix a typo.
+
+## 0.4.0
+
+### Minor Changes
+
+- 5e5e5e5: The mode follows the system. A long story.
+
+  **Breaking:** a page can come out dark. Write \`data-theme="light"\`.
+
+- 6f6f6f6: A new thing.
+
+## 0.2.0
+
+### Minor Changes
+
+- 7a7a7a7: **Breaking:** the oldest one.
+`;
+
+describe("the block accumulates what broke since an older version", () => {
+  const core = manifest("core", "0.6.1");
+
+  it("says it in a short line for each release, so 'No breaking changes' is never all a reader from 0.3 sees", () => {
+    const block = render("core", core, THREE);
+    expect(block).toContain("No breaking changes in 0.6.1.");
+    expect(block).toMatch(/^- \*\*0\.4\.0\*\*: The mode follows the system\. \*\*Breaking:\*\* a page can come out dark\. Write `data-theme="light"`\.$/m);
+    expect(block).toContain("npx @luz-ds/ai@latest upgrade");
+    expect(block).not.toContain("A new thing");
+    expect(block, "nobody comes to the oldest version from another").not.toContain("the oldest one");
+  });
+
+  it("leaves out of a tool what it only carries from the libraries", () => {
+    const block = lib().renderAiSection({ name: "check", manifest: manifest("check", "0.6.1"), changelog: THREE, siteUrl: SITE, skip: new Set(["5e5e5e5"]) });
+    expect(block).not.toContain("can come out dark");
+  });
+
+  it("is in the READMEs of tokens, core and catalog: the visible changes of 0.4.0 and 0.5.0", () => {
+    for (const name of ["tokens", "core", "catalog"]) expect(read(`packages/${name}/README.md`), name).toMatch(/^- \*\*0\.4\.0\*\*: .*can come out dark/m);
+    for (const name of ["tokens", "core"]) expect(read(`packages/${name}/README.md`), name).toMatch(/^- \*\*0\.5\.0\*\*: .*no longer a dark panel/m);
+  });
+});
+
 /* ---- renderAiSection: the text of the block ----------------------------- */
 
 describe("renderAiSection({ name, manifest, changelog, siteUrl })", () => {

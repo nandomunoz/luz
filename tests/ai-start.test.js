@@ -64,7 +64,7 @@ describe("the data beside the script", () => {
   it("has every generated file (the facts, a starter page and a reference per kind, the stacks, the looks, the agents, the skills, the components) as the generator builds it", () => {
     const files = buildAiFiles({ root });
     // the components are an index and a file per piece (informe-skills-luz.md, change 12)
-    expect(Object.keys(files).filter((f) => !f.includes("/references/components/") && !f.includes("/assets/examples/")).length).toBe(15);
+    expect(Object.keys(files).filter((f) => !f.includes("/references/components/") && !f.includes("/assets/examples/")).length).toBe(16);
     expect(Object.keys(files).filter((f) => f.includes("/assets/examples/")).sort()).toEqual(["packages/ai/skills/luz/assets/examples/landing-service/app.js", "packages/ai/skills/luz/assets/examples/landing-service/index.html.tpl"]);
     expect(Object.keys(files).filter((f) => f.includes("/references/components/")).length).toBeGreaterThan(40);
     for (const [file, text] of Object.entries(files)) expect(read(join(root, file)), `${file} is out of step: run node scripts/build-ai-facts.js`).toBe(text);

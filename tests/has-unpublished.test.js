@@ -120,7 +120,15 @@ describe("run (the entry point)", () => {
     const out = join(repoRoot(), "github-output");
     writeFileSync(out, "other=1\n");
     await run({ root: repoRoot(), fetch: fakeFetch((url) => (url === urlOf("core") ? 404 : 200)), env: { GITHUB_OUTPUT: out }, log: quiet });
-    expect(readFileSync(out, "utf-8")).toBe("other=1\nunpublished=true\n");
+    expect(readFileSync(out, "utf-8")).toBe("other=1\ntag=v1.2.3\nunpublished=true\n");
+  });
+
+  it("names the tag only when npm says 404 for tokens, core or catalog: not for a tool alone, nor for a doubt", async () => {
+    for (const answer of [(url) => (url === urlOf("ai") ? 404 : 200), (url) => (url === urlOf("core") ? 500 : 200)]) {
+      const out = join(repoRoot(), "github-output");
+      await run({ root: repoRoot(), fetch: fakeFetch(answer), env: { GITHUB_OUTPUT: out }, log: quiet });
+      expect(readFileSync(out, "utf-8")).toBe("unpublished=true\n");
+    }
   });
 
   it("writes nothing and does not fail when GITHUB_OUTPUT is not set", async () => {
