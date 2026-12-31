@@ -34,6 +34,9 @@ updates:
       # The rules of ESLint move with it: @eslint/js 10 adds rules to "recommended" and asks for ESLint 10
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
+      # scripts/build-types.js uses the API of TypeScript 6; version 7 has another one
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
       # The types follow the Node the workflows run (22): a new major is a
       # change of runtime, made by hand with the workflows
       - dependency-name: "@types/node"

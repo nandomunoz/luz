@@ -44,8 +44,12 @@
  * @element luz-theme-mode - The color mode: Auto, light, dark or high contrast.
  * @attr {boolean} inline - Keep the round button in the flow, not fixed at the end corner.
  * @attr {boolean} no-remember - Do not store the choice.
- * @fires luz-theme-mode:change {CustomEvent} - Bubbles on every change, with detail { mode, auto, user }.
+ * @fires luz-theme-mode:change {CustomEvent<ThemeModeChange>} - Bubbles on every change, with detail { mode, auto, user }.
  */
+
+/** @typedef {"light" | "dark" | "high-contrast"} ThemeMode */
+/** @typedef {"auto" | ThemeMode} ThemeChoice */
+/** @typedef {{ mode: ThemeMode, auto: boolean, user: boolean }} ThemeModeChange */
 
 const KEY = "luz-theme";
 const MODES = ["light", "dark", "high-contrast"];
@@ -116,6 +120,7 @@ function choose(el, value) {
 if (!customElements.get("luz-theme-mode")) {
   customElements.define(
     "luz-theme-mode",
+    /** @property {() => "light" | "dark" | undefined} autoMode - What Auto means, for a script that owns it; call refresh() after setting it. */
     class extends HTMLElement {
       connectedCallback() {
         // Moved in the page: the same button and listeners
@@ -148,6 +153,10 @@ if (!customElements.get("luz-theme-mode")) {
         if (had) button.focus();
       }
 
+      /**
+       * What the visitor chose; set it to choose.
+       * @type {ThemeChoice}
+       */
       get choice() {
         return this.c;
       }
@@ -156,6 +165,10 @@ if (!customElements.get("luz-theme-mode")) {
         if (CHOICES.includes(value)) choose(this, value);
       }
 
+      /**
+       * The mode in use.
+       * @returns {ThemeMode}
+       */
       get mode() {
         return modeOf(this);
       }

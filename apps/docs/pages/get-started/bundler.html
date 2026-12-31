@@ -43,6 +43,8 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Package"><div><code>@luz-ds/tokens</code></div></td><td data-label="Export"><div><code>.</code></div></td><td data-label="What it is"><div><code>luz-tokens.css</code>, the same file as <code>./css</code>, for tools that look for the main stylesheet of a package</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/tokens</code></div></td><td data-label="Export"><div><code>./css</code></div></td><td data-label="What it is"><div><code>luz-tokens.css</code>: every token, with the <code>@font-face</code> rules of ET Book</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/tokens</code></div></td><td data-label="Export"><div><code>./css/min</code></div></td><td data-label="What it is"><div><code>luz-tokens.min.css</code>: the same, minified</div></td></tr>
+            <tr><td data-label="Package"><div><code>@luz-ds/tokens</code></div></td><td data-label="Export"><div><code>./luz-tokens.css</code></div></td><td data-label="What it is"><div>The same file as <code>./css</code>, by a name that ends in <code>.css</code></div></td></tr>
+            <tr><td data-label="Package"><div><code>@luz-ds/tokens</code></div></td><td data-label="Export"><div><code>./luz-tokens.min.css</code></div></td><td data-label="What it is"><div>The same file as <code>./css/min</code>, by a name that ends in <code>.css</code></div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/tokens</code></div></td><td data-label="Export"><div><code>./tokens.css</code></div></td><td data-label="What it is"><div><code>tokens.css</code>: every token, with no <code>@font-face</code>. For when you bring your own font</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/tokens</code></div></td><td data-label="Export"><div><code>./fonts.css</code></div></td><td data-label="What it is"><div>The <code>@font-face</code> rules alone</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/tokens</code></div></td><td data-label="Export"><div><code>./tokens.json</code></div></td><td data-label="What it is"><div>The tokens as JSON, for tooling</div></td></tr>
@@ -54,6 +56,8 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>.</code></div></td><td data-label="What it is"><div><code>luz.js</code>: the script, which starts every behaviour on the page. Import it in the browser</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./css</code></div></td><td data-label="What it is"><div><code>luz.css</code>: the reset, the bare elements, the layout objects, the components and the utilities</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./css/min</code></div></td><td data-label="What it is"><div><code>luz.min.css</code>: the same, minified</div></td></tr>
+            <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./luz.css</code></div></td><td data-label="What it is"><div>The same file as <code>./css</code>, by a name that ends in <code>.css</code></div></td></tr>
+            <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./luz.min.css</code></div></td><td data-label="What it is"><div>The same file as <code>./css/min</code>, by a name that ends in <code>.css</code></div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./base.css</code></div></td><td data-label="What it is"><div>The settings, the reset and the bare elements, for loading components one by one</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./print.css</code></div></td><td data-label="What it is"><div>The print styles alone. <code>luz.css</code> already has them</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./conditional.css</code></div></td><td data-label="What it is"><div><code>luz.conditional.css</code>: the same as <code>luz.css</code>, with the reset and the bare elements only inside <code>data-luz</code>, for a page that already has a design</div></td></tr>
@@ -199,6 +203,57 @@ import Base from "../layouts/Base.astro";
       </ul>
       <p>One fact is the same for all of them. A LUZ module has no side effect when it is imported, until you call its <code>init</code> function, and <code>luz.js</code> and <code>catalog.js</code> check that <code>document</code> exists first.</p>
       <p>So a framework that renders on the server can import them. In plain Node, with no <code>document</code>, ten modules of core and catalog were imported with no error.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="typescript">
+      <h2 class="docs-chapter__title" id="typescript">TypeScript</h2>
+      <p>The packages carry their own types: there is nothing to install and nothing to declare. The CSS imports compile too, with <code>moduleResolution</code> set to <code>bundler</code> or <code>nodenext</code>.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">TypeScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-ts" aria-label="Copy the TypeScript example">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="The types"><code id="code-ts">import "@luz-ds/core/css";
+import "@luz-ds/core";
+import { initTabs } from "@luz-ds/core/tabs";
+
+// The element, its properties and its events are typed by its tag
+const mode = document.querySelector("luz-theme-mode");
+if (mode) mode.choice = "dark";
+mode?.addEventListener("luz-theme-mode:change", (event) =&gt; {
+  console.log(event.detail.mode);
+});
+
+initTabs();</code></pre>
+      </div>
+      <ul>
+        <li>The type of an element comes with the script that defines it: <code>import &quot;@luz-ds/core&quot;</code> or <code>import &quot;@luz-ds/catalog&quot;</code>. If a file does not import the script, write <code>import type {} from &quot;@luz-ds/core&quot;</code>.</li>
+        <li>To name the type of an element, import it from its module: <code>import type { LuzThemeMode } from &quot;@luz-ds/core/theme-mode&quot;</code>.</li>
+        <li>A stylesheet has the same type whatever its name, so TypeScript does not find a typing mistake in <code>@luz-ds/core/components/&lt;name&gt;.css</code>. Your bundler does.</li>
+      </ul>
+      <h3 class="docs-subhead" id="typescript-jsx">The tags in a JSX template</h3>
+      <p>React checks each tag against a list of its own. Add this file to your project and every tag of LUZ is in that list. The packages do not include it, because it needs the types of React. A Vue template needs no declaration, unless you turn on <code>strictTemplates</code>.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">TypeScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-ts-jsx" aria-label="Copy the JSX declaration">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="The declaration of the tags for JSX"><code id="code-ts-jsx">// luz.d.ts
+import type { DetailedHTMLProps, HTMLAttributes } from "react";
+
+type LuzTags = {
+  [Tag in keyof HTMLElementTagNameMap as Tag extends `luz-${string}` ? Tag : never]: DetailedHTMLProps&lt;
+    HTMLAttributes&lt;HTMLElementTagNameMap[Tag]&gt;,
+    HTMLElementTagNameMap[Tag]
+  &gt; &amp; { [attribute: string]: unknown };
+};
+
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements extends LuzTags {}
+  }
+}</code></pre>
+      </div>
     </section>
 
     <section class="docs-block" aria-labelledby="fonts">

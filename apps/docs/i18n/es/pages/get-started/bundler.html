@@ -2,7 +2,7 @@
 title: Con un empaquetador o framework
 description: Importa el CSS y el script de LUZ en Astro o en cualquier herramienta que resuelva nombres de paquetes, y conserva el orden de las capas y las fuentes.
 keywords: vite, astro, empaquetador, framework, import
-source: 5e6e1d4dc27c
+source: 0947248185f2
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="imports">
@@ -43,6 +43,8 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Paquete"><div><code>@luz-ds/tokens</code></div></td><td data-label="Exportación"><div><code>.</code></div></td><td data-label="Qué es"><div><code>luz-tokens.css</code>, el mismo archivo que <code>./css</code>, para herramientas que buscan la hoja de estilos principal de un paquete</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/tokens</code></div></td><td data-label="Exportación"><div><code>./css</code></div></td><td data-label="Qué es"><div><code>luz-tokens.css</code>: todos los tokens, con las reglas <code>@font-face</code> de ET Book</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/tokens</code></div></td><td data-label="Exportación"><div><code>./css/min</code></div></td><td data-label="Qué es"><div><code>luz-tokens.min.css</code>: lo mismo, minimizado</div></td></tr>
+            <tr><td data-label="Paquete"><div><code>@luz-ds/tokens</code></div></td><td data-label="Exportación"><div><code>./luz-tokens.css</code></div></td><td data-label="Qué es"><div>El mismo archivo que <code>./css</code>, con un nombre que termina en <code>.css</code></div></td></tr>
+            <tr><td data-label="Paquete"><div><code>@luz-ds/tokens</code></div></td><td data-label="Exportación"><div><code>./luz-tokens.min.css</code></div></td><td data-label="Qué es"><div>El mismo archivo que <code>./css/min</code>, con un nombre que termina en <code>.css</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/tokens</code></div></td><td data-label="Exportación"><div><code>./tokens.css</code></div></td><td data-label="Qué es"><div><code>tokens.css</code>: todos los tokens, sin <code>@font-face</code>. Para cuando aportas tu propia fuente</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/tokens</code></div></td><td data-label="Exportación"><div><code>./fonts.css</code></div></td><td data-label="Qué es"><div>Solo las reglas <code>@font-face</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/tokens</code></div></td><td data-label="Exportación"><div><code>./tokens.json</code></div></td><td data-label="Qué es"><div>Los tokens en formato JSON, para herramientas</div></td></tr>
@@ -54,6 +56,8 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>.</code></div></td><td data-label="Qué es"><div><code>luz.js</code>: el script que inicia todos los comportamientos de la página. Impórtalo en el navegador</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./css</code></div></td><td data-label="Qué es"><div><code>luz.css</code>: el restablecimiento, los elementos sin clases, los objetos de maquetación, los componentes y las utilidades</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./css/min</code></div></td><td data-label="Qué es"><div><code>luz.min.css</code>: lo mismo, minimizado</div></td></tr>
+            <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./luz.css</code></div></td><td data-label="Qué es"><div>El mismo archivo que <code>./css</code>, con un nombre que termina en <code>.css</code></div></td></tr>
+            <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./luz.min.css</code></div></td><td data-label="Qué es"><div>El mismo archivo que <code>./css/min</code>, con un nombre que termina en <code>.css</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./base.css</code></div></td><td data-label="Qué es"><div>Los ajustes, el restablecimiento y los elementos sin clases, para cargar los componentes uno a uno</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./print.css</code></div></td><td data-label="Qué es"><div>Solo los estilos de impresión. <code>luz.css</code> ya los incluye</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./conditional.css</code></div></td><td data-label="Qué es"><div><code>luz.conditional.css</code>: lo mismo que <code>luz.css</code>, con el reinicio y los elementos sin clase solo dentro de <code>data-luz</code>, para una página que ya tiene diseño</div></td></tr>
@@ -199,6 +203,57 @@ import Base from "../layouts/Base.astro";
       </ul>
       <p>Hay algo que todas comparten. Un módulo de LUZ no produce efectos secundarios al importarlo hasta que llamas a su función <code>init</code>, y <code>luz.js</code> y <code>catalog.js</code> comprueban primero que exista <code>document</code>.</p>
       <p>Por eso, los frameworks que renderizan en el servidor pueden importarlos. En Node sin <code>document</code> se importaron diez módulos de core y catalog sin errores.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="typescript">
+      <h2 class="docs-chapter__title" id="typescript">TypeScript</h2>
+      <p>Los paquetes traen sus propios tipos: no hay nada que instalar ni que declarar. Los imports de CSS también compilan, con <code>moduleResolution</code> en <code>bundler</code> o <code>nodenext</code>.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">TypeScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-ts" aria-label="Copiar el ejemplo de TypeScript">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Los tipos"><code id="code-ts">import "@luz-ds/core/css";
+import "@luz-ds/core";
+import { initTabs } from "@luz-ds/core/tabs";
+
+// The element, its properties and its events are typed by its tag
+const mode = document.querySelector("luz-theme-mode");
+if (mode) mode.choice = "dark";
+mode?.addEventListener("luz-theme-mode:change", (event) =&gt; {
+  console.log(event.detail.mode);
+});
+
+initTabs();</code></pre>
+      </div>
+      <ul>
+        <li>El tipo de un elemento llega con el script que lo define: <code>import &quot;@luz-ds/core&quot;</code> o <code>import &quot;@luz-ds/catalog&quot;</code>. Si un archivo no importa el script, escribe <code>import type {} from &quot;@luz-ds/core&quot;</code>.</li>
+        <li>Para nombrar el tipo de un elemento, impórtalo de su módulo: <code>import type { LuzThemeMode } from &quot;@luz-ds/core/theme-mode&quot;</code>.</li>
+        <li>Una hoja de estilos tiene el mismo tipo sea cual sea su nombre, así que TypeScript no encuentra una errata en <code>@luz-ds/core/components/&lt;name&gt;.css</code>. Tu empaquetador sí.</li>
+      </ul>
+      <h3 class="docs-subhead" id="typescript-jsx">Las etiquetas en una plantilla JSX</h3>
+      <p>React comprueba cada etiqueta con una lista propia. Añade este archivo a tu proyecto y todas las etiquetas de LUZ estarán en esa lista. Los paquetes no lo incluyen porque necesita los tipos de React. Una plantilla de Vue no necesita ninguna declaración, salvo que actives <code>strictTemplates</code>.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">TypeScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-ts-jsx" aria-label="Copiar la declaración para JSX">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="La declaración de las etiquetas para JSX"><code id="code-ts-jsx">// luz.d.ts
+import type { DetailedHTMLProps, HTMLAttributes } from "react";
+
+type LuzTags = {
+  [Tag in keyof HTMLElementTagNameMap as Tag extends `luz-${string}` ? Tag : never]: DetailedHTMLProps&lt;
+    HTMLAttributes&lt;HTMLElementTagNameMap[Tag]&gt;,
+    HTMLElementTagNameMap[Tag]
+  &gt; &amp; { [attribute: string]: unknown };
+};
+
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements extends LuzTags {}
+  }
+}</code></pre>
+      </div>
     </section>
 
     <section class="docs-block" aria-labelledby="fonts">

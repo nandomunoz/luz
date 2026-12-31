@@ -76,6 +76,11 @@ function upgrade(tablist) {
   });
 }
 
+/**
+ * Show the panel of a tab and hide the others of its list.
+ * @param {HTMLElement} tab
+ * @param {{ moveFocus?: boolean }} [options] - moveFocus: focus the tab too
+ */
 export function activateTab(tab, { moveFocus = false } = {}) {
   const tablist = tab.closest(".luz-tabs");
   if (!tablist) return;
@@ -126,6 +131,8 @@ let bound = false;
  * handling once. The tab whose panel holds the URL fragment's target opens
  * first; then a tab marked aria-selected="true" or .is-active; then the first.
  * `defer = true` leaves data-luz-js to a later call of an init*().
+ * @param {ParentNode} [root=document]
+ * @param {boolean} [defer=false]
  */
 export function initTabs(root = document, defer = false) {
   defer || enableJs();

@@ -63,7 +63,7 @@ describe("catalog serves the four components and the two modules; core serves no
   it("catalog exports ./sidebar and ./timeline as dist modules, and ./components/* for the four stylesheets", () => {
     expect(catalog.exports["./sidebar"]).toBe("./dist/sidebar.js");
     expect(catalog.exports["./timeline"]).toBe("./dist/timeline.js");
-    expect(catalog.exports["./components/*"]).toBe("./dist/components/*");
+    expect(catalog.exports["./components/*"].default).toBe("./dist/components/*");
   });
 
   it("core exports neither ./sidebar nor ./timeline, and no component of the four", () => {

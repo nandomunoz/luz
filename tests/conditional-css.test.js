@@ -141,7 +141,7 @@ describe("dist/luz.conditional.css: what the build writes", () => {
     expect(conditional.length, "dist/luz.conditional.css").toBeGreaterThan(1000);
     expect(minified.length, "dist/luz.conditional.min.css").toBeGreaterThan(1000);
     const pkg = JSON.parse(read(`${core}package.json`));
-    expect(pkg.exports["./conditional.css"]).toBe("./dist/luz.conditional.css");
+    expect(pkg.exports["./conditional.css"].default).toBe("./dist/luz.conditional.css");
     expect(pkg.exports, "no alias of the old file: the model changed in beta").not.toHaveProperty("./classless.css");
     const packed = read(`${core}pack-files.txt`).split("\n");
     expect(packed).toContain("dist/luz.conditional.css");

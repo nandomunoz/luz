@@ -36,6 +36,7 @@ import { fileURLToPath } from "url";
 import * as esbuild from "esbuild";
 import { buildDtcg, buildResolver } from "./tokens-dtcg.js";
 import { writeManifests } from "./ai-manifests.js";
+import { writeCssTypes } from "./build-types.js";
 import { inLuzLayer } from "./luz-layers.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -306,6 +307,9 @@ for (const [key, group] of Object.entries(tokens)) {
   }
 }
 console.log(`✓ ${tokenCount} primitive tokens generated`);
+
+// The TypeScript declaration of its stylesheets (scripts/build-types.js)
+writeCssTypes("tokens");
 
 const manifest = writeManifests("tokens");
 console.log(`✓ classes.json → ${manifest.classes.length} classes, ${manifest.properties.length} properties`);

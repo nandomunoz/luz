@@ -16,6 +16,7 @@
  *   dist/i18n-<code>.js, `export default` of its strings: the lazy chunk i18n.js loads by a literal
  * - Themes: copy src/themes/*.css → dist/themes/
  * - classes.json: the class manifest, read back from the CSS (scripts/ai-manifests.js)
+ * - *.d.ts: the TypeScript declarations, from the JSDoc and custom-elements.json (scripts/build-types.js)
  */
 
 import {
@@ -36,6 +37,7 @@ import { LAYER_ORDER, inLuzLayer } from "./luz-layers.js";
 import { scopeCss } from "./css-scope.js";
 import { tightenCss } from "./css-tighten.js";
 import { moduleOf, readLanguages } from "./i18n-languages.js";
+import { writeTypes } from "./build-types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
@@ -224,3 +226,9 @@ if (existsSync(themesSrcDir)) {
 // --- Manifest: the classes and properties of the CSS just written ---
 const manifest = writeManifests("core");
 console.log(`✓ classes.json → ${manifest.classes.length} classes, ${manifest.properties.length} properties`);
+
+// --- TypeScript: the declarations, from the JSDoc of the modules and the manifest of the elements ---
+await writeTypes("core", {
+  modules: readdirSync(srcRoot).filter((f) => f.endsWith(".js")).sort((a, b) => (b === "luz.js") - (a === "luz.js")),
+  languages: languages.map((l) => l.code),
+});

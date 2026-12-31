@@ -16,6 +16,22 @@ import { t } from "./i18n.js";
 // (one click would play, then pause). Same guard as modal.js and theme.js.
 const mounted = new WeakSet();
 
+/**
+ * What the controls drive: wrapHTMLMedia(element) or a MidiPlayer.
+ * @typedef {object} MediaLike
+ * @property {boolean} paused
+ * @property {number} duration - seconds
+ * @property {number} currentTime - seconds
+ * @property {number} volume - 0 to 1
+ * @property {boolean} muted
+ * @property {() => unknown} play
+ * @property {() => void} pause
+ * @property {(muted: boolean) => void} setMute
+ * @property {(volume: number) => void} setVolume
+ * @property {(share: number) => void} seek - 0 to 1 of the duration
+ * @property {(event: string, listener: () => void) => unknown} on
+ */
+
 /** Share (0-1) a range input currently stands at. */
 function rangeShare(bar) {
   const max = Number(bar.max) || 1;
@@ -36,7 +52,7 @@ function setRange(bar, share, valueText) {
  * Pointer, touch and keyboard handling belong to the browser; this only
  * reports the new position as a share from 0 to 1.
  * @param {HTMLInputElement} bar
- * @param {Function}         onSeek - called with 0-1 whenever the user moves it
+ * @param {(share: number) => void} onSeek - called with 0-1 whenever the user moves it
  */
 export function initSeekbar(bar, onSeek) {
   bar.addEventListener("input", () => {
@@ -48,9 +64,7 @@ export function initSeekbar(bar, onSeek) {
 /**
  * Wraps an HTMLMediaElement to match the MidiPlayer event API.
  * @param {HTMLMediaElement} el
- * @returns {{ on: Function, paused: boolean, duration: number,
- *             currentTime: number, volume: number, muted: boolean,
- *             play: Function, pause: Function }}
+ * @returns {MediaLike}
  */
 export function wrapHTMLMedia(el) {
   return {
@@ -101,7 +115,8 @@ export function wrapHTMLMedia(el) {
  *
  * @param {HTMLElement} root         - .luz-player element
  * @param {HTMLElement} controls     - .luz-player-controls element
- * @param {object}      mediaLike    - wrapHTMLMedia() or MidiPlayer instance
+ * @param {MediaLike}   mediaLike    - wrapHTMLMedia() or MidiPlayer instance
+ * @returns {{ setPlayState: (playing: boolean) => void, setMuteState: (muted: boolean) => void, updateVolumeUI: (volume: number) => void }}
  */
 export function bindPlayerUI(root, controls, mediaLike) {
   const playPauseBtn = root.querySelector(".luz-player-playpause");
@@ -417,6 +432,7 @@ export function mountPlayer(root) {
  * drives the exact same UI as the audio player — same CSS classes,
  * same seekbar, same controls.
  * @param {HTMLElement} root - .luz-player[data-type="midi"] element
+ * @returns {Promise<void>}
  */
 export async function mountMidiPlayer(root) {
   const src = root.dataset.src;

@@ -32,7 +32,8 @@
  *      never inlined and never split (no esbuild `splitting`): each file is
  *      what one <script> or one integrity hash covers (SEC-CHUNK-2);
  *   9. writes dist/classes.json, the class manifest read back from the CSS
- *      just written (scripts/ai-manifests.js).
+ *      just written (scripts/ai-manifests.js);
+ *  10. writes dist/*.d.ts, the TypeScript declarations (scripts/build-types.js).
  *
  * Usage: import { buildPackage } from "./build-package.js";
  *        await buildPackage({ name: "catalog", bundle: false, js: ["catalog.js"] });
@@ -44,6 +45,7 @@ import { fileURLToPath } from "url";
 import * as esbuild from "esbuild";
 import { writeManifests } from "./ai-manifests.js";
 import { inLayer, inLuzLayer } from "./luz-layers.js";
+import { writeTypes } from "./build-types.js";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -235,4 +237,5 @@ export async function buildPackage({ name, layer = name, label = name[0].toUpper
   if (modules.length) console.log(`✓ ${label} JS bundled and minified → ${modules.map((f) => f.replace(/\.js$/, ".min.js")).join(", ")}`);
   const manifest = writeManifests(name);
   console.log(`✓ ${label} classes.json → ${manifest.classes.length} classes, ${manifest.properties.length} properties`);
+  await writeTypes(name, { modules });
 }

@@ -17,12 +17,17 @@ import { t } from "./i18n.js";
 
 
 // Color modes: luminosity variants (light/dark/high-contrast)
+/** @type {string[]} */
 export const MODES = ["light", "dark", "high-contrast"];
 // Custom themes: your own visual identities. LUZ's one theme, oslo, is in tokens and opt-in: the page lists
 // the names of the ones it has, <html data-luz-themes="brand other">, so the
 // stored choice is accepted and the mode switcher remembers it.
 const THEME_NAME = /^[a-z][a-z0-9-]{0,31}$/;
 
+/**
+ * The names of the custom themes of the page, from <html data-luz-themes>.
+ * @returns {string[]}
+ */
 export function getCustomThemes() {
   const list = document.documentElement.dataset.luzThemes || "";
   return list.split(/\s+/).filter((name) => THEME_NAME.test(name) && !MODES.includes(name));
@@ -46,18 +51,29 @@ const store = (op, key, value) => {
   }
 };
 
-// The custom theme the visitor applied, else the stored base mode
+/**
+ * The custom theme the visitor applied, else the stored base mode.
+ * @returns {string | null}
+ */
 export function getStoredTheme() {
   const brand = store("get", STORAGE_KEY_BRAND);
   if (brand && getCustomThemes().includes(brand)) return brand;
   return getStoredMode();
 }
 
+/**
+ * The stored color mode.
+ * @returns {string | null}
+ */
 export function getStoredMode() {
   const saved = store("get", STORAGE_KEY);
   return saved && MODES.includes(saved) ? saved : null;
 }
 
+/**
+ * The stored theme, else the one of the markup, else light.
+ * @returns {string}
+ */
 export function getInitialTheme() {
   const saved = getStoredTheme();
   if (saved) return saved;
@@ -87,6 +103,11 @@ function syncButtons(theme) {
   });
 }
 
+/**
+ * Apply a custom theme by its name, or a base color mode.
+ * @param {string} theme
+ * @param {{ persist?: boolean }} [options] - persist: store the choice (true by default)
+ */
 export function applyTheme(theme, { persist = true } = {}) {
   const isCustom = getCustomThemes().includes(theme);
   document.documentElement.dataset.theme = theme;
@@ -108,7 +129,12 @@ export function applyTheme(theme, { persist = true } = {}) {
   syncButtons(theme);
 }
 
-// Apply a color mode within an already-active custom theme
+/**
+ * Apply a color mode within a custom theme.
+ * @param {string} mode - light, dark or high-contrast
+ * @param {string} parentTheme - the name of the custom theme
+ * @param {{ persist?: boolean }} [options] - persist: store the choice (true by default)
+ */
 export function applyMode(mode, parentTheme, { persist = true } = {}) {
   // Ensure the parent theme is applied first
   const current = document.documentElement.dataset.theme;

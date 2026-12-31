@@ -60,7 +60,7 @@ function warnOnce(lang, message) {
 /**
  * Add or extend a dictionary. Missing keys fall back to English.
  * @param {string} lang     - BCP 47 tag, e.g. "fr" or "pt-BR"
- * @param {object} messages - { key: "text with {vars}" }
+ * @param {Record<string, string>} messages - { key: "text with {vars}" }
  */
 export function registerLocale(lang, messages) {
   const tag = String(lang).toLowerCase();
@@ -101,7 +101,11 @@ export function loadLocales(root = document) {
   );
 }
 
-/** Language of `el`: nearest lang attribute, then <html lang>. */
+/**
+ * Language of `el`: nearest lang attribute, then <html lang>.
+ * @param {ParentNode | null} [el]
+ * @returns {string}
+ */
 export function getLang(el) {
   return (
     el?.closest?.("[lang]")?.lang ||
@@ -135,8 +139,8 @@ function dictionaryFor(el) {
 /**
  * Translate `key` for the language of `el`, interpolating {name} vars.
  * @param {string}  key
- * @param {Element} [el]   - where the string will be written
- * @param {object}  [vars] - values for {name} placeholders
+ * @param {ParentNode | null} [el] - where the string will be written
+ * @param {Record<string, string | number>} [vars] - values for {name} placeholders
  * @returns {string}
  */
 export function t(key, el, vars) {

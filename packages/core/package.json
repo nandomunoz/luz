@@ -5,16 +5,46 @@
   "license": "MIT",
   "type": "module",
   "main": "dist/luz.js",
+  "types": "dist/luz.d.ts",
   "customElements": "dist/custom-elements.json",
   "exports": {
     ".": "./dist/luz.js",
-    "./css": "./dist/luz.css",
-    "./css/min": "./dist/luz.min.css",
-    "./base.css": "./dist/base.css",
-    "./print.css": "./dist/print.css",
-    "./conditional.css": "./dist/luz.conditional.css",
-    "./components/*": "./dist/components/*",
-    "./themes/*": "./dist/themes/*",
+    "./css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz.css"
+    },
+    "./css/min": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz.min.css"
+    },
+    "./luz.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz.css"
+    },
+    "./luz.min.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz.min.css"
+    },
+    "./base.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/base.css"
+    },
+    "./print.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/print.css"
+    },
+    "./conditional.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/luz.conditional.css"
+    },
+    "./components/*": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/components/*"
+    },
+    "./themes/*": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/themes/*"
+    },
     "./theme": "./dist/theme.js",
     "./theme-mode": "./dist/theme-mode.js",
     "./theme-boot": "./dist/theme-boot.js",

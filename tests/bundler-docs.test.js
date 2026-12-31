@@ -23,7 +23,7 @@ import { describe, expect, it } from "vitest";
 import { PACKAGES } from "../scripts/luz-packages.js";
 import { columnOf, declaredTokens, h2Ids, linksOf, packFiles, preOf, readPage, repo, sectionsOf, sentencesOf, tablesOf, textOf } from "./helpers/page-facts.js";
 
-const IDS = ["imports", "order", "astro", "others", "fonts", "cdn", "problems"];
+const IDS = ["imports", "order", "astro", "others", "typescript", "fonts", "cdn", "problems"];
 const MANUAL = join(repo, "tests/manual/astro-build.md");
 
 const page = readPage("get-started/bundler.html");
@@ -37,7 +37,8 @@ const section = (id) => {
 const readable = (id) => `${textOf(section(id))}\n${preOf(section(id)).join("\n")}`;
 
 const pkgJson = (name) => JSON.parse(readFileSync(join(repo, "packages", name, "package.json"), "utf-8"));
-const exportsOf = (name) => pkgJson(name).exports;
+/** The entries of `exports`, each as the file it names (a stylesheet's is an object: its types, then its file). */
+const exportsOf = (name) => Object.fromEntries(Object.entries(pkgJson(name).exports).map(([key, entry]) => [key, entry.default ?? entry]));
 
 /** `@luz-ds/<pkg>/<subpath>` names written anywhere on the page, code blocks included. */
 function specifiers() {
@@ -65,8 +66,8 @@ function resolveSpecifier(spec) {
   return null;
 }
 
-describe("the page is the seven sections of the spec", () => {
-  it("has an h2 for imports, order, astro, others, fonts, cdn and problems, in that order", () => {
+describe("the page is the eight sections of the spec", () => {
+  it("has an h2 for imports, order, astro, others, typescript, fonts, cdn and problems, in that order", () => {
     expect(h2Ids(page)).toEqual(IDS);
   });
 });

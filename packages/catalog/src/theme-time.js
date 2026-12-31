@@ -62,8 +62,11 @@
  * @attr {string} longitude - Degrees east of that place.
  * @attr {string} place - The name of the place, shown with show="place".
  * @attr {boolean} no-remember - Do not store a pinned hour.
- * @fires luz-theme-time:change {CustomEvent} - Bubbles when the moment or the pinned hour changes, with detail { moment, pinned }.
+ * @fires luz-theme-time:change {CustomEvent<ThemeTimeChange>} - Bubbles when the moment or the pinned hour changes, with detail { moment, pinned }.
  */
+
+/** @typedef {{ name: string, from: number, theme: "light" | "dark", input: HTMLInputElement }} ThemeTimeMoment */
+/** @typedef {{ moment: string | null, pinned: number | null }} ThemeTimeChange */
 
 const PIN = "luz-light";
 const DEG = Math.PI / 180;
@@ -291,40 +294,76 @@ if (typeof customElements !== "undefined" && !customElements.get("luz-theme-time
         if (S.owner === this) S.owner = null;
       }
 
+      /**
+       * The hour the slider shows, 0 to 24.
+       * @returns {number}
+       */
       get hour() {
         return hourOf();
       }
 
+      /**
+       * The name of the moment the page shows.
+       * @returns {string | null}
+       */
       get moment() {
         return shown()?.name ?? null;
       }
 
-      /** The moment at the hour shown: what the slider says it is, even when the page follows the system. */
+      /**
+       * The moment at the hour shown: what the slider says it is, even when the page follows the system.
+       * @returns {string | null}
+       */
       get dayMoment() {
         return momentNow()?.name ?? null;
       }
 
+      /**
+       * The hour pinned.
+       * @returns {number | null}
+       */
       get pinned() {
         return S.n;
       }
 
-      /** The moments of the page, as the owner declares them: [{ name, from, theme, input }], by hour. */
+      /**
+       * The moments of the page, as the owner declares them, by hour.
+       * @returns {ThemeTimeMoment[]}
+       */
       get moments() {
         return S.list;
       }
 
+      /**
+       * The name of the place.
+       * @returns {string}
+       */
       get place() {
         return this.getAttribute("place") ?? "";
       }
 
+      /**
+       * Show the moment at an hour; null goes back. False when it does nothing.
+       * @param {number | null} [hour]
+       * @returns {boolean}
+       */
       preview(hour) {
         return preview(hour ?? null);
       }
 
+      /**
+       * Keep the moment at an hour, stored; null lets go of it. False when it does nothing.
+       * @param {number | null} [hour]
+       * @returns {boolean}
+       */
       pin(hour) {
         return pin(hour ?? null);
       }
 
+      /**
+       * Back to the system. False when it does nothing.
+       * @returns {boolean}
+       */
       unpin() {
         return pin(null);
       }
