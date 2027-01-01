@@ -15,6 +15,7 @@
 
 const NAMED = { transparent: [0, 0, 0, 0], white: [255, 255, 255, 1], black: [0, 0, 0, 1] };
 
+const rgba = (r, g, b, a) => ({ r, g, b, a });
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function hslToRgb(h, s, l) {
@@ -37,15 +38,12 @@ export function parseColor(value) {
     const mixed = mix(text);
     if (mixed) return mixed;
   }
-  if (text in NAMED) {
-    const [r, g, b, a] = NAMED[text];
-    return { r, g, b, a };
-  }
+  if (text in NAMED) return rgba(...NAMED[text]);
   const hex = text.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)?.[1];
   if (hex) {
     const full = hex.length <= 4 ? [...hex].map((c) => c + c).join("") : hex;
     const byte = (i) => parseInt(full.slice(i, i + 2), 16);
-    return { r: byte(0), g: byte(2), b: byte(4), a: full.length === 8 ? byte(6) / 255 : 1 };
+    return rgba(byte(0), byte(2), byte(4), full.length === 8 ? byte(6) / 255 : 1);
   }
   const fn = text.match(/^(rgba?|hsla?)\(([^)]+)\)$/);
   if (fn) {
@@ -54,11 +52,9 @@ export function parseColor(value) {
     if (parts.length >= 3 && parts.length <= 4 && parts.every((p) => !Number.isNaN(parseFloat(p)))) {
       const a = parts[3] === undefined ? 1 : clamp(number(parts[3], 1), 0, 1);
       if (fn[1].startsWith("rgb")) {
-        const [r, g, b] = parts.slice(0, 3).map((p) => clamp(number(p, 255), 0, 255));
-        return { r, g, b, a };
+        return rgba(...parts.slice(0, 3).map((p) => clamp(number(p, 255), 0, 255)), a);
       }
-      const [r, g, b] = hslToRgb(((parseFloat(parts[0]) % 360) + 360) % 360, clamp(number(parts[1], 1), 0, 1), clamp(number(parts[2], 1), 0, 1));
-      return { r, g, b, a };
+      return rgba(...hslToRgb(((parseFloat(parts[0]) % 360) + 360) % 360, clamp(number(parts[1], 1), 0, 1), clamp(number(parts[2], 1), 0, 1)), a);
     }
   }
   throw new Error(`cannot read the colour "${value}": write it as #rrggbb, rgb(), rgba(), hsl() or hsla()`);
@@ -93,12 +89,11 @@ function mix(text) {
   const second = q.share ?? 1 - first;
   const sum = first + second;
   if (!(sum > 0) || second < 0) return null;
-  const [w1, w2] = [first / sum, second / sum];
-  const a = p.colour.a * w1 + q.colour.a * w2;
+  const [u, v] = [(p.colour.a * first) / sum, (q.colour.a * second) / sum];
+  const a = u + v;
   const [x, y] = [p.colour, q.colour].map((c) => (space === "oklab" ? oklab(c) : [c.r, c.g, c.b]));
-  const part = x.map((v, i) => (a === 0 ? 0 : (v * p.colour.a * w1 + y[i] * q.colour.a * w2) / a));
-  const [r, g, b] = (space === "oklab" ? fromOklab(part) : part).map((v) => clamp(v, 0, 255));
-  return { r, g, b, a: a * Math.min(1, sum) };
+  const part = x.map((n, i) => (a === 0 ? 0 : (n * u + y[i] * v) / a));
+  return rgba(...(space === "oklab" ? fromOklab(part) : part).map((v) => clamp(v, 0, 255)), a * Math.min(1, sum));
 }
 
 /** `top` over `bottom`, opaque. */

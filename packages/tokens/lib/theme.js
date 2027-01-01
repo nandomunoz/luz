@@ -43,15 +43,13 @@ export function parseRules(css) {
   function readPrelude() {
     let depth = 0;
     let quote = "";
-    let start = i;
-    let startLine = line;
     // Skip leading space for a true start line
     while (i < text.length && /\s/.test(text[i])) {
       if (text[i] === "\n") line++;
       i++;
     }
-    start = i;
-    startLine = line;
+    const start = i;
+    const startLine = line;
     for (; i < text.length; i++) {
       const c = text[i];
       if (c === "\n") line++;
@@ -75,12 +73,10 @@ export function parseRules(css) {
       const { prelude, stop, line: startLine } = readPrelude();
       if (stop === "{") {
         i++;
-        if (prelude.startsWith("@")) {
-          readBlockInto(prelude, conditions, selectors);
-        } else {
-          const inner = readBlock(conditions, splitList(prelude), startLine);
-          void inner;
-        }
+        // At-rule blocks hold rules (@media, @layer, @supports) or declarations
+        // (@font-face, @page), which carry no --luz- token for us either way
+        if (prelude.startsWith("@")) readBlock([...conditions, prelude], selectors, line);
+        else readBlock(conditions, splitList(prelude), startLine);
       } else {
         // ";" or "}" or the end: a declaration, or an at-rule statement
         const colon = prelude.indexOf(":");
@@ -97,13 +93,6 @@ export function parseRules(css) {
       }
     }
     if (selectors && declarations.length) rules.push({ selectors, conditions, declarations, line: atLine });
-    return declarations;
-  }
-
-  function readBlockInto(atPrelude, conditions, selectors) {
-    // At-rule blocks hold rules (@media, @layer, @supports) or declarations
-    // (@font-face, @page), which carry no --luz- token for us either way
-    readBlock([...conditions, atPrelude], selectors ?? null, line);
   }
 
   readBlock([], null, 1);
@@ -123,9 +112,7 @@ const RADIO = /:has\((input)?\[name="luz-theme-mode"\]\[value="[\w-]+"\]:checked
 function readSelector(selector) {
   let rest = selector.trim().replace(/\s+/g, "");
   const not = [];
-  let theme = null;
-  let tone = null;
-  let mode = null;
+  const said = { theme: null, tone: null, mode: null };
   let attrs = 0;
   let types = 0;
   if (/^html/i.test(rest)) {
@@ -138,12 +125,9 @@ function readSelector(selector) {
       attrs++;
       continue;
     }
-    const attr = rest.match(/^\[(data-theme|data-tone|data-mode)=(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\]/);
+    const attr = rest.match(/^\[data-(theme|tone|mode)=(?:"([\w-]+)"|'([\w-]+)'|([\w-]+))\]/);
     if (attr) {
-      const value = attr[2] ?? attr[3] ?? attr[4];
-      if (attr[1] === "data-theme") theme = value;
-      else if (attr[1] === "data-tone") tone = value;
-      else mode = value;
+      said[attr[1]] = attr[2] ?? attr[3] ?? attr[4];
       rest = rest.slice(attr[0].length);
       attrs++;
       continue;
@@ -152,9 +136,9 @@ function readSelector(selector) {
     if (negation) {
       let weight = 0;
       for (const one of splitList(negation[1] ?? negation[2])) {
-        const [, name, value] = one.match(/^\[(data-theme|data-tone|data-mode)(?:=["']?([\w-]+)["']?)?\]$/) ?? [];
+        const [, name, value] = one.match(/^\[data-(theme|tone|mode)(?:=["']?([\w-]+)["']?)?\]$/) ?? [];
         // A checked radio of <luz-theme-mode> is the page without JavaScript, where the attribute says nothing yet
-        if (name) not.push({ name: name.slice(5), value: value ?? null });
+        if (name) not.push({ name, value: value ?? null });
         else if (!RADIO.test(one)) return null;
         weight = Math.max(weight, name ? 1 : 3);
       }
@@ -164,7 +148,7 @@ function readSelector(selector) {
     break;
   }
   if (rest !== "") return null;
-  return { theme, tone, mode, not, specificity: attrs * 100 + types };
+  return { ...said, not, specificity: attrs * 100 + types };
 }
 
 /** Whether a rule sets a --luz-* token: one that does not has nothing to say that was left out. */
@@ -259,13 +243,11 @@ export function valuesFor(target, sources) {
           if (file !== "tokens" && speaks(rule) && !radios) ignored.push({ file, line: rule.line, selector, reason: "only html, :root, [data-theme] and [data-mode] selectors are read" });
           continue;
         }
-        const themeOk = read.theme === null || read.theme === target.theme;
-        const toneOk = read.tone === null || read.tone === (target.tone ?? null);
-        const modeOk = read.mode === null ? true : read.mode === target.mode;
+        const fits = ["theme", "tone", "mode"].every((name) => read[name] === null || read[name] === target[name]);
         // A custom theme's own [data-theme] block is its default mode; a base
         // mode never matches a selector that asks for a data-mode
-        const excluded = read.not.some(({ name, value }) => target[name] !== null && target[name] !== undefined && (value === null || value === target[name]));
-        if (!themeOk || !toneOk || !modeOk || excluded) continue;
+        const excluded = read.not.some(({ name, value }) => target[name] && (value === null || value === target[name]));
+        if (!fits || excluded) continue;
         for (const { name, value, line } of rule.declarations) {
           const key = read.specificity * 1e6 + order;
           if (rank[name] !== undefined && rank[name] > key) continue;

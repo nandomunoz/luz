@@ -50,9 +50,8 @@ export const SHIPPED_THEMES = ["oslo"];
  */
 export function unreadTheme(pages, files) {
   for (const { file, theme } of pages) {
-    if (!/^[\w-]+$/.test(theme) || BASE_MODES.includes(theme) || SHIPPED_THEMES.includes(theme)) continue;
-    const written = new RegExp(`\\[data-theme=["']?${theme}["']?\\]`);
-    if (!files.some(({ text }) => text.includes("data-theme=") && written.test(text))) return [finding("theme/advisory:unread", { file, vars: { theme: echoName(theme) } })];
+    if (!/^[\w-]+$/.test(theme) || [...BASE_MODES, ...SHIPPED_THEMES].includes(theme)) continue;
+    if (!files.some(({ text }) => ["", '"', "'"].some((quote) => text.includes(`[data-theme=${quote}${theme}${quote}]`)))) return [finding("theme/advisory:unread", { file, vars: { theme: echoName(theme) } })];
   }
   return [];
 }
