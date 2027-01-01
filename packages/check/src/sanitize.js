@@ -31,70 +31,27 @@ const ECHO_NAME = /^[A-Za-z0-9_:.\-/]{1,64}$/;
 // isolates, word joiner and invisible operators, BOM), the line and paragraph
 // separators, the specials, private use (both planes) and the tag characters
 // (U+E0000-E007F: ASCII a model can read and a person cannot), surrogates.
-const UNSAFE = [
-  [0x00, 0x1f],
-  [0x7f, 0x9f],
-  [0xad, 0xad],
-  [0x600, 0x605],
-  [0x61c, 0x61c],
-  [0x6dd, 0x6dd],
-  [0x70f, 0x70f],
-  [0x180e, 0x180e],
-  [0x200b, 0x200f],
-  [0x2028, 0x202e],
-  [0x2060, 0x206f],
-  [0xd800, 0xf8ff],
-  [0xfeff, 0xfeff],
-  [0xfff9, 0xfffb],
-  [0xfffe, 0xffff],
-  [0x1d173, 0x1d17a],
-  [0xe0000, 0xe0fff],
-  [0xf0000, 0x10ffff],
-];
-
-function isUnsafe(code) {
-  for (const [from, to] of UNSAFE) if (code >= from && code <= to) return true;
-  return false;
-}
+// eslint-disable-next-line no-control-regex -- the control characters are what it looks for
+const UNSAFE = /[\0-\x1f\x7f-\x9f\xad\u0600-\u0605\u061c\u06dd\u070f\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ud800-\uf8ff\ufeff\ufff9-\ufffb\ufffe\uffff\u{1d173}-\u{1d17a}\u{e0000}-\u{e0fff}\u{f0000}-\u{10ffff}]/gu;
+// CSI up to its final byte, OSC up to BEL or ST (ESC \), and any other escape with the character after it
+// eslint-disable-next-line no-control-regex -- the escape character is what it looks for
+const ESCAPE = /\x1b(?:\[[^@-~]*[@-~]?|\](?:(?!\x1b\\)[^\x07])*(?:\x07|\x1b\\)?|[^[\]])?/gu;
 
 /** The name when it can be printed as it is, else "<an unreadable name>". */
 export function echoName(value) {
   return typeof value === "string" && ECHO_NAME.test(value) ? value : UNREADABLE;
 }
 
+const hex = (char) => `\\u{${char.codePointAt(0).toString(16)}}`;
+
 /** A path for a terminal or a report: unsafe characters and backslashes as \u{hex}. */
 export function displayPath(path) {
-  let out = "";
-  for (const char of String(path)) {
-    const code = char.codePointAt(0);
-    out += isUnsafe(code) || code === 0x5c ? `\\u{${code.toString(16)}}` : char;
-  }
-  return out;
+  return String(path).replace(/\\/g, hex).replace(UNSAFE, hex);
 }
 
 /** Free text with no escape sequence and no unsafe character, cut at `max` characters. */
 export function cleanText(value, max = 80) {
-  const text = String(value);
-  const chars = [...text];
-  let out = "";
-  for (let i = 0; i < chars.length; i++) {
-    const code = chars[i].codePointAt(0);
-    if (code === 0x1b) {
-      const next = chars[i + 1];
-      if (next === "[") {
-        // CSI: parameters, intermediates, one final byte 0x40-0x7e
-        i += 2;
-        while (i < chars.length && !(chars[i].codePointAt(0) >= 0x40 && chars[i].codePointAt(0) <= 0x7e)) i++;
-      } else if (next === "]") {
-        // OSC: up to BEL or ST (ESC \)
-        i += 2;
-        while (i < chars.length && chars[i] !== "\x07" && !(chars[i] === "\x1b" && chars[i + 1] === "\\")) i++;
-        if (chars[i] === "\x1b") i++;
-      } else i += 1;
-      continue;
-    }
-    if (!isUnsafe(code)) out += chars[i];
-  }
+  const out = String(value).replace(ESCAPE, "").replace(UNSAFE, "");
   const kept = [...out];
   if (kept.length <= max) return out;
   return max > 1 ? `${kept.slice(0, max - 1).join("")}…` : kept.slice(0, max).join("");

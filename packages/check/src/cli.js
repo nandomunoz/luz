@@ -69,10 +69,10 @@ function printed(path, name) {
 
 /**
  * @param {string[]} args
- * @returns {{ error: string } | { help: boolean, version: boolean, json: boolean, strict: boolean, config: string | null, themes: string[], ext: string[], paths: string[] }}
+ * @returns {{ error: string } | { json: boolean, strict: boolean, config: string | null, themes: string[], ext: string[], paths: string[] }}
  */
 function parseArgs(args) {
-  const options = { help: false, version: false, json: false, strict: false, config: null, themes: [], ext: [], paths: [] };
+  const options = { json: false, strict: false, config: null, themes: [], ext: [], paths: [] };
   let onlyPaths = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -81,8 +81,6 @@ function parseArgs(args) {
       continue;
     }
     if (arg === "--") onlyPaths = true;
-    else if (arg === "--help" || arg === "-h") options.help = true;
-    else if (arg === "--version" || arg === "-v") options.version = true;
     else if (arg === "--json") options.json = true;
     else if (arg === "--strict") options.strict = true;
     else {
@@ -107,21 +105,17 @@ function parseArgs(args) {
 
 /** What the readers say about one file, and its elements or classes for the rules. */
 function parseFile(file) {
-  if (file.kind === "css") {
-    const css = readCss(file.text, file.path);
-    const errors = css.findings.map((problem) => ({ line: problem.line, column: problem.column, kind: "CSS" }));
-    return { path: file.path, kind: file.kind, text: file.text, css, records: [], errors };
-  }
+  const css = file.kind === "css" ? readCss(file.text, file.path) : null;
+  const errors = css ? css.findings.map(({ line, column }) => ({ line, column, kind: "CSS" })) : [];
   const records = [];
-  const errors = [];
-  for (const record of scan(file.text, file.path)) {
+  for (const record of css ? [] : scan(file.text, file.path)) {
     if (record.type === "error") {
       errors.push({ line: record.line, column: record.column, kind: "HTML" });
       break;
     }
     records.push(record);
   }
-  return { path: file.path, kind: file.kind, text: file.text, css: null, records, errors };
+  return { ...file, css, records, errors };
 }
 
 /** The classes some stylesheet of the run defines: a .css file or a <style> of a page. Read once, on the first need. */
