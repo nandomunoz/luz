@@ -259,6 +259,15 @@ describe("the Astro example", () => {
   });
 });
 
+describe("the checker, from the first day", () => {
+  it("is installed with the packages and has a script that reads the files of each framework", () => {
+    for (const id of ["astro", "vue"]) expect(readable(id), id).toContain("npm i -D @luz-ds/check");
+    expect(readable("astro")).toContain('"check:luz": "luz-check src --ext .astro"');
+    expect(readable("vue")).toContain("--ext .vue");
+    expect(readable("react")).toContain("--ext .tsx");
+  });
+});
+
 describe("the other sections state what they were asked to", () => {
   it("links Choose your snippet from the imports and from the CDN section", () => {
     for (const id of ["imports", "cdn"]) {
