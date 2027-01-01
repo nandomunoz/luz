@@ -70,7 +70,7 @@
  *   No theme output says a page or a theme is accessible, passes or
  *       conforms; a blocking rule is not switched off by a configuration.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -575,6 +575,43 @@ describe("theme/advisory: colours that no mode could place, and wide-gamut overr
 });
 
 /* ---- Where LUZ's tokens come from ----------------------------------------------------------------------- */
+
+describe("theme/advisory: a theme that no file read sets", () => {
+  const page = (attrs, head = "") => `<!doctype html>\n<html lang="en" ${attrs}>\n<head><title>T</title>${head}</head>\n<body><p>Hi</p></body>\n</html>\n`;
+  const notes = (files) => ofRule(check(files, { argv: Object.keys(files), snapshot: snapshotWithTokens() }), "theme/advisory");
+
+  it("says once, as a warning, that the colours of a page's theme were not measured", () => {
+    const found = notes({ "a.html": page('data-theme="acme"'), "b.html": page('data-theme="acme"') });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ severity: "warn", file: "a.html" });
+    expect(found[0].message).toContain("acme");
+    expect(found[0].message).toContain("--theme");
+  });
+
+  it("is silent for a theme a stylesheet or a <style> of the run sets, for the modes, for the themes LUZ ships and for no theme", () => {
+    const theme = '[data-theme="acme"] { --luz-text-primary: #000; }';
+    expect(notes({ "a.html": page('data-theme="acme"'), "acme.css": theme })).toEqual([]);
+    expect(notes({ "a.html": page('data-theme="acme"', `<style>${theme}</style>`) })).toEqual([]);
+    for (const attrs of ['data-theme="dark"', 'data-theme="oslo"', ""]) expect(notes({ "a.html": page(attrs) }), attrs).toEqual([]);
+  });
+
+  it("knows the themes the tokens package ships", async () => {
+    const { SHIPPED_THEMES } = await import("../packages/check/src/rules/theme.js");
+    expect(SHIPPED_THEMES).toEqual(readdirSync(join(ROOT, "packages/tokens/src/themes")).filter((f) => f.endsWith(".css")).map((f) => f.slice(0, -4)));
+  });
+});
+
+describe("the small theme template of core", () => {
+  it("has nothing for luz-check to say: its color-mix() and light-dark() are measured, and --luz-scheme is core's to read", async () => {
+    const { data, error } = await builtData();
+    expect(error).toBeNull();
+    const name = "my-brand.css";
+    const result = run([name, "--json"], { version: VERSION, cwd: workspace({ [name]: repoFile("packages/core/src/themes/_template-small.css") }), data });
+    expect(result.stderr).toBe("");
+    expect(JSON.parse(result.stdout).findings).toEqual([]);
+    expect(result.code).toBe(0);
+  });
+});
 
 describe("the tokens a theme is measured against", () => {
   it("are the project's own dist/tokens.css when node_modules has them, walking up from the theme file, and not the snapshot", () => {
