@@ -16,7 +16,7 @@ The register of friction: one line for each thing that got in the way of a real 
 | Date | What hurt | Kind of project | LUZ version | State |
 | --- | --- | --- | --- | --- |
 | 2026-12-31 | The docs linked the oslo theme before npm had it (404), so it was copied by hand and the copy fell behind | An Astro site, a Vite app | 0.6.1 | PR #319 |
-| 2026-12-31 | No tried guide for a project with Vite, Vue, React or TypeScript, so an agent left out all of LUZ's JavaScript | Vue apps, a React app, Astro sites | 0.3.0 to 0.6.1 | Open |
+| 2026-12-31 | No tried guide for a project with Vite, Vue, React or TypeScript, so an agent left out all of LUZ's JavaScript | Vue apps, a React app, Astro sites | 0.3.0 to 0.6.1 | PR #000 |
 | 2026-12-31 | A project with its own design had to undo the frame of `figure`, the color of headings and the margins, and no page says how to use only the tokens or a few pieces | A Vue app, a React app, an Astro site, plain HTML pages | 0.3.0 to 0.6.1 | Open |
 | 2026-12-31 | Nothing says whether an upgrade affects a project, so none was upgraded | A React app, an Astro site | 0.3.0, 0.4.1 | PR #320 |
 | 2026-12-31 | Changing one brand color means a whole theme in three modes, and a field border below 3:1 went unnoticed | Vue apps, a React app, Astro sites | 0.3.0 to 0.6.1 | Open |

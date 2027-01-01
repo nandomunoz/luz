@@ -1,12 +1,13 @@
 <!-- luz:page
 title: Capas de cascada
 description: Cómo se integra LUZ en tu cascada: una capa llamada luz, el orden que debes declarar y cómo sobrescribir sus estilos sin !important.
-source: 098134d30027
+source: 23e079c724a9
 reviewed: false
 -->
     <section class="docs-block" id="order" aria-labelledby="order-title">
       <h2 class="docs-chapter__title" id="order-title">Declara primero el orden</h2>
-      <p class="docs-lead">Todo el CSS de LUZ está dentro de una capa de cascada, <code>luz</code>. Colócala entre tu restablecimiento y tus propios estilos, y declara ese orden antes de cargar ninguna hoja de estilos.</p>
+      <p class="docs-lead">Todo el CSS de LUZ está dentro de una capa de cascada, <code>luz</code>. Escribe tu propio CSS fuera de cualquier capa y prevalecerá: no hay nada que declarar.</p>
+      <p>Declara un orden solo si tu proyecto ya usa capas, o tiene CSS antiguo que debe perder ante LUZ. Coloca <code>luz</code> entre tu restablecimiento y tus propios estilos, antes de cargar ninguna hoja de estilos.</p>
       <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Layer order"><code>@layer reset, luz, app;</code></pre>
       <ul>
         <li>El orden de las capas depende de la primera aparición de sus nombres. Una declaración como esta, antes que todo lo demás, lo fija.</li>
@@ -50,34 +51,31 @@ reviewed: false
         <li>Si tu CSS no usa capas, nada cambia: ya prevalece sobre LUZ sin necesidad de <code>!important</code>.</li>
         <li>Si usas capas, mantén tus reglas dentro de una: una regla sin capa que olvides incluir sobrescribirá tus propias capas.</li>
         <li>El orden de capas no ayuda con las reglas que están fuera de ellas. Pon la sobrescritura en <code>app</code> o sin capa, y ten claro cuál has elegido.</li>
+        <li>Un <code>display</code> tuyo también prevalece sobre el atributo <code>hidden</code>, en una capa posterior o sin capa. LUZ oculta con él, así que deja fuera ese estado: <code>.panel:not([hidden])</code>.</li>
       </ul>
     </section>
 
     <section class="docs-block" id="override" aria-labelledby="override-title">
       <h2 class="docs-chapter__title" id="override-title">Sobrescribir LUZ</h2>
-      <p>Tres formas de sobrescribir estilos, empezando por la más sencilla. Todas prevalecen sobre LUZ porque <code>app</code> va después de <code>luz</code>.</p>
-      <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Overriding LUZ from your own layer"><code>@layer reset, luz, app;
+      <p>Tres formas de sobrescribir estilos, empezando por la más sencilla. Todas prevalecen sobre LUZ porque están fuera de cualquier capa. En un proyecto con capas, ponlas en la tuya, después de <code>luz</code>.</p>
+      <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Sobrescribir LUZ con tu propio CSS"><code>/* A token: every component that reads it follows */
+:root {
+  --luz-brand-fill: #0b5a8c;
+}
 
-@layer app {
-  /* A token: every component that reads it follows */
-  :root {
-    --luz-brand-fill: #0b5a8c;
-  }
+/* A component */
+.luz-btn {
+  min-height: 3rem;
+}
 
-  /* A component: your rule, in your layer */
-  .luz-btn {
-    min-height: 3rem;
-  }
-
-  /* A catalog component */
-  luz-announcement {
-    font-size: 1rem;
-  }
+/* A catalog component */
+luz-announcement {
+  font-size: 1rem;
 }</code></pre>
       <ul>
         <li><strong>Prioriza los tokens.</strong> Un token modifica todos los componentes que lo usan, en el modo en el que se define. Comprueba los colores que establezcas con <a href="/docs/tokens/contrast/">la comprobación de contraste</a>.</li>
         <li><strong>No necesitas <code>!important</code> ni selectores más largos</strong>: el orden de las capas prevalece primero, y la especificidad solo cuenta dentro de una misma capa.</li>
-        <li>Mantén las sobrescrituras de color en el modo correcto: <code>:root</code> en <code>app</code> también prevalece sobre el modo oscuro de LUZ. Define el token para cada modo, por ejemplo en <code>[data-theme="dark"]</code>.</li>
+        <li>Mantén las sobrescrituras de color en el modo correcto: un <code>:root</code> tuyo también prevalece sobre el modo oscuro de LUZ. Define el token para cada modo, por ejemplo en <code>[data-theme="dark"]</code>.</li>
       </ul>
     </section>
 

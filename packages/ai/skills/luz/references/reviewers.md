@@ -23,7 +23,7 @@ The points of `references/done.md`, with the page in front of you or its HTML:
 ## Style
 
 - Colours, spacing, type and radii come from tokens (`var(--luz-…)`), never from literal values. No `style` attribute.
-- The project's own CSS goes in the layer `site`, after LUZ's links, and starts the layers with `@layer luz, site;`.
+- The project's own CSS goes outside any layer: it wins over every layer of LUZ. A project that already has layers keeps them, after `luz`. A `display` of its own also wins over `hidden`: leave that state out with `:not([hidden])`.
 - No other CSS framework.
 
 ## Content

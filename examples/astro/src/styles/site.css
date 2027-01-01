@@ -1,0 +1,8 @@
+/* Your own CSS: outside any layer, so it wins over LUZ */
+:root {
+  --luz-type-base: 1.125rem;
+}
+
+.intro {
+  max-inline-size: 40rem;
+}

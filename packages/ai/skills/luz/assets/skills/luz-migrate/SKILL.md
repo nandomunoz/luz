@@ -23,7 +23,7 @@ An AI speeds up the mechanical work. The person decides and checks, and nothing 
 
 ### Does it pay?
 
-A single-page app built on a component library (React, Vue) changes its look and not its components: say so, with what it costs, and let the person choose. It fits a site of many pages or of content. Read [references/costs.md](references/costs.md).
+A single-page app built on a component library (React, Vue) changes its look and not its components: say so, with what it costs, and let the person choose. It fits a site of many pages or of content, and an app without such a library (https://luzds.com/docs/get-started/app/). Read [references/costs.md](references/costs.md).
 
 ### The inventory
 
