@@ -14,5 +14,6 @@ An agent, or a person, finds what LUZ already has before writing it again.
 - `luz-check` reads the lines that import a LUZ stylesheet in a module or a component, and the unknown `--luz-*` names in a `style` attribute and a `<style>`, with a fallback or without one.
 - `luz-check` warns again about a disabled `role="link"` on a `<div>` or a `<span>` that still has a `tabindex` or an `onclick`.
 - Install LUZ, the READMEs and the skill propose the check as a tool of the project, with its script. An assistant asks first, and never installs it by itself. The READMEs and `llms.txt` also say to ask before running `npx @luz-ds/ai@latest upgrade`.
+- A starter page of the skill links only the stylesheets of the catalog it uses, and no longer all the ones of its kind. A piece you add brings its own, and the check says when one is missing.
 
 If you run `luz-check --strict`, the new warnings can make it fail: fix them, or switch the rule off.

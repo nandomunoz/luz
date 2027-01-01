@@ -90,10 +90,10 @@ describe("the skill says what it does", () => {
     expect(read(`${SKILL}/SKILL.md`)).toMatch(/by hand/);
   });
 
-  it("levels.md says what the starter links, and that the unused stylesheets go when the page is finished", () => {
+  it("levels.md says what the starter links, and that a piece brings its own stylesheet", () => {
     const text = read(`${SKILL}/references/levels.md`);
-    expect(text).toMatch(/starter page links the stylesheets that fit its kind/);
-    expect(text).toMatch(/remove the ones the page does not use/);
+    expect(text).toMatch(/starter page links the stylesheets it uses, and no other/);
+    expect(text).toMatch(/A piece you add brings its own stylesheet/);
   });
 
   it("no name or model of the past is left", () => {

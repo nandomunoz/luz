@@ -19,6 +19,7 @@
  *   assets/examples/landing-service/  a sample landing with an integrated service that works (index.html.tpl, app.js): a
  *                                  text for the person's site, so `.tpl` as the starters (RL-12 reads the .html of packages/)
  *   references/components.md       the index of the components a page is built from (COMPONENTS below) and the token names
+ *   references/needs.md            what LUZ has for each need, in plain words, from the front matter of the docs pages
  *   references/components/<id>.md  the markup to copy of each, from its docs page, and the stylesheet of catalog it needs
  *
  * A starter is a text for the person's own site, not a page of this repository, so it is `.html.tpl`: nothing here loads it,
@@ -116,9 +117,11 @@ const FENCE = /```html\n([\s\S]*?)\n```/;
 
 /**
  * The tags of a starter page's head: tokens, core and the catalog files of the kind (what its preset names, the base of
- * every starter and the patterns that fit the kind), in the order of the cascade, then the scripts of the packages.
+ * every starter and the patterns that fit the kind) that `body` uses, in the order of the cascade, then the scripts of the
+ * packages. A file the page does not use yet is linked with the piece that needs it: luz-check says when one is missing
+ * (load/package-missing) and when one is linked for nothing (unused/stylesheet).
  */
-function headLinks(kind, root, { theme = false } = {}) {
+function headLinks(kind, root, body, { theme = false } = {}) {
   const at = (pkg) => `@luz-ds/${pkg}@${versionOf(root, pkg)}`;
   const components = catalogComponents({ root });
   const kinds = fileKinds(root);
@@ -127,7 +130,8 @@ function headLinks(kind, root, { theme = false } = {}) {
   const own = kindPatterns(kind, root, components).files;
   const place = (file) => CASCADE.indexOf(file.replace(/^components\/|\.css$/g, ""));
   const catalogFiles = [...new Set([...[...base, ...catalogFilesIn(preset, components).filter((file) => !isKindFile(file, kinds))].sort(), ...own])].sort((a, b) => place(a) - place(b));
-  const stylesheets = (pkg) => (pkg === "catalog" ? catalogFiles.map(minified) : [FILES[pkg].css]);
+  const needed = new Set(catalogNeeds(root, body));
+  const stylesheets = (pkg) => (pkg === "catalog" ? catalogFiles.filter((file) => needed.has(file)).map(minified) : [FILES[pkg].css]);
   return [
     // The line of a theme, which the script writes or drops: it goes after the tokens and before core, where luz-check reads the order
     ...BASE.flatMap((pkg) => [...stylesheets(pkg).map((file) => `<link rel="stylesheet" href="${CDN}/${at(pkg)}/dist/${file}">`), ...(theme && pkg === "tokens" ? ["{{theme-head}}"] : [])]),
@@ -137,9 +141,9 @@ function headLinks(kind, root, { theme = false } = {}) {
 
 /** One starter page per kind. */
 function template(kind, root) {
-  const links = headLinks(kind, root, { theme: true });
   const body = kindSection(kind, root).match(FENCE)?.[1];
-  if (!links.length || !body) throw new Error("build-ai-facts: a preset has no links or no skeleton to start a page from");
+  const links = body ? headLinks(kind, root, body, { theme: true }) : [];
+  if (!links.length) throw new Error("build-ai-facts: a preset has no links or no skeleton to start a page from");
   return [
     "<!doctype html>",
     '<html lang="{{lang}}"{{theme-attrs}}>',
@@ -164,7 +168,7 @@ function template(kind, root) {
  */
 function serviceExample(root) {
   const body = readFileSync(join(root, "packages/ai/src/examples/landing-service.html"), "utf-8").trim();
-  const head = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>Case converter</title>", "<style>@layer luz, site;</style>", ...headLinks("landing", root), '<script type="module" src="app.js"></script>', "</head>"];
+  const head = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>Case converter</title>", "<style>@layer luz, site;</style>", ...headLinks("landing", root, body), '<script type="module" src="app.js"></script>', "</head>"];
   return { html: [...head, body, "</html>", ""].join("\n"), js: readFileSync(join(root, "packages/ai/src/examples/landing-service.js"), "utf-8") };
 }
 
@@ -373,11 +377,13 @@ function markupOf(root, page, id) {
   return code;
 }
 
-/** The stylesheets of catalog a block of markup needs: the files of its luz- classes that only catalog has. */
+/** The stylesheets of catalog a block of markup needs: the files of its luz- classes that only catalog has, and of its elements. */
 function catalogNeeds(root, code) {
   const core = new Set(readJson(root, "packages/core/dist/classes.json").classes.map((c) => c.name));
   const files = new Map(readJson(root, "packages/catalog/dist/classes.json").classes.filter((c) => !core.has(c.name)).map((c) => [c.name, c.files ?? []]));
   const used = new Set([...code.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+  for (const { tagName, stylesheet } of readJson(root, "packages/catalog/dist/custom-elements.json").modules.flatMap((m) => m.declarations ?? [])) if (stylesheet && !files.has(tagName)) files.set(tagName, [stylesheet]);
+  for (const [, tag] of code.matchAll(/<(luz-[a-z-]+)/g)) used.add(tag);
   return [...new Set([...used].flatMap((name) => files.get(name) ?? []))].sort();
 }
 
@@ -430,7 +436,7 @@ function componentsReferences(root) {
   const index = [
     "# Components to copy",
     "",
-    "The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in `@layer site` for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the file of the piece names it.",
+    "The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in `@layer site` for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones it uses, and the file of the piece names it.",
     "",
   ];
   const pieces = {};
@@ -445,11 +451,15 @@ function componentsReferences(root) {
       pieces[id] = [`# ${id}`, "", when, ...(needs.length ? ["", `Needs ${needs.map((f) => `\`${f}\``).join(" and ")} of catalog.`] : []), "", "```html", code, "```", ""].join("\n");
     }
   }
-  index.push("", "## By need", "", "What a person needs, other names for it in brackets, the class or the element LUZ has for it, the stylesheet of catalog when it is a piece of catalog, and its page in the docs of LUZ. Look here before you write a piece of your own.", "", ...needLines(root));
   index.push("", "## Tokens", "", "A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
   for (const [title, list] of tokenNames(root)) index.push(`- ${title}: ${list.map((n) => `\`${n}\``).join(", ")}`);
   index.push("");
   return { index: index.join("\n"), pieces };
+}
+
+/** What LUZ has for each need: to look in before a piece of one's own is written. */
+function needsReference(root) {
+  return ["# What LUZ has for each need", "", "Look here before you write a piece of your own. Each line is a need, other names for it in brackets, the class or the element LUZ has for it, the stylesheet of catalog to link when it is a piece of catalog, and its page in the docs of LUZ. Its markup, when it has a file, is in `references/components/`.", "", ...needLines(root), ""].join("\n");
 }
 
 /** Every generated file of the skill, by path under the repository. */
@@ -472,6 +482,7 @@ export function buildAiFiles({ root = repo } = {}) {
   files[`${SKILL}/assets/examples/landing-service/app.js`] = service.js;
   const { index, pieces } = componentsReferences(root);
   files[`${SKILL}/references/components.md`] = index;
+  files[`${SKILL}/references/needs.md`] = needsReference(root);
   for (const [id, text] of Object.entries(pieces)) files[`${SKILL}/references/components/${id}.md`] = text;
   return files;
 }

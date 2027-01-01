@@ -19,7 +19,7 @@
  *                         link, "" in core, whose luz.css has all of it
  *   renderNeeds(site)     the tables of /docs/get-started/find/ (`generate: needs`)
  *
- * The same rows are in llms.txt (ai.js), in references/components.md of the
+ * The same rows are in llms.txt (ai.js), in references/needs.md of the
  * luz skill (scripts/build-ai-facts.js) and in the search of the site (site.js).
  */
 import { existsSync } from "node:fs";

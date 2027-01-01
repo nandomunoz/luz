@@ -170,7 +170,8 @@ describe("the template of level 4 and the terminal the generator writes", () => 
       execFileSync(process.execPath, [SCRIPT, "site", "new", "--name", "Vejer Books", "--kind", CLI_DEFAULTS.kind, "--stack", CLI_DEFAULTS.stack, "--target", dir], { encoding: "utf-8" });
       const said = execFileSync(process.execPath, [join(repo, "packages/check/dist/luz-check.js"), dir], { encoding: "utf-8" });
       const line = /<samp>(✓[^<]*)<\/samp>/.exec(terminal)[1];
-      expect(said.startsWith(line), said).toBe(true);
+      // The lines before it say what was read of the CSS (tests/check-reach.test.js)
+      expect(said.split("\n").some((l) => l.startsWith(line)), said).toBe(true);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

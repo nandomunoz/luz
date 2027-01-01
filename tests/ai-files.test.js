@@ -153,7 +153,8 @@ function parseTxt(text) {
     quote: quoted[0],
     quoteText: quoted.join("\n"),
     intro: nonBlank.slice(1).filter((l) => !l.startsWith(">")),
-    sections,
+    // "By need" lists needs, several of one page, and not pages: tests/needs.test.js reads it
+    sections: sections.filter((s) => s.title !== "By need"),
   };
 }
 

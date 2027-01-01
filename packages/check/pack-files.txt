@@ -8,5 +8,6 @@ dist/data/core/custom-elements.json
 dist/data/index.json
 dist/data/tokens/classes.json
 dist/data/tokens/tokens.css
+dist/help.txt
 dist/luz-check.js
 package.json

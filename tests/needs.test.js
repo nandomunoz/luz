@@ -6,7 +6,7 @@
  * One source, the `needs` key in the front matter of each page of core and
  * catalog (scripts/docs-site/needs.js says its form), and four readers of it,
  * which must say the same (red line 19): the page /docs/get-started/find/,
- * llms.txt, references/components.md of the luz skill and the site's search.
+ * llms.txt, references/needs.md of the luz skill and the site's search.
  * With it, the check as a tool of the project: proposed, never installed.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -109,10 +109,10 @@ describe("one source, four readers", () => {
     expect((await rows()).filter(({ need, page, id }) => !txt.includes(`[${need}](https://luzds.com${page.route}${id ? `#${id}` : ""})`)).map(({ need }) => need)).toEqual([]);
   });
 
-  it("references/components.md of the skill has every need", async () => {
-    const [, file] = Object.entries(buildAiFiles({ root })).find(([path]) => path.endsWith("references/components.md")) ?? [];
+  it("references/needs.md of the skill has every need, and the skill reads it before it writes a piece of its own", async () => {
+    const [, file] = Object.entries(buildAiFiles({ root })).find(([path]) => path.endsWith("references/needs.md")) ?? [];
     expect((await rows()).filter(({ need }) => !String(file).includes(`- ${need}`)).map(({ need }) => need)).toEqual([]);
-    expect(read("packages/ai/skills/luz/SKILL.md")).toContain('look for the need in its section "By need"');
+    expect(read("packages/ai/skills/luz/SKILL.md")).toContain("look for the need in `references/needs.md`");
   });
 
   it("the search of the site finds them", async () => {
@@ -143,11 +143,6 @@ describe("the check as a tool of the project", () => {
     const line = read("packages/ai/skills/luz/SKILL.md").split("\n").find((l) => l.includes(`npm install --save-dev ${INSTALL}`));
     expect(line).toContain("can refuse");
     expect(line).toContain("Do neither unless the person says yes");
-  });
-
-  it("the skill leaves unused/stylesheet for the end: a starter page links the files of its kind, for the sections to come", () => {
-    expect(read("packages/ai/skills/luz/references/levels.md")).toMatch(/remove the ones the page does not use: the check names each one with `unused\/stylesheet`/);
-    expect(read("packages/ai/skills/luz/SKILL.md")).toContain("Only `unused/stylesheet` waits until the page is finished");
   });
 
   it("every text that gives an agent the upgrade command says to ask the person first", () => {
