@@ -1,0 +1,46 @@
+<!-- luz:page
+title: Actualizar LUZ
+description: Cómo saber qué versión tienes, qué te pide cada versión nueva y cómo comprobar tu sitio después.
+keywords: actualizar, subir de versión, versión, registro de cambios, changelog
+source: 469475edbad7
+reviewed: false
+-->
+    <section class="docs-block" id="command" aria-labelledby="command-title">
+      <h2 class="docs-chapter__title" id="command-title">Mira qué cambia para ti</h2>
+      <p class="docs-lead">Un comando compara tu versión con la última y lista solo lo que toca a tu proyecto.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">Terminal</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-upgrade" aria-label="Copiar el comando para actualizar">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="shell" tabindex="0" role="region" aria-label="El comando para actualizar"><code id="code-upgrade">npx @luz-ds/ai@latest upgrade</code></pre>
+      </div>
+      <p>El comando llegó con <code>@luz-ds/ai</code> 0.4.0; una versión anterior dice que no lo conoce. Solo lee. Busca en tu código las clases, los elementos y los archivos de LUZ, y lista primero lo que rompe algo o cambia a la vista. Después te da los comandos que tienes que ejecutar. No puede ver una clase que un script construye a trozos, así que mira también tus páginas.</p>
+      <p>Para saber tu versión sin él, ejecuta <code>npm ls @luz-ds/tokens @luz-ds/core @luz-ds/catalog</code>. Con un CDN, la versión es el número que va después de <code>@</code> en la dirección.</p>
+    </section>
+
+    <section class="docs-block" id="steps" aria-labelledby="steps-title">
+      <h2 class="docs-chapter__title" id="steps-title">Actualiza en orden</h2>
+      <h3 class="docs-subhead" id="one-version">Mueve los tres paquetes juntos</h3>
+      <p>Ten <code>@luz-ds/tokens</code>, <code>@luz-ds/core</code> y <code>@luz-ds/catalog</code> en la misma versión. Se publican juntos y solo se prueban juntos, y npm no te avisa cuando son distintas. <code>luz-check</code> sí.</p>
+      <ol>
+        <li>Haz un commit de tu trabajo, para poder volver atrás.</li>
+        <li>Lee <a href="#releases">qué te pide cada versión</a>, desde la tuya hacia arriba.</li>
+        <li>Instala la versión nueva de todos los paquetes de LUZ que uses. Con un CDN, cambia el número en cada dirección y copia el nuevo hash de <code>integrity</code> si lo usas: <a href="/docs/get-started/snippet/">Elige tu snippet</a> los tiene.</li>
+        <li>Haz los cambios que piden las versiones y después comprueba.</li>
+      </ol>
+      <h3 class="docs-subhead" id="check">Comprueba después</h3>
+      <ul>
+        <li>Ejecuta <code>npx @luz-ds/check@0.5.1</code> en tu proyecto. Encuentra nombres antiguos, archivos que faltan y paquetes en versiones distintas.</li>
+        <li>Si defines tus propios colores, ejecuta <code>npx @luz-ds/tokens@0.6.1 check-contrast my-theme.css</code>. Una versión puede añadir un color que tu archivo no define.</li>
+        <li>Mira tus páginas principales en claro y en oscuro, en un teléfono y en una pantalla ancha.</li>
+      </ul>
+    </section>
+
+    <section class="docs-block" id="releases" aria-labelledby="releases-title">
+      <h2 class="docs-chapter__title" id="releases-title">Qué te pide cada versión</h2>
+      <p class="docs-lead">La más nueva primero. Lee todas las que estén por encima de la tuya y salta las piezas que no uses. El texto de cada cambio está en inglés, como en el registro de cambios.</p>
+      <!-- luz:releases -->
+      <h3 class="docs-subhead" id="before">Desde la 0.2 o anterior</h3>
+      <p>La 0.3.0 cambió los nombres del catálogo y dio a cada componente su propia hoja de estilo. Las tablas con los nombres antiguos y los nuevos están en <a href="https://github.com/nandomunoz/luz/blob/main/packages/catalog/CHANGELOG.md#030">el registro de cambios del catálogo</a>. <code>luz-check</code> te dice el nombre nuevo cuando encuentra uno antiguo.</p>
+    </section>

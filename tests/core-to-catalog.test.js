@@ -496,7 +496,8 @@ describe("no old path is left in the sources, the docs, the specs or the fixture
     /\/examples\/components\/(?:navbar|sidebar|terminal|timeline)\b/,
     /pages\/components\/(?:navbar|sidebar|terminal|timeline)\.html/,
   ];
-  const skip = (file) => /(?:^|\/)CHANGELOG\.md$/.test(file) || file.startsWith(".changeset/") || file === "dev/BROWSER-REVIEWS.md" || file === "tests/core-to-catalog.test.js";
+  // assets/changes.json of the skill is written from the CHANGELOGs: the same history
+  const skip = (file) => /(?:^|\/)CHANGELOG\.md$/.test(file) || file === "packages/ai/skills/luz/assets/changes.json" || file.startsWith(".changeset/") || file === "dev/BROWSER-REVIEWS.md" || file === "tests/core-to-catalog.test.js";
   // A sentence of a guide that says where a path went ("`@luz-ds/core/sidebar` is now `@luz-ds/catalog/sidebar`") names the old one on purpose
   const MIGRATION = /\b(?:is now|are `?@luz|becomes?|became|moved|were core's|was core's|no longer|instead of|replace)\b/i;
   const stale = (files) => {

@@ -190,6 +190,11 @@ export const MESSAGES = {
     template: "{first} is linked before {second}; move {second} before {first}",
     sample: { first: "core", second: "tokens" },
   },
+  "load/versions": {
+    severity: "warn",
+    template: "{package} is {version} and {other} is {expected}; use one version for tokens, core and catalog",
+    sample: { package: "core", version: "0.6.1", other: "tokens", expected: "0.3.0" },
+  },
   "load/no-stylesheet": {
     severity: "warn",
     template: "{count} checked files load no LUZ stylesheet; add the LUZ links to the page or its layout",
@@ -352,6 +357,7 @@ const DOCS = {
   "load/package-missing": "docs/get-started/#which-level",
   "load/no-stylesheet": "docs/get-started/#which-level",
   "load/order": "docs/get-started/layers/#order",
+  "load/versions": "docs/get-started/upgrade/#one-version",
   "load/layer-statement": "docs/get-started/layers/#order",
   "misuse/host-element": `${READ}#classes`,
   "misuse/modifier-alone": `${READ}#classes`,

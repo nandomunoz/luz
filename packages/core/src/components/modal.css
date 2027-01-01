@@ -108,6 +108,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: none;
+    block-size: 100vh;
     block-size: 100dvh;
     max-block-size: none;
     margin: 0;

@@ -83,6 +83,7 @@ export const WARNING_VARIANTS = ["parse/error:template", "class/unknown:newer", 
 
 export const WARNING_RULES = [
   "load/order",
+  "load/versions",
   "load/no-stylesheet",
   "class/unknown-in-css",
   "class/reserved-prefix",

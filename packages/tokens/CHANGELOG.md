@@ -20,6 +20,8 @@ No changes in this release.
 
 - f13387b: The sidebar is the colour of the page in light, in high contrast and in the morning and sunset moments: `--luz-sidebar-bg` is the page's own colour there, its links are read on it, and the current link is a filled one. Dark keeps its darker panel. A theme of your own that set the sidebar tokens for a dark panel in light keeps working; `packages/core/src/themes/_template.css` shows the new defaults.
 
+  **Breaking:** in light and in high contrast `.luz-sidebar` is no longer a dark panel. To keep it dark, set the `--luz-sidebar-*` tokens in your own CSS, with the values they had in `@luz-ds/tokens` 0.4.1.
+
 ### Patch Changes
 
 - ff6500a: The site is at luzds.com: the links of the READMEs and the documentation URL of each rule of `luz-check` point there, not to nandomunoz.github.io/luz/.
@@ -36,6 +38,8 @@ No changes in this release.
 ### Minor Changes
 
 - b2e5b22: The default color mode now follows the system, with no script. A page that names no mode is dark when the system is dark, high contrast when the system asks for more contrast (`prefers-contrast: more` wins over dark), and light otherwise. Before, only the script looked at the system, so with no JavaScript, or before it ran, the page was always light.
+
+  **Breaking:** a page that names no mode can come out dark, or in high contrast, where it was always light. To keep it light, write `<html data-theme="light">`.
 
   **Who sees a difference:** people whose system is dark or high contrast, on a page that names no mode.
 

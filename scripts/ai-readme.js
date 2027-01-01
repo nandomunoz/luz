@@ -24,6 +24,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isBreaking, parseChangelog, summary } from "./changelog.js";
 import { PACKAGES, TOOLS } from "./luz-packages.js";
 
 export const START = "<!-- luz:ai-agents:start -->";
@@ -50,47 +51,36 @@ const WITH_ELEMENTS = new Set(["catalog"]);
  * @returns {{ version: string | null, versions: number, items: string[] }}
  */
 export function breakingChanges(changelog) {
-  if (typeof changelog !== "string") return { version: null, versions: 0, items: [] };
-  const lines = changelog.replace(/\r\n?/g, "\n").split("\n");
-  const versionAt = lines.flatMap((line, i) => (/^## \S/.test(line) ? [i] : []));
-  if (!versionAt.length) return { version: null, versions: 0, items: [] };
+  const versions = parseChangelog(changelog);
+  if (!versions.length) return { version: null, versions: 0, items: [] };
+  const items = versions[0].entries.filter(isBreaking).map(({ section, text }) => {
+    if (section === "Major Changes" || /^Breaking:/m.test(text)) return text;
+    const paragraphs = text.split(/\n{2,}/);
+    return paragraphs.filter((paragraph, i) => i === 0 || isBreaking({ text: paragraph })).join("\n\n");
+  });
+  return { version: versions[0].version, versions: versions.length, items };
+}
 
-  const version = lines[versionAt[0]].slice(3).trim();
-  const top = lines.slice(versionAt[0] + 1, versionAt[1] ?? lines.length);
-  const items = [];
-  let section = "";
-  let bullet = null;
-  const close = () => {
-    if (!bullet) return;
-    const text = bullet.join("\n").replace(/\s+$/, "").replace(/^[0-9a-f]{7,40}: /, "");
-    if (section === "Major Changes" || /^Breaking:/m.test(text)) items.push(text);
-    else if (/\*\*Breaking:\*\*/.test(text)) {
-      const paragraphs = text.split(/\n{2,}/);
-      items.push(paragraphs.filter((paragraph, i) => i === 0 || paragraph.includes("**Breaking:**")).join("\n\n"));
-    }
-    bullet = null;
-  };
-  for (const line of top) {
-    if (/^### /.test(line)) {
-      close();
-      section = line.slice(4).trim();
-    } else if (/^- /.test(line)) {
-      close();
-      bullet = [line.slice(2)];
-    } else if (bullet && (line === "" || /^ {2}/.test(line))) {
-      bullet.push(line.replace(/^ {2}/, ""));
-    } else {
-      close();
-    }
-  }
-  close();
-  return { version, versions: versionAt.length, items };
+const MAX_OLDER = 280;
+
+/**
+ * What broke, or changed to the eye, in the releases before the top one: a line for each, so whoever comes from an
+ * older version does not stop at "No breaking changes". The oldest version is left out: nobody comes to it from another.
+ * `skip` has the commits a tool only carries (@luz-ds/check is released with every change of core).
+ * @returns {{ version: string, text: string }[]}
+ */
+export function olderBreaking(changelog, skip = new Set()) {
+  return parseChangelog(changelog)
+    .slice(1, -1)
+    .flatMap(({ version, entries }) => entries.filter((entry) => isBreaking(entry) && !skip.has(entry.hash)).map((entry) => ({ version, text: summary(entry, MAX_OLDER) })));
 }
 
 /* ---- The text of the block --------------------------------------------- */
 
 const code = (text) => `\`${text}\``;
 const list = (names) => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+/** The command that says it for one project, and its page. */
+const UPGRADE = `${code("npx @luz-ds/ai@latest upgrade")} says which of them touch your project: ${SITE_URL}docs/get-started/upgrade/`;
 /** An item's own text must not be able to close or open the block. */
 const safe = (text) => text.replaceAll("<!--", "&lt;!--");
 
@@ -98,7 +88,7 @@ const safe = (text) => text.replaceAll("<!--", "&lt;!--");
  * @param {{ name: string, manifest: object, changelog: string | null, siteUrl: string }} input
  * @returns {string} the block, markers included, without a trailing newline
  */
-export function renderAiSection({ name, manifest, changelog, siteUrl, checkVersion }) {
+export function renderAiSection({ name, manifest, changelog, siteUrl, checkVersion, skip }) {
   // The tool the block tells an agent to run is pinned to the version of this workspace: a release nobody read must not run by itself (security audit 2026-10-24)
   const pin = checkVersion ? `@${checkVersion}` : "";
   const pkg = `@luz-ds/${name}`;
@@ -130,6 +120,8 @@ export function renderAiSection({ name, manifest, changelog, siteUrl, checkVersi
   } else {
     out.push(`No breaking changes in ${version}.`);
   }
+  const older = olderBreaking(changelog, skip);
+  if (older.length) out.push("", `Coming from an older version, read every line above yours. ${UPGRADE}`, "", ...older.map((item) => `- **${item.version}**: ${safe(item.text)}`));
   if (has) out.push("", `Older versions: ${REPO_URL}/blob/main/packages/${name}/CHANGELOG.md`);
   out.push("");
 
@@ -203,6 +195,11 @@ function main(argv) {
   const stale = [];
   const checkManifest = resolve(packagesDir, "check", "package.json");
   const checkVersion = existsSync(checkManifest) ? JSON.parse(readFileSync(checkManifest, "utf-8")).version : undefined;
+  const logOf = (dir) => {
+    const path = resolve(packagesDir, dir, "CHANGELOG.md");
+    return existsSync(path) ? readFileSync(path, "utf-8") : null;
+  };
+  const libraries = new Set(PACKAGES.flatMap((dir) => parseChangelog(logOf(dir)).flatMap(({ entries }) => entries.map((entry) => entry.hash).filter(Boolean))));
   for (const dir of readdirSync(packagesDir).sort()) {
     const manifestPath = resolve(packagesDir, dir, "package.json");
     const readmePath = resolve(packagesDir, dir, "README.md");
@@ -210,13 +207,13 @@ function main(argv) {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
     // A private package is not published: no agent loads it from npm, so its README has no block
     if (manifest.private) continue;
-    const changelogPath = resolve(packagesDir, dir, "CHANGELOG.md");
     const block = renderAiSection({
       name: dir,
       manifest,
-      changelog: existsSync(changelogPath) ? readFileSync(changelogPath, "utf-8") : null,
+      changelog: logOf(dir),
       siteUrl: SITE_URL,
       checkVersion,
+      skip: TOOLS.includes(dir) ? libraries : undefined,
     });
     const before = readFileSync(readmePath, "utf-8");
     const after = applyAiSection(before, block);

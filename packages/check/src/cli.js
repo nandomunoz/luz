@@ -36,6 +36,7 @@ import { cssRules } from "./rules/css.js";
 import { checkParsed, namesLuz } from "./rules/index.js";
 import { createBudget } from "./rules/shared.js";
 import { themeFindings } from "./rules/theme.js";
+import { projectVersions } from "./rules/versions.js";
 import { cleanText, displayPath } from "./sanitize.js";
 import { collect, readLimited } from "./walk.js";
 
@@ -260,12 +261,14 @@ function execute(argv, env) {
   const findings = [];
   // The facts of the packages a folder sees, listed once in the report; null when no manifest is to be had
   let missing = false;
-  const worldOf = (directory) => {
+  const worlds = new Map(); // world -> the first file that asked for it, for load/versions
+  const worldOf = (directory, file) => {
     const world = facts.forDirectory(directory);
     if (world.packages.length === 0) {
       missing = true;
       return null;
     }
+    if (!worlds.has(world)) worlds.set(world, file);
     for (const entry of world.packages) {
       const key = `${entry.package} ${entry.version} ${entry.source}`;
       if (!seen.has(key)) {
@@ -291,7 +294,7 @@ function execute(argv, env) {
     if (file.kind === "css") {
       reached = reached || reachesLuz(file.path, imports);
       // The warnings about a stylesheet are for any stylesheet, whether it names LUZ or not
-      for (const found of cssRules({ file: file.path, css: parsed.css, text: file.text, world: () => worldOf(directory), take })) findings.push(found);
+      for (const found of cssRules({ file: file.path, css: parsed.css, text: file.text, world: () => worldOf(directory, file.path), take })) findings.push(found);
       if (missing) return usageError(NO_MANIFEST);
     } else {
       doc = documentOf(parsed.records, file.path, imports);
@@ -305,7 +308,7 @@ function execute(argv, env) {
     }
     if (!namesLuz(parsed)) continue;
     if (doc !== null && doc.page && file.kind === "html" && parsed.errors.length === 0) named.push(file.path);
-    const world = worldOf(directory);
+    const world = worldOf(directory, file.path);
     if (world === null) return usageError(NO_MANIFEST);
     for (const found of checkParsed(parsed, { world, defined, take, doc })) findings.push(found);
   }
@@ -316,6 +319,7 @@ function execute(argv, env) {
     for (const found of themeFindings({ files: sheets, named: given, linked, tokensFor: (path, bundled) => facts.tokensFor(dirname(resolve(cwd, path)), bundled) })) findings.push(found);
   }
   if (named.length > 0 && !reached) findings.push(finding("load/no-stylesheet", { file: named[0], vars: { count: String(named.length) } }));
+  for (const found of projectVersions({ worlds: [...worlds].map(([world, file]) => ({ world, file })), cwd })) findings.push(found);
   // A warning a config switched off is not reported; a blocking rule cannot be switched off
   const kept = findings.filter((found) => !(found.severity === "warn" && config.rules[found.rule] === "off"));
   const order = new Map(PACKAGE_ORDER.map((name, index) => [`@luz-ds/${name}`, index]));

@@ -195,5 +195,7 @@
   "ai.agents.need.luz-migrate": "A site that already exists, moved to LUZ one page at a time",
   "ai.agents.need.luz-translate": "Pages or catalogs of strings in another language, with a glossary and a translation a person still has to review",
   "ai.agents.need.luz-meta": "The head of your pages and the files around it (description, social cards, structured data, robots.txt, sitemap) written correctly",
-  "ai.agents.need.luz-license": "The MIT licence and the notices of third-party work next to what your project publishes"
+  "ai.agents.need.luz-license": "The MIT licence and the notices of third-party work next to what your project publishes",
+  "upgrade.changelog": "The details are in the changelog of",
+  "upgrade.quiet": "These releases ask nothing of you"
 }

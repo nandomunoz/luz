@@ -160,6 +160,8 @@ jobs:
       contents: read
     outputs:
       unpublished: ${{ steps.registry.outputs.unpublished }}
+      # v<version> of tokens, core and catalog when npm lacks it, else empty
+      tag: ${{ steps.registry.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -241,3 +243,32 @@ jobs:
         run: node scripts/publish.js --from release-tarballs
         env:
           LUZ_TARBALLS_SHA256: ${{ needs.dist.outputs.sums }}
+
+  # The tag of the version tokens, core and catalog share, once npm has it. The
+  # one job with `contents: write` after a publish: no checkout, no install, no
+  # code of the repository, two calls to the API. A tag that exists is left as
+  # it is. A release of a tool alone (check, ai) has no tag
+  tag:
+    name: Tag the release
+    needs: [gate, publish]
+    if: needs.publish.result == 'success' && needs.gate.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.gate.outputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::not a version tag"
+            exit 1
+          fi
+          if gh api --silent "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>/dev/null; then
+            echo "$TAG exists already"
+            exit 0
+          fi
+          gh api --silent "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          echo "$TAG is $GITHUB_SHA"

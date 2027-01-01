@@ -10,6 +10,7 @@
  *   luz-ai doctor [--dir <folder>] [--json]
  *   luz-ai lint [path...] [--target portable|claude] [--json]
  *   luz-ai facts [--json]
+ *   luz-ai upgrade [--dir <folder>] [--json]
  *   luz-ai site new --name <name> --kind <kind> --stack <stack> --target <folder> [--lang <code>] [--theme <look> [--tone <tone>]] [--dry-run] [--force] [--json]
  *   luz-ai shot --target <folder> [--page <file>] [--out <folder>] [--json]
  *
@@ -71,6 +72,7 @@ Commands:
   list      what the project has of luz-ai and what it does not: the skill, the agents and the small skills
   add       add an agent or a skill to a project (an agent for Claude Code, Gemini CLI or Codex); also agent add, skill add
   remove    take an agent or a skill of luz-ai out of a project
+  upgrade   what changes for this project between its versions of LUZ and the latest (it only reads)
   facts     the versions, the kinds of site and the stacks of this release
   doctor    the project, the assistants it has and whether their skills and agents pass lint
   lint      the front matter and the body of skills (SKILL.md) and subagents (.md)
@@ -235,12 +237,27 @@ Example:
   luz-ai facts --json
 `;
 
+const HELP_UPGRADE = `luz-ai upgrade: what changes for this project between its versions of LUZ and the ones this luz-ai knows. It only reads.
+
+Usage:
+  luz-ai upgrade [--dir <folder>] [--json]
+
+The versions of tokens, core, catalog and check are read from node_modules, else the lockfile, else package.json, and from
+the CDN addresses of the pages. The changes are the CHANGELOGs of the packages, carried by this command: it asks nothing to
+the network, so run it as npx @luz-ds/ai@latest upgrade. It lists first what breaks or changes to the eye in what the
+project uses (the classes, tags, files and functions its sources name), then the rest, then the commands to run.
+It says when the three packages are not at one version. It changes nothing, and exits 0 whatever it finds.
+
+Example:
+  luz-ai upgrade --dir .
+`;
+
 const HELP_DOCTOR = `luz-ai doctor: the project, its assistants, and a lint of what it finds.
 
 Usage:
   luz-ai doctor [--dir <folder>] [--json]
 
-Reads package.json for the @luz-ds packages, looks for the assistants' folders (.claude, .agents, .codex,
+Reads package.json for the @luz-ds packages, says when they are old or not at one version, looks for the assistants' folders (.claude, .agents, .codex,
 .gemini, .cursor, AGENTS.md, CLAUDE.md), warns when AGENTS.md is over the 32 KiB that Codex reads, and runs
 lint on the skills and agents it finds. A warning never fails; exit 0 or 1.
 
@@ -611,6 +628,9 @@ function runDoctor(dir) {
       warnings.push("package.json is not valid JSON: the @luz-ds packages were not read");
     }
   }
+  const versions = luzVersions(dir);
+  const old = versions.packages.filter((p) => p.state === "behind");
+  if (old.length || !versions.sameVersion) warnings.push(`${[...(old.length ? [`${old.map((p) => `${p.name} ${p.versions[0]}`).join(", ")} ${old.length === 1 ? "is" : "are"} not the latest`] : []), ...(versions.sameVersion ? [] : ["tokens, core and catalog are not at one version"])].join(", and ")}: npx @luz-ds/ai@latest upgrade says what changes for this project`);
   const assistants = [".claude", ".agents", ".codex", ".gemini", ".cursor", "AGENTS.md", "CLAUDE.md"].filter((n) => existsSync(join(dir, n)));
   const agentsMd = join(dir, "AGENTS.md");
   if (existsSync(agentsMd)) {
@@ -1347,6 +1367,227 @@ function removeText({ dryRun, name, files, notes }) {
   return `${out.join("\n")}\n`;
 }
 
+// ---- upgrade: from the versions of the project to the ones of this luz-ai ----------------------------------------
+
+// The three packages that share one version, and the checker, which has its own
+const GROUP = ["tokens", "core", "catalog"];
+const UPGRADES = [...GROUP, "check"];
+const SOURCES = /\.(?:html?|css|scss|less|m?[jt]sx?|vue|astro|svelte|mdx|php|njk|liquid|hbs|ejs|erb|twig)$/i;
+// Never a source of the project: what a tool installs or writes
+const NOT_READ = new Set(["node_modules", "dist", "build", "out", "coverage", "vendor"]);
+const MAX_SOURCES = 5000;
+const MAX_SOURCE_BYTES = 1 << 20;
+const UPGRADE_PAGE = "https://luzds.com/docs/get-started/upgrade/";
+
+/** [major, minor, patch] of the first full version in a text, or null: a range counts as its lowest version. */
+const triple = (text) => /(\d{1,6})\.(\d{1,6})\.(\d{1,6})/.exec(String(text))?.slice(1, 4).map(Number) ?? null;
+const older = (a, b) => {
+  const [x, y] = [triple(a), triple(b)];
+  return (x[0] - y[0] || x[1] - y[1] || x[2] - y[2]) < 0;
+};
+const versionIn = (text) => triple(text)?.join(".") ?? null;
+
+/** The package.json files and the sources of a project. No link is followed and no folder that starts with a dot is entered. */
+function projectFiles(base) {
+  const files = [];
+  const manifests = [];
+  const folders = [base];
+  let cut = false;
+  while (folders.length) {
+    const folder = folders.shift();
+    let entries = [];
+    try {
+      entries = readdirSync(folder, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1));
+    } catch {}
+    for (const entry of entries) {
+      const path = join(folder, entry.name);
+      if (entry.isDirectory() && !entry.name.startsWith(".") && !NOT_READ.has(entry.name)) folders.push(path);
+      else if (!entry.isFile()) continue;
+      else if (entry.name === "package.json") manifests.push(path);
+      else if (SOURCES.test(entry.name)) {
+        if (files.length === MAX_SOURCES) cut = true;
+        else files.push(path);
+      }
+    }
+  }
+  return { files, manifests, cut };
+}
+
+/** A file of the project as text, or "" when it is too large or cannot be read. */
+function sourceText(path, max = MAX_SOURCE_BYTES) {
+  try {
+    return statSync(path).size > max ? "" : readText(path);
+  } catch {
+    return "";
+  }
+}
+
+const parsed = (text) => {
+  try {
+    const data = JSON.parse(text);
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return {};
+  }
+};
+
+/** The versions a lockfile resolved for a package: npm, pnpm, yarn and bun. */
+function lockedVersions(folder, pkg) {
+  const name = `@luz-ds/${pkg}`;
+  const read = (file) => sourceText(join(folder, file), 32 << 20);
+  const npm = Object.entries(parsed(read("package-lock.json")).packages ?? {}).filter(([path]) => path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`)).map(([, entry]) => entry?.version);
+  const others = ["pnpm-lock.yaml", "bun.lock"].flatMap((file) => [...read(file).matchAll(new RegExp(`${name}@(\\d+\\.\\d+\\.\\d+)`, "g"))].map((m) => m[1]));
+  const yarn = [...read("yarn.lock").matchAll(new RegExp(`^"?${name}@[^\\n]*:\\n\\s+version:? "?(\\d+\\.\\d+\\.\\d+)`, "gm"))].map((m) => m[1]);
+  return [...new Set([...npm, ...others, ...yarn].map(versionIn).filter(Boolean))];
+}
+
+/** The version a package.json gets for one package: the one installed, else the one locked, else the lowest its range takes. */
+function resolvedVersions(base, folder, pkg, range) {
+  const up = [];
+  for (let at = folder; ; at = dirname(at)) {
+    up.push(at);
+    if (dirname(at) === at) break;
+  }
+  for (const at of up) {
+    const version = versionIn(parsed(sourceText(join(at, "node_modules/@luz-ds", pkg, "package.json"))).version ?? "");
+    if (version) return { versions: [version], from: "installed" };
+  }
+  for (const at of up.slice(0, up.indexOf(base) + 1)) {
+    const versions = lockedVersions(at, pkg);
+    if (versions.length) return { versions, from: "lockfile" };
+  }
+  const version = versionIn(range);
+  return { versions: version ? [version] : [], from: "package.json" };
+}
+
+/** The packages of LUZ the project has and at which version: from its package.json files and from the CDN URLs of its sources. */
+function luzVersions(base) {
+  const found = new Map(UPGRADES.map((pkg) => [pkg, { versions: new Set(), from: new Set(), files: new Set(), floating: false }]));
+  const { files, manifests, cut } = projectFiles(base);
+  for (const file of manifests) {
+    const data = parsed(sourceText(file));
+    const declared = { ...data.peerDependencies, ...data.devDependencies, ...data.dependencies };
+    for (const pkg of UPGRADES) {
+      const range = declared[`@luz-ds/${pkg}`];
+      if (typeof range !== "string") continue;
+      const { versions, from } = resolvedVersions(base, dirname(file), pkg, range);
+      const entry = found.get(pkg);
+      versions.forEach((v) => entry.versions.add(v));
+      entry.from.add(from);
+      if (!versions.length) entry.floating = true;
+    }
+  }
+  const texts = [];
+  for (const file of files) {
+    const text = sourceText(file);
+    if (!text.includes("luz")) continue;
+    texts.push(text);
+    // Only an address: a specifier of an import has the version of the package.json
+    for (const [, pkg, version] of text.matchAll(/\/\/[^\s"'`)<>]{1,200}?@luz-ds\/(tokens|core|catalog)(?:@([^/\s"'`)<>]{1,40}))?\//g)) {
+      const entry = found.get(pkg);
+      const exact = /^\d+\.\d+\.\d+(?![\w.])/.test(version ?? "") ? versionIn(version) : null;
+      entry.from.add("cdn");
+      if (exact) entry.versions.add(exact);
+      else entry.floating = true;
+      // The name of a file is written only when it is plain, as in doctor
+      const shown = relative(base, file).split(sep).join("/");
+      entry.files.add(/^[\w@./[\]-]{1,120}$/.test(shown) ? shown : "a file with an unusual name");
+    }
+  }
+  const packages = UPGRADES.filter((pkg) => found.get(pkg).from.size).map((pkg) => {
+    const { versions, from, files: at, floating } = found.get(pkg);
+    const sorted = [...versions].sort((a, b) => (older(a, b) ? -1 : older(b, a) ? 1 : 0));
+    const latest = FACTS.versions[pkg];
+    const state = !sorted.length ? "unknown" : older(sorted[0], latest) ? "behind" : older(latest, sorted.at(-1)) ? "ahead" : "current";
+    return { name: `@luz-ds/${pkg}`, versions: sorted, from: [...from], floating, files: [...at], latest, state };
+  });
+  const group = new Set(packages.filter((p) => p.name !== "@luz-ds/check").flatMap((p) => p.versions));
+  return { packages, sameVersion: group.size < 2, texts, cut };
+}
+
+/** The names of LUZ in the sources: the blocks of its classes and tags, its hooks, and the files and subpaths of its packages. */
+function luzNames(texts) {
+  const names = new Set();
+  for (const text of texts) {
+    for (const [name] of text.matchAll(/(?<![\w-])(?:luz|o|u)-[a-z0-9]+(?:-[a-z0-9]+)*/g)) names.add(name);
+    for (const [name] of text.matchAll(/data-luz-[a-z0-9]+(?:-[a-z0-9]+)*/g)) names.add(name);
+    for (const [, path] of text.matchAll(/@luz-ds\/((?:tokens|core|catalog)[^\s"'`)<>;]{0,120})/g)) {
+      const clean = path.replace(/@[^/]*/, "");
+      const file = /([a-z0-9][a-z0-9.-]*?)(?:\.min)?\.(css|js)$/.exec(clean);
+      names.add(file ? `${file[1]}.${file[2]}` : `@luz-ds/${clean}`);
+    }
+  }
+  return names;
+}
+
+function runUpgrade(dir) {
+  const base = resolve(dir);
+  const { packages, sameVersion, texts, cut } = luzVersions(base);
+  const behind = packages.filter((p) => p.state === "behind");
+  const changes = JSON.parse(readFileSync(join(ASSETS, "changes.json"), "utf-8"));
+  const from = Object.fromEntries(behind.map((p) => [p.name.slice("@luz-ds/".length), p.versions[0]]));
+  const pending = changes.filter((change) => Object.entries(change.in).some(([pkg, version]) => from[pkg] && older(from[pkg], version)));
+  const names = pending.length ? luzNames(texts) : new Set();
+  const rows = pending.map(({ in: at, breaking, text, names: about }) => {
+    // A function is looked for as a word: its name is not one of the patterns above
+    const uses = about.filter((name) => names.has(name) || (/^[A-Za-z][a-z]+[A-Z]\w*$/.test(name) && texts.some((t) => t.includes(name))));
+    return { version: at.core ?? at.tokens ?? at.catalog, packages: Object.keys(at).map((pkg) => `@luz-ds/${pkg}`), breaking, about, uses, every: about.length === 0, text: echo(text, 400) };
+  });
+  const touches = (row) => row.every || row.uses.length > 0;
+  const declared = packages.filter((p) => p.from.some((f) => f !== "cdn") && (p.state === "behind" || (!sameVersion && p.name !== "@luz-ds/check")));
+  const install = existsSync(join(base, "pnpm-lock.yaml")) ? "pnpm add" : existsSync(join(base, "yarn.lock")) ? "yarn add" : existsSync(join(base, "bun.lock")) || existsSync(join(base, "bun.lockb")) ? "bun add" : "npm install";
+  const linked = packages.filter((p) => p.from.includes("cdn") && (p.state === "behind" || p.floating || !sameVersion));
+  const move = behind.length > 0 || (!sameVersion && !packages.some((p) => p.state === "ahead"));
+  const run = move
+    ? [
+        ...(declared.length ? [`${install} ${declared.map((p) => `${p.name}@${p.latest}`).join(" ")}`] : []),
+        ...(linked.length ? [`in the CDN addresses write ${linked.map((p) => `${p.name}@${p.latest}`).join(", ")} (${[...new Set(linked.flatMap((p) => p.files))].slice(0, 5).join(", ")}${new Set(linked.flatMap((p) => p.files)).size > 5 ? ", …" : ""}), and copy again the integrity hash of the tags that have one`] : []),
+        `npx @luz-ds/check@${FACTS.versions.check}`,
+        `npx @luz-ds/tokens@${FACTS.versions.tokens} check-contrast <your theme>.css, if the project has a theme of its own`,
+      ]
+    : [];
+  const notes = [];
+  if (!sameVersion) notes.push("tokens, core and catalog are not at one version: they are released together and tested only together");
+  for (const p of packages) {
+    if (p.state === "ahead") notes.push(`${p.name} ${p.versions.at(-1)} is newer than the ${p.latest} this luz-ai knows: run npx @luz-ds/ai@latest upgrade`);
+    if (p.floating) notes.push(`${p.name} has a place with no exact version, which changes by itself: pin ${p.latest}`);
+  }
+  if (cut) notes.push(`only the first ${MAX_SOURCES} source files were read`);
+  return {
+    ok: true,
+    dir: base,
+    packages,
+    sameVersion,
+    upToDate: packages.length > 0 && !behind.length && sameVersion && !packages.some((p) => p.state !== "current" || p.floating),
+    first: rows.filter((r) => r.breaking && touches(r)),
+    also: rows.filter((r) => !r.breaking && touches(r)),
+    breakingElsewhere: rows.filter((r) => r.breaking && !touches(r)),
+    elsewhere: rows.filter((r) => !r.breaking && !touches(r)),
+    notes,
+    run,
+  };
+}
+
+function upgradeText({ packages, upToDate, first, also, breakingElsewhere, elsewhere, notes, run }) {
+  if (!packages.length) return "upgrade: no version of @luz-ds/tokens, core or catalog found in package.json or in a CDN address. A copy of the files in the project says no version: compare it by hand\n";
+  if (upToDate) return `upgrade: up to date, ${packages.map((p) => `${p.name} ${p.latest}`).join(", ")}\n`;
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const behind = packages.filter((p) => p.state === "behind").length;
+  const line = (r) => `  ${r.version} ${r.every ? "every page" : r.uses.slice(0, 3).join(", ")}: ${r.text}`;
+  const list = (title, rows, max, write = line) => (rows.length ? [title, ...rows.slice(0, max).map(write), ...(rows.length > max ? [`  … and ${rows.length - max} more (use --json)`] : [])] : []);
+  return `${[
+    `upgrade: ${count(behind, "package", "packages")} behind, ${count(first.length, "breaking or visible change", "breaking or visible changes")} to look at first, ${also.length} more in what this project uses`,
+    ...packages.map((p) => `  ${p.name} ${p.versions.join(" and ") || "with no exact version"} (${p.from.join(", ")}), the latest is ${p.latest}`),
+    ...notes.map((n) => `note: ${n}`),
+    ...list("look at first:", first, 12),
+    ...list("also changed, in what this project uses:", also, 12),
+    ...list("breaking, about pieces not found here:", breakingElsewhere, 12, (r) => `  ${r.version} ${r.text.length > 140 ? `${r.text.slice(0, 139)}…` : r.text}`),
+    ...(elsewhere.length ? [`not listed: ${count(elsewhere.length, "change", "changes")} about pieces not found here (--json has them)`] : []),
+    ...(run.length ? ["then, one step at a time:", ...run.map((r) => `  ${r}`)] : []),
+    `more: ${UPGRADE_PAGE}`,
+  ].join("\n")}\n`;
+}
+
 // ---- init: put this skill where an assistant reads it ----------------------------------------------------------
 
 // Where each assistant reads a skill of a project, each read at its source on 2026-11-23: Claude Code (.claude/skills only),
@@ -1514,8 +1755,8 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
   if (command === "--help" || command === "-h") return show(banner(tty) + HELP);
   // The scan luz-money ran left with it: the version that has the skill still has the command
   if (command === "money") return usage(`${retiredText("luz-money")}. Its scan is in that version: npx @luz-ds/ai@${RETIRED["luz-money"]} money scan --json`);
-  if (!command) return usage("a command is missing (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, doctor or lint)", true);
-  if (!["init", "site", "agent", "skill", "facts", "doctor", "lint", "list", "remove", "shot"].includes(command)) return usage(`"${command}" is not a command (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, doctor, lint, shot)`, true);
+  if (!command) return usage("a command is missing (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, upgrade, doctor or lint)", true);
+  if (!["init", "site", "agent", "skill", "facts", "upgrade", "doctor", "lint", "list", "remove", "shot"].includes(command)) return usage(`"${command}" is not a command (init, new, magic, site new, agents, skills, list, add, remove, agent, skill, facts, upgrade, doctor, lint, shot)`, true);
   let args;
   try {
     args = parseArgs({
@@ -1551,7 +1792,7 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
     const v = values[flag];
     if (v !== undefined && (/[\r\n]/.test(v) || HIDDEN.test(v) || v.startsWith("-"))) return usage(`--${flag} is a path on one line, with no control or hidden character, and not starting with "-"`);
   }
-  if (values.help) return show({ init: HELP_INIT, site: HELP_SITE, agent: HELP_AGENT, skill: HELP_SKILL, facts: HELP_FACTS, doctor: HELP_DOCTOR, lint: HELP_LINT, list: HELP_LIST, remove: HELP_REMOVE, shot: HELP_SHOT }[command]);
+  if (values.help) return show({ init: HELP_INIT, site: HELP_SITE, agent: HELP_AGENT, skill: HELP_SKILL, facts: HELP_FACTS, upgrade: HELP_UPGRADE, doctor: HELP_DOCTOR, lint: HELP_LINT, list: HELP_LIST, remove: HELP_REMOVE, shot: HELP_SHOT }[command]);
   const retired = ["agent", "skill", "remove"].includes(command) && positionals.find((p) => Object.hasOwn(RETIRED, p));
   if (retired) return usage(retiredText(retired));
   if (values.all && command !== "init") return usage("--all is only for init");
@@ -1575,13 +1816,19 @@ export function main(argv, { tty = Boolean(process.stdout.isTTY) } = {}) {
       if (isLink(at)) return usage(`${relative(here, at)} is a symbolic link: nothing was written`);
     }
   }
-  if (command === "list" || command === "remove") {
+  if (command === "list" || command === "upgrade" || command === "remove") {
     const base = resolve(values.dir ?? ".");
     if (!existsSync(base)) return usage(`${base} was not found`);
     if (command === "list") {
       if (positionals.length) return usage("list takes no word: use --dir <folder>");
       const report = runList(values.dir ?? ".");
       process.stdout.write(values.json ? `${JSON.stringify(report, null, 2)}\n` : listPiecesText(report));
+      return 0;
+    }
+    if (command === "upgrade") {
+      if (positionals.length) return usage("upgrade takes no word: use --dir <folder>");
+      const report = runUpgrade(values.dir ?? ".");
+      process.stdout.write(values.json ? `${JSON.stringify(report, null, 2)}\n` : upgradeText(report));
       return 0;
     }
     if (positionals.length > 1) return usage("remove takes one name");

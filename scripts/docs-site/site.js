@@ -48,6 +48,7 @@ import { panel as structureBlock } from "./catalog-blocks/structure.js";
 import { CASCADE, FITS_KINDS, fileKinds, fitsKindsOf, isKindFile, kindPatterns } from "./kinds.js";
 import { fillAiMarkers } from "./ai.js";
 import { fillCommandMarkers } from "./ai-commands.js";
+import { fillReleaseMarker } from "./upgrade.js";
 import { fillAgentMarkers } from "./ai-agents.js";
 import { aiSections } from "./ai-page.js";
 import { cliDemo } from "./cli-demo.js";
@@ -103,7 +104,7 @@ const FRONT_MATTER = {
   lead: { default: "true" },
   // A block the generator writes after the content: "gallery", "a-z" or "snippets"; "notfound" (the
   // 404) one block per other docs language; "ai" writes its tables where the content has
-  // `<!-- luz:ai files -->` and `<!-- luz:ai rules -->`; "ai-commands" writes the commands of the luz skill at `<!-- luz:commands -->`, "ai-agents" its agents and skills at `<!-- luz:agents needs|agents|skills -->`
+  // `<!-- luz:ai files -->` and `<!-- luz:ai rules -->`; "ai-commands" writes the commands of the luz skill at `<!-- luz:commands -->`, "ai-agents" its agents and skills at `<!-- luz:agents needs|agents|skills -->`, "upgrade" what each release asks of a project at `<!-- luz:releases -->`
   generate: { default: "" },
 };
 
@@ -296,7 +297,7 @@ export function parseFrontMatter(source, file, areas = null) {
   }
   if (!["h2", "h2,h3", "false"].includes(meta.toc)) throw new Error(`${file}: toc is "h2", "h2,h3" or "false"`);
   if (!["", "controls"].includes(meta.parts)) throw new Error(`${file}: parts is "controls" or empty`);
-  if (!["", "gallery", "a-z", "snippets", "ai", "ai-commands", "ai-agents", "notfound"].includes(meta.generate)) throw new Error(`${file}: generate is "gallery", "a-z", "snippets", "ai", "ai-commands", "ai-agents" or "notfound"`);
+  if (!["", "gallery", "a-z", "snippets", "ai", "ai-commands", "ai-agents", "upgrade", "notfound"].includes(meta.generate)) throw new Error(`${file}: generate is "gallery", "a-z", "snippets", "ai", "ai-commands", "ai-agents", "upgrade" or "notfound"`);
   if (meta.group && !NAME.test(meta.group)) throw new Error(`${file}: group "${meta.group}" is not a valid name`);
   // "Fits best" (decision 71): both keys on a pattern page of catalog, on no other page
   const fitsPage = isCatalogPattern(meta);
@@ -1543,7 +1544,7 @@ function renderPageIn(page, site, options) {
   const strings = { locale, used: options.used };
   const expanded = expand(page.body, { file: page.file, firstLine: page.bodyLine, partial: reader.partial, current, placeholders: false, ...strings });
   // "ai" is written inside the content, at its two markers, so it is known to the table of contents
-  const filled = withComponentLinks(page.meta.generate === "ai" ? fillAiMarkers(expanded, site, { file: page.file }) : page.meta.generate === "ai-commands" ? fillCommandMarkers(expanded, site, { file: page.file }) : page.meta.generate === "ai-agents" ? fillAgentMarkers(expanded, site, { file: page.file }) : expanded, page, site, options);
+  const filled = withComponentLinks(page.meta.generate === "ai" ? fillAiMarkers(expanded, site, { file: page.file }) : page.meta.generate === "ai-commands" ? fillCommandMarkers(expanded, site, { file: page.file }) : page.meta.generate === "ai-agents" ? fillAgentMarkers(expanded, site, { file: page.file }) : page.meta.generate === "upgrade" ? fillReleaseMarker(expanded, site, { file: page.file }) : expanded, page, site, options);
   // `<!-- luz:generated -->` in the content puts the generated block where it stands, once
   const block = renderGenerated(page, site, options);
   const marked = filled.includes(GENERATED_MARKER);
@@ -2815,6 +2816,7 @@ export function buildSite(site, { extra = [], unchecked = [], root, languages = 
       (key.startsWith("snippets.") && !generates.has("snippets")) ||
       (key.startsWith("ai.") && !generates.has("ai")) ||
       (key.startsWith("az.") && !generates.has("a-z")) ||
+      (key.startsWith("upgrade.") && !generates.has("upgrade")) ||
       (key.startsWith("notfound.") && !site.notFound);
     for (const key of Object.keys(docsI18n.reference.strings)) if (conditional(key)) used.add(key);
     problems.push(...unusedKeys({ default: docsI18n.reference }, used));

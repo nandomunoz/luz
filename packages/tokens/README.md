@@ -123,6 +123,14 @@ ET Book ships roman, italic, semi-bold and bold. Sans and mono are system stacks
 
 No breaking changes in 0.6.1.
 
+Coming from an older version, read every line above yours. `npx @luz-ds/ai@latest upgrade` says which of them touch your project: https://luzds.com/docs/get-started/upgrade/
+
+- **0.5.0**: The sidebar is the colour of the page in light, in high contrast and in… **Breaking:** in light and in high contrast `.luz-sidebar` is no longer a dark panel. To keep it dark, set the `--luz-sidebar-*` tokens in your own CSS, with the values they had in `@luz-ds/tokens` 0.4.1.
+- **0.4.0**: The default color mode now follows the system, with no script. **Breaking:** a page that names no mode can come out dark, or in high contrast, where it was always light. To keep it light, write `<html data-theme="light">`.
+- **0.4.0**: **Breaking:** the Auto of `<luz-theme-time>` no longer follows the hour of the day: it follows the system, as core's `<luz-theme-mode>` does. The time of day is now a choice the reader makes: the slider of `variant="bar"`, a moment option (`show="moments"`) or `pin(hour)` set a…
+- **0.3.0**: The patterns of a landing page, a blog, a web application and a documentation site are components of `@luz-ds/catalog` now, one stylesheet each.
+- **0.3.0**: The navbar, the sidebar (with its brand and `.luz-nav-toggle`), the terminal and the timeline (`<luz-timeline>`)… **Breaking** for whoever imports their scripts or loads core's `luz.css` and expects them in it. The classes, the markup, the attributes and the look are the same.
+
 Older versions: https://github.com/nandomunoz/luz/blob/main/packages/tokens/CHANGELOG.md
 
 ### Read first

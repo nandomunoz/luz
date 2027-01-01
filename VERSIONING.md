@@ -134,6 +134,7 @@ The three packages are versioned together (same version number) with [changesets
    - packs the tarballs in a job with no publish rights and uploads them with their sha256
    - waits for approval in the `release` environment
    - publishes every version that is not on npm yet, tokens first, with provenance, from the tarballs it verified (it builds nothing)
+   - tags the commit `v<version>` when tokens, core and catalog went out, in a job of its own that installs nothing; a release of a tool alone has no tag
 
 Publishing uses npm trusted publishing (OIDC), so there is no npm token to manage.
 
