@@ -60,7 +60,12 @@ test("with no mode the theme is light, whatever the system says", async ({ page 
 });
 
 test("one mode is retouched with a short selector", async ({ page }) => {
-  await page.addStyleTag({ content: '[data-theme="my-brand"][data-mode="dark"] { --luz-brand-primary: #ffd166; }' });
+  // Not addStyleTag(): it waits for a load event that never comes with scripts off
+  await page.evaluate(() => {
+    const style = document.createElement("style");
+    style.textContent = '[data-theme="my-brand"][data-mode="dark"] { --luz-brand-primary: #ffd166; }';
+    document.head.append(style);
+  });
   expect(await painted(page, "--luz-brand-primary")).toEqual(MODES.light.link);
   await page.evaluate(() => (document.documentElement.dataset.mode = "dark"));
   expect(await painted(page, "--luz-brand-primary")).toEqual([255, 209, 102]);
