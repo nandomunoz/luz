@@ -20,10 +20,10 @@ keywords: spa, single-page app, vue, react, typescript, ssr, pwa, csp, service w
             <tr><th scope="col">Module</th><th scope="col">In an app</th><th scope="col">What to do</th></tr>
           </thead>
           <tbody>
-            <tr><td data-label="Module"><div><code>@luz-ds/core</code></div></td><td data-label="In an app"><div>Works by itself</div></td><td data-label="What to do"><div>Import it once, in the file that starts the app. It covers the theme buttons, the copy buttons and the modals.</div></td></tr>
+            <tr><td data-label="Module"><div><code>@luz-ds/core</code></div></td><td data-label="In an app"><div>Works by itself</div></td><td data-label="What to do"><div>Import it once, in the file that starts the app. It covers the <code>.luz-theme-apply-btn</code> buttons, the copy buttons and the modals.</div></td></tr>
             <tr><td data-label="Module"><div><code>@luz-ds/core/clipboard</code></div></td><td data-label="In an app"><div>Works by itself</div></td><td data-label="What to do"><div>Nothing more: <code>@luz-ds/core</code> includes it.</div></td></tr>
             <tr><td data-label="Module"><div><code>@luz-ds/core/modal</code></div></td><td data-label="In an app"><div>Works by itself</div></td><td data-label="What to do"><div>Nothing more. <code>showModal()</code> and the <code>command</code> attribute are the browser's.</div></td></tr>
-            <tr><td data-label="Module"><div><code>@luz-ds/core/theme</code></div></td><td data-label="In an app"><div>Works by itself</div></td><td data-label="What to do"><div>Nothing more, for the buttons of a theme. Call <code>applyTheme()</code> to change it from your code.</div></td></tr>
+            <tr><td data-label="Module"><div><code>@luz-ds/core/theme</code></div></td><td data-label="In an app"><div>Works by itself</div></td><td data-label="What to do"><div>Nothing more, for the <code>.luz-theme-apply-btn</code> buttons. Call <code>applyTheme()</code> to change it from your code.</div></td></tr>
             <tr><td data-label="Module"><div><code>@luz-ds/core/theme-mode</code></div></td><td data-label="In an app"><div>Works by itself</div></td><td data-label="What to do"><div>Import it: <code>&lt;luz-theme-mode&gt;</code> was not on the page when <code>@luz-ds/core</code> looked.</div></td></tr>
             <tr><td data-label="Module"><div><code>@luz-ds/core/toast</code></div></td><td data-label="In an app"><div>Works by itself</div></td><td data-label="What to do"><div>Import it and call <code>showToast()</code>. It writes the message outside your views, so a render does not remove it.</div></td></tr>
             <tr><td data-label="Module"><div><code>@luz-ds/core/tabs</code></div></td><td data-label="In an app"><div>Start it after each render</div></td><td data-label="What to do"><div><code>initTabs(root)</code></div></td></tr>
@@ -102,7 +102,7 @@ useEffect(() =&gt; initTabs(view.current!), []);</code></pre>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">JS</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-app-color" aria-label="Copy the theme-color code">Copy</button>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-app-color" aria-label="Copy the code for the browser color">Copy</button>
         </div>
         <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="The color of the browser follows the mode"><code id="code-app-color">document.addEventListener("luz-theme-mode:change", () =&gt; {
   const page = getComputedStyle(document.documentElement).getPropertyValue("--luz-surface-page");

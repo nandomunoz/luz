@@ -2,7 +2,7 @@
 title: LUZ en una aplicación
 description: Qué scripts funcionan solos en una aplicación de una sola página, cuáles inicias tras un renderizado y qué deben saber Vue, React y un service worker.
 keywords: spa, aplicación de una sola página, vue, react, typescript, ssr, pwa, csp, service worker
-source: c2c348ae151b
+source: 9dea46dcb030
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="scripts">
@@ -20,10 +20,10 @@ reviewed: false
             <tr><th scope="col">Módulo</th><th scope="col">En una aplicación</th><th scope="col">Qué hacer</th></tr>
           </thead>
           <tbody>
-            <tr><td data-label="Módulo"><div><code>@luz-ds/core</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo una vez, en el archivo que arranca la aplicación. Cubre los botones de tema, los de copiar y los modales.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo una vez, en el archivo que arranca la aplicación. Cubre los botones <code>.luz-theme-apply-btn</code>, los de copiar y los modales.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/clipboard</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más: <code>@luz-ds/core</code> lo incluye.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/modal</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más. <code>showModal()</code> y el atributo <code>command</code> son del navegador.</div></td></tr>
-            <tr><td data-label="Módulo"><div><code>@luz-ds/core/theme</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más, para los botones de un tema. Llama a <code>applyTheme()</code> para cambiarlo desde tu código.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/theme</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más, para los botones <code>.luz-theme-apply-btn</code>. Llama a <code>applyTheme()</code> para cambiar el tema desde tu código.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/theme-mode</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo: <code>&lt;luz-theme-mode&gt;</code> no estaba en la página cuando <code>@luz-ds/core</code> miró.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/toast</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo y llama a <code>showToast()</code>. Escribe el mensaje fuera de tus vistas, así que un render no lo quita.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/tabs</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initTabs(root)</code></div></td></tr>
@@ -102,7 +102,7 @@ useEffect(() =&gt; initTabs(view.current!), []);</code></pre>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">JS</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-app-color" aria-label="Copiar el código de theme-color">Copiar</button>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-app-color" aria-label="Copiar el código del color del navegador">Copiar</button>
         </div>
         <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="El color del navegador sigue al modo"><code id="code-app-color">document.addEventListener("luz-theme-mode:change", () =&gt; {
   const page = getComputedStyle(document.documentElement).getPropertyValue("--luz-surface-page");
