@@ -126,18 +126,20 @@ LUZ is not affiliated with Anthropic, OpenAI, Google or Anysphere (Cursor). Clau
 <!-- luz:ai-agents:start -->
 ## For AI agents
 
-`@luz-ds/ai` 0.3.4 is in beta: any release may break anything. Read the breaking changes below before you update, and use only what the files under "Read first" list.
+`@luz-ds/ai` 0.4.0 is in beta: any release may break anything. Read the breaking changes below before you update, and use only what the files under "Read first" list.
 
 ### Breaking changes
 
-No breaking changes in 0.3.4.
+#### **Breaking:** the skill `luz-money` and the command `luz-ai money scan` leave the package: ways to earn money from a project are not what a design system is for. 0.3.4 is the last version that has them. A copy already in a project keeps working and is never deleted: `init`, `doctor`, `list` and `lint` do not complain about it, and to take it out you delete its folder. To add it to another project, run `npx @luz-ds/ai@0.3.4 add luz-money`. A copy that asks for its scan is told the version that has it (`npx @luz-ds/ai@0.3.4 money scan --json`). A `luz` skill updated with `init --force` over one of 0.3.4 may keep the folder `assets/skills/luz-money` inside it: it is ignored.
+
+#### **Breaking:** two styles of the bare elements are gone, because a page with a design of its own had to undo them.
 
 Older versions: https://github.com/nandomunoz/luz/blob/main/packages/ai/CHANGELOG.md
 
 ### Read first
 
 1. `README.md` in this package: what the command does and its exit codes.
-2. `npx @luz-ds/ai@0.3.4 --help`: the command's options, from the version you run.
+2. `npx @luz-ds/ai@0.4.0 --help`: the command's options, from the version you run.
 3. https://luzds.com/llms.txt: the index of the documentation, short enough for a small context.
 4. https://luzds.com/llms-full.txt: the same pages in full.
 5. https://luzds.com/examples/: one standalone page of markup for each component and pattern.
@@ -148,7 +150,7 @@ Older versions: https://github.com/nandomunoz/luz/blob/main/packages/ai/CHANGELO
 
 ### Check what you write
 
-Run `npx @luz-ds/check@0.5.1 <files>` on every HTML and CSS file you write, and fix what it reports. To add the accessibility reviewer to the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists).
+Run `npx @luz-ds/check@0.6.0 <files>` on every HTML and CSS file you write, and fix what it reports. To add the accessibility reviewer to the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists).
 
 <!-- luz:ai-agents:end -->
 

@@ -1,5 +1,47 @@
 # @luz-ds/ai
 
+## 0.4.0
+
+### Minor Changes
+
+- 6832062: New command: `npx @luz-ds/ai@latest upgrade`. It reads the versions of tokens, core, catalog and check in a project (`node_modules`, the lockfile, `package.json` or the CDN addresses of the pages), says when the three packages are not at one version, and lists what changes up to the latest: first what breaks or changes to the eye in the pieces the project uses, then the rest, then the commands to run. It only reads and asks nothing to the network: the changes come from the changelogs, inside the package. `--json` gives the same as one object. `doctor` now warns when the packages are old or at different versions, and points to it.
+- 904fea7: **Breaking:** the skill `luz-money` and the command `luz-ai money scan` leave the package: ways to earn money from a project are not what a design system is for. 0.3.4 is the last version that has them. A copy already in a project keeps working and is never deleted: `init`, `doctor`, `list` and `lint` do not complain about it, and to take it out you delete its folder. To add it to another project, run `npx @luz-ds/ai@0.3.4 add luz-money`. A copy that asks for its scan is told the version that has it (`npx @luz-ds/ai@0.3.4 money scan --json`). A `luz` skill updated with `init --force` over one of 0.3.4 may keep the folder `assets/skills/luz-money` inside it: it is ignored.
+- 34ace01: How to work with LUZ, by default. The luz skill has a new reference, `references/working.md`, with nine ways of working (W1 to W9) that its steps cite: the simplest thing first, a check after every step, a stop after three rounds on the same finding, one section at a time, a reviewer who is not the writer, and done means seen working. Every `init` now also writes a short LUZ section in `AGENTS.md` with the same in five points, so an assistant works that way when nobody types `/luz`; an `AGENTS.md` that exists is never touched, and the section is printed to add by hand unless the file already has it. `doctor` warns when a project has the skill and no section.
+- 90a78d9: `/luz` offers the look when a site starts: Vejer, the default, or oslo in its two tones, azul or granate. `luz-ai new` (and `site new` and `magic`) take `--theme oslo` and `--tone azul|granate`: the starter page gets `data-theme` and `data-tone` on `<html>` and, after the tokens, the stylesheet of the theme and the small script of `@luz-ds/core` that writes the mode before the first paint. The skill has a new reference, `references/themes.md`, and `facts` lists the looks. `luz-check` no longer reads a theme file of tokens (`themes/oslo.min.css`) as tokens, so it neither counts it as the tokens nor warns `load/order` when it is linked after core.
+
+### Patch Changes
+
+- 147bb83: A neutral line after a legal review: the presets of the four kinds of site say to ask the person what a lawyer should review when the page has a form, prices, comments, accounts or a script from another origin, and not to write legal text.
+- 0ada79d: The luz skill gives the same advice as the docs about the CSS of a project: write it outside any layer, where it wins over all of LUZ. It used to ask for `@layer site`. The starter pages no longer declare layers. A site that has `@layer luz, site;` keeps working as it is. The stacks reference links the tested starters for Astro, Vue and React, and the page that says which scripts an app starts after a render.
+- 9d0e5c1: **Breaking:** two styles of the bare elements are gone, because a page with a design of its own had to undo them.
+  
+  - A bare `figure` has no background, padding or rounded corners. It keeps the space above and below. To get the frame back, write it in your own CSS: `figure { padding: var(--luz-space-sm); background: var(--luz-surface); border-radius: var(--luz-radius-md); }`. Or use the class `.luz-figure`, which has a frame with a line in the brand color.
+  - A heading with no class has the text color of its section. On a page that sets nothing it is the same color as before. It changes inside an element with a text color of its own, and inside one with its own `data-theme` that does not set `color`: set `color: var(--luz-text-primary)` there, as its paragraphs already needed. To get the old color back everywhere: `h1, h2, h3, h4, h5, h6 { color: var(--luz-text-primary); }`.
+  
+  Also:
+  
+  - Each file of `@luz-ds/core/components/` works after the tokens alone, with no `base.css`, and styles no bare element: it carries the settings, the box and the shared rules its component needs. A page that already loads `base.css` or `luz.css` looks the same.
+  - `luz.conditional.css` gives the elements with a `luz-` class their box outside `[data-luz]` too: border-box, with no margin or padding from the browser.
+  - The button, with the class or bare, reads `--luz-btn-radius`, `--luz-btn-weight`, `--luz-btn-shadow`, `--luz-btn-shadow-active` and `--luz-btn-press` (how far it sinks when pressed; never with reduced motion or in forced colors). With none set it looks as before.
+  - The docs have a page for it, "Use LUZ with your own design", with three levels: tokens only, tokens and the pieces you pick, and everything. The `/luz` skill uses the same three.
+  
+  `luz.min.css` is about 0.13 kB over its target of 11.50 kB: the button is in every page, and its properties replace the CSS each project wrote to undo it.
+- ddd523b: The block "For AI agents" of every README tells an agent to add the accessibility reviewer with `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists), instead of a redirect into `.claude/agents/`, which overwrote a file that was already there without a word.
+- 6307db0: The first round of `/luz` also asks the name of the site and the folder to write it in, which the later steps and `site new --name` already relied on.
+- 53542bb: The luz skill has a reference for the icon-only button (`.luz-btn--icon`), and the one of the toast names the module that shows it, `@luz-ds/core/toast`.
+- 6eab046: A theme starts from eight values. `@luz-ds/core/themes/_template-small.css` is a new template: the page, the surface, two texts, the divider, your colour as a link and as a button, and the text on it, each with its light and its dark side (`light-dark()`). The other tokens derive from them with `color-mix()`; status, code and chart colours are LUZ's own. `_template.css`, with every token in three blocks, stays as it was.
+  
+  **High contrast for every theme.** LUZ's high-contrast values now also answer to `data-mode="high-contrast"`, so a theme that does not write that mode gets LUZ's, where it used to stay light. A theme that writes it, such as oslo or one made from `_template.css`, looks the same. If yours sets only some tokens under `[data-theme="…"]`, those still win in high contrast: add `:not([data-mode="high-contrast"])` to the selector to leave the mode to LUZ.
+  
+  `luz-tokens check-contrast`:
+  
+  - measures `color-mix()` in `srgb` and `oklab`, `light-dark()`, `var()` inside them and your own properties, and reads `:not([data-mode="…"])`;
+  - names the token to change in each pair that fails, and says when the value is LUZ's own because the theme left it;
+  - warns about a colour under a `--luz-*` name LUZ does not have, with the closest one (`unknown` in `--json`);
+  - counts the pairs that fail (it said "undefined").
+  
+  `luz-check` measures the same, and says when a page names a theme that no file it read sets, so its contrast was not measured. The `luz-theme` skill starts from the small template.
+
 ## 0.3.4
 
 ### Patch Changes

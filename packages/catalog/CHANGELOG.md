@@ -1,5 +1,78 @@
 # @luz-ds/catalog
 
+## 0.7.0
+
+### Minor Changes
+
+- c16c1e3: A new component, `components/choice.css` (`.luz-choice`, with `--full`): one option out of a few, as a row of chips, made of a `<fieldset>` of native radio buttons with the name of the group in its `<legend>`. It is a segmented control or a set of filters with no script and no ARIA: the radio keeps the state, the arrow keys and the form value, and the selected option is the brand fill with a heavier weight, so it does not rest on colour alone. The options wrap instead of scrolling, are 44px high at least, have a dashed edge when disabled, use system colours in forced colors and a heavier edge on paper. `--full` gives every option the same share of the width. It replaces buttons with `role="radio"` and chips that toggle `aria-pressed` for a choice of one. Its page is /docs/catalog/choice/, in English and Spanish, and it fits the app and landing kinds of site. `luz-check` knows its classes.
+- c47e04b: `<luz-submenu>`: a link may carry a description under its title, for a menu of tools or of kinds of product. Write `<a class="luz-navbar__link"><strong>Title</strong> <span>One line</span></a>` (the second child may be a `<small>`): no class, no script. The link becomes two lines, the title in core's semibold and the description a step smaller (`--luz-text-sm`) in `--luz-text-secondary`, so the two are told apart by weight and size and not by colour alone; it stays one target, 44px high at least, with the same focus ring and the same chevron on the button. In the box from 769px the row of every link now fills its width, so the hover surface runs from edge to edge as in core's dropdown. One column: a group with many links is a page, not a larger box. The description is part of the link's name, so it is read with the title. About 0.1 kB gzipped. The Submenu page says it in English and Spanish.
+- 62a032a: A new component, `components/tabbar.css` (`.luz-tabbar`): the main sections of a site, three to five, as a bar at the bottom of a small screen, with no script. It is a `<nav>` of links, each with an icon over its visible label; the current one (`aria-current="page"`) is heavier and has a brand edge, and `Highlight` in forced colors, so it does not rest on colour alone. It shows at 768px and below, where the navbar folds into a panel, and is hidden above that. In a window at least 30rem high it is `position: sticky` to the bottom edge (the last child of the page, so it never covers the end of it and the page needs no padding), under the header and every overlay; in a shorter window, such as a phone on its side or 400% zoom, it stays in the flow. The links are 44px high at least, the labels wrap and hyphenate, the space under them follows `env(safe-area-inset-bottom)`, and it is hidden on paper. It replaces a copy of the navbar's links built with a script. Its page is /docs/catalog/tabbar/, in English and Spanish, and it fits the app kind of site. `luz-check` knows its classes.
+- 7db9162: The color mode is easier to set up. `default-mode` ("light", "dark" or "high-contrast") on `<luz-theme-mode>`, and `data-default-mode` on the boot script, set the mode while the visitor has chosen nothing; a system that asks for more contrast still gets it, and Auto is then stored as `auto`. `storage-key` and `data-storage-key` (on catalog's `theme-time-boot.js` too) name the storage key. The Auto radio may be left out: the button shows the mode in use and the page follows the system until the visitor chooses. With none of these, the page works as before.
+  
+  The boot scripts can be pasted into a script tag as they are published, and `@luz-ds/core/theme-boot.min.js` and `@luz-ds/catalog/theme-time-boot.min.js` are exported. With the boot script on the page, the radios no longer flash and nothing moves before the button arrives.
+  
+  `luz-theme-mode` is `display: contents` with and without its button: if you gave the tag a margin or a size of its own, set its `display` too.
+  
+  `luz.min.css` goes 20 B over its ceiling, which warns: the rules that hold the place of the button have to be there before any script.
+- e31a41c: **Breaking:** three things look different, each a defect a project found.
+  
+  - The label of a `.luz-btn` wraps when its container is narrower, centred, instead of leaving the screen of a phone. A button beside a text keeps its label on one line. To keep any label on one line, set `white-space: nowrap` on it in your own CSS.
+  - `.luz-hero__title` has a display size, `clamp(var(--luz-text-3xl), calc(var(--luz-text-2xl) + 3vw), calc(var(--luz-text-4xl) * 1.6))`: about 41 px at 320 px wide, 69 px at 1280 and 78 px at most (it was 31, 39 and 49 px). To keep the old size, set `font-size: var(--luz-text-4xl)` on it in your own CSS.
+  - `aria-current="page"` alone paints the current `.luz-sidebar__link`; `.is-active` still works. If you marked a link with `aria-current="page"` and styled it yourself, set its `background` too.
+  
+  Also:
+  
+  - New token `--luz-font-ui`, the typeface of the controls: buttons, fields and their labels, selects, tabs, pagination, the dropdown and the breadcrumb in core; the choice, the search, the tab bar, the language switch, the submenu, the navbar, the sidebar and the series picker of the chart in catalog. It is `--luz-font-sans` by default, so nothing changes until a theme sets it.
+  - In a page in Arabic, a typeface that a theme sets on the root (`--luz-font-body`, `--luz-font-heading`) now reaches the whole page. The switch to the sans is made once, where Arabic starts, and no longer again on every element.
+  - New token `--luz-sidebar-logo-text`, the text on `--luz-sidebar-logo-bg`: it is the colour of the text of the current link unless a theme sets it. In oslo it is white, because the letter of the logo was too dark on its blue and its red. `luz-tokens check-contrast` measures the pair.
+  - `luz-check` no longer warns about `role="link"` with `aria-disabled="true"` and no `href` on a `<div>` or a `<span>`, a link that is disabled for now.
+  
+  `luz.min.css` is a few bytes over its target of 11.50 kB: the wrapping of a button is what every page needs, so it belongs in core.
+- c2f5dff: One chevron for every control that opens something. `@luz-ds/tokens` has a new primitive, `--luz-icon-chevron`: an SVG in a `data:` URL that a component uses as a mask and paints with the text colour, so one value serves the three modes.
+  
+  - Core: the button of `.luz-dropdown` shows the chevron after its label, turned over and on the pressed surface while the list is open. `.luz-accordion` draws it after the summary's text (to the end of the line when closed, down when open) and no longer needs the two SVGs in the markup: the old `.luz-accordion__end` and `.luz-accordion__down` are hidden, so existing pages show one chevron; remove them when you can. `.luz-select`, where the browser has `appearance: base-select`, uses it as its picker icon, turned over while open. The triangle of a bare `select` is one shape now, with no notch in the middle.
+  - Catalog: `<luz-submenu>` draws the same chevron instead of two turned borders, and `<luz-lang-switch>` shows it after the language's name.
+  - Floating lists of choices are built the same way: the dropdown, the picker of `.luz-select`, the box of `<luz-submenu>` and the list of `<luz-lang-switch>` open a small step from their control, with the same padding, a divider edge, the medium radius and the medium shadow, and rows with the small radius and the hover surface.
+  - The tooltip paints over a sticky sidebar or bar next to its control (`z-index: var(--luz-z-toast)`), and, where the browser has anchor positioning, stays inside the window when its control is near an edge (`justify-self: anchor-center` instead of a translate).
+  
+  `@luz-ds/check` ships the refreshed manifests of tokens and core.
+  
+  Core and catalog 0.7 need `@luz-ds/tokens` 0.7: the three share one version and are published together, but with an earlier tokens the chevron is a filled square (`--luz-icon-chevron` is not defined). Install the three at the same version.
+  
+  The chevron of the language switch shows from a window of 400 px; below it the button keeps its old look, so a header with a brand, the name and a login link stays on one row on a phone.
+  
+  A site whose Content-Security-Policy has an `img-src` without `data:` gets no chevron: add `data:` to `img-src`.
+- 4453e18: oslo: a soft sheen over its flat colours. The primary button (with its class or bare) and the sidebar now draw a gradient over their fill when a theme sets `--luz-sheen` or `--luz-sidebar-sheen`; oslo sets them in light and dark (azul drifts to indigo, granate to plum) and to `none` in high contrast. The hue only drifts and darkens, so the text on the fill keeps its contrast. Hover and active change the colour under the sheen. Vejer names neither token, so a page with no theme is unchanged. The bare select's background is now one shorthand, the same result in fewer bytes, which pays for the new hook in core. `luz-check` ships the new snapshot of the packages.
+- 2cfb8ae: An opt-in theme, oslo, in `@luz-ds/tokens/themes/oslo.css` (+ `.min.css`, layer `luz.themes`; not part of `luz-tokens.css` or `luz.css`). Set `<html data-theme="oslo" data-tone="azul">` (azul is the default tone; `granate` is the other) with `data-mode` for light, dark and high contrast, or leave the mode to `<luz-theme-mode>`. It is a pale tinted page, white cards, a dark sidebar, one action colour, tinted soft shadows, the system rounded face (`ui-rounded`, no font loaded) and green, amber and red for status only; one high contrast for both tones, black on white with borders and the very dark shade of the tone for actions. `luz-tokens check-contrast` reads `data-tone` and measures it in two tones by three modes (WCAG AA 4.5:1 and 3:1). Vejer stays the default. Its pages are /docs/themes/ and /docs/themes/oslo/, in English and Spanish.
+- d6ff1e8: TypeScript types for everything the packages export, written by the build from the sources: the functions of every module, the `<luz-*>` elements by their tag (`document.querySelector("luz-theme-mode")` has `choice`, `mode` and `refresh()`), their events, and the CSS imports, which compile with `noUncheckedSideEffectImports`. If your project declares `@luz-ds/*` modules by hand, delete those declarations.
+  
+  New names that end in `.css` for the main stylesheets: `@luz-ds/tokens/luz-tokens.css`, `@luz-ds/tokens/luz-tokens.min.css`, `@luz-ds/core/luz.css` and `@luz-ds/core/luz.min.css`. The old ones (`/css` and `/css/min`) stay.
+  
+  In `package.json`, the exports of the stylesheets are now an object with `types` and `default`, not a string: only a tool that reads the `exports` field by itself sees the difference. `custom-elements.json` names the type of the detail of each event.
+
+### Patch Changes
+
+- 64ed1ba: The sidebar and the search bar name their sizes and block-axis edges in logical properties (`inline-size`, `block-size`, `min-inline-size`, `border-block-end`, `margin-block-start`, `scroll-margin-block-start`) instead of `width`, `height`, `border-top`, `border-bottom`, `margin-top` and `scroll-margin-top`. In a horizontal writing mode it looks the same; stylelint now fails on a physical one in packages (#271).
+- b342419: `<luz-marquee>` can be paused with no script (WCAG 2.2.2): a checkbox with `data-luz-marquee-pause` written right before the tag, or before its label and then the tag, stops that marquee while it is checked. Without it the marquee works as before. `@luz-ds/check` ships the refreshed catalog manifest.
+- 9d0e5c1: **Breaking:** two styles of the bare elements are gone, because a page with a design of its own had to undo them.
+  
+  - A bare `figure` has no background, padding or rounded corners. It keeps the space above and below. To get the frame back, write it in your own CSS: `figure { padding: var(--luz-space-sm); background: var(--luz-surface); border-radius: var(--luz-radius-md); }`. Or use the class `.luz-figure`, which has a frame with a line in the brand color.
+  - A heading with no class has the text color of its section. On a page that sets nothing it is the same color as before. It changes inside an element with a text color of its own, and inside one with its own `data-theme` that does not set `color`: set `color: var(--luz-text-primary)` there, as its paragraphs already needed. To get the old color back everywhere: `h1, h2, h3, h4, h5, h6 { color: var(--luz-text-primary); }`.
+  
+  Also:
+  
+  - Each file of `@luz-ds/core/components/` works after the tokens alone, with no `base.css`, and styles no bare element: it carries the settings, the box and the shared rules its component needs. A page that already loads `base.css` or `luz.css` looks the same.
+  - `luz.conditional.css` gives the elements with a `luz-` class their box outside `[data-luz]` too: border-box, with no margin or padding from the browser.
+  - The button, with the class or bare, reads `--luz-btn-radius`, `--luz-btn-weight`, `--luz-btn-shadow`, `--luz-btn-shadow-active` and `--luz-btn-press` (how far it sinks when pressed; never with reduced motion or in forced colors). With none set it looks as before.
+  - The docs have a page for it, "Use LUZ with your own design", with three levels: tokens only, tokens and the pieces you pick, and everything. The `/luz` skill uses the same three.
+  
+  `luz.min.css` is about 0.13 kB over its target of 11.50 kB: the button is in every page, and its properties replace the CSS each project wrote to undo it.
+- ddd523b: The block "For AI agents" of every README tells an agent to add the accessibility reviewer with `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists), instead of a redirect into `.claude/agents/`, which overwrote a file that was already there without a word.
+- 0f3867a: `sideEffects` lists the boot scripts (`theme-boot.js` of core, `theme-time-boot.js` of catalog) and their `.min.js`: they run when they load, so a bundler that reads the field no longer drops an import of them and the colour mode is kept. `@luz-ds/check` takes the new snapshot of the manifests.
+- 6832062: A new version of LUZ says what it asks of your project. The README of each package lists what broke, or changed to the eye, in every release and not only the last, and `luz-check` warns with `load/versions` when tokens, core and catalog are not at one version, which it reads offline from the CDN addresses of a page, `node_modules` or `package.json`. The page "Upgrade LUZ" in Get started has the steps. Nothing to change, unless you run `luz-check --strict` in a project with mixed versions: move the three packages to one version.
+  
+  The changelogs of 0.4.0 and 0.5.0 now mark two visible changes that shipped without a mark: a page that names no color mode can come out dark, and the light sidebar is no longer a dark panel.
+
 ## 0.6.1
 
 No changes in this release.
