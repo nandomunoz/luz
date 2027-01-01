@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Comprobador de contraste
 description: Comprueba tus propias sobrescrituras de color frente al contraste que promete LUZ, con un comando o en la página, antes de que lleguen a quien la use.
-source: a14b8cf1e329
+source: 85ab83f584ca
 reviewed: false
 -->
     <div class="docs-block" id="t-contrast">
@@ -20,7 +20,7 @@ reviewed: false
           <span class="docs-snippet__lang">Output</span>
           <button class="luz-copy-btn" type="button" data-copy-from="code-contrast-out" aria-label="Copy the example output">Copy</button>
         </div>
-        <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="Example output"><code id="code-contrast-out">✗ light, high-contrast: --luz-text-secondary on surface-page is 2.8:1, needs 4.5:1 (text)
+        <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="Example output"><code id="code-contrast-out">✗ light, high-contrast: --luz-text-secondary on surface-page is 2.8:1, needs 4.5:1 (text): change --luz-text-secondary
     --luz-text-secondary: #999 is set in my-theme.css:2
 ✗ contrast: 5 pairs fail (9 of 378 measurements) in light, dark, high-contrast</code></pre>
       </div>
@@ -43,10 +43,10 @@ reviewed: false
 
       <h2 id="reads">Qué lee</h2>
       <ul>
-        <li><strong>Selectores:</strong> <code>:root</code>, <code>html</code>, <code>[data-theme="x"]</code> y <code>[data-mode="y"]</code>, por separado o combinados. Una regla posterior prevalece sobre otra anterior con la misma especificidad, y un selector más específico prevalece sobre uno posterior. Una sobrescritura de <code>:root</code> cargada después de LUZ también llega a los modos oscuro y de alto contraste, salvo que ese modo vuelva a establecer el token: establece cada token por modo.</li>
+        <li><strong>Selectores:</strong> <code>:root</code>, <code>html</code>, <code>[data-theme="x"]</code> y <code>[data-mode="y"]</code>, por separado, combinados o dentro de <code>:not()</code>. Una regla posterior prevalece sobre otra anterior con la misma especificidad, y un selector más específico prevalece sobre uno posterior. Una sobrescritura de <code>:root</code> cargada después de LUZ también llega a los modos oscuro y de alto contraste, salvo que ese modo vuelva a establecer el token: establece cada token por modo.</li>
         <li><strong>Reglas at:</strong> <code>@media (prefers-color-scheme: dark)</code> y <code>light</code>, además de <code>@layer</code> y <code>@supports</code>, se consideran verdaderas. No se modela el orden de las capas.</li>
-        <li><strong>Valores:</strong> <code>#rgb</code>, <code>#rrggbb</code> con o sin alfa, <code>rgb()</code> y <code>hsl()</code> en cualquiera de sus sintaxis, <code>white</code>, <code>black</code>, <code>transparent</code> y cadenas de <code>var()</code>.</li>
-        <li><strong>Todo lo demás se informa, no se omite:</strong> los selectores de clase, otras consultas de medios o reglas que no se entiendan se enumeran como ignoradas. Un color que no se pueda leer, como <code>color-mix()</code> u <code>oklch()</code>, cuenta como un fallo, porque una combinación que no se ha medido no es una combinación que haya superado la prueba.</li>
+        <li><strong>Valores:</strong> <code>#rgb</code>, <code>#rrggbb</code> con o sin alfa, <code>rgb()</code> y <code>hsl()</code> en cualquiera de sus sintaxis, <code>white</code>, <code>black</code>, <code>transparent</code>, cadenas de <code>var()</code>, <code>color-mix()</code> en <code>srgb</code> u <code>oklab</code>, y <code>light-dark()</code>, por el lado del <code>color-scheme</code> que define tu archivo (claro si no define ninguno).</li>
+        <li><strong>Todo lo demás se informa, no se omite:</strong> los selectores de clase, otras consultas de medios o reglas que no se entiendan se enumeran como ignoradas. Un color que no se pueda leer, como <code>oklch()</code>, cuenta como un fallo, porque una combinación que no se ha medido no es una combinación que haya superado la prueba. Un color con un nombre <code>--luz-*</code> que LUZ no tiene es un aviso, con el nombre más parecido.</li>
       </ul>
 
       <h2 id="exit">Códigos de salida</h2>

@@ -29,7 +29,13 @@ keywords: customise, colors, font size, corners, shadow
 
       <h2 id="colour">Colours and modes</h2>
       <p>LUZ ships one look by default, Vejer, in three modes: light, dark and high contrast. Oslo is a second look you opt in to (<a href="/docs/themes/">Themes</a>). Colours are semantic tokens, such as <code class="luz-code-inline">--luz-brand-fill</code> and <code class="luz-code-inline">--luz-surface-page</code>, and each one has a value for each mode.</p>
-      <p>To change them, <a href="/docs/tokens/themes/">make your own theme</a>: it gives you a template, the steps and where to load it. Then run <a href="/docs/tokens/contrast/">the contrast check</a> on your colours, which measures the pairs LUZ promises to keep readable.</p>
+      <p>To change them, <a href="/docs/tokens/themes/">make your own theme</a>. The small template asks for eight values, in light and in dark, and derives the rest. High contrast stays LUZ's own.</p>
+      <ul>
+        <li><a href="/docs/tokens/themes/#recipe-color">Change only my colour</a>: three tokens.</li>
+        <li><a href="/docs/tokens/themes/#recipe-neutrals">Change only the neutrals</a>: five tokens.</li>
+        <li><a href="/docs/tokens/themes/#per-mode">One mode at a time</a>: another value in dark, or a site that is only light or only dark.</li>
+      </ul>
+      <p>Then run <a href="/docs/tokens/contrast/">the contrast check</a> on your colours. It measures the pairs LUZ promises to keep readable and names the token to change.</p>
       <p>To see every component in the three modes, open <a href="/debug/">all components on one page</a>.</p>
 
       <h2 id="fonts">Fonts</h2>

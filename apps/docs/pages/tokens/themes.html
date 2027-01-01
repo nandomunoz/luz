@@ -1,14 +1,14 @@
 <!-- luz:page
 title: Make your own theme
-description: LUZ's default look, Vejer, has three color modes, and oslo is a second one to opt in to. A theme of your own is a file of semantic tokens: start from the template, check it, load it.
+description: LUZ's default look, Vejer, has three color modes, and oslo is a second one to opt in to. A theme of your own is a file of semantic tokens: start from the small template, check it, load it.
 area: tokens
 order: 13
 group: families
-files: themes/_template.css
+files: themes/_template-small.css; themes/_template.css
 -->
     <div class="docs-block" id="t-themes">
       <h2 id="what">What a theme is</h2>
-      <p>A <strong>color mode</strong> says how light or dark the page is: <code>light</code>, <code>dark</code> or <code>high-contrast</code>. A <strong>theme</strong> is a whole identity: colors, and optionally the fonts, radii and shadows. Every theme has the three modes.</p>
+      <p>A <strong>color mode</strong> says how light or dark the page is: <code>light</code>, <code>dark</code> or <code>high-contrast</code>. A <strong>theme</strong> is a whole identity: colors, and optionally the fonts, radii and shadows. You write eight values, in light and in dark; high contrast is LUZ's own unless you write it too.</p>
       <ul>
         <li>LUZ ships <strong>one look by default</strong>, Vejer, in the three modes: with no attribute the page follows the system, dark, high contrast or light. <a href="/docs/themes/oslo/">Oslo</a> is a second look, a file you opt in to.</li>
         <li>A theme of your own overrides <strong>semantic tokens</strong> only. It never changes a primitive, and it never touches a component's CSS.</li>
@@ -18,10 +18,10 @@ files: themes/_template.css
 
       <h2 id="steps">Make one, step by step</h2>
       <ol>
-        <li><strong>Copy the template.</strong> It is <code>@luz-ds/core/themes/_template.css</code>. Every value in it is LUZ's own, so it passes the contrast check before you change anything.</li>
-        <li><strong>Rename it.</strong> Replace every <code>my-brand</code> by the name of your theme: lowercase letters, digits and hyphens.</li>
-        <li><strong>Change what you need.</strong> Start with the brand colors and the surfaces. Keep the three blocks complete: a token left out of the dark block takes its light value.</li>
-        <li><strong>Check it.</strong> Run the command in <a href="#check">Check it</a> until it passes.</li>
+        <li><strong>Copy the small template.</strong> It is <code>@luz-ds/core/themes/_template-small.css</code>. Its values are close to LUZ's own look, so it passes the contrast check before you change anything.</li>
+        <li><strong>Rename it.</strong> <code>my-brand</code> is once in the CSS, in the selector. Use lowercase letters, digits and hyphens.</li>
+        <li><strong>Change the values of the first part.</strong> There are eight, each with a light and a dark side: <code>light-dark(#166534, #86efac)</code>. The rest of the file follows from them.</li>
+        <li><strong>Check it.</strong> Run the command in <a href="#check">Check it</a> until it passes. It names the token to change.</li>
         <li><strong>Load it</strong> after <code>luz-tokens.css</code> and <code>luz.css</code>, and set the attribute.</li>
         <li><strong>List it</strong> in <code>data-luz-themes</code>, so <code>applyTheme()</code> and the buttons of custom themes know it. <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> does not need the list: it writes <code>data-mode</code> and leaves <code>data-theme</code> to your theme.</li>
       </ol>
@@ -38,7 +38,78 @@ files: themes/_template.css
 &lt;!-- or, in its dark mode --&gt;
 &lt;html lang=&quot;en&quot; data-theme=&quot;my-brand&quot; data-mode=&quot;dark&quot; data-luz-themes=&quot;my-brand&quot;&gt;</code></pre>
       </div>
-      <p>With no JavaScript, the radios of <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> change the mode of your theme if its template is current. A copy made before needs one line more in each block, after its <code>data-mode</code> selector (use <code>dark</code> and <code>high-contrast</code> in the other two):</p>
+
+      <div class="luz-table-wrap" role="region" aria-label="The eight values of a theme" tabindex="0">
+        <table class="luz-table">
+          <caption>The values you write</caption>
+          <thead>
+            <tr><th scope="col">Token</th><th scope="col">What it is</th><th scope="col">What it has to keep</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Token"><div><code>--luz-surface-page</code></div></td><td data-label="What it is"><div>The page</div></td><td data-label="What it has to keep"><div>Text on it at 4.5:1</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-surface</code></div></td><td data-label="What it is"><div>Cards, dialogs and fields</div></td><td data-label="What it has to keep"><div>Text on it at 4.5:1</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-text-primary</code></div></td><td data-label="What it is"><div>Text. Hover tones, field borders and muted text are mixes of it with the surface</div></td><td data-label="What it has to keep"><div>Near black in light, near white in dark</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-text-secondary</code></div></td><td data-label="What it is"><div>Secondary text and labels</div></td><td data-label="What it has to keep"><div>4.5:1 on the surfaces</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-divider</code></div></td><td data-label="What it is"><div>Hairlines</div></td><td data-label="What it has to keep"><div>Nothing: they are decoration</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-brand-primary</code></div></td><td data-label="What it is"><div>Links and the focus ring: your color, read as text</div></td><td data-label="What it has to keep"><div>4.5:1 on the surfaces, so it is lighter in dark</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-brand-fill</code></div></td><td data-label="What it is"><div>The main button and the current link of the sidebar: your color, filled</div></td><td data-label="What it has to keep"><div>3:1 on the page</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-text-on-fill</code></div></td><td data-label="What it is"><div>The text on that fill</div></td><td data-label="What it has to keep"><div>4.5:1 on the fill</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The sidebar, the hover and pressed tones, the borders and the focus ring are derived with <code>color-mix()</code>. Status, code and chart colors are LUZ's own, in light and in dark. To change one, write a color in place of its formula.</p>
+
+      <h2 id="recipes">Two recipes</h2>
+      <h3 id="recipe-color">Change only my color</h3>
+      <p>In your copy of the small template, change these three lines and leave the rest.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-theme-color" aria-label="Copy the three tokens">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="The three tokens of your color"><code id="code-theme-color">/* Your colour */
+--luz-brand-primary: light-dark(#166534, #86efac);
+--luz-brand-fill: light-dark(#166534, #15803d);
+--luz-text-on-fill: #fff;</code></pre>
+      </div>
+      <p>If a pair fails, darken the light side of the link, lighten its dark side, or move the fill until the text on it reads. Then run <a href="#check">the check</a> again.</p>
+      <h3 id="recipe-neutrals">Change only the neutrals</h3>
+      <p>To go from warm to cool, or to plain white, change these five.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-theme-neutrals" aria-label="Copy the five tokens">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="The five tokens of the neutrals"><code id="code-theme-neutrals">/* Neutrals */
+--luz-surface-page: light-dark(#f8fafc, #0f172a);
+--luz-surface: light-dark(#ffffff, #182234);
+--luz-text-primary: light-dark(#0f172a, #f1f5f9);
+--luz-text-secondary: light-dark(#475569, #cbd5e1);
+--luz-divider: light-dark(#e2e8f0, #334155);</code></pre>
+      </div>
+      <p>The borders of the fields follow the text and the surface, so they keep their 3:1. A theme that sets <code>--luz-input-border</code> itself has to <a href="#check">check</a> it.</p>
+
+      <h2 id="per-mode">One mode at a time</h2>
+      <ul>
+        <li><strong>Another value in one mode.</strong> Write the two sides with <code>light-dark()</code>, light first. There is no selector to copy.</li>
+        <li><strong>Only light, or only dark.</strong> Write plain colors in the first part, set <code>color-scheme</code> in the same block to <code>light</code> or <code>dark</code>, and put <code>data-mode</code> with the same word on <code>&lt;html&gt;</code>.</li>
+        <li><strong>High contrast</strong> is LUZ's own for any theme that does not write it. To change it, add a <code>[data-theme="my-brand"][data-mode="high-contrast"]</code> block with each token you want: nothing is derived there.</li>
+        <li><strong>A theme that is not yours,</strong> such as oslo, or one made from the full template: add a rule after its file, with the theme and the mode.</li>
+      </ul>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-theme-retouch" aria-label="Copy the rule">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="One token of oslo, in its dark mode"><code id="code-theme-retouch">[data-theme=&quot;oslo&quot;][data-mode=&quot;dark&quot;] {
+  --luz-brand-primary: #a5c8ff;
+}</code></pre>
+      </div>
+      <p>That short selector needs the <code>data-mode</code> that <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> or the boot script writes. Without JavaScript the radios still change the mode, and that one value stays as the theme has it.</p>
+
+      <h2 id="full">The full template</h2>
+      <p><code>@luz-ds/core/themes/_template.css</code> writes every token in three blocks: light, dark and high contrast. Use it when you want a value of your own for each token of each mode, or for a browser with no <code>light-dark()</code> (before Chrome 123, Firefox 120 and Safari 17.5). Keep its blocks complete: a token left out of the dark block takes its light value. A theme with only a light block stays light in the dark mode, and has LUZ's high contrast.</p>
+      <p>With no JavaScript, the radios of <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> change the mode of a full theme if its template is current. A copy made before needs one line more in each block, after its <code>data-mode</code> selector (use <code>dark</code> and <code>high-contrast</code> in the other two):</p>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">CSS</span>
@@ -47,24 +118,9 @@ files: themes/_template.css
         <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="The selector for the radios without JavaScript"><code id="code-theme-nojs">[data-theme=&quot;my-brand&quot;][data-mode=&quot;light&quot;],
 :is(:root[data-theme=&quot;my-brand&quot;]:not([data-mode]):has(input[name=&quot;luz-theme-mode&quot;][value=&quot;light&quot;]:checked)) {</code></pre>
       </div>
-      <p>A small theme can be only the tokens that differ, in the first block: what you leave out takes LUZ's value. Fill the dark and high-contrast blocks as well if you offer those modes.</p>
-      <div class="docs-snippet">
-        <div class="docs-snippet__bar">
-          <span class="docs-snippet__lang">CSS</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-theme-min" aria-label="Copy the example theme">Copy</button>
-        </div>
-        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="A minimal theme"><code id="code-theme-min">[data-theme=&quot;my-brand&quot;] {
-  --luz-brand-primary: #0057ff;
-  --luz-brand-hover: #0043c2;
-  --luz-brand-active: #003399;
-  --luz-brand-fill: #0057ff;
-  --luz-focus-ring: #0057ff;
-  --luz-surface-page: #f8faff;
-}</code></pre>
-      </div>
 
       <h2 id="tokens">The tokens a theme sets</h2>
-      <p>The template names all of them, in each of its three blocks. They are the same tokens as the <a href="/docs/tokens/color/">color page</a>, with the job of each; this is the list, by group.</p>
+      <p>Both templates name all of them: the small one writes eight and derives the rest, the full one writes each in three blocks. They are the same tokens as the <a href="/docs/tokens/color/">color page</a>, with the job of each; this is the list, by group.</p>
       <div class="luz-table-wrap" role="region" aria-label="Semantic tokens a theme sets" tabindex="0">
         <table class="luz-table">
           <caption>Semantic tokens in the template</caption>
@@ -84,7 +140,7 @@ files: themes/_template.css
           </tbody>
         </table>
       </div>
-      <p><strong>Optional, and not in the three blocks:</strong> <code>--luz-font-body</code>, <code>--luz-font-heading</code>, <code>--luz-font-ui</code> (buttons, fields and navigation) and <code>--luz-font-serif</code> for the fonts, <code>--luz-radius-sm</code> and <code>-md</code> for the corners, and <code>--luz-shadow-sm</code>, <code>-md</code> and <code>-lg</code>. Set them in the first block.</p>
+      <p><strong>Optional:</strong> <code>--luz-font-body</code>, <code>--luz-font-heading</code>, <code>--luz-font-ui</code> (buttons, fields and navigation) and <code>--luz-font-serif</code> for the fonts, <code>--luz-radius-sm</code> and <code>-md</code> for the corners, and <code>--luz-shadow-sm</code>, <code>-md</code> and <code>-lg</code>. Set them in the first block of your theme.</p>
       <p><strong>Not in a theme:</strong> the sizes (<code>--luz-type-base</code>, <code>--luz-type-ratio</code> and <code>--luz-space-unit</code>) are set on <code>:root</code>, not in a theme. A theme changes colours per mode; the sizes are one page-wide choice. See <a href="/docs/tokens/typography/">Typography</a> and <a href="/docs/tokens/spacing/">Spacing</a>.</p>
 
       <h2 id="check">Check it</h2>
@@ -96,7 +152,8 @@ files: themes/_template.css
         <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="The command"><code id="code-theme-check">npx @luz-ds/tokens@0.6.1 check-contrast my-brand.css</code></pre>
       </div>
       <ul>
-        <li>It reads the theme as the browser would: the first block is the light mode, and each <code>data-mode</code> block lays on top of it.</li>
+        <li>It reads the theme as the browser would: it follows <code>var()</code>, mixes each <code>color-mix()</code>, takes the side of <code>light-dark()</code> of each mode, and uses LUZ's value for a token you left out.</li>
+        <li>Each pair that fails names the token to change, and where its value comes from. A name that is not a LUZ token is a warning.</li>
         <li>The minimums are 4.5:1 for text, 3:1 for disabled text, borders, field borders and focus rings, in all three modes. Exit code <code>1</code> when a pair fails.</li>
         <li>You can also paste the theme into <a href="/docs/tokens/contrast/">the contrast check</a> in the page.</li>
         <li><strong>LUZ guarantees only what it ships.</strong> Your theme is as accessible as this check says, and no more.</li>
@@ -104,17 +161,16 @@ files: themes/_template.css
 
       <h2 id="scope">Layers, modes and scope</h2>
       <ul>
-        <li><strong>Layers.</strong> Put the theme in <code>@layer luz.themes</code> to keep it below your own CSS, or leave it unlayered to win over all of LUZ. Either way it wins over <code>luz.tokens</code>. <a href="/docs/get-started/layers/">The layers page</a> has the order.</li>
+        <li><strong>Layers.</strong> The published templates are in <code>@layer luz.themes</code>: keep it, and your own CSS wins over the theme and paper stays white. A theme outside any layer wins over all of LUZ, its print colors too. <a href="/docs/get-started/layers/">The layers page</a> has the order.</li>
         <li><strong>One zone.</strong> <code>data-theme</code> works on any element: the theme applies to that element and what is inside it. A date or time picker and a select take their color scheme from an ancestor <code>data-theme</code>, so for those put the attribute on <code>&lt;html&gt;</code>.</li>
         <li><strong>Forced colors.</strong> A reader who forces colors sees system colors, not your theme. Nothing to do: the components handle it.</li>
-        <li><strong>Print.</strong> The <code>luz.print</code> layer sets paper colors whatever the theme.</li>
-        <li><strong>The OS preference.</strong> With no stored choice and no attribute, the page follows the system, but only for LUZ's own look: a theme of yours stays in its first (light) block unless you repeat its dark block under <code>@media (prefers-color-scheme: dark)</code>. To follow the system without copying the block, use <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> and, to avoid a flash, its <a href="/docs/components/theme-mode/#boot">script for the head</a>.</li>
+        <li><strong>Print.</strong> The <code>luz.print</code> layer sets paper colors over any theme that is in a layer.</li>
+        <li><strong>The OS preference.</strong> With no stored choice and no attribute, the page follows the system, but only for LUZ's own look: a theme of yours stays light. To follow the system, use <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> and, to avoid a flash, its <a href="/docs/components/theme-mode/#boot">script for the head</a>.</li>
       </ul>
 
       <h2 id="limits">Limits</h2>
       <ul>
         <li>One theme at a time on an element. Mix a theme and a mode, not two themes.</li>
         <li><code>applyTheme()</code> knows only the names in <code>data-luz-themes</code>: a name that is not listed works as an attribute, and is not remembered.</li>
-        <li><code>light-dark()</code> is not used: it is not Baseline Widely available before 2026-11-13.</li>
       </ul>
     </div>
