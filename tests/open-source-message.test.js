@@ -124,7 +124,7 @@ describe("get-started/how-luz-is-built", () => {
     const f = front();
     expect(f.title).toBe("How LUZ is built");
     expect(f.area).toBe("get-started");
-    expect(f.order).toBe("11");
+    expect(f.order).toBe("12");
     expect(f.toc).toBe("false");
     expect((f.description ?? "").length).toBeGreaterThan(20);
   });

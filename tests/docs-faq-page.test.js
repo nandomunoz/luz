@@ -37,9 +37,9 @@ describe("the page More questions, in English", () => {
   const meta = frontMatter(source);
   const page = structure(source);
 
-  it("is page 12 of Get started, with a one-line description", () => {
+  it("is page 13 of Get started, with a one-line description", () => {
     expect(meta.area).toBe("get-started");
-    expect(meta.order).toBe("12");
+    expect(meta.order).toBe("13");
     expect(meta.description.length).toBeGreaterThan(40);
   });
 
