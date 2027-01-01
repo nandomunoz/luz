@@ -207,7 +207,7 @@ export const MESSAGES = {
   },
   "unused/stylesheet": {
     severity: "warn",
-    template: "@luz-ds/{file} is loaded, and none of the {count} files read uses it; remove it, or use it",
+    template: "@luz-ds/{file} is loaded, and none of the files read ({count}) uses it; remove it, or use it",
     sample: { file: "catalog/components/stat.css", count: "24" },
   },
   "class/unknown-in-css": {

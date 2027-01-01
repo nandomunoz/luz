@@ -105,7 +105,7 @@ describe("unused/stylesheet", () => {
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({ severity: "warn", file: "index.html" });
     expect(found[0].message).toContain("@luz-ds/catalog/components/timeline.css");
-    expect(found[0].message).toContain("2 files");
+    expect(found[0].message).toContain("files read (2)");
   });
 
   it.each([

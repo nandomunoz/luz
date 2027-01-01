@@ -145,6 +145,11 @@ describe("the check as a tool of the project", () => {
     expect(line).toContain("Do neither unless the person says yes");
   });
 
+  it("the skill leaves unused/stylesheet for the end: a starter page links the files of its kind, for the sections to come", () => {
+    expect(read("packages/ai/skills/luz/references/levels.md")).toMatch(/remove the ones the page does not use: the check names each one with `unused\/stylesheet`/);
+    expect(read("packages/ai/skills/luz/SKILL.md")).toContain("Only `unused/stylesheet` waits until the page is finished");
+  });
+
   it("every text that gives an agent the upgrade command says to ask the person first", () => {
     const texts = { "llms.txt": renderLlmsTxt(site, { siteUrl: "https://luzds.com/" }), "packages/core/README.md": read("packages/core/README.md"), "packages/catalog/README.md": read("packages/catalog/README.md") };
     for (const [name, all] of Object.entries(texts)) {
