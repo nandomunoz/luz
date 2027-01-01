@@ -3,7 +3,7 @@
  * "Try it" on the Button page, the Icon group (apps/docs/pages/components/button.html and its Spanish page, and
  * `initTryIt()` in apps/docs/reference.js). The group sits with Variant, Size and Full width and offers four
  * radios: none, before the label, after the label, icon only. Choosing one rewrites the one live button (the
- * class list is not touched) and the code under it, which stays exactly that button's outerHTML, one part a
+ * class list only gains `luz-btn--icon`, for icon only) and the code under it, which stays exactly that button's outerHTML, one part a
  * line. The icon is decorative; an icon-only button is named by real text in a `.u-sr-only` span, never by an
  * `aria-label` (RL-9: the name is translated with the page). The rest of Try it is tests/docs-try-it.spec.js
  * and its markup tests/docs-try-it.test.js.
@@ -214,7 +214,9 @@ test.describe('Try it: the Icon group, with JavaScript', () => {
     const withoutIcon = await classes();
     for (const where of ['start', 'end', 'only']) {
       await chooseIcon(page, where);
-      expect(await classes(), `${where}: the class list is untouched`).toEqual(withoutIcon);
+      // An icon alone is a square, .luz-btn--icon; beside the label, an icon changes no class
+      const expected = where === 'only' ? [...withoutIcon, 'luz-btn--icon'].sort() : withoutIcon;
+      expect(await classes(), `${where}: the class list`).toEqual(expected);
     }
     // And a new variant after the icon keeps the icon
     await tryIt(page).getByRole('radio', { name: 'Ghost', exact: true }).check();

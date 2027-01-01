@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mixed checkbox</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+</head>
+<body>
+  <main>
+    <h1>Mixed checkbox</h1>
+    <div class="luz-check-group" role="group" aria-label="With the class">
+      <div class="luz-check-item"><input type="checkbox" id="off"><label for="off">Off</label></div>
+      <div class="luz-check-item"><input type="checkbox" id="on" checked><label for="on">On</label></div>
+      <div class="luz-check-item"><input type="checkbox" id="mixed" data-mixed><label for="mixed">Mixed</label></div>
+      <div class="luz-check-item"><input type="checkbox" id="mixed-on" data-mixed checked><label for="mixed-on">Mixed, ticked underneath</label></div>
+      <div class="luz-check-item"><input type="radio" name="r" id="radio"><label for="radio">A radio of a group with no answer</label></div>
+    </div>
+    <label><input type="checkbox" id="bare-off"> Bare, off</label>
+    <label><input type="checkbox" id="bare-on" checked> Bare, on</label>
+    <label><input type="checkbox" id="bare-mixed" data-mixed> Bare, mixed</label>
+  </main>
+  <script type="module">
+    // HTML has no attribute for it: only a script sets the mixed state
+    for (const box of document.querySelectorAll("[data-mixed]")) box.indeterminate = true;
+  </script>
+</body>
+</html>
