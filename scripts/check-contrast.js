@@ -3,7 +3,7 @@
  * Resolves the semantic tokens of the three base modes (light, dark,
  * high-contrast), of every custom theme in packages/core/src/themes and of
  * every theme the tokens package ships (packages/tokens/src/themes: oslo, in
- * each of its tones), in its default mode and in each data-mode, to their real values and measures the pairs the components
+ * each of its tones) and of the small theme template of core, in its default mode and in each data-mode, to their real values and measures the pairs the components
  * draw: text on its surfaces at 4.5:1, focus ring and borders at 3:1 (icons use
  * the text tokens, so they meet 4.5:1).
  * The six series of a chart (--luz-chart-1 to -6) must also tell each other
@@ -21,7 +21,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHART, colorDistance, createResolver, measure, pairsFor, parseColor } from "../packages/tokens/lib/contrast.js";
-import { parseRules, targetsOf, valuesFor } from "../packages/tokens/lib/theme.js";
+import { parseRules, schemeFor, targetsOf, valuesFor } from "../packages/tokens/lib/theme.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(resolve(root, path), "utf-8");
@@ -107,6 +107,22 @@ for (const file of shippedFiles) {
     shipped.add(target.name);
   }
 }
+// The small template (packages/core/src/themes/_template-small.css) writes both
+// sides of a colour in one block and derives most of them: it is read over
+// LUZ's tokens as the consumer's check reads it, and its high contrast is LUZ's.
+const schemes = {};
+const SMALL = "packages/core/src/themes/_template-small.css";
+if (existsSync(resolve(root, SMALL))) {
+  const sources = [{ file: "tokens", rules: parseRules(read("packages/tokens/src/semantic.css")) }, { file: SMALL, rules: parseRules(read(SMALL)) }];
+  for (const target of targetsOf(sources[1].rules).filter((t) => t.custom)) {
+    const { values, ignored } = valuesFor(target, sources);
+    for (const i of ignored) themeProblems.push(`${SMALL}:${i.line} ${i.selector} was not read: ${i.reason}`);
+    const name = `small template ${target.name}`;
+    themes[name] = values;
+    schemes[name] = schemeFor(target, values);
+    shipped.add(name);
+  }
+}
 // The four lights of the site (apps/site/theme-light.css): each
 // :root[data-theme="<mode>"][data-moment="<light>"] block layers over its base
 // mode, as in the browser. Afternoon and night are Vejer itself (no block).
@@ -145,7 +161,7 @@ const known = [];
 const advisory = [];
 let measured = 0;
 for (const theme of THEMES) {
-  const resolver = createResolver({ ...primitives, ...themes[theme] });
+  const resolver = createResolver({ ...primitives, ...themes[theme] }, { scheme: schemes[theme] });
   const { results, unreadable } = measure(resolver, pairsFor(shipped.has(theme) && theme.endsWith("/high-contrast") ? "high-contrast" : theme));
   for (const u of unreadable) failures.push(`${theme}: ${u.foreground} on ${u.background} was not measured: ${u.reason}`);
   const series = CHART.map((name) => ({ name, colour: parseColor(resolver(`--luz-${name}`).value) }));

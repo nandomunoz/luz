@@ -58,7 +58,7 @@ luz/
 │   │   │   │   ├── button.css, form.css, table.css, modal.css, player.css, …
 │   │   │   │   └── _animations.css    ← shared public @keyframes
 │   │   │   ├── utilities/_utilities.css   ← .u-*
-│   │   │   ├── themes/                ← the theme template, _template.css
+│   │   │   ├── themes/                ← the theme templates, _template-small.css (start here) and _template.css (every token)
 │   │   │   ├── index.css              ← entry with ITCSS imports (source of truth for layer order)
 │   │   │   ├── luz.js                 ← entry: re-exports API + auto-init
 │   │   │   ├── theme.js               ← theme system (applyTheme, applyMode, …)

@@ -22,5 +22,6 @@ dist/tokens.min.css
 lib/check.js
 lib/cli.js
 lib/contrast.js
+lib/explain.js
 lib/theme.js
 package.json

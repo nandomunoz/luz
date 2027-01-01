@@ -349,7 +349,7 @@ describe("theme/unreadable", () => {
   // the value the file writes, and a piece of it that must not come back in the output
   const COLOURS = {
     oklch: ["oklch(0.2 0.02 250)", "oklch"],
-    "color-mix": ["color-mix(in srgb, #0b5cad 80%, white)", "color-mix"],
+    "color-mix in oklch": ["color-mix(in oklch, #0b5cad 80%, white)", "color-mix"],
     "a named colour": ["rebeccapurple", "rebeccapurple"],
   };
 

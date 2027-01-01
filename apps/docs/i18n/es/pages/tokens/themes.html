@@ -1,12 +1,12 @@
 <!-- luz:page
 title: Crea tu propio tema
-description: El aspecto predeterminado de LUZ, Vejer, tiene tres modos de color, y oslo es un segundo aspecto que activas tú. Tu propio tema es un archivo de tokens semánticos: parte de la plantilla, compruébalo y cárgalo.
-source: 7066c9ab3930
+description: El aspecto predeterminado de LUZ, Vejer, tiene tres modos de color, y oslo es un segundo aspecto que activas tú. Tu propio tema es un archivo de tokens semánticos: parte de la plantilla pequeña, compruébalo y cárgalo.
+source: 7edddc7aa2c3
 reviewed: false
 -->
     <div class="docs-block" id="t-themes">
       <h2 id="what">Qué es un tema</h2>
-      <p>Un <strong>modo de color</strong> indica si la página es clara u oscura: <code>light</code>, <code>dark</code> o <code>high-contrast</code>. Un <strong>tema</strong> define una identidad completa: colores y, opcionalmente, fuentes, radios y sombras. Cada tema tiene los tres modos.</p>
+      <p>Un <strong>modo de color</strong> indica si la página es clara u oscura: <code>light</code>, <code>dark</code> o <code>high-contrast</code>. Un <strong>tema</strong> define una identidad completa: colores y, opcionalmente, fuentes, radios y sombras. Escribes ocho valores, en claro y en oscuro; el alto contraste es el de LUZ salvo que también lo escribas.</p>
       <ul>
         <li>LUZ incluye <strong>un aspecto predeterminado</strong>, Vejer, en los tres modos: si no hay ningún atributo, la página sigue al sistema, oscuro, de alto contraste o claro. <a href="/docs/themes/oslo/">Oslo</a> es un segundo aspecto, un archivo que activas tú.</li>
         <li>Tu tema solo sobrescribe <strong>tokens semánticos</strong>. Nunca cambia un token primitivo ni afecta al CSS de un componente.</li>
@@ -16,10 +16,10 @@ reviewed: false
 
       <h2 id="steps">Créalo paso a paso</h2>
       <ol>
-        <li><strong>Copia la plantilla.</strong> Está en <code>@luz-ds/core/themes/_template.css</code>. Todos sus valores son propios de LUZ, así que supera la comprobación de contraste antes de que cambies nada.</li>
-        <li><strong>Cámbiale el nombre.</strong> Sustituye todas las apariciones de <code>my-brand</code> por el nombre de tu tema: usa letras minúsculas, dígitos y guiones.</li>
-        <li><strong>Cambia lo que necesites.</strong> Empieza por los colores de marca y las superficies. Mantén completos los tres bloques: un token que falte en el bloque oscuro toma el valor del claro.</li>
-        <li><strong>Compruébalo.</strong> Ejecuta el comando de <a href="#check">Compruébalo</a> hasta que lo supere.</li>
+        <li><strong>Copia la plantilla pequeña.</strong> Está en <code>@luz-ds/core/themes/_template-small.css</code>. Sus valores se acercan al aspecto propio de LUZ, así que supera la comprobación de contraste antes de que cambies nada.</li>
+        <li><strong>Cámbiale el nombre.</strong> <code>my-brand</code> aparece una vez en el CSS, en el selector. Usa letras minúsculas, dígitos y guiones.</li>
+        <li><strong>Cambia los valores de la primera parte.</strong> Son ocho, cada uno con un lado claro y otro oscuro: <code>light-dark(#166534, #86efac)</code>. El resto del archivo sale de ellos.</li>
+        <li><strong>Compruébalo.</strong> Ejecuta el comando de <a href="#check">Compruébalo</a> hasta que lo supere. Te dice qué token cambiar.</li>
         <li><strong>Cárgalo</strong> después de <code>luz-tokens.css</code> y <code>luz.css</code>, y define el atributo.</li>
         <li><strong>Inclúyelo</strong> en <code>data-luz-themes</code> para que <code>applyTheme()</code> y los botones de temas personalizados lo reconozcan. <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> no necesita la lista: escribe <code>data-mode</code> y deja <code>data-theme</code> a tu tema.</li>
       </ol>
@@ -36,7 +36,78 @@ reviewed: false
 &lt;!-- or, in its dark mode --&gt;
 &lt;html lang=&quot;en&quot; data-theme=&quot;my-brand&quot; data-mode=&quot;dark&quot; data-luz-themes=&quot;my-brand&quot;&gt;</code></pre>
       </div>
-      <p>Sin JavaScript, los botones de opción de <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> cambian el modo de tu tema si su plantilla es la actual. Una copia anterior necesita una línea más en cada bloque, después de su selector <code>data-mode</code> (usa <code>dark</code> y <code>high-contrast</code> en los otros dos):</p>
+
+      <div class="luz-table-wrap" role="region" aria-label="Los ocho valores de un tema" tabindex="0">
+        <table class="luz-table">
+          <caption>Los valores que escribes</caption>
+          <thead>
+            <tr><th scope="col">Token</th><th scope="col">Qué es</th><th scope="col">Qué debe cumplir</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Token"><div><code>--luz-surface-page</code></div></td><td data-label="Qué es"><div>La página</div></td><td data-label="Qué debe cumplir"><div>El texto sobre ella, a 4,5:1</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-surface</code></div></td><td data-label="Qué es"><div>Tarjetas, diálogos y campos</div></td><td data-label="Qué debe cumplir"><div>El texto sobre ella, a 4,5:1</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-text-primary</code></div></td><td data-label="Qué es"><div>El texto. Los tonos al pasar el puntero, los bordes de los campos y el texto atenuado son mezclas de él con la superficie</div></td><td data-label="Qué debe cumplir"><div>Casi negro en claro, casi blanco en oscuro</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-text-secondary</code></div></td><td data-label="Qué es"><div>Texto secundario y etiquetas</div></td><td data-label="Qué debe cumplir"><div>4,5:1 sobre las superficies</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-divider</code></div></td><td data-label="Qué es"><div>Líneas finas</div></td><td data-label="Qué debe cumplir"><div>Nada: son decoración</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-brand-primary</code></div></td><td data-label="Qué es"><div>Los enlaces y el anillo de foco: tu color, leído como texto</div></td><td data-label="Qué debe cumplir"><div>4,5:1 sobre las superficies, por eso es más claro en oscuro</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-brand-fill</code></div></td><td data-label="Qué es"><div>El botón principal y el enlace actual de la barra lateral: tu color, como relleno</div></td><td data-label="Qué debe cumplir"><div>3:1 sobre la página</div></td></tr>
+            <tr><td data-label="Token"><div><code>--luz-text-on-fill</code></div></td><td data-label="Qué es"><div>El texto sobre ese relleno</div></td><td data-label="Qué debe cumplir"><div>4,5:1 sobre el relleno</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La barra lateral, los tonos al pasar el puntero y al pulsar, los bordes y el anillo de foco se derivan con <code>color-mix()</code>. Los colores de estado, de código y de gráficos son los de LUZ, en claro y en oscuro. Para cambiar uno, escribe un color en lugar de su fórmula.</p>
+
+      <h2 id="recipes">Dos recetas</h2>
+      <h3 id="recipe-color">Cambiar solo mi color</h3>
+      <p>En tu copia de la plantilla pequeña, cambia estas tres líneas y deja el resto.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-theme-color" aria-label="Copy the three tokens">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="The three tokens of your color"><code id="code-theme-color">/* Your colour */
+--luz-brand-primary: light-dark(#166534, #86efac);
+--luz-brand-fill: light-dark(#166534, #15803d);
+--luz-text-on-fill: #fff;</code></pre>
+      </div>
+      <p>Si falla algún par, oscurece el lado claro del enlace, aclara su lado oscuro o mueve el relleno hasta que se lea el texto que lleva encima. Después, vuelve a ejecutar <a href="#check">la comprobación</a>.</p>
+      <h3 id="recipe-neutrals">Cambiar solo los neutros</h3>
+      <p>Para pasar de cálido a frío, o a blanco puro, cambia estos cinco.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-theme-neutrals" aria-label="Copy the five tokens">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="The five tokens of the neutrals"><code id="code-theme-neutrals">/* Neutrals */
+--luz-surface-page: light-dark(#f8fafc, #0f172a);
+--luz-surface: light-dark(#ffffff, #182234);
+--luz-text-primary: light-dark(#0f172a, #f1f5f9);
+--luz-text-secondary: light-dark(#475569, #cbd5e1);
+--luz-divider: light-dark(#e2e8f0, #334155);</code></pre>
+      </div>
+      <p>Los bordes de los campos siguen al texto y a la superficie, así que mantienen su 3:1. Un tema que define <code>--luz-input-border</code> por su cuenta tiene que <a href="#check">comprobarlo</a>.</p>
+
+      <h2 id="per-mode">Un modo cada vez</h2>
+      <ul>
+        <li><strong>Otro valor en un modo.</strong> Escribe los dos lados con <code>light-dark()</code>, primero el claro. No hay que copiar ningún selector.</li>
+        <li><strong>Solo claro o solo oscuro.</strong> Escribe colores sueltos en la primera parte, pon <code>color-scheme</code>, en el mismo bloque, en <code>light</code> o <code>dark</code>, y añade <code>data-mode</code> con la misma palabra en <code>&lt;html&gt;</code>.</li>
+        <li><strong>El alto contraste</strong> es el de LUZ en cualquier tema que no lo escriba. Para cambiarlo, añade un bloque <code>[data-theme="my-brand"][data-mode="high-contrast"]</code> con cada token que quieras: ahí no se deriva nada.</li>
+        <li><strong>Un tema que no es tuyo,</strong> como oslo, o uno hecho con la plantilla completa: añade una regla después de su archivo, con el tema y el modo.</li>
+      </ul>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-theme-retouch" aria-label="Copy the rule">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="One token of oslo, in its dark mode"><code id="code-theme-retouch">[data-theme=&quot;oslo&quot;][data-mode=&quot;dark&quot;] {
+  --luz-brand-primary: #a5c8ff;
+}</code></pre>
+      </div>
+      <p>Ese selector corto necesita el <code>data-mode</code> que escriben <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> o el script de arranque. Sin JavaScript, los botones de opción siguen cambiando el modo y ese único valor se queda como lo tiene el tema.</p>
+
+      <h2 id="full">La plantilla completa</h2>
+      <p><code>@luz-ds/core/themes/_template.css</code> escribe todos los tokens en tres bloques: claro, oscuro y alto contraste. Úsala cuando quieras un valor propio para cada token de cada modo, o para un navegador sin <code>light-dark()</code> (anterior a Chrome 123, Firefox 120 y Safari 17.5). Mantén completos sus bloques: un token que falte en el bloque oscuro toma el valor del claro. Un tema con solo el bloque claro sigue claro en el modo oscuro y tiene el alto contraste de LUZ.</p>
+      <p>Sin JavaScript, los botones de opción de <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> cambian el modo de un tema completo si su plantilla es la actual. Una copia anterior necesita una línea más en cada bloque, después de su selector <code>data-mode</code> (usa <code>dark</code> y <code>high-contrast</code> en los otros dos):</p>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">CSS</span>
@@ -45,24 +116,9 @@ reviewed: false
         <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="The selector for the radios without JavaScript"><code id="code-theme-nojs">[data-theme=&quot;my-brand&quot;][data-mode=&quot;light&quot;],
 :is(:root[data-theme=&quot;my-brand&quot;]:not([data-mode]):has(input[name=&quot;luz-theme-mode&quot;][value=&quot;light&quot;]:checked)) {</code></pre>
       </div>
-      <p>Un tema pequeño puede incluir solo los tokens distintos en el primer bloque: lo que omitas toma el valor de LUZ. Completa también los bloques oscuro y de alto contraste si ofreces esos modos.</p>
-      <div class="docs-snippet">
-        <div class="docs-snippet__bar">
-          <span class="docs-snippet__lang">CSS</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-theme-min" aria-label="Copy the example theme">Copy</button>
-        </div>
-        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="A minimal theme"><code id="code-theme-min">[data-theme=&quot;my-brand&quot;] {
-  --luz-brand-primary: #0057ff;
-  --luz-brand-hover: #0043c2;
-  --luz-brand-active: #003399;
-  --luz-brand-fill: #0057ff;
-  --luz-focus-ring: #0057ff;
-  --luz-surface-page: #f8faff;
-}</code></pre>
-      </div>
 
       <h2 id="tokens">Tokens que define un tema</h2>
-      <p>La plantilla los enumera todos en cada uno de sus tres bloques. Son los mismos tokens que aparecen en <a href="/docs/tokens/color/">la página de color</a>, junto con la función de cada uno; aquí se agrupan por categoría.</p>
+      <p>Las dos plantillas los nombran todos: la pequeña escribe ocho y deriva el resto, la completa escribe cada uno en tres bloques. Son los mismos tokens que aparecen en <a href="/docs/tokens/color/">la página de color</a>, junto con la función de cada uno; aquí se agrupan por categoría.</p>
       <div class="luz-table-wrap" role="region" aria-label="Tokens semánticos que define un tema" tabindex="0">
         <table class="luz-table">
           <caption>Tokens semánticos de la plantilla</caption>
@@ -82,7 +138,7 @@ reviewed: false
           </tbody>
         </table>
       </div>
-      <p><strong>Opcionales y fuera de los tres bloques:</strong> <code>--luz-font-body</code>, <code>--luz-font-heading</code>, <code>--luz-font-ui</code> (botones, campos y navegación) y <code>--luz-font-serif</code> para las fuentes; <code>--luz-radius-sm</code> y <code>-md</code> para las esquinas; y <code>--luz-shadow-sm</code>, <code>-md</code> y <code>-lg</code>. Defínelos en el primer bloque.</p>
+      <p><strong>Opcionales:</strong> <code>--luz-font-body</code>, <code>--luz-font-heading</code>, <code>--luz-font-ui</code> (botones, campos y navegación) y <code>--luz-font-serif</code> para las fuentes; <code>--luz-radius-sm</code> y <code>-md</code> para las esquinas; y <code>--luz-shadow-sm</code>, <code>-md</code> y <code>-lg</code>. Defínelos en el primer bloque de tu tema.</p>
       <p><strong>No forman parte de un tema:</strong> los tamaños (<code>--luz-type-base</code>, <code>--luz-type-ratio</code> y <code>--luz-space-unit</code>) se definen en <code>:root</code>, no en un tema. Un tema cambia los colores de cada modo; los tamaños se eligen para toda la página. Consulta <a href="/docs/tokens/typography/">Tipografía</a> y <a href="/docs/tokens/spacing/">Espaciado</a>.</p>
 
       <h2 id="check">Compruébalo</h2>
@@ -94,7 +150,8 @@ reviewed: false
         <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="The command"><code id="code-theme-check">npx @luz-ds/tokens@0.6.1 check-contrast my-brand.css</code></pre>
       </div>
       <ul>
-        <li>Lee el tema como lo haría el navegador: el primer bloque es el modo claro y cada bloque <code>data-mode</code> se aplica sobre él.</li>
+        <li>Lee el tema como lo haría el navegador: sigue los <code>var()</code>, mezcla cada <code>color-mix()</code>, toma el lado de <code>light-dark()</code> de cada modo y usa el valor de LUZ para un token que no escribiste.</li>
+        <li>Cada par que falla dice qué token cambiar y de dónde sale su valor. Un nombre que no es un token de LUZ es un aviso.</li>
         <li>Los mínimos para los tres modos son 4,5:1 para el texto y 3:1 para el texto deshabilitado, los bordes, los bordes de campos y los anillos de foco. Devuelve el código de salida <code>1</code> si falla algún par.</li>
         <li>También puedes pegar el tema en <a href="/docs/tokens/contrast/">la comprobación del contraste</a> de la página.</li>
         <li><strong>LUZ solo garantiza lo que incluye.</strong> Tu tema es tan accesible como indica esta comprobación, ni más ni menos.</li>
@@ -102,17 +159,16 @@ reviewed: false
 
       <h2 id="scope">Capas, modos y ámbito</h2>
       <ul>
-        <li><strong>Capas.</strong> Incluye el tema en <code>@layer luz.themes</code> para que quede por debajo de tu CSS, o déjalo fuera de una capa para que prevalezca sobre todo LUZ. En ambos casos prevalece sobre <code>luz.tokens</code>. <a href="/docs/get-started/layers/">La página de capas</a> explica el orden.</li>
+        <li><strong>Capas.</strong> Las plantillas publicadas están en <code>@layer luz.themes</code>: consérvala, y tu CSS prevalece sobre el tema y el papel sigue blanco. Un tema fuera de toda capa prevalece sobre todo LUZ, también sobre sus colores de impresión. <a href="/docs/get-started/layers/">La página de capas</a> explica el orden.</li>
         <li><strong>Una zona.</strong> <code>data-theme</code> funciona en cualquier elemento: el tema se aplica a ese elemento y a su contenido. Un selector de fecha u hora y un selector toman el esquema de color de un antecesor con <code>data-theme</code>, así que en esos casos pon el atributo en <code>&lt;html&gt;</code>.</li>
         <li><strong>Colores forzados.</strong> Quien fuerza los colores ve los del sistema, no tu tema. No tienes que hacer nada: los componentes se encargan.</li>
-        <li><strong>Impresión.</strong> La capa <code>luz.print</code> establece los colores del papel, sea cual sea el tema.</li>
-        <li><strong>Preferencia del sistema operativo.</strong> Si no hay una elección guardada ni un atributo, la página sigue al sistema, pero solo con el aspecto propio de LUZ: un tema tuyo se queda en su primer bloque (claro) salvo que repitas su bloque oscuro bajo <code>@media (prefers-color-scheme: dark)</code>. Para seguir al sistema sin copiar el bloque, usa <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> y, para evitar un parpadeo, su <a href="/docs/components/theme-mode/#boot">script para la cabecera</a>.</li>
+        <li><strong>Impresión.</strong> La capa <code>luz.print</code> establece los colores del papel sobre cualquier tema que esté en una capa.</li>
+        <li><strong>Preferencia del sistema operativo.</strong> Si no hay una elección guardada ni un atributo, la página sigue al sistema, pero solo con el aspecto propio de LUZ: un tema tuyo se queda en claro. Para seguir al sistema, usa <a href="/docs/components/theme-mode/"><code>&lt;luz-theme-mode&gt;</code></a> y, para evitar un parpadeo, su <a href="/docs/components/theme-mode/#boot">script para la cabecera</a>.</li>
       </ul>
 
       <h2 id="limits">Límites</h2>
       <ul>
         <li>Un solo tema a la vez por elemento. Combina un tema y un modo, no dos temas.</li>
         <li><code>applyTheme()</code> solo reconoce los nombres de <code>data-luz-themes</code>: un nombre que no esté en la lista funciona como atributo, pero no se recuerda.</li>
-        <li>No se usa <code>light-dark()</code>: no será Baseline Widely available antes del 2026-11-13.</li>
       </ul>
     </div>
