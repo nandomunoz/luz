@@ -2,7 +2,7 @@
 title: Con un empaquetador o framework
 description: Carga LUZ en Astro, o en Vue o React con Vite y TypeScript, a partir de proyectos iniciales que se compilan y se abren en un navegador.
 keywords: vite, astro, vue, react, empaquetador, framework, import
-source: e10b6a68a9f9
+source: 076a9e6dda7f
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="imports">
@@ -126,7 +126,19 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
         <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="Los comandos"><code id="code-astro-commands">npm create astro@latest my-site
 cd my-site
 npm install @luz-ds/tokens @luz-ds/core
+npm i -D @luz-ds/check
 npm run dev</code></pre>
+      </div>
+      <h3 class="docs-subhead" id="check-script">El comprobador, desde el primer día</h3>
+      <p><a href="/docs/ai/#check"><code>luz-check</code></a> encuentra las clases, los elementos y los tokens de color de LUZ que no existen. Añade este script a <code>package.json</code> y ejecuta <code>npm run check:luz</code>.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JSON</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-check-script" aria-label="Copiar el script de comprobación">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="json" tabindex="0" role="region" aria-label="El script de comprobación en package.json"><code id="code-check-script">"scripts": {
+  "check:luz": "luz-check src --ext .astro"
+}</code></pre>
       </div>
       <h3 class="docs-subhead" id="astro-layout">La plantilla</h3>
       <div class="docs-snippet">
@@ -211,8 +223,10 @@ import Base from "../layouts/Base.astro";
 cd my-app
 npm install @luz-ds/tokens @luz-ds/core
 npm install --save-dev @types/node
+npm i -D @luz-ds/check
 npm run dev</code></pre>
       </div>
+      <p>El <a href="#check-script">script de comprobación</a> lee aquí <code>--ext .vue</code>.</p>
       <h3 class="docs-subhead" id="vue-config">La configuración</h3>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
@@ -320,6 +334,7 @@ onMounted(() =&gt; initTabs(view.value!));
         <li><strong>Las pestañas</strong> se inician en <code>useEffect(() =&gt; initTabs(view.current!), [])</code>.</li>
         <li><strong>Las etiquetas de LUZ</strong> necesitan <a href="#typescript-jsx">una declaración</a> en TypeScript.</li>
       </ul>
+      <p>El <a href="#check-script">script de comprobación</a> lee aquí <code>--ext .tsx</code>.</p>
       <p><a href="https://github.com/nandomunoz/luz/tree/main/examples/react">Lee el proyecto inicial de React</a>.</p>
     </section>
 

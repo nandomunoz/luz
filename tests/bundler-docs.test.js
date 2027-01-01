@@ -18,7 +18,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PACKAGES } from "../scripts/luz-packages.js";
+import { PACKAGES, PUBLISHED } from "../scripts/luz-packages.js";
 import { columnOf, declaredTokens, h2Ids, linksOf, packFiles, preOf, readPage, repo, sectionsOf, sentencesOf, tablesOf, textOf } from "./helpers/page-facts.js";
 
 const IDS = ["imports", "order", "astro", "vue", "react", "others", "typescript", "fonts", "cdn", "problems"];
@@ -91,7 +91,7 @@ describe("every import the page writes exists", () => {
     expect(names.length).toBeGreaterThan(0);
     for (const spec of names) {
       const name = /^@luz-ds\/([a-z]+)/.exec(spec)[1];
-      expect(PACKAGES, `${spec}: @luz-ds/${name} is not a published package`).toContain(name);
+      expect(PUBLISHED, `${spec}: @luz-ds/${name} is not a published package`).toContain(name);
       // a bare name is a package named in prose or the "." import: only the subpaths are looked up
       if (spec === `@luz-ds/${name}`) continue;
       expect(resolveSpecifier(spec), `${spec} is not in the exports of @luz-ds/${name}`).not.toBeNull();

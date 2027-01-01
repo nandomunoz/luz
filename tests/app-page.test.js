@@ -100,7 +100,7 @@ describe("an app with a component library, and one without", () => {
 
   it("the skill sends React and Vue to the same page", () => {
     const { stacks } = JSON.parse(read("packages/ai/src/stacks.json"));
-    for (const id of ["react", "vue"]) expect(stacks.find((stack) => stack.id === id).load, id).toContain("https://luzds.com/docs/get-started/app/");
-    expect(stacks.find((stack) => stack.id === "astro").load).toContain("https://luzds.com/docs/get-started/bundler/");
+    for (const id of ["react", "vue"]) expect(stacks.find((stack) => stack.id === id).load, id).toContain("the docs page LUZ in an app");
+    expect(stacks.find((stack) => stack.id === "astro").load).toContain("the docs page With a bundler or framework");
   });
 });

@@ -126,7 +126,19 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
         <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="The commands"><code id="code-astro-commands">npm create astro@latest my-site
 cd my-site
 npm install @luz-ds/tokens @luz-ds/core
+npm i -D @luz-ds/check
 npm run dev</code></pre>
+      </div>
+      <h3 class="docs-subhead" id="check-script">The checker, from the first day</h3>
+      <p><a href="/docs/ai/#check"><code>luz-check</code></a> finds LUZ classes, elements and color tokens that do not exist. Add this script to <code>package.json</code> and run <code>npm run check:luz</code>.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JSON</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-check-script" aria-label="Copy the check script">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="json" tabindex="0" role="region" aria-label="The check script in package.json"><code id="code-check-script">"scripts": {
+  "check:luz": "luz-check src --ext .astro"
+}</code></pre>
       </div>
       <h3 class="docs-subhead" id="astro-layout">The layout</h3>
       <div class="docs-snippet">
@@ -211,8 +223,10 @@ import Base from "../layouts/Base.astro";
 cd my-app
 npm install @luz-ds/tokens @luz-ds/core
 npm install --save-dev @types/node
+npm i -D @luz-ds/check
 npm run dev</code></pre>
       </div>
+      <p>The <a href="#check-script">check script</a> reads <code>--ext .vue</code> here.</p>
       <h3 class="docs-subhead" id="vue-config">The configuration</h3>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
@@ -320,6 +334,7 @@ onMounted(() =&gt; initTabs(view.value!));
         <li><strong>The tabs</strong> start in <code>useEffect(() =&gt; initTabs(view.current!), [])</code>.</li>
         <li><strong>The tags of LUZ</strong> need <a href="#typescript-jsx">one declaration</a> in TypeScript.</li>
       </ul>
+      <p>The <a href="#check-script">check script</a> reads <code>--ext .tsx</code> here.</p>
       <p><a href="https://github.com/nandomunoz/luz/tree/main/examples/react">Read the React starter</a>.</p>
     </section>
 

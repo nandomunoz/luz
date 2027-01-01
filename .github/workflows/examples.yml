@@ -54,9 +54,11 @@ jobs:
       - name: Build and open the starters
         run: pnpm check:examples
 
-      # Their own lockfiles, which the audit of ci.yml does not read. Nothing of them ships
-      - name: Audit the starters (high and above)
+      # Their own lockfiles, which the audit of ci.yml does not read. Nothing of them ships, so a finding is a warning:
+      # one in a dependency of a framework may have no release that fixes it, and it says nothing of LUZ
+      - name: Audit the starters (high and above, report only)
         run: |
           for name in astro vue react; do
-            npm audit --audit-level=high --prefix "examples/$name"
+            npm audit --audit-level=high --prefix "examples/$name" ||
+              echo "::warning title=npm audit::examples/$name has findings of level high or above, see the log"
           done
