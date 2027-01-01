@@ -88,13 +88,18 @@ const PATTERN_SHEET = new RegExp(`^components/(?:${[...new Set(Object.values(KIN
 /** The example component is `catalog/components/*`: which one the snippet shows is the generator's choice; a pattern is its file. */
 const shape = (pkg, file) => (pkg === "catalog" && !PATTERN_SHEET.test(file) && (CATALOG_SHEET.test(file) || file === "components/*.min.css") ? "catalog/components/*.min.css" : `${pkg}/${file}`);
 
+/** The record of the last release (scripts/released.js); null in a root that has none. */
+const recordOf = (root, pkg) => (existsSync(join(root, "packages", pkg, "released.json")) ? JSON.parse(readFileSync(join(root, "packages", pkg, "released.json"), "utf-8")) : null);
+/** The files of a kind that npm has: a snippet is copied today, so a pattern of the next release is not in it yet. */
+const kindFilesOn = (root, prefix) => KIND_FILES[prefix].filter((name) => recordOf(root, "catalog")?.files[`dist/components/${name}.min.css`] ?? !recordOf(root, "catalog"));
+
 /** What each CDN snippet loads, in order: stylesheets then scripts. */
-const cdnFor = (kind) => {
+const cdnFor = (kind, root) => {
   const prefix = KIND_PATTERNS[kind];
   const withSite = prefix !== null;
   return {
     // tokens, core, one catalog component as the example, then every pattern of the kind, in the order of the cascade
-    css: [["tokens", "luz-tokens.min.css"], ["core", "luz.min.css"], ...(withSite ? [["catalog", "components/*.min.css"], ...KIND_FILES[prefix].map((name) => ["catalog", `components/${name}.min.css`])] : [])],
+    css: [["tokens", "luz-tokens.min.css"], ["core", "luz.min.css"], ...(withSite ? [["catalog", "components/*.min.css"], ...kindFilesOn(root, prefix).map((name) => ["catalog", `components/${name}.min.css`])] : [])],
     js: [["core", "luz.min.js"], ...(withSite ? [["catalog", "catalog.min.js"]] : [])],
   };
 };
@@ -168,7 +173,8 @@ const parts = (url) => {
   return { pkg: m[1], version: m[2], file: m[3] };
 };
 
-const sri = (root, pkg, file) => `sha384-${createHash("sha384").update(readFileSync(join(root, "packages", pkg, "dist", file))).digest("base64")}`;
+/** The hash of the file the URL serves: npm's, in the record of its version; the build's in a root with no record. */
+const sri = (root, pkg, file) => recordOf(root, pkg)?.files[`dist/${file}`] || `sha384-${createHash("sha384").update(readFileSync(join(root, "packages", pkg, "dist", file))).digest("base64")}`;
 const versionOf = (root, pkg) => JSON.parse(readFileSync(join(root, "packages", pkg, "package.json"), "utf-8")).version;
 
 /** The markup of one snippet: from its opening tag to the next snippet or the end of its section. */
@@ -227,7 +233,7 @@ describe("the snippet generator", () => {
       for (const kind of KINDS) {
         it(`${kind}, from a CDN: the files of its table, tokens then core then catalog's example then the patterns of the kind, every line with its own hash`, () => {
           const tags = tagsOf(codeOf(html, `${kind}-cdn`));
-          const want = cdnFor(kind);
+          const want = cdnFor(kind, root);
           const sheets = tags.filter((t) => t.tag === "link");
           const scripts = tags.filter((t) => t.tag === "script");
           expect(sheets.map((t) => shape(parts(t.url).pkg, parts(t.url).file))).toEqual(want.css.map(([p, f]) => shape(p, f)));
@@ -252,7 +258,7 @@ describe("the snippet generator", () => {
           const imports = [...code.matchAll(/\bimport\s+["']([^"']+)["']/g)].map((m) => m[1]);
           const css = imports.filter((s) => s.endsWith(".css") || s.endsWith("/css"));
           // catalog has no `/css`: its first line is one component's file (the example), then the file of each pattern of the kind
-          const want = ["@luz-ds/tokens/css", "@luz-ds/core/css", ...(prefix ? ["@luz-ds/catalog/components/*.css", ...KIND_FILES[prefix].map((name) => `@luz-ds/catalog/components/${name}.css`)] : [])];
+          const want = ["@luz-ds/tokens/css", "@luz-ds/core/css", ...(prefix ? ["@luz-ds/catalog/components/*.css", ...kindFilesOn(root, prefix).map((name) => `@luz-ds/catalog/components/${name}.css`)] : [])];
           expect(css.map((s) => (/^@luz-ds\/catalog\/components\/[a-z0-9-]+\.css$/.test(s) && !PATTERN_SHEET.test(`${s.slice("@luz-ds/catalog/".length).replace(/\.css$/, ".min.css")}`) ? "@luz-ds/catalog/components/*.css" : s))).toEqual(want);
           expect(css, "no import of a catalog bundle").not.toContain("@luz-ds/catalog/css");
           expect(code, "no import of a package of a kind").not.toMatch(/@luz-ds\/(?:landing|cms|app|docs)(?![\w-])/);
@@ -460,7 +466,7 @@ describe("the hashes and URLs of the docs are never typed", () => {
         return i === small.length;
       };
       const generated = (kind) => {
-        const { css, js } = cdnFor(kind);
+        const { css, js } = cdnFor(kind, repo);
         return urlsOf(codeOf(html, `${kind}-cdn`)).filter((u) => [...css, ...js].some(([p, f]) => shape(parts(u).pkg, parts(u).file) === shape(p, f)));
       };
       // the same lines in the same order, for the one block that is a whole kind

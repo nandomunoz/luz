@@ -60,7 +60,8 @@ describe("llms-full.txt and index.md carry the bundler page as a summary with a 
     expect(entry, `an entry with URL: ${url}`).not.toBeNull();
     const after = entry.split(page.meta.description)[1] ?? "";
     expect(after.trim().length, "a summary and a pointer").toBeGreaterThan(40);
-    expect(after.trim().split(/\n\s*\n/).length, "one paragraph").toBe(1);
+    // The line of what npm does not have yet comes and goes with the releases (scripts/released.js)
+    expect(after.trim().split(/\n\s*\n/).filter((text) => !text.startsWith("Not on npm yet:")).length, "one paragraph").toBe(1);
     expect(entry).not.toMatch(/^```/m);
     expect(entry).not.toMatch(/^### /m);
     expect(bytes(entry), "a summary, not the page").toBeLessThan(1500);

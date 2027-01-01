@@ -28,7 +28,9 @@ const components = readdirSync(join(repo, "packages/catalog/dist/components"))
   .map((f) => f.replace(/\.min\.css$/, ""))
   .sort();
 const version = JSON.parse(read("packages/catalog/package.json")).version;
-const sri = (file) => `sha384-${createHash("sha384").update(readFileSync(join(repo, "packages/catalog/dist", file))).digest("base64")}`;
+/** The hash of the file the URL serves: npm's (released.json), and the build's for a component npm does not have yet, whose page says so. */
+const released = JSON.parse(read("packages/catalog/released.json")).files;
+const sri = (file) => released[`dist/${file}`] ?? `sha384-${createHash("sha384").update(readFileSync(join(repo, "packages/catalog/dist", file))).digest("base64")}`;
 
 /** The one sheet with no class and no tag (an at-rule): its "Copy the markup" is the load line and a plain link, with nothing of luz after it. */
 const NO_LUZ_MARKUP = ["page-transition"];
@@ -42,7 +44,7 @@ describe("the page of each catalog component starts its markup with the line tha
   });
 
   for (const name of components) {
-    it(`${name}: the section "Copy the markup" has the npm import and the CDN link of components/${name}, with the version and the hash of the build`, () => {
+    it(`${name}: the section "Copy the markup" has the npm import and the CDN link of components/${name}, with the version and the hash of npm's file`, () => {
       const page = site.byRoute.get(`/docs/catalog/${name}/`);
       if (!page) return;
       const html = renderPage(page, site);

@@ -119,11 +119,11 @@ describe("@luz-ds/ai no longer carries luz-money", { timeout: 60_000 }, () => {
     return dir;
   };
 
-  it("is in no file of the package but the changelog and the script's note of what left", () => {
+  it("is in no file of the package but the changelog, the script's note of what left and the record of the release that had it", () => {
     const files = readdirSync(join(root, "packages/ai"), { recursive: true, withFileTypes: true })
       .filter((e) => e.isFile())
       .map((e) => join(e.parentPath, e.name))
-      .filter((path) => !/[\\/](dist|node_modules)[\\/]/.test(path) && !/CHANGELOG\.md$|luz\.mjs$/.test(path));
+      .filter((path) => !/[\\/](dist|node_modules)[\\/]/.test(path) && !/CHANGELOG\.md$|luz\.mjs$|released\.json$/.test(path));
     expect(files.filter((path) => path.includes("luz-money") || readFileSync(path, "utf-8").includes("luz-money"))).toEqual([]);
     expect(JSON.parse(run(["skills", "--json"]).out).map((s) => s.name)).not.toContain("luz-money");
   });

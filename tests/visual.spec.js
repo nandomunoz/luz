@@ -47,6 +47,8 @@ test.describe('visual regression of the component demos', () => {
         await page.evaluate((t) => {
           document.documentElement.dataset.theme = t;
         }, theme);
+        // The notice "Not on npm yet" comes and goes with the releases, and its height moves the demo by a part of a pixel
+        await page.evaluate(() => document.querySelector('.docs-release')?.remove());
         await page.evaluate(() => document.fonts.ready);
         // Not the Try it preview: it is one button that a variant already covers, and it is hidden without JavaScript
         const specimens = page.locator('[data-docs-specimen]:not(.docs-try__preview)');

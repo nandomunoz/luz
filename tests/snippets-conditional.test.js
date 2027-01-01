@@ -7,11 +7,11 @@
  * CDN, or `@luz-ds/core/conditional.css` from a bundler. A CDN URL and its hash
  * are never typed (tests/docs-snippets.test.js): scripts/docs-site/snippets.js
  * generates them from the file that `npm pack` ships. So the generator must
- * know this file, with the version of core's package.json and the SHA-384 of
- * the bytes of `packages/core/dist/luz.conditional.min.css`, and the page it
- * writes must show both ways of loading it.
+ * know this file, with the version of core's package.json and the SHA-384 npm's
+ * file has (packages/core/released.json, scripts/released.js: a hash of this
+ * build would make the browser block it), and the page it writes must show both
+ * ways of loading it.
  */
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,18 +22,16 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = "luz.conditional.min.css";
 const core = JSON.parse(readFileSync(join(repo, "packages/core/package.json"), "utf-8"));
 const URL_OF = `https://cdn.jsdelivr.net/npm/@luz-ds/core@${core.version}/dist/${FILE}`;
-const sri = (bytes) => `sha384-${createHash("sha384").update(bytes).digest("base64")}`;
+/** The hash of npm's file, and it is this file's own: no other of core has it. */
+const RELEASED = JSON.parse(readFileSync(join(repo, "packages/core/released.json"), "utf-8")).files;
+const HASH = RELEASED[`dist/${FILE}`];
 
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&");
 /** Every `<code>` of the page, decoded: where the lines a reader copies are. */
 const codeOf = (html) => [...html.matchAll(/<code[^>]*>([\s\S]*?)<\/code>/g)].map((m) => unescape(m[1].replace(/<[^>]+>/g, "")));
 
-/** `readFile` of the real repository, except that the conditional file has bytes of its own, so a hash taken from another file fails. */
-const BYTES = Buffer.from("/* the conditional stylesheet of this test */\n");
-const readFile = (path, encoding) => (String(path).endsWith(`packages/core/dist/${FILE}`) ? BYTES : readFileSync(path, encoding));
-
 describe("the snippet generator offers luz.conditional.min.css", () => {
-  const data = () => snippetData({ root: repo, readFile });
+  const data = () => snippetData({ root: repo, readFile: readFileSync });
 
   it("lists it among core's files, next to luz.min.css", () => {
     expect(FILES.core.css).toBe("luz.min.css");
@@ -41,11 +39,13 @@ describe("the snippet generator offers luz.conditional.min.css", () => {
     expect(listed).toContain(FILE);
   });
 
-  it("gives it the CDN URL of core's version and the SHA-384 of the bytes of its own file", () => {
+  it("gives it the CDN URL of core's version and the SHA-384 of its own file on npm", () => {
     const entry = data().entries[`core/${FILE}`];
     expect(entry, `an entry core/${FILE}`).toBeTruthy();
     expect(entry.url).toBe(URL_OF);
-    expect(entry.integrity).toBe(sri(BYTES));
+    expect(HASH).toMatch(/^sha384-/);
+    expect(Object.values(RELEASED).filter((hash) => hash === HASH)).toHaveLength(1);
+    expect(entry.integrity).toBe(HASH);
   });
 
   it("writes, in the page, the <link> from the CDN with its hash, the way every other stylesheet is linked", () => {
@@ -53,7 +53,7 @@ describe("the snippet generator offers luz.conditional.min.css", () => {
     expect(lines.length, `a line with ${FILE} in a code block of the page`).toBeGreaterThan(0);
     for (const line of lines) {
       expect(line).toContain(`<link rel="stylesheet" href="${URL_OF}"`);
-      expect(line).toContain(`integrity="${sri(BYTES)}"`);
+      expect(line).toContain(`integrity="${HASH}"`);
       expect(line).toContain('crossorigin="anonymous"');
     }
   });
