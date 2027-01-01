@@ -14,7 +14,8 @@
  *   luz.elements  the rules a component shares with its bare element
  *                 (`:where(select:not(…), .luz-select)`), without the element,
  *                 and those of an element it builds on (the details of an
- *                 accordion), for that element inside the component only
+ *                 accordion), for that element inside the component only;
+ *                 and --luz-scheme, which tells a theme the color mode
  *
  * Everything is read from the sources: nothing here is a second copy.
  */
@@ -98,11 +99,11 @@ function sharedRules(name, elements) {
     const mine = splitTop(selector).map(own).filter(Boolean);
     return mine.length ? rule(mine.join(",\n"), declarations(body)) : "";
   });
-  if (!shared) return "";
-  // A hook the shared rules read (--luz-scheme), set by a rule that sets nothing else
+  // The hook of the color mode (--luz-scheme), set by rules that set nothing else. In every piece: a theme reads it too
+  // (themes/_template-small.css), to take the dark side of its values
   const hooks = filterRules(elements, (selector, body) => {
     const list = declarations(body);
-    return list.every((d) => d.startsWith("--") && reads(shared, d.split(":")[0].trim())) ? rule(selector, list) : "";
+    return list.every((d) => d.startsWith("--")) ? rule(selector, list) : "";
   });
   return hooks + shared;
 }
