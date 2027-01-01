@@ -21,7 +21,7 @@
 import { finding } from "../report.js";
 import { closest } from "../suggest.js";
 import { renamedClass, pinsOldRelease } from "./renamed.js";
-import { classAttribute, classTokens, isEcho, packageOfName } from "./shared.js";
+import { addressOf, classAttribute, classTokens, isEcho, packageOfName } from "./shared.js";
 
 const LINK = /@luz-ds\/(tokens|core|catalog)@(\d{1,9})\.(\d{1,9})\.(\d{1,9})/g;
 const SEMVER = /^(\d{1,9})\.(\d{1,9})\.(\d{1,9})/;
@@ -34,9 +34,7 @@ const nameOf = new WeakMap(); // world -> Map name -> result of a measure
  */
 export function newerRelease(records, world) {
   for (const record of records) {
-    const url = record.name === "link" ? record.attrs.get("href") : record.name === "script" ? record.attrs.get("src") : undefined;
-    if (url === undefined || !url.value.includes("@luz-ds/")) continue;
-    for (const match of url.value.matchAll(LINK)) {
+    for (const match of (addressOf(record) ?? "").matchAll(LINK)) {
       const has = world.versions.get(match[1]);
       if (has === undefined || has.source !== "bundled") continue;
       const known = SEMVER.exec(has.version);

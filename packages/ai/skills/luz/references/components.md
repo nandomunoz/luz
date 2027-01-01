@@ -1,6 +1,6 @@
 # Components to copy
 
-The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in the project's own CSS, outside any layer, for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the file of the piece names it.
+The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in the project's own CSS, outside any layer, for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones it uses, and the file of the piece names it.
 
 ## Layout
 

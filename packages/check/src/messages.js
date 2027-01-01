@@ -205,6 +205,11 @@ export const MESSAGES = {
     template: "{count} checked file loads no LUZ stylesheet; add the LUZ links to the page or its layout",
     sample: { count: "1" },
   },
+  "unused/stylesheet": {
+    severity: "warn",
+    template: "@luz-ds/{file} is loaded, and none of the files read ({count}) uses it; remove it, or use it",
+    sample: { file: "catalog/components/stat.css", count: "24" },
+  },
   "class/unknown-in-css": {
     severity: "warn",
     template: ".{name} is not a LUZ class; the closest is .{closest}",
@@ -346,11 +351,10 @@ export const SITE_URL = "https://luzds.com/";
 
 // Where a finding sends the reader: a route of the docs site and a fragment
 // that is an id on it. The rules table of "Working with AI" (step 13) is the
-// page for the rules that have no page of their own.
+// page for the rules that have no page of their own: a rule that is not here.
 const AI = "docs/ai/#rules";
 const READ = "docs/get-started/how-to-read/";
 const DOCS = {
-  "parse/error": AI,
   "names/renamed": `${READ}#classes`,
   "class/unknown": `${READ}#classes`,
   "class/unknown-in-css": `${READ}#classes`,
@@ -362,25 +366,19 @@ const DOCS = {
   "load/package-missing": "docs/get-started/#which-level",
   "load/no-stylesheet": "docs/get-started/#which-level",
   "load/order": "docs/get-started/layers/#order",
+  "unused/stylesheet": "docs/catalog/",
   "load/versions": "docs/get-started/upgrade/#one-version",
   "load/layer-statement": "docs/get-started/layers/#order",
   "misuse/host-element": `${READ}#classes`,
   "misuse/modifier-alone": `${READ}#classes`,
   "misuse/state-class": `${READ}#public`,
   "misuse/part-orphan": `${READ}#classes`,
-  "a11y/role-on-generic": AI,
-  "a11y/link-no-href": AI,
-  "a11y/slider-no-name": AI,
-  "design/primary-many": AI,
-  "design/sidebar-few": AI,
-  "design/form-crowded": AI,
   "css/literal-colour": `${READ}#tokens`,
   "css/literal-size": `${READ}#tokens`,
   "css/knob-in-px": `${READ}#tokens`,
   "css/important": "docs/get-started/layers/#unlayered",
   "css/private-token": `${READ}#public`,
   "css/unknown-token": `${READ}#tokens`,
-  "file/skipped": AI,
   "theme/contrast": "docs/tokens/contrast/#checks",
   "theme/unreadable": "docs/tokens/contrast/#reads",
   "theme/advisory": "docs/tokens/contrast/#reads",
@@ -389,8 +387,8 @@ const DOCS = {
 /** The URL of the docs for a rule id (a variant key is read as its rule). */
 export function docsUrl(rule) {
   const base = String(rule).split(":")[0];
-  if (!Object.hasOwn(DOCS, base)) throw new Error(`no docs for the rule ${echoName(base)}`);
-  return `${SITE_URL}${DOCS[base]}`;
+  if (!Object.hasOwn(MESSAGES, base)) throw new Error(`no docs for the rule ${echoName(base)}`);
+  return `${SITE_URL}${DOCS[base] ?? AI}`;
 }
 
 const SPLIT = new Map(); // key -> { parts, fixed }: a template split once

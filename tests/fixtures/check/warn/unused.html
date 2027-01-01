@@ -1,0 +1,16 @@
+<!-- expect: unused/stylesheet 9:3 -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>A page that links a component it does not have</title>
+  <link rel="stylesheet" href="node_modules/@luz-ds/tokens/dist/luz-tokens.min.css">
+  <link rel="stylesheet" href="node_modules/@luz-ds/core/dist/luz.min.css">
+  <link rel="stylesheet" href="node_modules/@luz-ds/catalog/dist/components/timeline.min.css">
+</head>
+<body>
+  <main class="o-container">
+    <h1>Fake page</h1>
+  </main>
+</body>
+</html>

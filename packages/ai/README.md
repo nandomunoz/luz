@@ -1,6 +1,6 @@
 # @luz-ds/ai
 
-The luz skill for AI assistants. It asks what you want to make with LUZ, writes a starter page that [`@luz-ds/check`](https://www.npmjs.com/package/@luz-ds/check) reads without a finding, and finishes it with you. It can also add the agents and the small skills of luz-ai to your project. The agents are `luz-agent-accessibility`, `luz-agent-ux` (design and UX), `luz-agent-optimiza` (speed and Core Web Vitals), `luz-agent-seogeo` (SEO and GEO) and `luz-agent-legal` (legal and privacy in the European Union, not legal advice). The skills are `luz-readme` (your repository's README), `luz-theme` (your brand's theme), `luz-migrate` (moving a project to LUZ), `luz-translate` (a translation a person still reviews), `luz-meta` (the head and the SEO files) and `luz-license` (the MIT licence and third-party notices). It is a tool, not a stylesheet: it loads nothing in a page.
+The luz skill for AI assistants. It asks what you want to make with LUZ, writes a starter page that [`@luz-ds/check`](https://www.npmjs.com/package/@luz-ds/check) accepts, and finishes it with you. It can also add the agents and the small skills of luz-ai to your project. The agents are `luz-agent-accessibility`, `luz-agent-ux` (design and UX), `luz-agent-optimiza` (speed and Core Web Vitals), `luz-agent-seogeo` (SEO and GEO) and `luz-agent-legal` (legal and privacy in the European Union, not legal advice). The skills are `luz-readme` (your repository's README), `luz-theme` (your brand's theme), `luz-migrate` (moving a project to LUZ), `luz-translate` (a translation a person still reviews), `luz-meta` (the head and the SEO files) and `luz-license` (the MIT licence and third-party notices). It is a tool, not a stylesheet: it loads nothing in a page.
 
 > **Beta, version 0.x.** This package has its own version, apart from tokens, core and catalog. Pin an exact version and read the changelog before you upgrade.
 
@@ -149,6 +149,8 @@ Older versions: https://github.com/nandomunoz/luz/blob/main/packages/ai/CHANGELO
 ### Check what you write
 
 Run `npx @luz-ds/check@0.5.1 <files>` on every HTML and CSS file you write, and fix what it reports. To add the accessibility reviewer to the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists).
+
+If the project has a `package.json` and no `@luz-ds/check` in it, propose the check as a tool of the project: `npm install --save-dev @luz-ds/check` and the script `"check:luz": "luz-check src"`, with the folder of its sources. Add them only when the person says yes.
 
 <!-- luz:ai-agents:end -->
 

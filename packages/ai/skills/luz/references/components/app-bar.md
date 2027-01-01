@@ -2,7 +2,7 @@
 
 The bar at the top of an app: the product and the account.
 
-Needs `components/app-bar.css` and `components/dashboard.css` and `components/sidebar.css` of catalog.
+Needs `components/app-bar.css` and `components/dashboard.css` and `components/search.css` and `components/sidebar.css` of catalog.
 
 ```html
 <div class="o-shell">

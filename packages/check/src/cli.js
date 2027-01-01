@@ -24,15 +24,16 @@
  * messages.js; the escaping of anything that came from a file is sanitize.js.
  */
 import { lstatSync, readFileSync } from "node:fs";
-import { dirname, relative, resolve, sep } from "node:path";
+import { dirname, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ConfigError, parseConfig } from "./config.js";
 import { readCss } from "./css.js";
-import { scan } from "./html.js";
+import { scan, styleBlocks } from "./html.js";
 import { PACKAGES as PACKAGE_ORDER, createFacts } from "./manifests.js";
+import { importsOfScript, survey, unusedSheets } from "./project.js";
 import { buildReport, finding, formatJson, formatText } from "./report.js";
-import { documentOf, importsOf, reachesLuz, runPath, STYLESHEET } from "./rules/load.js";
-import { cssRules } from "./rules/css.js";
+import { classify, documentOf, importsOf, orderOf, reachesLuz, runPath, STYLESHEET } from "./rules/load.js";
+import { cssRules, markupTokens } from "./rules/css.js";
 import { checkParsed, namesLuz } from "./rules/index.js";
 import { createBudget } from "./rules/shared.js";
 import { themeFindings, unreadTheme } from "./rules/theme.js";
@@ -44,35 +45,9 @@ import { collect, readLimited } from "./walk.js";
 const BUNDLED_DATA = fileURLToPath(new URL("../dist/data/", import.meta.url));
 // dist/agents/ of this package: the reviewer `luz-check agent` prints, read when asked
 const BUNDLED_AGENT = fileURLToPath(new URL("../dist/agents/luz-agent-accessibility.md", import.meta.url));
-const NO_MANIFEST = "No LUZ manifest to read: the files name LUZ, and neither node_modules/@luz-ds nor the data bundled with luz-check has one; reinstall @luz-ds/check.";
-const STYLE_TAG = /<style\b/i;
-
-export const USAGE = `Usage: luz-check [paths…] [--json] [--strict] [--config <file>] [--theme <file.css>] [--ext .astro,.vue]
-       luz-check agent
-       luz-check --version | --help
-
-Reads the HTML and CSS you wrote and says which LUZ classes, elements, load
-order and theme colours are wrong. It runs offline and writes nothing. A path
-is a file, a folder (read recursively: .html, .htm and .css) or a glob such as
-"src/**/*.html"; with no path it reads the current folder.
-
-  --json           print the report as JSON
-  --strict         fail on a warning as well
-  --config <file>  read this configuration instead of luz-check.json
-  --theme <file>   a theme stylesheet (repeatable)
-  --ext <list>     also read these extensions as HTML, such as .astro,.vue
-  agent            print the accessibility reviewer
-  --version        print the version
-  --help           show this text
-
-Limits: 1 MiB a file, 128 MiB, 5 000 entries and 64 folders deep. It never
-follows a link; what it did not read is listed as skipped.
-
-Exit code 0 when nothing blocks, 1 when a finding blocks, 2 for a usage error or nothing to read.
-
-It reads source files only. It does not check names, labels, alt text,
-headings or the language of a page, and a run with no findings says nothing
-about them.`;
+// The text of --help (usage.js), beside the bundle too
+const BUNDLED_HELP = fileURLToPath(new URL("../dist/help.txt", import.meta.url));
+const NO_MANIFEST = "No LUZ manifest to read in node_modules/@luz-ds or in luz-check itself; reinstall @luz-ds/check.";
 
 const VALUE_OPTIONS = new Set(["--config", "--theme", "--ext"]);
 const EXTENSION = /^\.?[A-Za-z0-9]{1,16}$/;
@@ -81,14 +56,25 @@ const OPTION_HINT = "luz-check --help lists the options.";
 /** The one text a person may see for something that came from outside: cut, then escaped. */
 const shown = (value, max = 80) => displayPath([...String(value)].slice(0, max).join(""));
 
+const listed = (inputs) => inputs.map((input) => shown(input)).join(", ");
+
 const usageError = (text) => ({ code: 2, stdout: "", stderr: `${text}\n` });
+
+/** A file beside the bundle, written by the build and never inlined, as it is. */
+function printed(path, name) {
+  try {
+    return { code: 0, stdout: readFileSync(path, "utf-8"), stderr: "" };
+  } catch {
+    return usageError(`luz-check could not read its ${name} file; reinstall @luz-ds/check.`);
+  }
+}
 
 /**
  * @param {string[]} args
- * @returns {{ error: string } | { help: boolean, version: boolean, json: boolean, strict: boolean, config: string | null, themes: string[], ext: string[], paths: string[] }}
+ * @returns {{ error: string } | { json: boolean, strict: boolean, config: string | null, themes: string[], ext: string[], paths: string[] }}
  */
 function parseArgs(args) {
-  const options = { help: false, version: false, json: false, strict: false, config: null, themes: [], ext: [], paths: [] };
+  const options = { json: false, strict: false, config: null, themes: [], ext: [], paths: [] };
   let onlyPaths = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -97,8 +83,6 @@ function parseArgs(args) {
       continue;
     }
     if (arg === "--") onlyPaths = true;
-    else if (arg === "--help" || arg === "-h") options.help = true;
-    else if (arg === "--version" || arg === "-v") options.version = true;
     else if (arg === "--json") options.json = true;
     else if (arg === "--strict") options.strict = true;
     else {
@@ -123,21 +107,17 @@ function parseArgs(args) {
 
 /** What the readers say about one file, and its elements or classes for the rules. */
 function parseFile(file) {
-  if (file.kind === "css") {
-    const css = readCss(file.text, file.path);
-    const errors = css.findings.map((problem) => ({ line: problem.line, column: problem.column, kind: "CSS" }));
-    return { path: file.path, kind: file.kind, text: file.text, css, records: [], errors };
-  }
+  const css = file.kind === "css" ? readCss(file.text, file.path) : null;
+  const errors = css ? css.findings.map(({ line, column }) => ({ line, column, kind: "CSS" })) : [];
   const records = [];
-  const errors = [];
-  for (const record of scan(file.text, file.path)) {
+  for (const record of css ? [] : scan(file.text, file.path)) {
     if (record.type === "error") {
       errors.push({ line: record.line, column: record.column, kind: "HTML" });
       break;
     }
     records.push(record);
   }
-  return { path: file.path, kind: file.kind, text: file.text, css: null, records, errors };
+  return { ...file, css, records, errors };
 }
 
 /** The classes some stylesheet of the run defines: a .css file or a <style> of a page. Read once, on the first need. */
@@ -145,15 +125,8 @@ function definedClasses(files) {
   let names = null;
   const build = () => {
     names = new Set();
-    for (const file of files) {
-      if (file.kind === "css") {
-        for (const entry of readCss(file.text, file.path).classes) if (entry.defined) names.add(entry.name);
-      } else if (STYLE_TAG.test(file.text)) {
-        for (const record of scan(file.text, file.path)) {
-          if (record.type !== "element" || record.name !== "style" || !record.text) continue;
-          for (const entry of readCss(record.text, file.path).classes) if (entry.defined) names.add(entry.name);
-        }
-      }
+    for (const { kind, text } of files) {
+      for (const [start, end] of kind === "css" ? [[0]] : styleBlocks(text)) for (const entry of readCss(text.slice(start, end)).classes) if (entry.defined) names.add(entry.name);
     }
   };
   return {
@@ -192,7 +165,7 @@ function loadConfig(cwd, option) {
 function execute(argv, env) {
   if (!Array.isArray(argv) || argv.some((arg) => typeof arg !== "string")) return usageError(`luz-check takes text arguments; ${OPTION_HINT}`);
   // --help and --version answer first, whatever else is wrong with the line
-  if (argv.includes("--help") || argv.includes("-h")) return { code: 0, stdout: `${USAGE}\n`, stderr: "" };
+  if (argv.includes("--help") || argv.includes("-h")) return printed(BUNDLED_HELP, "help");
   const version = env && typeof env.version === "string" ? env.version : null;
   if (argv.includes("--version") || argv.includes("-v")) {
     if (version === null) return usageError("luz-check has no version here.");
@@ -204,14 +177,8 @@ function execute(argv, env) {
   const { cwd } = env;
 
   if (options.paths.length === 1 && options.paths[0] === "agent") {
-    // The file is beside the bundle, written by the build and never inlined; a folder named agent is ./agent
-    let reviewer;
-    try {
-      reviewer = readFileSync(BUNDLED_AGENT, "utf-8");
-    } catch {
-      return usageError("luz-check agent could not read the reviewer file that ships with this package; reinstall @luz-ds/check.");
-    }
-    return { code: 0, stdout: reviewer, stderr: "" };
+    // A folder named agent is ./agent
+    return printed(BUNDLED_AGENT, "agent");
   }
 
   const { config, file: configFile } = loadConfig(cwd, options.config);
@@ -221,8 +188,7 @@ function execute(argv, env) {
   const extensions = [...new Set(options.ext)];
   const read = collect(inputs, { cwd, ext: extensions, ignore: config.ignore });
   if (read.missing.length > 0) {
-    const names = read.missing.map((input) => shown(input)).join(", ");
-    return usageError(`No file matches ${names}; luz-check reads .html, .htm and .css files and the extensions of --ext.`);
+    return usageError(`No file matches ${listed(read.missing)}; luz-check reads .html, .htm and .css files and the extensions of --ext.`);
   }
 
   // Theme files are CSS the contrast check reads; they are read, and counted, like any other file
@@ -231,20 +197,16 @@ function execute(argv, env) {
     if (!theme.toLowerCase().endsWith(".css")) return usageError(`Theme ${shown(theme)} is not a .css file.`);
   }
   // One at a time: the order they are named in is the load order
-  const themed = { files: [], skipped: [], missing: [] };
-  for (const theme of themes) {
-    const one = collect([theme], { cwd, ignore: [] });
-    themed.files.push(...one.files);
-    themed.skipped.push(...one.skipped);
-    themed.missing.push(...one.missing);
-  }
-  if (themed.missing.length > 0) return usageError(`No theme file ${themed.missing.map((input) => shown(input)).join(", ")}.`);
+  const themed = themes.map((theme) => collect([theme], { cwd }));
+  const absent = themed.flatMap((one) => one.missing);
+  if (absent.length > 0) return usageError(`No theme file ${listed(absent)}.`);
 
-  const byPath = new Map();
-  for (const file of [...read.files, ...themed.files]) if (!byPath.has(file.path)) byPath.set(file.path, file);
+  const files = [...read.files];
   const skipped = [...read.skipped];
-  for (const entry of themed.skipped) if (!skipped.some((s) => s.file === entry.file)) skipped.push(entry);
-  const files = [...byPath.values()];
+  for (const one of themed) {
+    for (const file of one.files) if (!files.some((known) => known.path === file.path)) files.push(file);
+    for (const entry of one.skipped) if (!skipped.some((known) => known.file === entry.file)) skipped.push(entry);
+  }
 
   if (files.length === 0) {
     const left = read.ignored > 0 ? ` (${read.ignored} left out by the ignore list)` : "";
@@ -257,7 +219,6 @@ function execute(argv, env) {
   const imports = importsOfRun(files);
   const startFile = createBudget();
   const manifests = [];
-  const seen = new Set();
   const findings = [];
   // The facts of the packages a folder sees, listed once in the report; null when no manifest is to be had
   let missing = false;
@@ -270,11 +231,7 @@ function execute(argv, env) {
     }
     if (!worlds.has(world)) worlds.set(world, file);
     for (const entry of world.packages) {
-      const key = `${entry.package} ${entry.version} ${entry.source}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        manifests.push(entry);
-      }
+      if (!manifests.some((known) => known.package === entry.package && known.version === entry.version && known.source === entry.source)) manifests.push(entry);
     }
     return world;
   };
@@ -283,6 +240,10 @@ function execute(argv, env) {
   // load/no-stylesheet: the pages that name LUZ (a fragment or a file of --ext has no head to link from), and whether any file of the run brings a stylesheet
   const named = [];
   let reached = false;
+  const loaded = new Map(); // a component stylesheet that is loaded -> the first place that loads it, for unused/stylesheet
+  const load = (entry, place) => {
+    if (entry?.file && !loaded.has(`${entry.pkg}/${entry.file}`)) loaded.set(`${entry.pkg}/${entry.file}`, { ...entry, place });
+  };
   for (const file of files) {
     const parsed = parseFile(file);
     for (const error of parsed.errors) {
@@ -294,12 +255,16 @@ function execute(argv, env) {
     let doc = null;
     if (file.kind === "css") {
       reached = reached || reachesLuz(file.path, imports);
+      for (const url of imports.get(file.path) ?? []) load(classify(url), { file: file.path });
       // The warnings about a stylesheet are for any stylesheet, whether it names LUZ or not
       for (const found of cssRules({ file: file.path, css: parsed.css, text: file.text, world: () => worldOf(directory, file.path), take })) findings.push(found);
       if (missing) return usageError(NO_MANIFEST);
     } else {
       doc = documentOf(parsed.records, file.path, imports);
       reached = reached || doc.bundled || doc.dynamic || doc.inline || doc.entries.length > 0;
+      for (const entry of doc.entries) load(entry, { file: file.path, line: entry.record.line, column: entry.record.column });
+      if (file.text.includes("--luz-")) findings.push(...markupTokens({ file: file.path, text: file.text, records: parsed.records, world: () => worldOf(directory, file.path), take }));
+      if (missing) return usageError(NO_MANIFEST);
       for (const record of parsed.records) {
         if (record.name === "html" && record.attrs?.has("data-theme")) themesNamed.push({ file: file.path, theme: record.attrs.get("data-theme").value });
         const rel = record.name === "link" ? record.attrs.get("rel") : undefined;
@@ -318,9 +283,23 @@ function execute(argv, env) {
   // The theme rules read the stylesheets together, in load order
   const sheets = files.filter((file) => file.kind === "css");
   if (sheets.length > 0) {
-    const given = [...new Set(themed.files.map((file) => file.path))];
+    const given = [...new Set(themed.flatMap((one) => one.files.map((file) => file.path)))];
     for (const found of themeFindings({ files: sheets, named: given, linked, tokensFor: (path, bundled) => facts.tokensFor(dirname(resolve(cwd, path)), bundled) })) findings.push(found);
   }
+  // The project around the run: the CSS it did not read, and the modules that load LUZ
+  const { css, sources } = survey(cwd, files);
+  const asked = inputs.map((input) => posix.normalize(input.replaceAll("\\", "/")).replace(/\/$/, ""));
+  for (const source of sources) {
+    const imports = importsOfScript(source.text);
+    if (imports.length > 0) reached = true;
+    const entries = imports.filter((entry) => !entry.css).map(({ url, line }) => ({ ...classify(url), line }));
+    // What is said of a module is said only when its folder was asked for
+    if (entries.length === 0 || !asked.some((path) => path === "." || source.path === path || source.path.startsWith(`${path}/`))) continue;
+    findings.push(...orderOf(entries, source.path));
+    for (const entry of entries) load(entry, { file: source.path, line: entry.line });
+  }
+  // An unknown name may be how a stylesheet is used: a misspelled class, or one of a newer release
+  if (!findings.some(({ rule }) => rule === "class/unknown" || rule === "element/unknown")) findings.push(...unusedSheets({ loaded: [...loaded.values()], read: files, cwd, worldOf: (file) => worldOf(dirname(resolve(cwd, file)), file) }));
   if (named.length > 0 && !reached) findings.push(finding("load/no-stylesheet", { file: named[0], vars: { count: String(named.length) } }));
   for (const found of projectVersions({ worlds: [...worlds].map(([world, file]) => ({ world, file })), cwd })) findings.push(found);
   // A warning a config switched off is not reported; a blocking rule cannot be switched off
@@ -336,6 +315,7 @@ function execute(argv, env) {
     config: { file: configFile, off: Object.keys(config.rules) },
     ignored: read.ignored,
     strict,
+    css,
   });
   return { code: report.ok ? 0 : 1, stdout: options.json ? formatJson(report) : formatText(report), stderr: "" };
 }

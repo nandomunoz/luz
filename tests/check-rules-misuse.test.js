@@ -458,7 +458,7 @@ describe("a11y/role-on-generic", () => {
   });
 
   it("leaves a link that is disabled for now: role=\"link\" with aria-disabled=\"true\" and no href", () => {
-    const html = page(body('<span role="link" aria-disabled="true">Next</span>', '<div role="link" aria-disabled="TRUE" tabindex="0">Next</div>'));
+    const html = page(body('<span role="link" aria-disabled="true">Next</span>', '<div role="link" aria-disabled="TRUE">Next</div>'));
     expect(A11Y(check({ "index.html": html }))).toEqual([]);
   });
 
@@ -467,6 +467,7 @@ describe("a11y/role-on-generic", () => {
     ["with no aria-disabled", '<span role="link">x</span>'],
     ["with an href, which does nothing on it", '<span role="link" aria-disabled="true" href="/x/">x</span>'],
     ["a button, which has disabled", '<span role="button" aria-disabled="true">x</span>'],
+    ["that the keyboard still reaches", '<div role="link" aria-disabled="true" tabindex="0">x</div>'],
     ["that a script still follows", '<span role="link" aria-disabled="true" onclick="go()">x</span>'],
   ])("still warns about a role on a span: %s", (_, markup) => {
     expect(A11Y(check({ "index.html": page(body(markup)) })).map((f) => f.rule)).toEqual(["a11y/role-on-generic"]);

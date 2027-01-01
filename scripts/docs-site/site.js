@@ -48,6 +48,7 @@ import { panel as structureBlock } from "./catalog-blocks/structure.js";
 import { CASCADE, FITS_KINDS, fileKinds, fitsKindsOf, isKindFile, kindPatterns } from "./kinds.js";
 import { fillAiMarkers } from "./ai.js";
 import { fillCommandMarkers } from "./ai-commands.js";
+import { needRows, parseNeeds, renderNeeds } from "./needs.js";
 import { fillReleaseMarker } from "./upgrade.js";
 import { fillAgentMarkers } from "./ai-agents.js";
 import { aiSections } from "./ai-page.js";
@@ -82,6 +83,8 @@ const FRONT_MATTER = {
   // Other names for the page, comma-separated ("navbar" for Site header): the search finds the
   // page by them, after its area, and the A–Z index lists them as "Another name for"
   keywords: { default: "" },
+  // What a person needs when this page is the answer, in their words (a page of core or catalog): needs.js has the form
+  needs: { default: "" },
   layout: { default: "page" },
   nav: { default: "true" },
   search: { default: "true" },
@@ -104,7 +107,8 @@ const FRONT_MATTER = {
   lead: { default: "true" },
   // A block the generator writes after the content: "gallery", "a-z" or "snippets"; "notfound" (the
   // 404) one block per other docs language; "ai" writes its tables where the content has
-  // `<!-- luz:ai files -->` and `<!-- luz:ai rules -->`; "ai-commands" writes the commands of the luz skill at `<!-- luz:commands -->`, "ai-agents" its agents and skills at `<!-- luz:agents needs|agents|skills -->`, "upgrade" what each release asks of a project at `<!-- luz:releases -->`
+  // `<!-- luz:ai files -->` and `<!-- luz:ai rules -->`; "ai-commands" writes the commands of the luz skill at `<!-- luz:commands -->`, "ai-agents" its agents and skills at `<!-- luz:agents needs|agents|skills -->`, "upgrade" what each release asks of a project at `<!-- luz:releases -->`,
+  // "needs" the index by need, from the `needs` of every page
   generate: { default: "" },
 };
 
@@ -297,7 +301,7 @@ export function parseFrontMatter(source, file, areas = null) {
   }
   if (!["h2", "h2,h3", "false"].includes(meta.toc)) throw new Error(`${file}: toc is "h2", "h2,h3" or "false"`);
   if (!["", "controls"].includes(meta.parts)) throw new Error(`${file}: parts is "controls" or empty`);
-  if (!["", "gallery", "a-z", "snippets", "ai", "ai-commands", "ai-agents", "upgrade", "notfound"].includes(meta.generate)) throw new Error(`${file}: generate is "gallery", "a-z", "snippets", "ai", "ai-commands", "ai-agents", "upgrade" or "notfound"`);
+  if (!["", "gallery", "a-z", "snippets", "ai", "ai-commands", "ai-agents", "upgrade", "needs", "notfound"].includes(meta.generate)) throw new Error(`${file}: generate is "gallery", "a-z", "snippets", "ai", "ai-commands", "ai-agents", "upgrade", "needs" or "notfound"`);
   if (meta.group && !NAME.test(meta.group)) throw new Error(`${file}: group "${meta.group}" is not a valid name`);
   // "Fits best" (decision 71): both keys on a pattern page of catalog, on no other page
   const fitsPage = isCatalogPattern(meta);
@@ -324,6 +328,7 @@ export function parseFrontMatter(source, file, areas = null) {
   const leading = /^(?:[ \t]*\n)*/.exec(rest)[0];
   const bodyLine = source.slice(0, match[0].length + leading.length).split("\n").length;
   const body = rest.slice(leading.length).replace(/\n$/, "");
+  parseNeeds(meta.needs, { file, body, area: meta.area });
   return { meta, body, bodyLine };
 }
 
@@ -1159,6 +1164,7 @@ export function buildSearchIndex(site) {
   const url = (route, id = "") => (route.slice(root.length) || "./") + (id && `#${id}`);
   const lang = site.locale?.code;
   const index = { version: 1, pages: [], sections: [], elements: [] };
+  const needs = needRows(site);
   for (const { page, title, route, area, keywords, sections, elements, names } of indexData(site)) {
     // An entry of a translated page says its language (the 4th item of an entry); the others are English, in lists that say so
     const own = lang && !page.fallback;
@@ -1169,6 +1175,8 @@ export function buildSearchIndex(site) {
       if (!NOT_SEARCHED.has(s.id)) index.sections.push(entry(s.text, url(route, s.id), `${title}${s.tab ? ` › ${s.tab}` : ""}`));
     }
     for (const n of names) index.sections.push([n.text, url(route, n.id ?? ""), `${title}${n.tab ? ` › ${n.tab}` : ""}`]);
+    // What it is for, in the words a person types: English, as the names
+    for (const row of needs.filter((n) => n.page === page)) index.sections.push([row.need, url(route, row.id), title]);
     for (const e of elements) index.elements.push(entry(`${e.text}, ${title}`, url(route, e.id)));
   }
   return index;
@@ -1424,6 +1432,8 @@ function renderGenerated(page, site, options) {
       return renderAZ(site, page);
     case "snippets":
       return renderSnippets(snippetData({ root: site.repoRoot, readFile: readFileSync, dev: options.dev === true }), tOf(site));
+    case "needs":
+      return renderNeeds(site);
     case "notfound":
       return renderNotFoundLanguages(site);
     default:
@@ -2817,6 +2827,7 @@ export function buildSite(site, { extra = [], unchecked = [], root, languages = 
       (key.startsWith("ai.") && !generates.has("ai")) ||
       (key.startsWith("az.") && !generates.has("a-z")) ||
       (key.startsWith("upgrade.") && !generates.has("upgrade")) ||
+      (key.startsWith("needs.") && !generates.has("needs")) ||
       (key.startsWith("notfound.") && !site.notFound);
     for (const key of Object.keys(docsI18n.reference.strings)) if (conditional(key)) used.add(key);
     problems.push(...unusedKeys({ default: docsI18n.reference }, used));

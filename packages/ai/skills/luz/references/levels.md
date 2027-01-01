@@ -20,7 +20,7 @@ Three levels, with the names of the docs (`/docs/get-started/your-own-design/`):
 
 With a design that stays, never load `luz.css` and then undo it: go down one level. The person's CSS goes outside any layer, where it wins over all of LUZ with no `!important`. The corners, weight, shadow and press of a button are `--luz-btn-radius`, `--luz-btn-weight`, `--luz-btn-shadow`, `--luz-btn-shadow-active` and `--luz-btn-press`.
 
-For a new site the starter page links the stylesheets that fit its kind, so that a section added later already has its styles: `site new` wrote them. When the page is finished, remove the ones the page does not use. Link them after core, in the order the starter page has.
+For a new site the starter page links the stylesheets it uses, and no other: `site new` wrote them. A piece you add brings its own stylesheet, which its file names, and the check says when one is missing (`load/package-missing`) or is linked for nothing (`unused/stylesheet`). Link them after core, in the order the starter page has.
 
 ## Refactoring a site onto LUZ
 

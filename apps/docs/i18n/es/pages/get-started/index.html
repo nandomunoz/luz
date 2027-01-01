@@ -2,7 +2,7 @@
 title: Instala LUZ
 description: Elige un nivel y copia un comando de instalación o las etiquetas de CDN. Cada nivel necesita los que están por debajo, pero ninguno de los que están por encima.
 keywords: npm, CDN
-source: 5305026daee9
+source: eff4ffb3b127
 reviewed: false
 -->
     <div class="docs-block" id="installation">
@@ -158,6 +158,30 @@ import &quot;@luz-ds/catalog&quot;;</code></pre>
       </div>
 
       <div class="docs-prose">
+        <h2 id="check" class="docs-prose__title">Comprueba desde el primer día</h2>
+        <p>Un nombre de clase equivocado no hace nada, y nadie te avisa. La comprobación lo encuentra: lee tu HTML y tu CSS, sin conexión, y dice qué clases, elementos, tokens y orden de carga de LUZ son incorrectos.</p>
+        <p>Es opcional y solo para desarrollo: nada de ella llega a tu página.</p>
+        <div class="docs-command-block">
+          <code class="docs-command-block__cmd">
+            <span class="docs-command-block__prefix" aria-hidden="true">$</span>
+            pnpm add -D @luz-ds/check
+          </code>
+          <button class="luz-copy-btn" type="button" data-copy="pnpm add -D @luz-ds/check" aria-label="Copy the check install command">Copy</button>
+        </div>
+        <p>Después añade un script a tu <code class="luz-code-inline">package.json</code> y ejecuta <code class="luz-code-inline">pnpm check:luz</code> tras cada cambio, y en tu CI:</p>
+        <div class="docs-snippet">
+          <div class="docs-snippet__bar">
+            <span class="docs-snippet__lang">JSON</span>
+            <button class="luz-copy-btn" type="button" data-copy-from="code-check-script" aria-label="Copy the check script">Copy</button>
+          </div>
+          <pre class="luz-code-block" data-lang="json" tabindex="0" role="region" aria-label="The check script of package.json"><code id="code-check-script">&quot;scripts&quot;: {
+  &quot;check:luz&quot;: &quot;luz-check src&quot;
+}</code></pre>
+        </div>
+        <p>Escribe la carpeta de tus fuentes en lugar de <code class="luz-code-inline">src</code>. Para plantillas, añade sus extensiones: <code class="luz-code-inline">luz-check src --ext .vue,.astro</code>. <a href="/docs/ai/#check">Qué comprueba</a> tiene las opciones y las reglas.</p>
+      </div>
+
+      <div class="docs-prose">
         <h2 id="site-kinds" class="docs-prose__title">Tipos de sitio</h2>
         <p>Para empezar una landing page, un blog, una app o un sitio de documentación, ve a <a href="/docs/ai/">IA</a>: el comando <code>/luz new</code> y las recetas de cada parte para copiar.</p>
         <p>No hay un paquete para cada tipo de sitio. Sus patrones son componentes del catálogo, una hoja de estilos cada uno, con el nombre de lo que es la pieza, <code class="luz-code-inline">&lt;block&gt;.css</code>. Instala el nivel 3 y enlaza, después de core, los archivos que use tu página:</p>
@@ -236,6 +260,7 @@ import &quot;@luz-ds/catalog/components/hero.css&quot;;</code></pre>
         <h2 id="next-steps" class="docs-prose__title">Siguientes pasos</h2>
         <ul>
           <li><a href="/docs/get-started/snippet/">Elige tu fragmento</a> para tu tipo de sitio y la forma de cargarlo.</li>
+          <li><a href="/docs/get-started/find/">Encuentra una pieza</a> por lo que necesitas, antes de escribir la tuya.</li>
           <li><a href="/docs/components/">Explora los componentes</a> y copia su marcado.</li>
           <li><a href="/docs/tokens/modes/">Configura los modos de color</a>: claro, oscuro y de alto contraste.</li>
           <li><a href="/docs/tokens/">Aprende cómo funcionan los tokens</a> antes de escribir tus propios componentes.</li>

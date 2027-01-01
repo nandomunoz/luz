@@ -31,7 +31,7 @@
 import { posix } from "node:path";
 import { finding } from "../report.js";
 import { pinsOldRelease, renamedFile } from "./renamed.js";
-import { classAttribute, classTokens } from "./shared.js";
+import { addressOf, classAttribute, classTokens } from "./shared.js";
 
 const TEMPLATE = /\{\{|<%|\$\{/;
 const IN_URL = /@luz-ds\/(tokens|core|catalog)(?![\w-])/;
@@ -51,7 +51,7 @@ const COMPONENT = /\/components\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.min)?\.css$/;
 const THEME = /\/themes\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\.min)?\.css$/;
 
 /** What a URL names: { pkg, copy, file, theme } for LUZ's (`file`: a components/<name>.css, or null for the whole package; `theme`: a theme file of tokens), "template" for a computed one, null for anything else. */
-function classify(url) {
+export function classify(url) {
   if (TEMPLATE.test(url)) return "template";
   const named = IN_URL.exec(url) ?? IN_DEV.exec(url);
   if (named !== null) {
@@ -64,17 +64,8 @@ function classify(url) {
   return { pkg: file[2] ?? (file[1] ? "tokens" : "core"), copy: file[2] !== undefined };
 }
 
-/** The text without its comments, in one pass. */
-export function withoutComments(text) {
-  let out = "";
-  for (let from = 0; ; ) {
-    const open = text.indexOf("/*", from);
-    const close = open === -1 ? -1 : text.indexOf("*/", open + 2);
-    if (close === -1) return out + (open === -1 ? text.slice(from) : "");
-    out += text.slice(from, open);
-    from = close + 2;
-  }
-}
+/** The text with its comments blanked, so every position stays; one that is never closed runs to the end, and no start is scanned twice. */
+export const withoutComments = (text) => text.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, (comment) => comment.replace(/[^\n]/g, " "));
 
 /** The URLs a stylesheet's text `@import`s. */
 export function importsOf(css) {
@@ -226,8 +217,7 @@ export function loadRules(ctx) {
   if (!pinsOldRelease(records)) {
     const said = new Set();
     for (const record of records) {
-      const url = record.name === "link" ? record.attrs.get("href") : record.name === "script" ? record.attrs.get("src") : undefined;
-      const renamed = url === undefined ? null : renamedFile(url.value);
+      const renamed = renamedFile(addressOf(record) ?? "");
       if (renamed === null || said.has(renamed.name)) continue;
       said.add(renamed.name);
       found.push(finding("names/renamed:file", { ...at(record), vars: renamed }));
@@ -240,16 +230,17 @@ export function loadRules(ctx) {
     for (const style of doc.styles) if (style.n > first.n) found.push(finding("load/layer-statement", { ...at(style.record), vars: { tag: "style" } }));
   }
 
-  // The first stylesheet that comes after one it needs to follow
+  return [...found, ...orderOf(entries, file)];
+}
+
+/** load/order: the first stylesheet of `entries` that comes after one it needs to follow, in a page or in the imports of a module. */
+export function orderOf(entries, file) {
   let top = null;
   for (const entry of entries) {
     if (entry.copy || entry.theme) continue;
-    const rank = ORDER.includes(entry.pkg) ? ORDER.indexOf(entry.pkg) : 3;
-    if (top !== null && rank < top.rank) {
-      found.push(finding("load/order", { file, vars: { first: top.pkg, second: entry.pkg } }));
-      break;
-    }
+    const rank = ORDER.indexOf(entry.pkg);
+    if (top !== null && rank < top.rank) return [finding("load/order", { file, vars: { first: top.pkg, second: entry.pkg } })];
     if (top === null || rank > top.rank) top = { rank, pkg: entry.pkg };
   }
-  return found;
+  return [];
 }

@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { finding } from "../report.js";
 import { readLimited } from "../walk.js";
 import { importsOf } from "./load.js";
+import { addressOf } from "./shared.js";
 
 const ADDRESS = /\/\/[^\s"']{1,200}?@luz-ds\/(tokens|core|catalog)@(\d{1,6}\.\d{1,6}\.\d{1,6}[0-9A-Za-z.+-]{0,24})(?=\/|$)/;
 const LOWEST = /^[\^~>=v\s]{0,4}(\d{1,6}\.\d{1,6}\.\d{1,6}[0-9A-Za-z.+-]{0,24})(?=\s|$)/;
@@ -29,7 +30,7 @@ function mismatch(list) {
 export function pageVersions({ file, records }) {
   const seen = [];
   for (const record of records) {
-    const url = record.name === "link" ? record.attrs.get("href")?.value : record.name === "script" ? record.attrs.get("src")?.value : undefined;
+    const url = addressOf(record);
     const urls = url !== undefined ? [url] : record.name === "style" && record.text ? importsOf(record.text) : [];
     for (const address of urls) {
       const named = ADDRESS.exec(address);

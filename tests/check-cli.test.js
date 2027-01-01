@@ -37,6 +37,7 @@
  *
  * The --json object: tool, version, ok, files, manifests, summary { files,
  * blocking, warnings, skipped, ignored, off, truncated }, config { file, off },
+ * css (what of the CSS was read and what was not, tests/check-reach.test.js),
  * findings, skipped. The spec's keys, plus `config`, `summary.ignored`,
  * `summary.off` and `summary.truncated` (security-auditor: the summary lists
  * the rules a config switched off and from which file; "truncated" past the
@@ -53,7 +54,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { USAGE, run } from "../packages/check/src/cli.js";
+import { run } from "../packages/check/src/cli.js";
+import { USAGE } from "../packages/check/src/usage.js";
 import { readCss } from "../packages/check/src/css.js";
 import { run as luzTokens } from "../packages/tokens/lib/cli.js";
 import { scan } from "../packages/check/src/html.js";
@@ -360,7 +362,7 @@ describe("luz-check, the text output", () => {
 describe("luz-check --json", () => {
   it("has every key of the spec, always, and the extra ones this step adds", () => {
     const { data } = luzJson(["ok.html"], tree({ "ok.html": OK_HTML }));
-    expect(Object.keys(data).sort()).toEqual(["config", "files", "findings", "manifests", "ok", "skipped", "summary", "tool", "version"]);
+    expect(Object.keys(data).sort()).toEqual(["config", "css", "files", "findings", "manifests", "ok", "skipped", "summary", "tool", "version"]);
     expect(data.tool).toBe("@luz-ds/check");
     expect(data.version).toBe(VERSION);
     expect(data.ok).toBe(true);
@@ -1087,7 +1089,7 @@ describe("tests/fixtures/check: the folder", () => {
   it("points each expectation at the thing the rule is about: a class, a tag, an attribute, a declaration", () => {
     const CLASS_ATTR = new Set(["class/unknown", "misuse/host-element", "misuse/modifier-alone", "load/package-missing", "misuse/state-class", "misuse/part-orphan", "names/renamed", "names/renamed:publication"]);
     // names/renamed:element is at the `<` of an old tag, names/renamed:file at the `<` of the link or the script of an old file
-    const ELEMENT = { "element/unknown": /^luz-/, "load/tokens-missing": /^link$/, "load/versions": /^(?:link|script|style)$/, "load/layer-statement": /^style$/, "a11y/link-no-href": /^a$/, "names/renamed:element": /^luz-/, "names/renamed:element-wrap": /^luz-/, "a11y/slider-no-name": /^luz-theme-time$/, "names/renamed:file": /^(?:link|script)$/, "design/primary-many": /^(?:button|a)$/, "design/sidebar-few": /^(?:nav|aside|div)$/, "design/form-crowded": /^form$/ };
+    const ELEMENT = { "element/unknown": /^luz-/, "load/tokens-missing": /^link$/, "load/versions": /^(?:link|script|style)$/, "load/layer-statement": /^style$/, "a11y/link-no-href": /^a$/, "names/renamed:element": /^luz-/, "names/renamed:element-wrap": /^luz-/, "a11y/slider-no-name": /^luz-theme-time$/, "names/renamed:file": /^(?:link|script)$/, "unused/stylesheet": /^link$/, "design/primary-many": /^(?:button|a)$/, "design/sidebar-few": /^(?:nav|aside|div)$/, "design/form-crowded": /^form$/ };
     const CSS_DECLARATION = new Set(["css/literal-colour", "css/literal-size", "css/important", "css/private-token", "css/knob-in-px", "css/unknown-token"]);
     for (const folder of ["fail", "warn"]) {
       for (const name of fixtureFiles(folder)) {

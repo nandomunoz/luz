@@ -19,9 +19,6 @@
 
 export const MAX_NAME = 64;
 
-// Three rows reused for every measure of a name of the supported length
-const ROWS = [new Int32Array(MAX_NAME + 1), new Int32Array(MAX_NAME + 1), new Int32Array(MAX_NAME + 1)];
-
 /**
  * The distance of two strings when it is at most `limit`, else limit + 1.
  * Rows stop as soon as every cell of one is over the limit.
@@ -30,12 +27,11 @@ function bounded(a, b, limit) {
   const n = a.length;
   const m = b.length;
   if (Math.abs(n - m) > limit) return limit + 1;
-  const rows = m <= MAX_NAME ? ROWS : [new Int32Array(m + 1), new Int32Array(m + 1), new Int32Array(m + 1)];
-  let [previous, previous2, row] = rows;
-  for (let j = 0; j <= m; j++) previous[j] = j;
+  let previous2 = [];
+  let previous = Array.from({ length: m + 1 }, (_, j) => j);
   for (let i = 1; i <= n; i++) {
-    row[0] = i;
-    let least = row[0];
+    const row = [i];
+    let least = i;
     for (let j = 1; j <= m; j++) {
       const cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
       let value = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + cost);
@@ -46,10 +42,8 @@ function bounded(a, b, limit) {
       if (value < least) least = value;
     }
     if (least > limit) return limit + 1;
-    const spare = previous2;
     previous2 = previous;
     previous = row;
-    row = spare;
   }
   return Math.min(previous[m], limit + 1);
 }

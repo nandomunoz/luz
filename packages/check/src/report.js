@@ -7,7 +7,7 @@
  *       `<rule id>:<variant>`); the severity, the message and the docs URL
  *       come from messages.js, so no rule writes its own words.
  *   buildReport({ version, files, manifests, findings, skipped, config,
- *                 ignored, strict })
+ *                 ignored, strict, css })
  *       the --json object: sorted, every path escaped, a skipped path also
  *       a `file/skipped` warning, capped at MAX_FINDINGS_PER_FILE a file and
  *       MAX_FINDINGS in all (`summary.truncated`). `ok` is true when nothing
@@ -67,7 +67,7 @@ function capped(all) {
   return { kept: kept.sort(order), truncated: kept.length < all.length };
 }
 
-export function buildReport({ version, files = [], manifests = [], findings = [], skipped = [], config = {}, ignored = 0, strict = false }) {
+export function buildReport({ version, files = [], manifests = [], findings = [], skipped = [], config = {}, ignored = 0, strict = false, css = null }) {
   const escaped = new Map(); // a path is escaped once, however many findings name it
   const shown = (path) => {
     let text = escaped.get(path);
@@ -93,11 +93,22 @@ export function buildReport({ version, files = [], manifests = [], findings = []
     config: { file: config.file === null || config.file === undefined ? null : shown(config.file), off },
     findings: kept,
     skipped: skippedList,
+    // What was read of the CSS of the project and what was not (project.js); null when nobody looked
+    css: css && { ...css, unread: { ...css.unread, paths: css.unread.paths.map(shown) } },
   };
 }
 
 const MARK = { block: "✗", warn: "!" };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** The reach of the run, as lines: a run with no findings is about what it read and nothing else. */
+function reach({ sheets, styles, unread }) {
+  const size = ({ files, lines }, word) => `${plural(files, word)} (${plural(lines, "line")})`;
+  return [
+    `  CSS read: ${size(sheets, "stylesheet")}${styles.files > 0 ? `, and the names in the <style> of ${size(styles, "file")}` : ""}`,
+    `  CSS not read: ${unread.complete ? "" : "at least "}${size(unread, "file")}${unread.files > 0 ? `: ${unread.paths.slice(0, 5).join(", ")}${unread.files > 5 ? ", …" : ""}` : ""}`,
+  ];
+}
 
 export function formatText(report) {
   const lines = report.findings.flatMap((found) => {
@@ -111,11 +122,13 @@ export function formatText(report) {
   const parts = [`${report.ok ? "✓" : "✗"} ${summary.blocking} blocking and ${plural(summary.warnings, "warning")} in ${plural(summary.files, "file")}`];
   if (summary.ignored > 0) parts.push(`${summary.ignored} ignored`);
   if (summary.off > 0) parts.push(`${summary.off} off`);
+  if (report.css?.unread.files > 0) parts.push("some CSS not read");
   if (summary.truncated) parts.push("output cut, the totals above are complete");
   let line = parts.join(", ");
   if ((summary.ignored > 0 || summary.off > 0) && report.config.file !== null) line += ` (${report.config.file})`;
   if (!report.ok && summary.blocking === 0) line += " (--strict: a warning fails)";
   if (report.manifests.length > 0) line += ` (manifests: ${report.manifests.map((m) => `${m.package} ${m.version} from ${m.source}`).join(", ")})`;
+  if (report.css) lines.push(...reach(report.css));
   lines.push(line);
   return `${lines.join("\n")}\n`;
 }

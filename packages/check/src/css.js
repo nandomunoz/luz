@@ -36,7 +36,7 @@
  * not instructions). One pass over the text; no recursion deeper than the cap.
  * A declaration is recorded as offsets, never as text: the value is not kept.
  */
-import { lineAt, lineStarts } from "./html.js";
+import { placeAt, lineStarts } from "./html.js";
 
 const MAX_DEPTH = 64;
 const MAX_FINDINGS = 100;
@@ -121,11 +121,12 @@ export function readCss(text, file = "<css>", { strict = false } = {}) {
 
   // ---- problems ----
 
+  const placeOf = (index) => placeAt(starts, index);
+
   function report(index, message) {
-    const line = lineAt(starts, index);
-    const column = index - starts[line - 1] + 1;
-    if (strict) throw new CssError(file, line, column, message);
-    findings.push({ rule: "parse/error", line, column, message });
+    const place = placeOf(index);
+    if (strict) throw new CssError(file, place.line, place.column, message);
+    findings.push({ rule: "parse/error", ...place, message });
     if (findings.length >= MAX_FINDINGS) throw HALT;
   }
 
@@ -337,6 +338,12 @@ export function readCss(text, file = "<css>", { strict = false } = {}) {
     let amp = false;
     let mark = false;
     let plain = true; // no class and no id in it
+    /** The classes of the list in the parentheses that open at `at`; returns the index after them. */
+    const group = (at, through) => {
+      const { list, next } = readList(at + 1, to, true);
+      for (const complex of list) for (const { name, index, ok } of complex.items) items.push({ name, index, ok: through && ok && complex.compounds <= 1 });
+      return text.charCodeAt(next) === CLOSE_PAREN ? next + 1 : next;
+    };
     let p = from;
     while (p < to) {
       const c = text.charCodeAt(p);
@@ -346,19 +353,10 @@ export function readCss(text, file = "<css>", { strict = false } = {}) {
         p++;
         continue;
       }
-      if (isSpace(c)) {
+      const column = c === PIPE && text.charCodeAt(p + 1) === PIPE;
+      if (isSpace(c) || c === GT || c === PLUS || c === TILDE || column) {
         inCompound = false;
-        p++;
-        continue;
-      }
-      if (c === GT || c === PLUS || c === TILDE) {
-        inCompound = false;
-        p++;
-        continue;
-      }
-      if (c === PIPE && text.charCodeAt(p + 1) === PIPE) {
-        inCompound = false;
-        p += 2;
+        p += column ? 2 : 1;
         continue;
       }
       if (c === SLASH && text.charCodeAt(p + 1) === STAR) {
@@ -389,20 +387,11 @@ export function readCss(text, file = "<css>", { strict = false } = {}) {
         const name = text.slice(p, end).toLowerCase().replace(/^-(?:webkit|moz)-/, "");
         p = Math.max(end, p);
         if (text.charCodeAt(p) === OPEN_PAREN && p < to) {
-          const inner = readList(p + 1, to, true);
-          p = inner.next;
-          if (text.charCodeAt(p) === CLOSE_PAREN) p++;
-          const through = TRANSPARENT.has(name);
-          for (const complex of inner.list) {
-            for (const item of complex.items) items.push({ name: item.name, index: item.index, ok: through && item.ok && complex.compounds <= 1 });
-          }
+          p = group(p, TRANSPARENT.has(name));
         } else if (name === "root") mark = true;
       } else if (c === OPEN_PAREN) {
         // A bare group, as in `@scope (.card) to (.x)`: known, never defined
-        const inner = readList(p + 1, to, true);
-        p = inner.next;
-        if (text.charCodeAt(p) === CLOSE_PAREN) p++;
-        for (const complex of inner.list) for (const item of complex.items) items.push({ name: item.name, index: item.index, ok: false });
+        p = group(p, false);
       } else if (c === AMP) {
         amp = true;
         p++;
@@ -443,10 +432,8 @@ export function readCss(text, file = "<css>", { strict = false } = {}) {
 
   function addClass(name, index, defined, layer) {
     const known = classes.get(name);
-    if (known === undefined) {
-      const line = lineAt(starts, index);
-      classes.set(name, { name, defined, layer, line, column: index - starts[line - 1] + 1 });
-    } else if (defined && !known.defined) {
+    if (known === undefined) classes.set(name, { name, defined, layer, ...placeOf(index) });
+    else if (defined && !known.defined) {
       known.defined = true;
       known.layer = layer;
     }
@@ -456,8 +443,7 @@ export function readCss(text, file = "<css>", { strict = false } = {}) {
     const scope = ctx.sel !== null && ctx.sel.root ? "root" : "component";
     const known = properties.get(name);
     if (known === undefined || (scope === "root" && known.scope !== "root")) {
-      const line = lineAt(starts, index);
-      properties.set(name, { name, scope, layer: ctx.layer, line, column: index - starts[line - 1] + 1 });
+      properties.set(name, { name, scope, layer: ctx.layer, ...placeOf(index) });
     }
   }
 

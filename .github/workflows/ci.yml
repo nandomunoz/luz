@@ -104,6 +104,17 @@ jobs:
       - name: Run build and the Pages build
         run: pnpm pages:build
 
+      # The build rewrites the sources of the luz skill, so the unit tests that
+      # compare them never see what was committed: git does
+      - name: Check that the sources of the luz skill are committed
+        run: |
+          if [ -n "$(git status --porcelain -- packages/ai/skills)" ]; then
+            git --no-pager diff --stat -- packages/ai/skills
+            git status --short -- packages/ai/skills
+            echo "::error::The build changed the sources of the luz skill. Run pnpm build and commit packages/ai/skills."
+            exit 1
+          fi
+
       # RL-19: llms.txt, the manifests, the examples, the README blocks and the
       # agent snapshot are what the generators write; a stale one fails
       - name: Check the files for AI agents

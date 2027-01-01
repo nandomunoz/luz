@@ -3,6 +3,7 @@
  *
  *   packageOfName(name)       the package a name's prefix points at, for the
  *                             "see classes.json of @luz-ds/<package>" text
+ *   addressOf(record)         the href of a <link>, the src of a <script>
  *   isEcho(name)              is it a name that may be written in a message
  *   classAttribute(record, template)  the `class` attribute of an element
  *                             record ({ value, line, column }; `className` in
@@ -36,6 +37,9 @@ export function packageOfName(name) {
 }
 
 export const isEcho = (name) => echoName(name) === name;
+
+/** The address a <link> or a <script> names, or undefined. */
+export const addressOf = ({ name, attrs }) => (name === "link" ? attrs.get("href") : name === "script" ? attrs.get("src") : undefined)?.value;
 
 const TOKEN_SKIP = /[{}$:@[]/;
 const VALUE_SKIP = /[{}$<%@(]/;

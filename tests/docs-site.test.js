@@ -828,10 +828,11 @@ describe("the LUZ docs site", () => {
     // Migrate a project to LUZ, then (F7 step 7, f7-open-source.md) How LUZ is built, then More questions (the FAQ the home
     // sends the rest of its questions to), then Upgrade LUZ, then the area AI (Working with AI, the commands, the agents and the four kinds of
     // site), which follows Get started
-    expect(order.slice(0, 22)).toEqual([
+    expect(order.slice(0, 23)).toEqual([
       "/docs/get-started/",
       "/docs/get-started/snippet/",
       "/docs/get-started/structure/",
+      "/docs/get-started/find/",
       "/docs/get-started/how-to-read/",
       "/docs/get-started/make-it-yours/",
       "/docs/get-started/your-own-design/",
@@ -852,29 +853,30 @@ describe("the LUZ docs site", () => {
       "/docs/ai/app/",
       "/docs/ai/docs/",
     ]);
-    expect(order.slice(22, 23)).toEqual(["/docs/tokens/"]);
+    expect(order.slice(23, 24)).toEqual(["/docs/tokens/"]);
     expect(order.at(-1)).toBe("/docs/accessibility/");
   });
 
-  it("numbers the Get started pages 1 to 15 (15 pages: 6 is Use LUZ with your own design, 12 is Migrate a project to LUZ, 13 is How LUZ is built, 14 is More questions, 15 is Upgrade LUZ; Working with AI and the commands are the area AI) in the reading order, with these titles", () => {
+  it("numbers the Get started pages 1 to 16 in the reading order, with these titles", () => {
     const pages = readingOrder(site).filter((p) => p.meta.area === "get-started" && p.route !== "/docs/get-started/");
     const all = [site.byRoute.get("/docs/get-started/"), ...pages];
     expect(all.map((p) => [p.meta.order, p.meta.title])).toEqual([
       ["1", "Install LUZ"],
       ["2", "Choose your snippet"],
       ["3", "How LUZ is organised"],
-      ["4", "How to read LUZ"],
-      ["5", "Make it yours"],
-      ["6", "Use LUZ with your own design"],
-      ["7", "With a bundler or framework"],
-      ["8", "LUZ in an app"],
-      ["9", "JavaScript modules"],
-      ["10", "Cascade layers"],
-      ["11", "Print styles"],
-      ["12", "Migrate a project to LUZ"],
-      ["13", "How LUZ is built"],
-      ["14", "More questions"],
-      ["15", "Upgrade LUZ"],
+      ["4", "Find a piece"],
+      ["5", "How to read LUZ"],
+      ["6", "Make it yours"],
+      ["7", "Use LUZ with your own design"],
+      ["8", "With a bundler or framework"],
+      ["9", "LUZ in an app"],
+      ["10", "JavaScript modules"],
+      ["11", "Cascade layers"],
+      ["12", "Print styles"],
+      ["13", "Migrate a project to LUZ"],
+      ["14", "How LUZ is built"],
+      ["15", "More questions"],
+      ["16", "Upgrade LUZ"],
     ]);
   });
 

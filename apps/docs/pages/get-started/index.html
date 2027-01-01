@@ -159,6 +159,30 @@ import &quot;@luz-ds/catalog&quot;;</code></pre>
       </div>
 
       <div class="docs-prose">
+        <h2 id="check" class="docs-prose__title">Check from day one</h2>
+        <p>A wrong class name does nothing, and nobody tells you. The check finds it: it reads your HTML and CSS, offline, and says which LUZ classes, elements, tokens and load order are wrong.</p>
+        <p>It is optional, and for development only: nothing of it reaches your page.</p>
+        <div class="docs-command-block">
+          <code class="docs-command-block__cmd">
+            <span class="docs-command-block__prefix" aria-hidden="true">$</span>
+            pnpm add -D @luz-ds/check
+          </code>
+          <button class="luz-copy-btn" type="button" data-copy="pnpm add -D @luz-ds/check" aria-label="Copy the check install command">Copy</button>
+        </div>
+        <p>Then add a script to your <code class="luz-code-inline">package.json</code> and run <code class="luz-code-inline">pnpm check:luz</code> after a change, and in your CI:</p>
+        <div class="docs-snippet">
+          <div class="docs-snippet__bar">
+            <span class="docs-snippet__lang">JSON</span>
+            <button class="luz-copy-btn" type="button" data-copy-from="code-check-script" aria-label="Copy the check script">Copy</button>
+          </div>
+          <pre class="luz-code-block" data-lang="json" tabindex="0" role="region" aria-label="The check script of package.json"><code id="code-check-script">&quot;scripts&quot;: {
+  &quot;check:luz&quot;: &quot;luz-check src&quot;
+}</code></pre>
+        </div>
+        <p>Name the folder of your sources instead of <code class="luz-code-inline">src</code>. For templates, add their extensions: <code class="luz-code-inline">luz-check src --ext .vue,.astro</code>. <a href="/docs/ai/#check">What it checks</a> has the options and the rules.</p>
+      </div>
+
+      <div class="docs-prose">
         <h2 id="site-kinds" class="docs-prose__title">Kinds of site</h2>
         <p>To start a landing page, a blog, an app or a documentation site, go to <a href="/docs/ai/">AI</a>: the <code>/luz new</code> command, and the recipes of each part to copy.</p>
         <p>There is no package for a kind of site. Its patterns are components of the catalog, one stylesheet each, named for what the piece is, <code class="luz-code-inline">&lt;block&gt;.css</code>. Install level 3, then link the files your page uses, after core:</p>
@@ -237,6 +261,7 @@ import &quot;@luz-ds/catalog/components/hero.css&quot;;</code></pre>
         <h2 id="next-steps" class="docs-prose__title">Next steps</h2>
         <ul>
           <li><a href="/docs/get-started/snippet/">Choose your snippet</a> for your kind of site and the way you load it.</li>
+          <li><a href="/docs/get-started/find/">Find a piece</a> by what you need it for, before you write your own.</li>
           <li><a href="/docs/components/">Browse the components</a> and copy their markup.</li>
           <li><a href="/docs/tokens/modes/">Set up the color modes</a>: light, dark and high contrast.</li>
           <li><a href="/docs/tokens/">Learn how the tokens work</a> before you write your own components.</li>
