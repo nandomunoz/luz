@@ -574,6 +574,13 @@ describe("llms-full.txt: the curated text of the pages, from the real site", () 
     }
   });
 
+  it("says of a design of your own what each level loads and the properties of the button, and points at the page for the rest", () => {
+    const own = entry("/docs/get-started/your-own-design/").text;
+    for (const word of ["@luz-ds/tokens/css", "@luz-ds/core/components/<name>.css", "@luz-ds/core/css", "--luz-btn-radius", "--luz-btn-weight", "--luz-btn-shadow", "--luz-btn-shadow-active", "--luz-btn-press"]) expect(own, word).toContain(`\`${word}\``);
+    expect(own).toContain("open its URL");
+    expect(bytes(own)).toBeLessThan(1200);
+  });
+
   it("keeps its ideal at 416 KiB and its ceiling at 448 KiB, in this file, in budgets.json and in the table of PRINCIPLES.md: moving either is a visible edit", () => {
     expect(LLMS_FULL_IDEAL).toBe(425984);
     expect(LLMS_FULL_CEILING).toBe(458752);
