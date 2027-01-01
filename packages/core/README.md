@@ -63,11 +63,10 @@ Load `luz.conditional.css` instead of `luz.css`: the same file, with the reset a
 
 ### Using a single component (standalone CSS)
 
-Every component also ships as its own file in `dist/components/` — load only what you need. Tokens come first, then `base.css` (core settings such as z-index and layout widths, reset, bare elements):
+Every component also ships as its own file in `dist/components/` — load only what you need, after the tokens. A component file styles no bare element; add `base.css` (core settings, reset, bare elements) before it if you want them styled. In 0.6.1 and earlier, `base.css` is needed:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/tokens@0.6.1/dist/luz-tokens.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/base.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/components/button.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@luz-ds/core@0.6.1/dist/components/card.css">
 ```
@@ -140,8 +139,8 @@ Every stylesheet puts its rules in a layer of one container layer, `luz`: `luz.t
 
 - **`.`** → `luz.js` — Entry: re-exports the full API + auto-initializes everything
 - **`./css`** → `luz.css` — Full CSS bundle (`./css/min` for the minified twin); also `./luz.css` and `./luz.min.css`
-- **`./base.css`** → Settings + reset + elements: the prerequisite for per-component CSS
-- **`./components/*`** → Per-component CSS files (standalone use)
+- **`./base.css`** → Settings + reset + bare elements, with no component
+- **`./components/*`** → Per-component CSS files: each works after the tokens alone
 - **`./print.css`** → Print styles alone, for pages that load components one by one (`luz.css` already includes them)
 - **`./conditional.css`** → `luz.css` with the reset and the bare elements only inside `[data-luz]`, for a project that already has a design
 - **`./theme-mode`** → `theme-mode.js` — defines `<luz-theme-mode>`, the color mode (Auto, light, dark, high contrast); a lazy chunk that `luz.js` loads when the page has the element

@@ -7,7 +7,7 @@
    above or below the band is clipped too. The tint carries no meaning:
    forced colours drop it, and two rules keep the band's edges.
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 .luz-band {

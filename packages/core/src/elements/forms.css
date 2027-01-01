@@ -29,9 +29,11 @@
   gap: var(--luz-space-xs);
   font-family: var(--luz-font-ui);
   font-size: var(--luz-text-md);
-  font-weight: 400;
+  /* The --luz-btn-* properties: components/button.css */
+  font-weight: var(--luz-btn-weight, 400);
   border: 1px solid transparent;
-  border-radius: var(--luz-radius-md);
+  border-radius: var(--luz-btn-radius, var(--luz-radius-md));
+  box-shadow: var(--luz-btn-shadow, none);
   cursor: pointer;
   min-block-size: var(--luz-control-lg);
   padding: var(--luz-space-2xs) var(--luz-space-lg);
@@ -65,6 +67,17 @@
   background-color: var(--luz-brand-fill-active);
 }
 
+:where(:is(button, input:is([type="button"], [type="submit"], [type="reset"])):not([class*="luz-"]):active) {
+  translate: 0 var(--luz-btn-press, 0);
+  box-shadow: var(--luz-btn-shadow-active, var(--luz-btn-shadow, none));
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :where(:is(button, input:is([type="button"], [type="submit"], [type="reset"])):not([class*="luz-"]):active) {
+    translate: none;
+  }
+}
+
 :where(:is(button, input:is([type="button"], [type="submit"], [type="reset"])):not([class*="luz-"]):focus-visible) {
   outline: 2px solid var(--luz-focus-ring);
   outline-offset: 2px;
@@ -76,6 +89,7 @@
   color: var(--luz-text-disabled);
   border-color: var(--luz-text-disabled);
   border-style: dashed;
+  box-shadow: none;
   cursor: not-allowed;
   pointer-events: none;
 }

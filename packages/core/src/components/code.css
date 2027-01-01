@@ -2,7 +2,7 @@
    LUZ Component: code
    Code block / inline code + syntax highlight styles
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first: the box
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first: the box
    of .luz-code-block is the rule of pre in elements/text.css.
    -------------------------------------------------------------------------- */
 

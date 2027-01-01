@@ -2,7 +2,7 @@
    LUZ Component: form
    Form controls: field, input, textarea, range, color, file, date, fieldset, output, checkbox, radio, toggle
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first: the
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first: the
    look of .luz-input, .luz-fieldset and .luz-legend is in elements/forms.css,
    shared with the bare field, fieldset and legend; what is here is what needs
    a class (the error, the textarea, the range, the colour and the file).
@@ -147,6 +147,7 @@
 
 .luz-check-item input:is([type="checkbox"], [type="radio"]) {
   appearance: none;
+  margin: 0;
   inline-size: 18px;
   block-size: 18px;
   border: 2px solid var(--luz-outline);

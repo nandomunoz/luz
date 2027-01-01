@@ -31,7 +31,7 @@
    Requires: @luz-ds/tokens and @luz-ds/core (luz.css), loaded first.
    -------------------------------------------------------------------------- */
 
-/* A figure that is a layout box, not the surface the bare element is, and
+/* A figure that is a layout box, with no space around it, and
    the container its width is measured from */
 .luz-ring {
   container-type: inline-size;
@@ -39,8 +39,6 @@
   justify-items: center;
   gap: var(--luz-space-sm);
   margin: 0;
-  padding: 0;
-  background: none;
   text-align: center;
 }
 

@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Estilos de impresión
 description: Qué cambia LUZ al imprimir y cómo conservarlo o modificarlo, con una sola capa y sin archivos adicionales si cargas luz.css.
-source: f3c8c7a3dd1e
+source: 3c7c651f67ed
 reviewed: false
 -->
     <section class="docs-block" id="what" aria-labelledby="what-title">
@@ -42,7 +42,7 @@ reviewed: false
       <h2 class="docs-chapter__title" id="load-title">Cómo cargarlo</h2>
       <ul>
         <li><code>luz.css</code> ya lo incluye. No hay nada que añadir.</li>
-        <li>Si cargas <code>base.css</code> y cada componente por separado, no se incluyen los estilos de impresión. Añade <code>@luz-ds/core/print.css</code> (<code>dist/print.css</code>) si los quieres. Declara el orden de capas, como hacen todos los archivos.</li>
+        <li>Si cargas cada componente por separado, no se incluyen los estilos de impresión. Añade <code>@luz-ds/core/print.css</code> (<code>dist/print.css</code>) si los quieres. Declara el orden de capas, como hacen todos los archivos.</li>
         <li>Cada componente del catálogo tiene sus reglas de impresión en su propio archivo, en <code>luz.print</code>.</li>
         <li>En pantalla no cambia nada: todo el bloque está dentro de <code>@media print</code>.</li>
       </ul>
@@ -68,7 +68,7 @@ reviewed: false
 }</code></pre>
       <ul>
         <li>LUZ no define el margen <code>@page</code> ni el tamaño del papel: eso lo decides tú.</li>
-        <li>Con <code>luz.css</code> no hay ningún interruptor para desactivarlos: deshaz las reglas que no quieras en tu propia capa, como se indica arriba. Para no usar ninguna, carga <code>base.css</code> y los componentes por separado, y no cargues <code>print.css</code>.</li>
+        <li>Con <code>luz.css</code> no hay ningún interruptor para desactivarlos: deshaz las reglas que no quieras en tu propia capa, como se indica arriba. Para no usar ninguna, carga los componentes por separado (y <code>base.css</code> para los elementos sin clases), y no cargues <code>print.css</code>.</li>
       </ul>
     </section>
 

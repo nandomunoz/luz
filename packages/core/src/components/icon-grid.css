@@ -2,7 +2,7 @@
    LUZ Component: icon-grid
    Icon grid: a list of icons, each with its name and a native copy button
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 

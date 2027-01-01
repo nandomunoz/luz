@@ -7,7 +7,8 @@
  * Strategy:
  * - CSS: inline the @import graph of src/index.css (single source of truth)
  *   into dist/luz.css, plus one dist/components/<name>.css per component
- *   and dist/base.css (settings + reset + elements) as their prerequisite,
+ *   (each works after the tokens alone: scripts/css-pieces.js),
+ *   dist/base.css (settings + reset + elements, with no component),
  *   and dist/luz.conditional.css: luz.css with the reset and the bare
  *   elements only inside [data-luz] (scripts/css-scope.js)
  * - JS: bundle with Rollup — utils.js inlined, midi.js, table-sort.js and theme-mode.js as lazy chunks;
@@ -35,6 +36,7 @@ import * as esbuild from "esbuild";
 import { writeManifests } from "./ai-manifests.js";
 import { LAYER_ORDER, inLuzLayer } from "./luz-layers.js";
 import { scopeCss } from "./css-scope.js";
+import { BOX, pieceCss } from "./css-pieces.js";
 import { tightenCss } from "./css-tighten.js";
 import { moduleOf, readLanguages } from "./i18n-languages.js";
 import { writeTypes } from "./build-types.js";
@@ -73,7 +75,9 @@ function inlineCssImports(filePath, seen = new Set(), scoped = false, zone = fal
     /@import\s+url\(\s*["']?(\.[^"')]+)["']?\s*\)(?:\s+layer\(\s*([\w.-]+)\s*\))?\s*;/g,
     (_, relPath, layer) => {
       const css = inlineCssImports(resolve(dir, relPath), seen, scoped || (zone && ZONED_LAYERS.has(layer)), zone);
-      return layer ? `@layer ${layer} {\n${css}\n}\n` : css;
+      // A component works outside the zone too, so it takes its box with it
+      const box = zone && layer === "luz.generic" ? `\n${BOX}` : "";
+      return layer ? `@layer ${layer} {\n${css}${box}\n}\n` : css;
     },
   );
 }
@@ -93,7 +97,7 @@ const css = inlineCssImports(resolve(srcRoot, "index.css"));
 await writeCssWithMin(resolve(distRoot, "luz.css"), css);
 console.log(`✓ Core CSS built → ${resolve(distRoot, "luz.css")} (+ min)`);
 
-// --- CSS: base layer required by per-component files ---
+// --- CSS: the settings, the reset and the bare elements, with no component ---
 const baseCss =
   LAYER_ORDER +
   [
@@ -110,13 +114,19 @@ console.log(`✓ Base CSS built → ${resolve(distRoot, "base.css")} (+ min)`);
 const componentsSrcDir = resolve(srcRoot, "components");
 const componentsDistDir = resolve(distRoot, "components");
 mkdirSync(componentsDistDir, { recursive: true });
+// Each carries what it needs of the settings, the reset and the elements, so it
+// works after the tokens alone (scripts/css-pieces.js)
+const pieceSources = {
+  settings: readFileSync(resolve(srcRoot, "settings/_settings.css"), "utf-8"),
+  elements: inlineCssImports(resolve(srcRoot, "elements/index.css")),
+};
 const componentFiles = readdirSync(componentsSrcDir).filter(
   (f) => f.endsWith(".css") && f !== "index.css",
 );
 for (const f of componentFiles) {
   await writeCssWithMin(
     resolve(componentsDistDir, f),
-    inLuzLayer("components", readFileSync(resolve(componentsSrcDir, f), "utf-8")),
+    pieceCss(f.replace(/\.css$/, ""), readFileSync(resolve(componentsSrcDir, f), "utf-8"), pieceSources),
   );
 }
 console.log(`✓ ${componentFiles.length} component CSS files → ${componentsDistDir} (+ min)`);

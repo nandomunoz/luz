@@ -2,7 +2,7 @@
 title: Con un empaquetador o framework
 description: Importa el CSS y el script de LUZ en Astro o en cualquier herramienta que resuelva nombres de paquetes, y conserva el orden de las capas y las fuentes.
 keywords: vite, astro, empaquetador, framework, import
-source: 028d31f05050
+source: 7446446426d6
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="imports">
@@ -28,7 +28,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
         <li>Primero van los tokens: todos los demás paquetes los necesitan.</li>
         <li>La barra de navegación, la barra lateral, el terminal y la línea de tiempo son componentes de catalog: <code>@luz-ds/core/css</code> no los incluye, así que importa <code>@luz-ds/catalog/components/&lt;name&gt;.css</code> de cada uno que uses.</li>
         <li><code>import "@luz-ds/core"</code> es el script. Es opcional: todas las páginas de LUZ funcionan sin él.</li>
-        <li>Para cargar menos CSS, importa <code>@luz-ds/core/base.css</code> y después un archivo por componente, por ejemplo <code>@luz-ds/core/components/button.css</code>.</li>
+        <li>Para cargar menos CSS, importa un archivo por componente después de los tokens, por ejemplo <code>@luz-ds/core/components/button.css</code>. Añade <code>@luz-ds/core/base.css</code> solo si también quieres estilos en los elementos sin clases.</li>
         <li>Para cargar un módulo de script, impórtalo por su nombre y llama a su función: consulta <a href="/docs/get-started/javascript/">Módulos de JavaScript</a>.</li>
       </ul>
       <p>Para ver las líneas adecuadas a lo que estás creando, con las etiquetas CDN y sus hashes de integridad, <a href="/docs/get-started/snippet/">elige tu fragmento</a>.</p>
@@ -58,7 +58,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./css/min</code></div></td><td data-label="Qué es"><div><code>luz.min.css</code>: lo mismo, minimizado</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./luz.css</code></div></td><td data-label="Qué es"><div>El mismo archivo que <code>./css</code>, con un nombre que termina en <code>.css</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./luz.min.css</code></div></td><td data-label="Qué es"><div>El mismo archivo que <code>./css/min</code>, con un nombre que termina en <code>.css</code></div></td></tr>
-            <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./base.css</code></div></td><td data-label="Qué es"><div>Los ajustes, el restablecimiento y los elementos sin clases, para cargar los componentes uno a uno</div></td></tr>
+            <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./base.css</code></div></td><td data-label="Qué es"><div>Los ajustes, el restablecimiento y los elementos sin clases, sin ningún componente</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./print.css</code></div></td><td data-label="Qué es"><div>Solo los estilos de impresión. <code>luz.css</code> ya los incluye</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./conditional.css</code></div></td><td data-label="Qué es"><div><code>luz.conditional.css</code>: lo mismo que <code>luz.css</code>, con el reinicio y los elementos sin clase solo dentro de <code>data-luz</code>, para una página que ya tiene diseño</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./components/*</code></div></td><td data-label="Qué es"><div>Una hoja de estilos por componente, como <code>@luz-ds/core/components/button.css</code></div></td></tr>

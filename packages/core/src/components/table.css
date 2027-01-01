@@ -2,7 +2,7 @@
    LUZ Component: table
    Table + sticky column + container-query card stacking
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first: the
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first: the
    look of the table, its caption, headings and cells is in elements/tables.css,
    shared with the bare table; what is here needs the class or a wrapper.
    -------------------------------------------------------------------------- */

@@ -4,7 +4,7 @@
    no box (elements/interactive.css: a summary and a divider below); here the
    group gets its box, and the radius only on the block's corners.
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 .luz-accordion > details {

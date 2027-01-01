@@ -15,7 +15,7 @@
      hero: each fact is a <div> of a <dt> and a <dd>, the label above its
      value, the facts in a row that wraps, with no dots.
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 .luz-meta {
@@ -63,6 +63,7 @@
 }
 
 .luz-meta--facts dd {
+  margin: 0;
   padding-inline-start: 0;
   font-weight: 600;
   color: var(--luz-text-primary);

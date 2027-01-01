@@ -1,0 +1,188 @@
+<!-- luz:page
+title: Use LUZ with your own design
+description: Three levels, from the tokens alone to everything, with what to import, what you get and what you do not.
+area: get-started
+order: 6
+toc: h2,h3
+keywords: own design, tokens only, single component, identity, 3D button
+-->
+    <section class="docs-block" id="levels" aria-labelledby="levels-title">
+      <h2 class="docs-chapter__title" id="levels-title">Three levels</h2>
+      <p class="docs-lead">You do not have to take LUZ's look to use LUZ. Take as much as you need, and start with the least.</p>
+      <div class="luz-table-wrap" role="region" aria-label="The three levels" tabindex="0">
+        <table class="luz-table">
+          <thead>
+            <tr><th scope="col">Level</th><th scope="col">What you load</th><th scope="col">What it changes on your page</th><th scope="col">Who it is for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Level"><div><a href="#tokens-only">Tokens only</a></div></td><td data-label="What you load"><div>Tokens</div></td><td data-label="What it changes on your page"><div>Nothing. You have variables to read</div></td><td data-label="Who it is for"><div>You have your own components and want the colors, spacing, type and modes</div></td></tr>
+            <tr><td data-label="Level"><div><a href="#pieces">Tokens and the pieces you pick</a></div></td><td data-label="What you load"><div>Tokens, and one stylesheet of core for each component</div></td><td data-label="What it changes on your page"><div>Only the elements with a LUZ class</div></td><td data-label="Who it is for"><div>You have your own design and want some ready-made parts: a button, a field, a dialog</div></td></tr>
+            <tr><td data-label="Level"><div><a href="#everything">Everything</a></div></td><td data-label="What you load"><div>Tokens, all of core, and the catalog pieces you use</div></td><td data-label="What it changes on your page"><div>Every HTML element too, with no class</div></td><td data-label="Who it is for"><div>A new project, or one that takes LUZ's look</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>You can move up later: nothing you wrote for one level has to be undone for the next. <a href="/docs/get-started/">Install LUZ</a> has the commands and the CDN tags.</p>
+    </section>
+    <section class="docs-block" id="tokens-only" aria-labelledby="tokens-only-title">
+      <h2 class="docs-chapter__title" id="tokens-only-title">Tokens only</h2>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JavaScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-tokens" aria-label="Copy the import for tokens only">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Imports, tokens only"><code id="code-own-tokens">import &quot;@luz-ds/tokens/css&quot;;</code></pre>
+      </div>
+      <ul>
+        <li><strong>You get</strong> the variables (<code>--luz-*</code>): colors in light, dark and high contrast, spacing, type, corners, shadows and motion. Also the ET Book font, loaded only if you use it. Import <code>@luz-ds/tokens/tokens.css</code> to leave it out.</li>
+        <li><strong>You do not get</strong> any class, element style or script. The colors change with <code>data-theme</code>, but your page follows only where your CSS reads them.</li>
+        <li><a href="/docs/tokens/">Tokens</a> lists every name.</li>
+      </ul>
+    </section>
+    <section class="docs-block" id="pieces" aria-labelledby="pieces-title">
+      <h2 class="docs-chapter__title" id="pieces-title">Tokens and the pieces you pick</h2>
+      <p>Each component of core has a stylesheet of its own, and each one works after the tokens with nothing else. Your headings, links, lists and forms stay as they are.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JavaScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-pieces" aria-label="Copy the imports for tokens and two components">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Imports, tokens and two components"><code id="code-own-pieces">import &quot;@luz-ds/tokens/css&quot;;
+import &quot;@luz-ds/core/components/button.css&quot;;
+import &quot;@luz-ds/core/components/form.css&quot;;
+
+// Your own CSS, in no layer: it wins over LUZ
+import &quot;./app.css&quot;;</code></pre>
+      </div>
+      <ul>
+        <li><strong>You get</strong> the component as it looks in the rest of these docs, in the three modes. Its page says its file, and the script it needs, if any.</li>
+        <li><strong>You do not get</strong> styles for bare elements, the <code>o-*</code> layout classes, the <code>u-*</code> helpers or the print styles. Some examples use <code>u-sr-only</code> to hide a text from view: use the class your project has for that.</li>
+        <li><strong>What is yours</strong> is what the component does not draw: the title of a card takes the typeface of your headings, and a paragraph in a dialog has your margins.</li>
+        <li>A piece of the catalog needs core. Load <code>luz.conditional.css</code>, below, before it.</li>
+        <li>In version 0.6.1 and earlier, a component file also needed <code>base.css</code>, which styles the bare elements.</li>
+      </ul>
+      <h3 class="docs-subhead" id="zones">All the pieces, or one zone at a time</h3>
+      <p><code>luz.conditional.css</code> is all of core in one file, with no style on a bare element until you ask for it.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JavaScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-conditional" aria-label="Copy the imports for luz.conditional.css">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Imports, luz.conditional.css"><code id="code-own-conditional">import &quot;@luz-ds/tokens/css&quot;;
+import &quot;@luz-ds/core/conditional.css&quot;;
+import &quot;./app.css&quot;;</code></pre>
+      </div>
+      <ul>
+        <li>With no <code>data-luz</code> on the page, you have every component, layout class and helper, and your own elements are not touched.</li>
+        <li>Put <code>data-luz</code> on an element, and the HTML inside it takes LUZ's look with no class. Use it to adopt LUZ one zone at a time: <a href="/docs/get-started/migrate/">Migrate a project to LUZ</a> has the steps.</li>
+      </ul>
+    </section>
+    <section class="docs-block" id="everything" aria-labelledby="everything-title">
+      <h2 class="docs-chapter__title" id="everything-title">Everything</h2>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JavaScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-all" aria-label="Copy the imports for everything">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Imports, everything"><code id="code-own-all">import &quot;@luz-ds/tokens/css&quot;;
+import &quot;@luz-ds/core/css&quot;;
+
+// One file for each catalog component you use
+import &quot;@luz-ds/catalog/components/navbar.css&quot;;
+import &quot;./app.css&quot;;</code></pre>
+      </div>
+      <ul>
+        <li><strong>You get</strong> a page that looks finished with plain HTML, and the catalog's navigation, charts and page patterns.</li>
+        <li><strong>You do not get</strong> a blank page: every element has a style. If you find yourself setting margins and colors back to zero, go down one level.</li>
+        <li>Two things are left to you on purpose: a <code>figure</code> has no frame, and a heading has the text color of its section. For a framed figure, use <code>.luz-figure</code>.</li>
+      </ul>
+    </section>
+    <section class="docs-block" id="your-css" aria-labelledby="your-css-title">
+      <h2 class="docs-chapter__title" id="your-css-title">Where your CSS goes</h2>
+      <p>Outside any <code>@layer</code>. All of LUZ is inside one layer, so a plain rule of yours wins over all of it, wherever it is and however short its selector is. You do not need <code>!important</code>, and you do not need to undo anything first.</p>
+      <ul>
+        <li>To change a value everywhere, write its token again: <a href="/docs/get-started/make-it-yours/">Make it yours</a>.</li>
+        <li>To order LUZ among layers of your own: <a href="/docs/get-started/layers/">Cascade layers</a>.</li>
+      </ul>
+    </section>
+    <section class="docs-block" id="app" aria-labelledby="app-title">
+      <h2 class="docs-chapter__title" id="app-title">An app with a look of its own</h2>
+      <p>Take the second level, then write your identity in your own file. This one sets a brand color, a typeface and a colored section:</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-app" aria-label="Copy the CSS of an app with its own look">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="An app with a look of its own"><code id="code-own-app">/* app.css, in no layer */
+:root {
+  --luz-brand-fill: #6d28d9;
+  --luz-brand-fill-hover: #5b21b6;
+  --luz-brand-fill-active: #4c1d95;
+}
+
+body {
+  margin: 0;
+  font-family: &quot;Your Font&quot;, var(--luz-font-sans);
+  color: var(--luz-text-primary);
+  background: var(--luz-surface-page);
+}
+
+h1, h2, h3 {
+  font-family: inherit;
+  line-height: 1.2;
+}
+
+.hero {
+  color: #fff;
+  background: #4c1d95;
+}</code></pre>
+      </div>
+      <ol>
+        <li>Set the text and the background of <code>body</code> from the tokens, so the three color modes work.</li>
+        <li>Set your colors in each mode. A value on <code>:root</code> applies to the three: <a href="/docs/get-started/make-it-yours/#colour">Colours and modes</a> shows one for each.</li>
+        <li>Check every pair of colors with <a href="/docs/tokens/contrast/">the contrast check</a>.</li>
+        <li>In a section with its own <code>data-theme</code>, set <code>background</code> and <code>color</code> again: the text inherits the color of the page.</li>
+      </ol>
+    </section>
+    <section class="docs-block" id="button" aria-labelledby="button-title">
+      <h2 class="docs-chapter__title" id="button-title">Make the button yours</h2>
+      <p>The button reads five properties. Set them on <code>:root</code>, on a section or on one button. With none set, it looks as it always did. A bare <code>button</code> reads them too where LUZ styles it.</p>
+      <div class="luz-table-wrap" role="region" aria-label="The properties of the button" tabindex="0">
+        <table class="luz-table">
+          <thead>
+            <tr><th scope="col">Property</th><th scope="col">What it sets</th><th scope="col">If you do not set it</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Property"><div><code>--luz-btn-radius</code></div></td><td data-label="What it sets"><div>The corners</div></td><td data-label="If you do not set it"><div><code>var(--luz-radius-md)</code></div></td></tr>
+            <tr><td data-label="Property"><div><code>--luz-btn-weight</code></div></td><td data-label="What it sets"><div>The weight of the label</div></td><td data-label="If you do not set it"><div><code>400</code></div></td></tr>
+            <tr><td data-label="Property"><div><code>--luz-btn-shadow</code></div></td><td data-label="What it sets"><div>The shadow at rest</div></td><td data-label="If you do not set it"><div><code>none</code></div></td></tr>
+            <tr><td data-label="Property"><div><code>--luz-btn-shadow-active</code></div></td><td data-label="What it sets"><div>The shadow while it is pressed</div></td><td data-label="If you do not set it"><div>The shadow at rest</div></td></tr>
+            <tr><td data-label="Property"><div><code>--luz-btn-press</code></div></td><td data-label="What it sets"><div>How far it sinks while it is pressed</div></td><td data-label="If you do not set it"><div><code>0</code></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A button with a solid edge that sinks when you press it:</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-button" aria-label="Copy a button that sinks">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="A button that sinks"><code id="code-own-button">:root {
+  --luz-btn-radius: 12px;
+  --luz-btn-weight: 700;
+  --luz-btn-shadow: 0 4px 0 var(--luz-brand-fill-active);
+  --luz-btn-shadow-active: 0 1px 0 var(--luz-brand-fill-active);
+  --luz-btn-press: 3px;
+}
+
+/* A button of another color has an edge of its own */
+.luz-btn--secondary {
+  --luz-btn-shadow: 0 4px 0 var(--luz-outline);
+  --luz-btn-shadow-active: 0 1px 0 var(--luz-outline);
+}</code></pre>
+      </div>
+      <ul>
+        <li>With reduced motion the button does not move, and the shadow still changes. In forced colors there is no shadow and it does not move.</li>
+        <li>Keep <code>--luz-btn-press</code> small. The button moves away from a pointer on its top edge, and a click there can be lost.</li>
+        <li>The colors are tokens, not properties of the button: <code>--luz-brand-fill</code> and its hover and active steps.</li>
+      </ul>
+    </section>

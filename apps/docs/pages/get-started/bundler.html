@@ -2,7 +2,7 @@
 title: With a bundler or framework
 description: Import LUZ's CSS and script in Astro or any tool that resolves package names, and keep the layer order and the fonts.
 area: get-started
-order: 6
+order: 7
 keywords: vite, astro, bundler, framework, import
 -->
     <section class="docs-block" aria-labelledby="imports">
@@ -28,7 +28,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
         <li>The tokens come first: every other package needs them.</li>
         <li>The navbar, the sidebar, the terminal and the timeline are catalog components: <code>@luz-ds/core/css</code> does not include them, so import <code>@luz-ds/catalog/components/&lt;name&gt;.css</code> for each one you use.</li>
         <li><code>import "@luz-ds/core"</code> is the script. It is optional: every LUZ page works without it.</li>
-        <li>To load less CSS, import <code>@luz-ds/core/base.css</code> and then one file per component, for example <code>@luz-ds/core/components/button.css</code>.</li>
+        <li>To load less CSS, import one file per component after the tokens, for example <code>@luz-ds/core/components/button.css</code>. Add <code>@luz-ds/core/base.css</code> only if you want the bare elements styled too.</li>
         <li>To load one script module, import it by name and call its function: see <a href="/docs/get-started/javascript/">JavaScript modules</a>.</li>
       </ul>
       <p>For the lines that match what you are building, with the CDN tags and their integrity hashes, <a href="/docs/get-started/snippet/">choose your snippet</a>.</p>
@@ -58,7 +58,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./css/min</code></div></td><td data-label="What it is"><div><code>luz.min.css</code>: the same, minified</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./luz.css</code></div></td><td data-label="What it is"><div>The same file as <code>./css</code>, by a name that ends in <code>.css</code></div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./luz.min.css</code></div></td><td data-label="What it is"><div>The same file as <code>./css/min</code>, by a name that ends in <code>.css</code></div></td></tr>
-            <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./base.css</code></div></td><td data-label="What it is"><div>The settings, the reset and the bare elements, for loading components one by one</div></td></tr>
+            <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./base.css</code></div></td><td data-label="What it is"><div>The settings, the reset and the bare elements, with no component</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./print.css</code></div></td><td data-label="What it is"><div>The print styles alone. <code>luz.css</code> already has them</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./conditional.css</code></div></td><td data-label="What it is"><div><code>luz.conditional.css</code>: the same as <code>luz.css</code>, with the reset and the bare elements only inside <code>data-luz</code>, for a page that already has a design</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./components/*</code></div></td><td data-label="What it is"><div>One stylesheet per component, such as <code>@luz-ds/core/components/button.css</code></div></td></tr>

@@ -9,6 +9,12 @@
    Rules: semantic tokens only; no literal colors; logical properties.
    ========================================================================== */
 
+/* A demo that scopes a mode to a box repaints the box, as the docs say to */
+.docs-scope {
+  background: var(--luz-surface-page);
+  color: var(--luz-text-primary);
+}
+
 /* Anchors stop below the sticky bar */
 :is([data-debug-group], [data-debug-block]) {
   scroll-margin-block-start: var(--luz-space-4xl);
