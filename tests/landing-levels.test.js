@@ -518,9 +518,9 @@ describe("the page of core: the HTML you write comes styled, a class adds a comp
     const blocks = html.slice(html.indexOf('<div class="landing-level__blocks">'), html.indexOf('<section class="landing-level__next"'));
     const used = new Set([...blocks.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
     // what a card cannot show: the text a player shows only without JavaScript and the status of a MIDI file, the
-    // colour mode's button fixed to the corner of the window and its live region (hidden by design), and the buttons
-    // of the legacy custom themes, which wait for applyTheme()
-    const UNSHOWN = ["luz-player-fallback", "luz-player-midi-status", "luz-theme-mode__button--fixed", "luz-theme-mode__status", "luz-theme-apply-btn", "luz-theme-mode-btn"];
+    // colour mode's button fixed to the corner of the window and its live region (hidden by design), the region
+    // toast.js fixes to the other corner, and the buttons of the legacy custom themes, which wait for applyTheme()
+    const UNSHOWN = ["luz-player-fallback", "luz-player-midi-status", "luz-theme-mode__button--fixed", "luz-theme-mode__status", "luz-theme-apply-btn", "luz-theme-mode-btn", "luz-toast-region"];
     const dir = join(repo, "packages/core/src/components");
     const missing = readdirSync(dir)
       .filter((file) => file.endsWith(".css") && !file.startsWith("_"))

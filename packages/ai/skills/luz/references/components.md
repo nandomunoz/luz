@@ -35,6 +35,7 @@ The pieces a page is built from, as LUZ documents them. This file is the index: 
 
 - `button`: The one main action of the view: primary. The others are secondary, outline or ghost.
 - `button-link`: A link that looks like a button: it goes somewhere, it does not act.
+- `button-icon-only`: A square button with only an icon, named by hidden text; aria-pressed when it is on or off.
 - `dropdown`: A menu of actions behind one button.
 - `copy`: Copies a text, and says it did.
 
@@ -54,7 +55,7 @@ The pieces a page is built from, as LUZ documents them. This file is the index: 
 ## Feedback
 
 - `alert`: A message that stays: a result, a warning, an error of the whole form.
-- `toast`: A short message after an action, that goes away.
+- `toast`: A short message after an action, that goes away. The module `@luz-ds/core/toast` shows it: `showToast(message)`.
 - `progress`: How far a task has gone.
 - `meter`: A measure within a known range.
 - `modal`: A question that must be answered before going on. Rarely the right choice.

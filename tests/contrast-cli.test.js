@@ -8,7 +8,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { PAIRS, expandPairs, formatRatio, parseColor, ratio } from "../packages/tokens/lib/contrast.js";
+import { PAIRS, createResolver, expandPairs, formatRatio, parseColor, ratio } from "../packages/tokens/lib/contrast.js";
 import { run } from "../packages/tokens/lib/cli.js";
 import { site } from "./helpers/docs-site.js";
 
@@ -46,6 +46,44 @@ describe("parseColor and ratio", () => {
     expect(ratio(parseColor("#000"), parseColor("#fff"))).toBeCloseTo(21, 5);
     expect(ratio(parseColor("#777"), parseColor("#777"))).toBe(1);
     expect(formatRatio(4.549)).toBe("4.5:1");
+  });
+});
+
+describe("color-mix(), light-dark() and var() inside them", () => {
+  const rounded = (value) => {
+    const { r, g, b, a } = parseColor(value);
+    return [...[r, g, b].map(Math.round), Number(a.toFixed(3))];
+  };
+
+  // The numbers are Chromium's, read from a canvas
+  it("mixes as the browser does, in srgb and in oklab, with the shares on either side", () => {
+    expect(rounded("color-mix(in srgb, #ff0000, #0000ff)")).toEqual([128, 0, 128, 1]);
+    expect(rounded("color-mix(in srgb, #ff0000 25%, #0000ff)")).toEqual([64, 0, 191, 1]);
+    expect(rounded("color-mix(in srgb, #ff0000, 25% #0000ff)")).toEqual([191, 0, 64, 1]);
+    expect(rounded("color-mix(in oklab, #ffffff, #000000)")).toEqual([99, 99, 99, 1]);
+    expect(rounded("color-mix(in oklab, #2365a6 80%, #231c16)")).toEqual([40, 86, 135, 1]);
+  });
+
+  it("keeps the alpha: a share of transparent, and shares that add up to less than 100%", () => {
+    expect(rounded("color-mix(in oklab, #2172c1 9%, transparent)")).toEqual([33, 114, 193, 0.09]);
+    expect(rounded("color-mix(in srgb, #ff0000 20%, #ff0000 30%)")).toEqual([255, 0, 0, 0.5]);
+  });
+
+  it("refuses a mix in another space, or of a colour it cannot read", () => {
+    for (const value of ["color-mix(in oklch, #ff0000, #0000ff)", "color-mix(in srgb, tomato, #0000ff)", "color-mix(in srgb, #ff0000)", "color-mix(in srgb, #ff0000 0%, #0000ff 0%)"]) expect(() => parseColor(value), value).toThrow(/cannot read the colour/);
+  });
+
+  it("follows var() inside a function, and picks the side of light-dark() the scheme asks for", () => {
+    const values = { "--a": "light-dark(#fff, var(--b))", "--b": "#000", "--c": "color-mix(in srgb, var(--a) 50%, var(--missing, #f00))" };
+    expect(createResolver(values)("--a")).toEqual({ value: "#fff", chain: ["--a"] });
+    expect(createResolver(values, { scheme: "dark" })("--c")).toEqual({ value: "color-mix(in srgb, #000 50%, #f00)", chain: ["--c", "--a", "--b"] });
+  });
+
+  it("stops at a loop, and at a file made to grow for ever", () => {
+    expect(() => createResolver({ "--a": "color-mix(in srgb, var(--b), #fff)", "--b": "var(--a)" })("--a")).toThrow(/refers to itself/);
+    const bomb = { "--x0": "#fff" };
+    for (let i = 1; i < 60; i++) bomb[`--x${i}`] = `var(--x${i - 1}) var(--x${i - 1})`;
+    expect(() => createResolver(bomb)("--x59")).toThrow(/too many/);
   });
 });
 
@@ -134,6 +172,53 @@ describe.skipIf(!built)("luz-tokens check-contrast", () => {
   it("resolves var() chains and their fallbacks", () => {
     const css = ":root { --my-grey: #999; --luz-text-secondary: var(--my-grey); }";
     expect(json({ "my.css": css }).ok).toBe(false);
+  });
+
+  it("reads your own properties too: a brand colour kept under another name is followed", () => {
+    expect(json({ "my.css": ":root { --my-grey: #404040; }\n[data-theme=\"brand\"] { --luz-text-secondary: var(--my-grey); }" })).toMatchObject({ ok: true, unreadable: [], ignored: [] });
+    expect(json({ "my.css": ".card { --my-pad: 1rem; color-scheme: dark; }" }).ignored).toEqual([]);
+  });
+
+  it("takes the side of light-dark() of the color-scheme the file sets, which is light when it sets none", () => {
+    const text = "--luz-text-primary: light-dark(#000, #fff);";
+    const failing = (css) => [...new Set(json({ "my.css": css }).failures.map((f) => f.mode))];
+    expect(failing(`[data-theme="b"] { color-scheme: dark; --luz-surface-page: #fff; ${text} }`)).toContain("b/light");
+    const both = `[data-theme="b"] { color-scheme: var(--luz-scheme, light); --luz-surface-page: light-dark(#fff, #000); ${text} }`;
+    expect(json({ "my.css": both }).failures.filter((f) => f.foreground === "--luz-text-primary" && f.background === "surface-page")).toEqual([]);
+    expect(failing(`[data-theme="dark"] { ${text} }`)).toEqual(["dark"]);
+  });
+
+  it("reads :not() of a mode, alone and in :where()", () => {
+    for (const selector of ['[data-theme="b"]:not([data-mode="dark"])', '[data-theme="b"]:where(:not([data-mode="dark"], :has([name="luz-theme-mode"][value="dark"]:checked)))']) {
+      const report = json({ "my.css": `${selector} { --luz-text-primary: #ccc; }` });
+      expect(report.ignored).toEqual([]);
+      expect([...new Set(report.failures.map((f) => f.mode))]).toEqual(["b", "b/light", "b/high-contrast"]);
+    }
+  });
+
+  it("names the token to change: the one a derived colour follows from, or LUZ's own that the theme left", () => {
+    const derived = check({ "my.css": '[data-theme="b"] {\n  --luz-text-primary: #999;\n  --luz-input-border: color-mix(in oklab, var(--luz-text-primary) 50%, #fff);\n}' }).stdout;
+    expect(derived).toMatch(/--luz-input-border on input-bg is 1\.\d:1, needs 3:1 \(ui\): change --luz-text-primary/);
+    expect(derived).toContain("--luz-input-border: color-mix(in oklab, var(--luz-text-primary) 50%, #fff) is derived in my.css:3");
+    // A theme that changed the surfaces and not the border of its fields
+    const partial = check({ "my.css": '[data-theme="b"] { --luz-input-bg: #8d8d8d; }' }).stdout;
+    expect(partial).toMatch(/--luz-input-border on input-bg is 1\.\d:1, needs 3:1 \(ui\): change --luz-input-border/);
+    expect(partial).toContain("--luz-input-border: #8b7d6f is LUZ's own value: set it in your file too");
+    // ... and one that changed the page and the text, and not the surface of a hovered row
+    const dark = check({ "my.css": '[data-theme="b"] { --luz-surface-page: #12001a; --luz-text-primary: #f6dcff; }' }).stdout;
+    expect(dark).toMatch(/--luz-text-primary on surface-hover is 1\.\d:1, needs 4\.5:1 \(text\): change --luz-surface-hover/);
+  });
+
+  it("says how many pairs fail", () => {
+    expect(check({ "my.css": ":root { --luz-text-secondary: #999; }" }).stdout).toMatch(/✗ contrast: \d+ pairs fail \(\d+ of \d+ measurements\)/);
+  });
+
+  it("warns about a colour under a name LUZ does not know, with the closest one, and does not fail for it", () => {
+    const css = ":root {\n  --luz-brand-fil: #2365a6;\n  --luz-nothing-like-it: #fff;\n  --luz-card-ratio: 2;\n  --mine: #fff;\n}";
+    const report = json({ "my.css": css });
+    expect(report.ok).toBe(true);
+    expect(report.unknown).toEqual([{ token: "--luz-brand-fil", file: "my.css", line: 2, closest: "--luz-brand-fill" }, { token: "--luz-nothing-like-it", file: "my.css", line: 3, closest: null }]);
+    expect(check({ "my.css": css }).stdout).toContain("! my.css:2 --luz-brand-fil is not one of LUZ's tokens: did you mean --luz-brand-fill?");
   });
 
   it("counts a colour it cannot read as a failure, and names the override", () => {

@@ -15,6 +15,7 @@
 
 const NAMED = { transparent: [0, 0, 0, 0], white: [255, 255, 255, 1], black: [0, 0, 0, 1] };
 
+const rgba = (r, g, b, a) => ({ r, g, b, a });
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function hslToRgb(h, s, l) {
@@ -27,20 +28,22 @@ function hslToRgb(h, s, l) {
 /**
  * A colour as { r, g, b, a } (0–255, alpha 0–1). Reads #rgb, #rgba, #rrggbb,
  * #rrggbbaa, rgb()/rgba() and hsl()/hsla() in the comma and the space syntax,
- * and white, black and transparent. Anything else (a named colour, color-mix(),
- * oklch()…) throws: a pair that cannot be measured is never reported as fine.
+ * white, black and transparent, and color-mix() of those in srgb or oklab.
+ * Anything else (a named colour, oklch(), a mix in another space…) throws: a
+ * pair that cannot be measured is never reported as fine.
  */
 export function parseColor(value) {
   const text = String(value).trim().toLowerCase();
-  if (text in NAMED) {
-    const [r, g, b, a] = NAMED[text];
-    return { r, g, b, a };
+  if (text.startsWith("color-mix(")) {
+    const mixed = mix(text);
+    if (mixed) return mixed;
   }
+  if (text in NAMED) return rgba(...NAMED[text]);
   const hex = text.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)?.[1];
   if (hex) {
     const full = hex.length <= 4 ? [...hex].map((c) => c + c).join("") : hex;
     const byte = (i) => parseInt(full.slice(i, i + 2), 16);
-    return { r: byte(0), g: byte(2), b: byte(4), a: full.length === 8 ? byte(6) / 255 : 1 };
+    return rgba(byte(0), byte(2), byte(4), full.length === 8 ? byte(6) / 255 : 1);
   }
   const fn = text.match(/^(rgba?|hsla?)\(([^)]+)\)$/);
   if (fn) {
@@ -49,14 +52,48 @@ export function parseColor(value) {
     if (parts.length >= 3 && parts.length <= 4 && parts.every((p) => !Number.isNaN(parseFloat(p)))) {
       const a = parts[3] === undefined ? 1 : clamp(number(parts[3], 1), 0, 1);
       if (fn[1].startsWith("rgb")) {
-        const [r, g, b] = parts.slice(0, 3).map((p) => clamp(number(p, 255), 0, 255));
-        return { r, g, b, a };
+        return rgba(...parts.slice(0, 3).map((p) => clamp(number(p, 255), 0, 255)), a);
       }
-      const [r, g, b] = hslToRgb(((parseFloat(parts[0]) % 360) + 360) % 360, clamp(number(parts[1], 1), 0, 1), clamp(number(parts[2], 1), 0, 1));
-      return { r, g, b, a };
+      return rgba(...hslToRgb(((parseFloat(parts[0]) % 360) + 360) % 360, clamp(number(parts[1], 1), 0, 1), clamp(number(parts[2], 1), 0, 1)), a);
     }
   }
   throw new Error(`cannot read the colour "${value}": write it as #rrggbb, rgb(), rgba(), hsl() or hsla()`);
+}
+
+/** A list split at its top-level commas: the ones inside brackets or parentheses belong to one item. */
+export function splitList(text) {
+  const out = [];
+  let depth = 0;
+  let current = "";
+  for (const c of text) {
+    if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    if (c === "," && depth === 0) {
+      out.push(current.trim());
+      current = "";
+    } else current += c;
+  }
+  return [...out, current.trim()].filter(Boolean);
+}
+
+/** color-mix(in srgb | oklab, <colour> [%], <colour> [%]) as the browser computes it: premultiplied by alpha, clipped to sRGB. Null when it is written another way. */
+function mix(text) {
+  const args = splitList(text.slice(10, -1));
+  const space = args[0].match(/^in\s+(srgb|oklab)$/)?.[1];
+  if (!space || args.length !== 3) return null;
+  const [p, q] = args.slice(1).map((arg) => {
+    const share = arg.match(/(?:^|\s)(\d*\.?\d+)%(?=\s|$)/);
+    return { colour: parseColor(share ? arg.replace(share[0], " ") : arg), share: share ? parseFloat(share[1]) / 100 : null };
+  });
+  const first = p.share ?? (q.share === null ? 0.5 : 1 - q.share);
+  const second = q.share ?? 1 - first;
+  const sum = first + second;
+  if (!(sum > 0) || second < 0) return null;
+  const [u, v] = [(p.colour.a * first) / sum, (q.colour.a * second) / sum];
+  const a = u + v;
+  const [x, y] = [p.colour, q.colour].map((c) => (space === "oklab" ? oklab(c) : [c.r, c.g, c.b]));
+  const part = x.map((n, i) => (a === 0 ? 0 : (n * u + y[i] * v) / a));
+  return rgba(...(space === "oklab" ? fromOklab(part) : part).map((v) => clamp(v, 0, 255)), a * Math.min(1, sum));
 }
 
 /** `top` over `bottom`, opaque. */
@@ -107,10 +144,18 @@ export function simulate({ r, g, b }, vision) {
 /** A colour in OKLab: [L, a, b]. */
 export function oklab({ r, g, b }) {
   const [lr, lg, lb] = [r, g, b].map(linear);
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  const l = Math.cbrt(0.4122215 * lr + 0.5363325 * lg + 0.051446 * lb);
+  const m = Math.cbrt(0.2119035 * lr + 0.6806995 * lg + 0.107397 * lb);
+  const s = Math.cbrt(0.0883025 * lr + 0.2817188 * lg + 0.6299787 * lb);
+  return [0.2104543 * l + 0.7936178 * m - 0.004072 * s, 1.9779985 * l - 2.4285922 * m + 0.4505937 * s, 0.025904 * l + 0.7827718 * m - 0.8086758 * s];
+}
+
+/** OKLab [L, a, b] back to sRGB [r, g, b], 0–255; not clipped. */
+function fromOklab([L, a, b]) {
+  const l = (L + 0.3963378 * a + 0.2158038 * b) ** 3;
+  const m = (L - 0.1055613 * a - 0.0638542 * b) ** 3;
+  const s = (L - 0.0894842 * a - 1.2914855 * b) ** 3;
+  return [4.0767417 * l - 3.3077116 * m + 0.2309699 * s, -1.268438 * l + 2.6097574 * m - 0.3413194 * s, -0.0041961 * l - 0.7034186 * m + 1.7076147 * s].map(encode);
 }
 
 /** The OKLab distance of two opaque colours, as seen with `vision` (none by default). */
@@ -235,25 +280,56 @@ export function expandPairs(pairs) {
 
 /* ---- Token values ------------------------------------------------------- */
 
-const VAR = /^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)$/;
+const REFERENCE = /(?<![\w-])(var|light-dark)\(/i;
+/** References followed for one token: a file that is not a theme cannot make the reader run for ever. */
+const MAX_REFERENCES = 500;
 
 /**
- * A resolver over a map of custom-property names to raw values: follows var()
- * chains (with their fallbacks) to a literal, and lists the names it passed
- * through. Throws for a name that is not defined anywhere.
+ * A resolver over a map of custom-property names to raw values: puts the value
+ * of every var() in its place, with its fallback, and picks the side of every
+ * light-dark() that `scheme` ("light" or "dark") asks for, down to literals. It
+ * lists the names it passed through. Throws for a name that is not defined anywhere.
  */
-export function createResolver(values) {
+export function createResolver(values, { scheme = "light" } = {}) {
+  let left = 0;
   /** @returns {{ value: string, chain: string[] }} */
-  function resolve(name, chain = []) {
-    if (chain.includes(name)) throw new Error(`${name} refers to itself`);
-    const raw = values[name];
-    if (raw === undefined) throw new Error(`${name} is not defined`);
-    const ref = raw.match(VAR);
-    if (!ref) return { value: raw, chain: [...chain, name] };
-    if (values[ref[1]] === undefined && ref[2]) return { value: ref[2].trim(), chain: [...chain, name] };
-    return resolve(ref[1], [...chain, name]);
+  function resolve(name, path = []) {
+    if (path.includes(name)) throw new Error(`${name} refers to itself`);
+    if (values[name] === undefined) throw new Error(`${name} is not defined`);
+    const chain = [name];
+    const value = replace(values[name], [...path, name], chain);
+    return { value, chain };
   }
-  return resolve;
+  function replace(text, path, chain) {
+    let out = "";
+    let rest = text;
+    for (let at = rest.match(REFERENCE); at; at = rest.match(REFERENCE)) {
+      const open = at.index + at[0].length - 1;
+      let end = open;
+      for (let depth = 0; end < rest.length; end++) {
+        if (rest[end] === "(") depth++;
+        else if (rest[end] === ")" && --depth === 0) break;
+      }
+      const args = splitList(rest.slice(open + 1, end));
+      out += rest.slice(0, at.index);
+      rest = rest.slice(end + 1);
+      if (--left < 0) throw new Error(`${path[0]} refers to too many tokens`);
+      if (at[1].toLowerCase() === "light-dark") {
+        if (args.length !== 2) throw new Error(`light-dark() takes two colours: "${text}"`);
+        out += replace(args[scheme === "dark" ? 1 : 0], path, chain);
+      } else if (values[args[0]] === undefined && args.length > 1) out += replace(args.slice(1).join(", "), path, chain);
+      else {
+        const found = resolve(args[0], path);
+        chain.push(...found.chain);
+        out += found.value;
+      }
+    }
+    return (out + rest).trim();
+  }
+  return (name) => {
+    left = MAX_REFERENCES;
+    return resolve(name);
+  };
 }
 
 /**
@@ -290,7 +366,7 @@ export function measure(resolve, pairs) {
       const back = surface(bg);
       const front = colour(fg);
       const value = ratio(over(front.colour, back.colour), back.colour);
-      results.push({ foreground: `--luz-${fg}`, background: bg, ratio: value, minimum: min, kind, advisory, ok: value + 1e-9 >= min, tokens: [...front.chain, ...back.chain] });
+      results.push({ foreground: `--luz-${fg}`, background: bg, ratio: value, minimum: min, kind, advisory, ok: value + 1e-9 >= min, front: front.chain, tokens: [...front.chain, ...back.chain] });
     } catch (error) {
       unreadable.push({ foreground: `--luz-${fg}`, background: bg, reason: error.message, tokens: error.tokens ?? [] });
     }

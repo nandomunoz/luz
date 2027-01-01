@@ -2,7 +2,7 @@
 title: Elección
 description: Elegir entre opciones que el lector ve: casilla de verificación, botón de opción, interruptor y selector.
 keywords: casilla de verificación, botón de opción, interruptor, selector, lista desplegable
-source: ee0a8380a8bd
+source: 4ec7578e766b
 reviewed: false
 -->
     <div class="docs-component" id="c-form-choice">
@@ -19,6 +19,14 @@ reviewed: false
                 <div class="luz-check-item"><input type="checkbox" id="cb-email" checked><label for="cb-email">Email</label></div>
                 <div class="luz-check-item"><input type="checkbox" id="cb-push"><label for="cb-push">Push</label></div>
                 <div class="luz-check-item"><input type="checkbox" id="cb-sms" disabled><label for="cb-sms">SMS (disabled)</label></div>
+              </div>
+            </div>
+            <div class="luz-field" data-docs-select-all>
+              <div class="luz-field__label" id="cb-files-label">Files</div>
+              <div class="luz-check-group" role="group" aria-labelledby="cb-files-label">
+                <div class="luz-check-item"><input type="checkbox" id="cb-files-all"><label for="cb-files-all">All files</label></div>
+                <div class="luz-check-item"><input type="checkbox" id="cb-file-1" checked><label for="cb-file-1">Report</label></div>
+                <div class="luz-check-item"><input type="checkbox" id="cb-file-2"><label for="cb-file-2">Invoice</label></div>
               </div>
             </div>
           </div>
@@ -41,19 +49,52 @@ reviewed: false
   &lt;div class=&quot;luz-check-item&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;notify-push&quot;&gt;&lt;label for=&quot;notify-push&quot;&gt;Push&lt;/label&gt;&lt;/div&gt;
 &lt;/div&gt;</code></pre>
           </div>
+          <p>Una casilla que representa a un grupo («Todos los archivos») está en estado mixto cuando solo está marcada una parte del grupo. El marcado es el mismo:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-checkbox-mixed" aria-label="Copy the select all markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Select all markup"><code id="code-checkbox-mixed">&lt;div class=&quot;luz-check-group&quot; role=&quot;group&quot; aria-labelledby=&quot;files-label&quot;&gt;
+  &lt;div class=&quot;luz-check-item&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;files-all&quot;&gt;&lt;label for=&quot;files-all&quot;&gt;All files&lt;/label&gt;&lt;/div&gt;
+  &lt;div class=&quot;luz-check-item&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;file-1&quot; name=&quot;file&quot; value=&quot;1&quot; checked&gt;&lt;label for=&quot;file-1&quot;&gt;Report&lt;/label&gt;&lt;/div&gt;
+  &lt;div class=&quot;luz-check-item&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;file-2&quot; name=&quot;file&quot; value=&quot;2&quot;&gt;&lt;label for=&quot;file-2&quot;&gt;Invoice&lt;/label&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <p>HTML no tiene un atributo para ello: solo un script puede asignar <code>indeterminate</code>. Este mantiene sincronizados la primera casilla y el grupo:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">JS</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-checkbox-mixed-js" aria-label="Copy the select all script">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Select all script"><code id="code-checkbox-mixed-js">const all = document.querySelector(&quot;#files-all&quot;);
+const files = [...document.querySelectorAll('input[name=&quot;file&quot;]')];
+const update = () =&gt; {
+  const ticked = files.filter((file) =&gt; file.checked).length;
+  all.checked = ticked === files.length;
+  all.indeterminate = ticked &gt; 0 &amp;&amp; ticked &lt; files.length;
+};
+all.addEventListener(&quot;change&quot;, () =&gt; {
+  for (const file of files) file.checked = all.checked;
+});
+for (const file of files) file.addEventListener(&quot;change&quot;, update);
+update();</code></pre>
+          </div>
           <h4 id="checkbox-variants">Variantes y opciones</h4>
           <ul>
             <li><code>checked</code>: una casilla rellena con una marca de verificación.</li>
+            <li><code>indeterminate</code>, desde un script: una casilla rellena con un guion. Una casilla sin clase tiene el guion propio del navegador.</li>
             <li><code>disabled</code>: atenuada, Tab la salta y no se envía.</li>
             <li><code>required</code>: el navegador detiene el formulario hasta que se marque.</li>
           </ul>
           <h4 id="checkbox-how">Cómo funciona</h4>
           <p>Un <code>&lt;input&gt;</code> nativo con <code>appearance: none</code>, redibujado por <code>components/form.css</code>. La etiqueta se une a él con <code>for</code> e <code>id</code>, así que un clic en el texto marca la casilla.</p>
           <h4 id="checkbox-no-js">Sin JavaScript</h4>
-          <p>Cada casilla se marca, se desmarca y se envía con su formulario.</p>
+          <p>Cada casilla se marca, se desmarca y se envía con su formulario. Una casilla que selecciona todo no hace nada sin su script: añádela desde el script o déjala con <code>hidden</code> hasta que se ejecute.</p>
           <h4 id="checkbox-keyboard">Teclado y ARIA</h4>
           <ul>
             <li>Tab pasa de una casilla a otra; Espacio marca o desmarca la que tiene el foco.</li>
+            <li>Una casilla en estado mixto se lee como «mixta» o «parcialmente marcada»: no añadas <code>aria-checked</code>. Espacio la saca de ese estado y la marca o la desmarca. Es un aspecto, no un valor: el formulario solo envía la casilla si está <code>checked</code>, así que no pongas <code>name</code> a la que selecciona todo.</li>
             <li>Da a un grupo de casillas un nombre que un lector de pantalla lea antes de la primera, como hace la etiqueta en el marcado anterior.</li>
           </ul>
           <p class="docs-view__xref">El <a href="#checkbox-contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
@@ -417,8 +458,8 @@ reviewed: false
             <tbody>
               <tr><td data-label="Parte"><div>Etiqueta</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>15,8:1</div></td><td data-label="Oscuro"><div>15,1:1</div></td><td data-label="Alto contraste"><div>21,0:1</div></td><td data-label="Mínimo"><div>4,5:1</div></td></tr>
               <tr><td data-label="Parte"><div>Borde de la casilla y riel del interruptor, desactivado</div></td><td data-label="Color sobre el fondo"><div><code>--luz-outline</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>4,3:1</div></td><td data-label="Oscuro"><div>3,6:1</div></td><td data-label="Alto contraste"><div>21,0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
-              <tr><td data-label="Parte"><div>Casilla marcada y riel del interruptor, activado</div></td><td data-label="Color sobre el fondo"><div><code>--luz-brand-fill</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5,6:1</div></td><td data-label="Oscuro"><div>3,5:1</div></td><td data-label="Alto contraste"><div>14,1:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
-              <tr><td data-label="Parte"><div>Marca de verificación y pulgar del interruptor, activado</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-on-fill</code> sobre <code>--luz-brand-fill</code></div></td><td data-label="Claro"><div>6,0:1</div></td><td data-label="Oscuro"><div>4,9:1</div></td><td data-label="Alto contraste"><div>14,1:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Casilla marcada o mixta y riel del interruptor, activado</div></td><td data-label="Color sobre el fondo"><div><code>--luz-brand-fill</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5,6:1</div></td><td data-label="Oscuro"><div>3,5:1</div></td><td data-label="Alto contraste"><div>14,1:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
+              <tr><td data-label="Parte"><div>Marca de verificación, guion y pulgar del interruptor, activado</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-on-fill</code> sobre <code>--luz-brand-fill</code></div></td><td data-label="Claro"><div>6,0:1</div></td><td data-label="Oscuro"><div>4,9:1</div></td><td data-label="Alto contraste"><div>14,1:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
               <tr><td data-label="Parte"><div>Pulgar del interruptor, desactivado</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-on-fill</code> sobre <code>--luz-outline</code></div></td><td data-label="Claro"><div>4,6:1</div></td><td data-label="Oscuro"><div>4,8:1</div></td><td data-label="Alto contraste"><div>21,0:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
               <tr><td data-label="Parte"><div>Botón de opción elegido, anillo y punto</div></td><td data-label="Color sobre el fondo"><div><code>--luz-brand-primary</code> sobre <code>--luz-surface-page</code></div></td><td data-label="Claro"><div>5,6:1</div></td><td data-label="Oscuro"><div>7,7:1</div></td><td data-label="Alto contraste"><div>14,1:1</div></td><td data-label="Mínimo"><div>3:1</div></td></tr>
               <tr><td data-label="Parte"><div>Texto y flecha del selector</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> sobre <code>--luz-input-bg</code></div></td><td data-label="Claro"><div>16,5:1</div></td><td data-label="Oscuro"><div>14,0:1</div></td><td data-label="Alto contraste"><div>21,0:1</div></td><td data-label="Mínimo"><div>4,5:1</div></td></tr>
@@ -433,7 +474,7 @@ reviewed: false
         <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo y redondeado hacia abajo. El mínimo requerido es el de WCAG 2.2 AA: 4,5:1 para texto y 3:1 para anillos de foco, bordes e iconos.</p>
         <ul>
           <li><strong>Foco:</strong> un contorno de 2 px <code>--luz-focus-ring</code>, a 2 px de la casilla, del riel del interruptor o del selector.</li>
-          <li><strong>No depende solo del color:</strong> una casilla marcada está rellena y tiene una marca de verificación, un botón de opción elegido tiene un punto y el pulgar del interruptor se desplaza.</li>
+          <li><strong>No depende solo del color:</strong> una casilla marcada está rellena y tiene una marca de verificación, una mixta tiene un guion, un botón de opción elegido tiene un punto y el pulgar del interruptor se desplaza.</li>
           <li><strong>Objetivo táctil:</strong> toda la fila, casilla y etiqueta, recibe el clic.</li>
         </ul>
         <h2 id="choice-tokens">Tokens de la elección</h2>

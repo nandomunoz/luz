@@ -58,7 +58,7 @@ luz/
 │   │   │   │   ├── button.css, form.css, table.css, modal.css, player.css, …
 │   │   │   │   └── _animations.css    ← shared public @keyframes
 │   │   │   ├── utilities/_utilities.css   ← .u-*
-│   │   │   ├── themes/                ← the theme template, _template.css
+│   │   │   ├── themes/                ← the theme templates, _template-small.css (start here) and _template.css (every token)
 │   │   │   ├── index.css              ← entry with ITCSS imports (source of truth for layer order)
 │   │   │   ├── luz.js                 ← entry: re-exports API + auto-init
 │   │   │   ├── theme.js               ← theme system (applyTheme, applyMode, …)
@@ -68,6 +68,7 @@ luz/
 │   │   │   ├── highlight.js           ← dependency-free syntax highlight
 │   │   │   ├── player.js              ← video/audio/MIDI player UI
 │   │   │   ├── tabs.js                ← tabs activation + keyboard
+│   │   │   ├── toast.js               ← toasts, opt-in: not in luz.js
 │   │   │   ├── midi.js                ← MIDI parser + Web Audio scheduler (lazy chunk)
 │   │   │   └── utils.js               ← pure helpers (unit-tested)
 │   │   ├── fonts/custom-faces/        ← theme font (Comic Shanns) + MIT licence text

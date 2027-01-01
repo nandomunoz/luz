@@ -42,6 +42,7 @@ const locales = {
     sortedDesc: "Sorted by {column}, descending",
     previous: "Previous",
     next: "Next",
+    dismiss: "Dismiss notification",
   },
 };
 

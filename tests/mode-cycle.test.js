@@ -124,7 +124,7 @@ const THE_PAGES_BUTTON = [
 ];
 
 /** The fixtures whose one `<luz-theme-mode>` carries `inline`: a page of tests that is not a page of a site. */
-const INLINE_FIXTURES = ["tests/fixtures/i18n-languages.html", "tests/fixtures/site-loader-mode.html"];
+const INLINE_FIXTURES = ["tests/fixtures/i18n-languages.html", "tests/fixtures/site-loader-mode.html", "tests/fixtures/theme-small.html"];
 
 /** The fixtures of the element's own specs author `inline` from the query string, and those of luz-check are pages to read, not pages to run: neither is a page's button. */
 const OWN_FIXTURE = /^tests\/fixtures\/(?:check\/|theme-(?:mode|time))/;

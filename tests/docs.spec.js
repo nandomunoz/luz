@@ -866,8 +866,9 @@ test.describe('Documentation site', () => {
           // which change the example in the browser and do nothing without JS,
           // and the question of an Embed ([data-luz-embed-ask]): it stays hidden until
           // the script finds the player needs a consent, and without JavaScript the
-          // poster is a plain link to the video, so nothing is lost
-          await expect(page.locator('main [hidden]:not([data-luz-search-open], [data-luz-consent], [data-luz-consent] *, [data-luz-consent-open], form.docs-try, fieldset.docs-width, [data-luz-embed-ask], [data-luz-embed-ask] *)'), route).toHaveCount(0);
+          // poster is a plain link to the video, so nothing is lost,
+          // and the buttons of the Toast page that show a real one ([data-docs-toast])
+          await expect(page.locator('main [hidden]:not([data-luz-search-open], [data-luz-consent], [data-luz-consent] *, [data-luz-consent-open], form.docs-try, fieldset.docs-width, [data-luz-embed-ask], [data-luz-embed-ask] *, [data-docs-toast])'), route).toHaveCount(0);
           expect(
             await page.locator('details[data-fold-narrow]').evaluateAll((all) => all.every((el) => el.open)),
             route,

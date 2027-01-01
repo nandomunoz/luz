@@ -4,14 +4,15 @@
  * No file access and no DOM.
  */
 import { createResolver, measure, pairsFor } from "./contrast.js";
-import { targetsOf, valuesFor } from "./theme.js";
+import { schemeFor, targetsOf, valuesFor } from "./theme.js";
 
 /**
  * @param {{ file: string, rules: object[] }[]} sources LUZ's tokens first
  *   (file "tokens"), then the consumer's files in load order
- * @param {{ strict?: boolean }} [options] strict: advisory pairs fail too
+ * @param {{ strict?: boolean, explain?: object }} [options] strict: advisory pairs fail too;
+ *   explain: what lib/explain.js adds for a reader of the command line
  */
-export function analyze(sources, { strict = false } = {}) {
+export function analyze(sources, { strict = false, explain = null } = {}) {
   const mine = sources.slice(1);
   const targets = targetsOf(mine.flatMap((s) => s.rules));
   const failures = [];
@@ -24,7 +25,9 @@ export function analyze(sources, { strict = false } = {}) {
   for (const target of targets) {
     const { values, origin, ignored: left } = valuesFor(target, sources);
     for (const item of left) ignored.set(`${item.file}:${item.line} ${item.selector}`, item);
-    const { results, unreadable: bad } = measure(createResolver(values), pairsFor(target.name));
+    const resolve = createResolver(values, { scheme: schemeFor(target, values) });
+    explain?.target({ origin, resolve });
+    const { results, unreadable: bad } = measure(resolve, pairsFor(target.name));
     for (const r of results) {
       checked++;
       if (r.ok) continue;
@@ -36,6 +39,7 @@ export function analyze(sources, { strict = false } = {}) {
         minimum: r.minimum,
         kind: r.kind,
         overrides: overridesOf(r.tokens, values, origin),
+        ...explain?.failure(r, { values, origin, resolve }),
       });
     }
     for (const b of bad) {

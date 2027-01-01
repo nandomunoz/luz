@@ -35,7 +35,7 @@ import { documentOf, importsOf, reachesLuz, runPath, STYLESHEET } from "./rules/
 import { cssRules } from "./rules/css.js";
 import { checkParsed, namesLuz } from "./rules/index.js";
 import { createBudget } from "./rules/shared.js";
-import { themeFindings } from "./rules/theme.js";
+import { themeFindings, unreadTheme } from "./rules/theme.js";
 import { projectVersions } from "./rules/versions.js";
 import { cleanText, displayPath } from "./sanitize.js";
 import { collect, readLimited } from "./walk.js";
@@ -278,6 +278,7 @@ function execute(argv, env) {
     }
     return world;
   };
+  const themesNamed = []; // the data-theme of each page, for the theme no file of the run writes
   const linked = []; // the stylesheets the pages of the run link, for the order of the theme files
   // load/no-stylesheet: the pages that name LUZ (a fragment or a file of --ext has no head to link from), and whether any file of the run brings a stylesheet
   const named = [];
@@ -300,6 +301,7 @@ function execute(argv, env) {
       doc = documentOf(parsed.records, file.path, imports);
       reached = reached || doc.bundled || doc.dynamic || doc.inline || doc.entries.length > 0;
       for (const record of parsed.records) {
+        if (record.name === "html" && record.attrs?.has("data-theme")) themesNamed.push({ file: file.path, theme: record.attrs.get("data-theme").value });
         const rel = record.name === "link" ? record.attrs.get("rel") : undefined;
         const href = rel !== undefined && STYLESHEET.test(rel.value) ? record.attrs.get("href") : undefined;
         const target = href === undefined ? null : runPath(file.path, href.value);
@@ -312,6 +314,7 @@ function execute(argv, env) {
     if (world === null) return usageError(NO_MANIFEST);
     for (const found of checkParsed(parsed, { world, defined, take, doc })) findings.push(found);
   }
+  findings.push(...unreadTheme(themesNamed, files));
   // The theme rules read the stylesheets together, in load order
   const sheets = files.filter((file) => file.kind === "css");
   if (sheets.length > 0) {

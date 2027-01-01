@@ -9,7 +9,8 @@
  * built-in left as an import. Not minified (people and the security audit
  * read it), no source map, and the `sample` of each message of messages.js
  * left out (it is what tests/check-messages.test.js renders, never what the
- * tool says), and nothing in it that changes between runs: the
+ * tool says) and so are the line comments of the contrast engine's list of pairs
+ * (they stay in packages/tokens/lib/contrast.js), and nothing in it that changes between runs: the
  * paths in its comments are relative to the repository, and the shebang is
  * the one line esbuild writes first. `packages: "external"` keeps a bare
  * import an import, which tests/check-capabilities.test.js then rejects,
@@ -318,6 +319,17 @@ const withoutSamples = {
   },
 };
 
+/** The lines of contrast.js that are only a `//` comment: esbuild keeps the ones inside a list, and the list of pairs is half comments. */
+const withoutPairNotes = {
+  name: "luz-check-no-pair-notes",
+  setup(build) {
+    build.onLoad({ filter: /[\\/]tokens[\\/]lib[\\/]contrast\.js$/ }, (args) => ({
+      contents: readFileSync(args.path, "utf-8").replace(/^[ \t]*\/\/.*$/gm, ""),
+      loader: "js",
+    }));
+  },
+};
+
 /**
  * @param {object} [options]
  * @param {string} [options.outdir] where luz-check.js, data/ and agents/ are written (default: packages/check/dist, emptied first)
@@ -345,7 +357,7 @@ export async function buildCheck({ outdir = defaultOutdir } = {}) {
     target: "node20",
     packages: "external",
     metafile: true,
-    plugins: [withoutSamples],
+    plugins: [withoutSamples, withoutPairNotes],
     banner: { js: "#!/usr/bin/env node" },
     minify: false,
     legalComments: "inline",

@@ -1,0 +1,125 @@
+/* ==========================================================================
+   LUZ — Small theme template: start here
+   Copy this file, rename `my-brand` (once, in the selector) and change the
+   values of the first part: eight, each with its light and its dark side. The
+   rest follows from them. As it is, the file is close to LUZ's own look.
+
+   Load it after luz-tokens.css and luz.css, then:
+     <html data-theme="my-brand">                    light
+     <html data-theme="my-brand" data-mode="dark">   dark
+   <luz-theme-mode> and theme-boot.js write data-mode for you.
+
+   High contrast is LUZ's own (data-mode="high-contrast"): this block leaves
+   it alone, so there is nothing to write for it.
+
+   One mode, another value: light-dark(<light>, <dark>) says both sides. A
+   plain colour is the same in both.
+   Only light, or only dark: write plain colours in the first part, replace
+   the value of color-scheme below by `light` or `dark`, and set data-mode to
+   the same word on <html>.
+
+   Check it before you ship it:
+     npx @luz-ds/tokens check-contrast my-brand.css
+   It names the token to change: 4.5:1 for text, 3:1 for borders and focus.
+
+   light-dark() needs Chrome 123, Firefox 120 or Safari 17.5. For older
+   browsers, or to set every token of each mode, use _template.css.
+   ========================================================================== */
+
+[data-theme="my-brand"]:where(:not([data-mode="high-contrast"], :has([name="luz-theme-mode"][value="high-contrast"]:checked))) {
+  color-scheme: var(--luz-scheme, light); /* dark when the mode is dark */
+
+  /* 1. YOURS --------------------------------------------------------------- */
+
+  /* Neutrals */
+  --luz-surface-page: light-dark(#fbf8f2, #1c1712); /* the page */
+  --luz-surface: light-dark(#fffdf9, #241e18); /* cards, dialogs, fields */
+  --luz-text-primary: light-dark(#231c16, #f3ece1);
+  --luz-text-secondary: light-dark(#6b5a48, #b8a690);
+  --luz-divider: light-dark(#e3d4b8, #43382d); /* hairlines */
+
+  /* Your colour */
+  --luz-brand-primary: light-dark(#2365a6, #6fb1ec); /* links: read as text */
+  --luz-brand-fill: light-dark(#2365a6, #2172c1); /* the main button */
+  --luz-text-on-fill: #fff; /* the text on it */
+
+  /* Optional: --luz-font-body, --luz-font-heading, --luz-font-ui,
+     --luz-radius-sm, --luz-radius-md */
+
+  /* 2. DERIVED: leave it, or write a colour in place of a formula ----------- */
+
+  --luz-surface-hover: color-mix(in oklab, var(--luz-text-primary) 5%, var(--luz-surface));
+  --luz-surface-pressed: color-mix(in oklab, var(--luz-text-primary) 9%, var(--luz-surface));
+  --luz-surface-muted: var(--luz-surface-page);
+  --luz-surface-strong: color-mix(in oklab, var(--luz-text-primary) 8%, var(--luz-surface));
+  --luz-text-muted: color-mix(in oklab, var(--luz-text-primary) 68%, var(--luz-surface));
+  --luz-text-disabled: color-mix(in oklab, var(--luz-text-primary) 57%, var(--luz-surface));
+  --luz-outline: #757575; /* 4.5:1 under white and under black, 3:1 on the surfaces */
+  --luz-input-bg: var(--luz-surface);
+  --luz-input-border: color-mix(in oklab, var(--luz-text-primary) 57%, var(--luz-surface));
+
+  /* The steps of your colour */
+  --luz-focus-ring: var(--luz-brand-primary);
+  --luz-brand-hover: color-mix(in oklab, var(--luz-brand-primary) 80%, var(--luz-text-primary));
+  --luz-brand-active: color-mix(in oklab, var(--luz-brand-primary) 60%, var(--luz-text-primary));
+  --luz-brand-subtle: color-mix(in oklab, var(--luz-brand-fill) 9%, transparent);
+  --luz-brand-fill-hover: color-mix(in oklab, var(--luz-brand-fill) 88%, #000);
+  --luz-brand-fill-active: color-mix(in oklab, var(--luz-brand-fill) 78%, #000);
+
+  /* The sidebar takes the page and your colour */
+  --luz-sidebar-bg: var(--luz-surface-page);
+  --luz-sidebar-text: color-mix(in oklab, var(--luz-text-primary) 85%, var(--luz-surface));
+  --luz-sidebar-text-hover: var(--luz-text-primary);
+  --luz-sidebar-hover: var(--luz-surface-hover);
+  --luz-sidebar-active-bg: var(--luz-brand-fill);
+  --luz-sidebar-active-text: var(--luz-text-on-fill);
+  --luz-sidebar-border: var(--luz-divider);
+  --luz-sidebar-label: var(--luz-text-secondary);
+  --luz-sidebar-logo-bg: var(--luz-brand-fill);
+  --luz-sidebar-logo-text: var(--luz-text-on-fill);
+
+  /* The empty part of a bar, and the grid of a chart */
+  --luz-chart-track: color-mix(in oklab, var(--luz-text-primary) 24%, var(--luz-surface));
+  --luz-chart-grid: color-mix(in oklab, var(--luz-text-primary) 18%, var(--luz-surface));
+
+  /* 3. LUZ'S OWN, in light and dark: status, code and charts ---------------- */
+
+  --luz-color-success: light-dark(#177734, var(--luz-green-30));
+  --luz-color-success-bg: light-dark(var(--luz-green-10), rgba(82, 207, 146, 0.12));
+  --luz-color-danger: light-dark(#ca1c25, var(--luz-red-30));
+  --luz-color-danger-bg: light-dark(var(--luz-red-10), rgba(239, 79, 81, 0.12));
+  --luz-color-danger-fill: light-dark(#ca1c25, var(--luz-red-60));
+  --luz-color-warning: light-dark(var(--luz-yellow-60), var(--luz-yellow-30));
+  --luz-color-warning-accent: light-dark(var(--luz-yellow-30), var(--luz-yellow-20));
+  --luz-color-warning-bg: light-dark(var(--luz-yellow-10), rgba(255, 205, 81, 0.12));
+  --luz-color-info: light-dark(var(--luz-blue-70), var(--luz-blue-30));
+  --luz-color-info-bg: light-dark(var(--luz-blue-10), rgba(119, 185, 255, 0.12));
+  --luz-color-teal: light-dark(#00736f, var(--luz-teal-40));
+  --luz-color-teal-bg: light-dark(var(--luz-teal-10), rgba(98, 201, 181, 0.12));
+  --luz-color-purple: light-dark(#803ae9, var(--luz-purple-20));
+  --luz-color-purple-bg: light-dark(var(--luz-purple-10), rgba(202, 154, 255, 0.12));
+
+  /* Code */
+  --luz-color-code: light-dark(#803ae9, var(--luz-purple-40));
+  --luz-code-comment: light-dark(var(--luz-gray-60), var(--luz-gray-40));
+  --luz-code-keyword: var(--luz-text-primary);
+  --luz-code-name: light-dark(var(--luz-blue-70), var(--luz-blue-30));
+  --luz-code-property: light-dark(var(--luz-purple-60), var(--luz-purple-40));
+  --luz-code-string: light-dark(var(--luz-green-70), var(--luz-green-40));
+  --luz-code-literal: light-dark(var(--luz-yellow-60), var(--luz-yellow-40));
+
+  /* The series of a chart */
+  --luz-chart-1: light-dark(#2365a6, #6fb1ec);
+  --luz-chart-2: light-dark(#00736f, #62c9b5);
+  --luz-chart-3: light-dark(#5a248a, #dbbeeb);
+  --luz-chart-4: light-dark(#7f004e, #e8709f);
+  --luz-chart-5: light-dark(#6079c4, #6784e5);
+  --luz-chart-6: light-dark(#867f7a, #9a8c78);
+
+  /* Behind a dialog, behind a video, and the shadows */
+  --luz-scrim: light-dark(rgba(13, 14, 17, 0.6), rgba(0, 0, 0, 0.7));
+  --luz-surface-media: #000;
+  --luz-shadow-sm: 0 1px 2px light-dark(rgba(35, 28, 22, 0.12), rgba(0, 0, 0, 0.4));
+  --luz-shadow-md: 0 4px 10px light-dark(rgba(35, 28, 22, 0.13), rgba(0, 0, 0, 0.5));
+  --luz-shadow-lg: 0 14px 28px light-dark(rgba(35, 28, 22, 0.18), rgba(0, 0, 0, 0.6));
+}

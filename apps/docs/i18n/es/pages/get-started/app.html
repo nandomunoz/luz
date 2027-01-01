@@ -2,7 +2,7 @@
 title: LUZ en una aplicación
 description: Qué scripts funcionan solos en una aplicación de una sola página, cuáles inicias tras un renderizado y qué deben saber Vue, React y un service worker.
 keywords: spa, aplicación de una sola página, vue, react, typescript, ssr, pwa, csp, service worker
-source: 4876c84318cd
+source: c2c348ae151b
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="scripts">
@@ -25,6 +25,7 @@ reviewed: false
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/modal</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más. <code>showModal()</code> y el atributo <code>command</code> son del navegador.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/theme</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más, para los botones de un tema. Llama a <code>applyTheme()</code> para cambiarlo desde tu código.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/theme-mode</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo: <code>&lt;luz-theme-mode&gt;</code> no estaba en la página cuando <code>@luz-ds/core</code> miró.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/toast</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo y llama a <code>showToast()</code>. Escribe el mensaje fuera de tus vistas, así que un render no lo quita.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/tabs</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initTabs(root)</code></div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/highlight</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initHighlight()</code>. Reescribe el interior del bloque de código: cuando el código cambie, renderiza un bloque nuevo con otra <code>key</code>.</div></td></tr>
             <tr><td data-label="Módulo"><div><code>@luz-ds/core/player</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initPlayers(root)</code></div></td></tr>

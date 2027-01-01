@@ -2,7 +2,7 @@
 title: Aviso emergente
 description: Confirma un resultado pequeño, como «Borrador guardado», sin interrumpir la lectura.
 keywords: aviso emergente, notificación
-source: 9454754469fb
+source: 8df1d8c63791
 reviewed: false
 -->
     <div class="docs-component" id="c-toast">
@@ -17,12 +17,21 @@ reviewed: false
               </div>
               <button class="luz-toast__close" type="button" aria-label="Dismiss notification">×</button>
             </div>
+            <div class="o-row" data-docs-toast hidden>
+              <button class="luz-btn luz-btn--secondary" type="button" value="saved">Show a toast</button>
+              <button class="luz-btn luz-btn--secondary" type="button" value="action">With an action</button>
+              <button class="luz-btn luz-btn--secondary" type="button" value="error">An error</button>
+            </div>
           </div>
 
-          <p class="docs-demo__note">A static specimen: LUZ draws the toast, and you place it, show it and hide it.</p>
+          <p class="docs-demo__note">The first toast is a static specimen. The buttons show real ones, in the corner of the window; they need JavaScript.</p>
           </div>
           <h2 id="known-issues">Problemas conocidos</h2>
-          <p>LUZ solo proporciona el aspecto visual. Tú debes crear la región dinámica, la ubicación, el tiempo que se muestra y el comportamiento del botón de cierre, además de garantizar su accesibilidad.</p>
+          <p>Dos puntos que debes conocer antes de usarlo.</p>
+          <ul>
+            <li>Con el teclado, se llega a un aviso al final de la página: con Tab después del último control. Por eso su acción también debe estar en otra parte de la página.</li>
+            <li>Un diálogo que se abre mientras hay un aviso en pantalla lo tapa hasta que se cierra.</li>
+          </ul>
           <nav class="luz-tabs docs-view-tabs" aria-label="Documentación sobre avisos emergentes">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Código</a>
             <a class="luz-tab" href="#design-panel" data-docs-view="design">Diseño</a>
@@ -30,7 +39,33 @@ reviewed: false
           <div class="luz-tabpanel docs-view" id="code-panel">
             <h2 class="docs-view__title" id="code">Código</h2>
             <h3 id="markup">Copiar el marcado</h3>
-            <p>Mantén una región dinámica vacía en la página e introduce en ella el aviso cuando se produzca el resultado.</p>
+            <p>Llama a <code>showToast()</code> cuando se produzca el resultado. Escribe el aviso y su región dinámica:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">JS</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-toast-js" aria-label="Copy the toast script">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Toast script"><code id="code-toast-js">import { showToast } from &quot;@luz-ds/core/toast&quot;;
+
+showToast(&quot;Draft saved.&quot;, { kind: &quot;Saved&quot; });</code></pre>
+            </div>
+            <p>Una acción, un error y uno que cierras tú:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">JS</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-toast-more" aria-label="Copy the toast with an action script">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Toast with an action script"><code id="code-toast-more">import { closeToast, showToast } from &quot;@luz-ds/core/toast&quot;;
+
+// With an action, or an error, it stays until the reader closes it
+showToast(&quot;Conversation archived.&quot;, { kind: &quot;Done&quot;, action: { label: &quot;Undo&quot;, onClick: restore } });
+showToast(&quot;The draft is not saved. Try again from the editor.&quot;, { kind: &quot;Error&quot;, error: true });
+
+// Close one yourself
+const toast = showToast(&quot;Uploading 3 files.&quot;, { duration: 0 });
+upload().then(() =&gt; closeToast(toast));</code></pre>
+            </div>
+            <p>Si prefieres escribir tu propio script, mantén una región dinámica vacía en la página e introduce esto en ella:</p>
             <div class="docs-snippet">
               <div class="docs-snippet__bar">
                 <span class="docs-snippet__lang">HTML</span>
@@ -47,7 +82,21 @@ reviewed: false
 &lt;/div&gt;</code></pre>
             </div>
             <h3 id="variants">Variantes y opciones</h3>
-            <p>No hay modificadores.</p>
+            <p>El segundo argumento de <code>showToast(message, options)</code>. Devuelve el aviso, para <code>closeToast(toast)</code>.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Opciones del aviso emergente" tabindex="0">
+              <table class="luz-table">
+                <thead>
+                  <tr><th scope="col">Opción</th><th scope="col">Qué hace</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Opción"><div><code>kind</code></div></td><td data-label="Qué hace"><div>Una palabra encima del mensaje: «Guardado»</div></td></tr>
+                  <tr><td data-label="Opción"><div><code>error</code></div></td><td data-label="Qué hace"><div><code>true</code> cuando algo ha fallado: el aviso se queda hasta que la persona lo cierra</div></td></tr>
+                  <tr><td data-label="Opción"><div><code>action</code></div></td><td data-label="Qué hace"><div><code>{ label, onClick }</code>: un botón. El aviso se queda hasta que se pulsa o se cierra</div></td></tr>
+                  <tr><td data-label="Opción"><div><code>duration</code></div></td><td data-label="Qué hace"><div>Milisegundos en pantalla: 6.000, y nunca menos de 5.000. Con <code>0</code> se queda</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Las partes. No hay modificadores.</p>
             <div class="luz-table-wrap" role="region" aria-label="Partes del aviso emergente" tabindex="0">
               <table class="luz-table">
                 <thead>
@@ -58,23 +107,29 @@ reviewed: false
                   <tr><td data-label="Clase"><div><code>.luz-toast__kind</code></div></td><td data-label="Qué hace"><div>Una etiqueta pequeña en fuente mono encima del mensaje</div></td></tr>
                   <tr><td data-label="Clase"><div><code>.luz-toast__msg</code></div></td><td data-label="Qué hace"><div>El mensaje</div></td></tr>
                   <tr><td data-label="Clase"><div><code>.luz-toast__close</code></div></td><td data-label="Qué hace"><div>El botón ×, de al menos 28 px</div></td></tr>
+                  <tr><td data-label="Clase"><div><code>.luz-toast__action</code></div></td><td data-label="Qué hace"><div>El botón de la acción, una línea de texto bajo el mensaje, de 28 px de alto</div></td></tr>
+                  <tr><td data-label="Clase"><div><code>.luz-toast-region</code></div></td><td data-label="Qué hace"><div>La región dinámica que añade <code>showToast()</code>: una columna en la esquina inferior del inicio de la ventana</div></td></tr>
                 </tbody>
               </table>
             </div>
             <h3 id="how">Cómo funciona</h3>
-            <p>Un bloque con estilo de <code>components/toast.css</code>. LUZ no incluye ningún script para avisos emergentes.</p>
+            <p>Estilos de <code>components/toast.css</code> y un módulo, <code>@luz-ds/core/toast</code>. <code>luz.js</code> no lo carga: impórtalo donde lo uses.</p>
             <ul>
-              <li>Colócalo con tu propio CSS, por ejemplo, fijado en la parte inferior de la pantalla, por encima de la página con <code>--luz-z-toast</code>.</li>
-              <li>Si se oculta automáticamente, déjalo en pantalla al menos 5 segundos y mantenlo mientras tenga el foco o el puntero esté encima.</li>
-              <li>Tu script debe eliminar el aviso al pulsar el botón de cierre.</li>
+              <li>El mensaje, el tipo y la etiqueta se escriben como texto: el HTML que contengan se muestra, no se ejecuta.</li>
+              <li>El tiempo se detiene mientras el puntero o el foco están en un aviso, y vuelve a empezar cuando los dos salen. Nada se mueve, así que no hay movimiento que reducir.</li>
+              <li>Varios avisos se apilan en una columna, con el más reciente abajo; en una ventana baja, la columna se desplaza.</li>
+              <li>La región es un <a href="/docs/components/dropdown/">popover nativo</a> (<code>popover="manual"</code>), así que está por encima de todo. Un navegador que no lo tenga usa <code>--luz-z-toast</code>. Con un diálogo modal abierto, el aviso va dentro del diálogo, donde se puede leer y pulsar, y vuelve a la página cuando el diálogo se cierra.</li>
+              <li>Para moverla, asigna <code>inset-block</code> e <code>inset-inline</code> a <code>.luz-toast-region</code>. La esquina inferior del final es la del botón del modo de color.</li>
+              <li>El nombre del botón de cierre está en el idioma de la página. Para un idioma que LUZ no incluya, establece <code>data-luz-label-dismiss</code> en <code>&lt;body&gt;</code> o llama a <code>registerLocale()</code> de <code>@luz-ds/core/i18n</code>.</li>
             </ul>
             <h3 id="no-js">Sin JavaScript</h3>
-            <p>Un aviso emergente solo aparece como respuesta a algo que ha hecho tu script, así que no existe sin JavaScript. Muestra el mismo resultado en la página, por ejemplo, en una <a href="/docs/components/alert/">alerta</a> después de enviar un formulario.</p>
+            <p>Un aviso emergente solo aparece como respuesta a algo que ha hecho tu script, así que no existe sin JavaScript: es un extra, nunca la única respuesta. Muestra el mismo resultado en la página, por ejemplo, en una <a href="/docs/components/alert/">alerta</a> después de enviar un formulario.</p>
             <h3 id="keyboard">Teclado y ARIA</h3>
             <p>Mostrar un aviso emergente no desplaza el foco.</p>
             <ul>
-              <li>Insértalo en una región dinámica educada (<code>role="status"</code>) que ya esté en la página, para que lo anuncien los lectores de pantalla.</li>
-              <li>Se puede llegar al botón de cierre con Tab y su nombre es «Descartar notificación».</li>
+              <li>La región dinámica es educada (<code>role="status"</code>) y está en la página un momento antes que el primer aviso, para que los lectores de pantalla lo anuncien sin cortar lo que están diciendo. <code>aria-atomic="false"</code> hace que lean solo el aviso nuevo.</li>
+              <li>Se puede llegar al botón de cierre con Tab y su nombre es «Cerrar el aviso». Intro o Espacio cierran el aviso.</li>
+              <li>Al cerrar un aviso desde dentro, el foco va al aviso contiguo o vuelve a donde estaba antes.</li>
             </ul>
             <p class="docs-view__xref"><a href="#contrast">Contraste y foco</a> están en la pestaña Diseño.</p>
           </div>
@@ -83,11 +138,11 @@ reviewed: false
             <h3 id="when">Cuándo usarlo</h3>
             <p>Usa un aviso emergente para confirmar un resultado pequeño que no requiera respuesta: «Borrador guardado», «Enlace copiado».</p>
             <h3 id="when-not">Cuándo no usarlo</h3>
-            <p>No uses un aviso emergente para nada que la persona deba atender o no deba perderse: desaparece.</p>
+            <p>No uses un aviso emergente para nada que la persona deba atender o no deba perderse: desaparece. Nada puede existir solo en un aviso emergente. Lo que dice, y lo que hace su acción, también está en la página.</p>
             <ul>
-              <li>Para un error, usa una <a href="/docs/components/alert/">alerta</a> junto a lo que ha fallado.</li>
+              <li>Para un error, usa una <a href="/docs/components/alert/">alerta</a> junto a lo que ha fallado. Un aviso con <code>error</code> es solo para lo que no tiene un lugar en la página, como un guardado en segundo plano.</li>
               <li>Para tomar una decisión, usa un <a href="/docs/components/modal/">diálogo modal</a>.</li>
-              <li>No incluyas enlaces ni botones, salvo el botón de cierre.</li>
+              <li>No incluyas enlaces ni campos. Como máximo una acción, pequeña y que también esté en otro lugar: «Deshacer».</li>
             </ul>
             <h3 id="do-dont">Qué hacer y qué no</h3>
             <div class="luz-do-dont">
@@ -119,7 +174,7 @@ reviewed: false
                 </thead>
                 <tbody>
                   <tr><td data-label="Parte"><div>Etiqueta del tipo</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Claro"><div>5.3:1</div></td><td data-label="Oscuro"><div>5.4:1</div></td><td data-label="Alto contraste"><div>16.5:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
-                  <tr><td data-label="Parte"><div>Mensaje</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Claro"><div>13.5:1</div></td><td data-label="Oscuro"><div>10.9:1</div></td><td data-label="Alto contraste"><div>18.0:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Parte"><div>Mensaje y acción</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-primary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Claro"><div>13.5:1</div></td><td data-label="Oscuro"><div>10.9:1</div></td><td data-label="Alto contraste"><div>18.0:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Botón de cierre</div></td><td data-label="Color sobre el fondo"><div><code>--luz-text-secondary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Claro"><div>5.3:1</div></td><td data-label="Oscuro"><div>5.4:1</div></td><td data-label="Alto contraste"><div>16.5:1</div></td><td data-label="Necesita"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Parte"><div>Anillo de foco</div></td><td data-label="Color sobre el fondo"><div><code>--luz-focus-ring</code> on <code>--luz-surface-strong</code></div></td><td data-label="Claro"><div>4.8:1</div></td><td data-label="Oscuro"><div>5.6:1</div></td><td data-label="Alto contraste"><div>18.0:1</div></td><td data-label="Necesita"><div>3:1</div></td></tr>
                 </tbody>
@@ -127,12 +182,12 @@ reviewed: false
             </div>
             <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo, redondeado hacia abajo. «Necesita» indica el mínimo AA de WCAG 2.2: 4,5:1 para texto y 3:1 para anillos de foco, bordes e iconos.</p>
             <ul>
-              <li><strong>Foco:</strong> el aviso no recibe el foco al aparecer. El botón de cierre tiene un contorno de <code>--luz-focus-ring</code> de 2 px, a 2 px por fuera.</li>
-              <li><strong>No solo el color:</strong> el tipo se indica con una palabra («Correcto»), no con un color.</li>
-              <li><strong>Área interactiva:</strong> el botón de cierre mide al menos 28 px cuadrados.</li>
+              <li><strong>Foco:</strong> el aviso no recibe el foco al aparecer. El botón de cierre y la acción tienen un contorno de <code>--luz-focus-ring</code> de 2 px, a 2 px por fuera.</li>
+              <li><strong>No solo el color:</strong> el tipo se indica con una palabra («Correcto»), no con un color, y la acción está subrayada. Con colores forzados, el aviso conserva su borde.</li>
+              <li><strong>Área interactiva:</strong> el botón de cierre mide al menos 28 px cuadrados y la acción, 28 px de alto.</li>
             </ul>
             <h3 id="tokens">Tokens que usa</h3>
-            <p>Los 18 tokens que lee <code>components/toast.css</code>, por familia. Cada familia enlaza a su página, con los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
+            <p>Los 19 tokens que lee <code>components/toast.css</code>, por familia. Cada familia enlaza a su página, con los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
             <dl class="docs-uses">
               <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-surface-strong"><code>--luz-surface-strong</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
               <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-sm</code>, <code>--luz-space-3xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code>, <code>--luz-space-xs</code></dd></div>
@@ -140,6 +195,7 @@ reviewed: false
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
               <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code></dd></div>
+              <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-toast</code></dd></div>
             </dl>
             <p class="docs-view__xref"><a href="#keyboard">Teclado y ARIA</a> están en la pestaña Código.</p>
           </div>

@@ -4,7 +4,7 @@ Moved out of [AGENTS.md](../AGENTS.md) so the file every session loads stays sho
 
 ## JS in `packages/core/src/`
 
-Vanilla JS, ES modules — JavaScript only enhances what the browser already does (native `dialog`, `popover`, `input type=range|radio|checkbox`, `progress`, forms). One module per concern, all re-exported (and auto-initialized) by the `luz.js` entry. Importing an individual module has no side effects until you call its `init*()`. Published exports: `@luz-ds/core/theme`, `/clipboard`, `/modal`, `/highlight`, `/player`, `/tabs`, `/utils`, `/i18n`, `/i18n/<code>`, `/theme-mode`, `/theme-boot`, `/midi`, `/table-sort`.
+Vanilla JS, ES modules — JavaScript only enhances what the browser already does (native `dialog`, `popover`, `input type=range|radio|checkbox`, `progress`, forms). One module per concern, all re-exported (and auto-initialized) by the `luz.js` entry. Importing an individual module has no side effects until you call its `init*()`. Published exports: `@luz-ds/core/theme`, `/clipboard`, `/modal`, `/highlight`, `/player`, `/tabs`, `/utils`, `/i18n`, `/i18n/<code>`, `/theme-mode`, `/theme-boot`, `/midi`, `/table-sort`, `/toast`.
 
 | Module         | Key exports                                                    |
 | -------------- | -------------------------------------------------------------- |
@@ -20,6 +20,7 @@ Vanilla JS, ES modules — JavaScript only enhances what the browser already doe
 | `i18n.js`      | `t(key, el, vars?)` — string for the language of `el` (nearest `lang`, then subtag, then English; `data-luz-label-<key>` overrides), `getLang(el)`, `registerLocale(lang, messages)`, `loadLocales(root?)` (fetches the files of the languages the page uses; `en` is in the entry, every other language is a lazy chunk built from `src/i18n/<code>.json` and exported as `/i18n/<code>`) |
 | `midi.js`      | `MidiPlayer` — MIDI Format 0/1 parser + Web Audio scheduler (lazy-loaded chunk) |
 | `table-sort.js` | `initTableSort(root, translate)` — sorts a table with `th[data-luz-sort]` in the browser (lazy-loaded chunk, no imports: `luz.js` passes its `t`) |
+| `toast.js` | `showToast(message, { kind, error, action, duration })`, `closeToast(toast)` — opt-in: `luz.js` neither loads nor re-exports it, because nothing in the markup says a page will show one. Text only (`textContent`), one polite live region per page or per open modal, a clock that stops on hover and focus; copied verbatim like the other modules, it imports `i18n.js` and asks for its own locale |
 
 ## Catalog's loader and the chunks that were core's
 

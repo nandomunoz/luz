@@ -321,6 +321,7 @@ const COMPONENTS = [
   ["Actions", "components/button.html", [
     ["button", "The one main action of the view: primary. The others are secondary, outline or ghost."],
     ["button-link", "A link that looks like a button: it goes somewhere, it does not act."],
+    ["button-icon-only", "A square button with only an icon, named by hidden text; aria-pressed when it is on or off."],
   ]],
   ["Actions", "components/dropdown.html", [["dropdown", "A menu of actions behind one button."]]],
   ["Actions", "components/copy-button.html", [["copy", "Copies a text, and says it did."]]],
@@ -336,7 +337,7 @@ const COMPONENTS = [
   ["Content", "components/prose.html", [["prose", "Running text written elsewhere (Markdown, a CMS)."]]],
   ["Content", "components/tag.html", [["tag", "A short label of a category."], ["badge", "A count or a status next to a name."]]],
   ["Feedback", "components/alert.html", [["alert", "A message that stays: a result, a warning, an error of the whole form."]]],
-  ["Feedback", "components/toast.html", [["toast", "A short message after an action, that goes away."]]],
+  ["Feedback", "components/toast.html", [["toast", "A short message after an action, that goes away. The module `@luz-ds/core/toast` shows it: `showToast(message)`."]]],
   ["Feedback", "components/progress.html", [["progress", "How far a task has gone."]]],
   ["Feedback", "components/meter.html", [["meter", "A measure within a known range."]]],
   ["Feedback", "components/modal.html", [["modal", "A question that must be answered before going on. Rarely the right choice."]]],

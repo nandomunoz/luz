@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Módulos de JavaScript
 description: Qué añade cada script opcional, cómo cargar solo el que necesitas y qué hace la página sin ellos.
-source: 3e151dbd8c7a
+source: eb68df56b70b
 reviewed: false
 -->
     <div class="docs-block" id="c-js">
@@ -34,7 +34,7 @@ initTabs();</code></pre>
           </ul>
           <h2 id="js-modules">Los módulos</h2>
           <details class="docs-fold" open data-fold-narrow>
-            <summary>Los <span data-count="modules">13</span> módulos de JavaScript de core</summary>
+            <summary>Los <span data-count="modules">14</span> módulos de JavaScript de core</summary>
             <div class="docs-demo__stage">
             <div class="luz-table-wrap" role="region" aria-label="Módulos de JavaScript" tabindex="0">
               <table class="luz-table">
@@ -42,7 +42,7 @@ initTabs();</code></pre>
                   <tr><th scope="col">Módulo</th><th scope="col">Qué hace</th><th scope="col">Exportaciones principales</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td data-label="Módulo"><div><code>luz.js</code></div></td><td data-label="Qué hace"><div>Punto de entrada: vuelve a exportar todos los módulos y los inicia al cargar la página</div></td><td data-label="Exportaciones principales"><div>Todo lo que aparece a continuación</div></td></tr>
+                  <tr><td data-label="Módulo"><div><code>luz.js</code></div></td><td data-label="Qué hace"><div>Punto de entrada: vuelve a exportar todos los módulos, menos los que se cargan cuando hacen falta y <code>toast.js</code>, y los inicia al cargar la página</div></td><td data-label="Exportaciones principales"><div>Todo lo que aparece a continuación</div></td></tr>
                   <tr><td data-label="Módulo"><div><code>theme.js</code></div></td><td data-label="Qué hace"><div>Cambio a un aspecto propio; el modo de color es de <code>theme-mode.js</code></div></td><td data-label="Exportaciones principales"><div><code>applyTheme</code></div></td></tr>
                   <tr><td data-label="Módulo"><div><code>theme-mode.js</code></div></td><td data-label="Qué hace"><div>El elemento <code>&lt;luz-theme-mode&gt;</code>, en un archivo propio que se carga bajo demanda</div></td><td data-label="Exportaciones principales"><div>Ninguna: al importarlo se define el elemento</div></td></tr>
                   <tr><td data-label="Módulo"><div><code>theme-boot.js</code></div></td><td data-label="Qué hace"><div>Un script clásico para la <code>&lt;head&gt;</code>: el modo de color antes del primer pintado</div></td><td data-label="Exportaciones principales"><div>Ninguna</div></td></tr>
@@ -54,6 +54,7 @@ initTabs();</code></pre>
                   <tr><td data-label="Módulo"><div><code>i18n.js</code></div></td><td data-label="Qué hace"><div>Textos que escriben los scripts en el idioma del <code>lang</code> más cercano: inglés en el punto de entrada y los demás idiomas se cargan cuando los usa una página</div></td><td data-label="Exportaciones principales"><div><code>t</code>, <code>getLang</code>, <code>registerLocale</code>, <code>loadLocales</code></div></td></tr>
                   <tr><td data-label="Módulo"><div><code>utils.js</code></div></td><td data-label="Qué hace"><div>Funciones auxiliares</div></td><td data-label="Exportaciones principales"><div><code>formatTime</code>, <code>escapeHtml</code>, <code>calculateProgress</code></div></td></tr>
                   <tr><td data-label="Módulo"><div><code>table-sort.js</code></div></td><td data-label="Qué hace"><div>Ordena una tabla en el navegador: un encabezado marcado con <code>data-luz-sort</code> se convierte en botón. Se carga cuando hace falta, solo en páginas que tienen uno</div></td><td data-label="Exportaciones principales"><div><code>initTableSort(root, t)</code></div></td></tr>
+                  <tr><td data-label="Módulo"><div><code>toast.js</code></div></td><td data-label="Qué hace"><div>Muestra un mensaje breve en la esquina de la ventana. No está en <code>luz.js</code>: impórtalo donde lo uses</div></td><td data-label="Exportaciones principales"><div><code>showToast</code>, <code>closeToast</code></div></td></tr>
                   <tr><td data-label="Módulo"><div><code>midi.js</code></div></td><td data-label="Qué hace"><div>Analizador MIDI y programador de Web Audio, cargado cuando hace falta</div></td><td data-label="Exportaciones principales"><div><code>MidiPlayer</code></div></td></tr>
                 </tbody>
               </table>
@@ -82,6 +83,7 @@ initTabs();</code></pre>
                 <tr><td data-label="Componente"><div><a href="/docs/components/modal/">Diálogo modal</a></div></td><td data-label="Sin JavaScript"><div>Se abre donde el navegador admite <code>command</code>; en los demás casos, el botón de apertura no hace nada</div></td></tr>
                 <tr><td data-label="Componente"><div><a href="/docs/components/code/">Código</a></div></td><td data-label="Sin JavaScript"><div>Texto sin formato ni colores</div></td></tr>
                 <tr><td data-label="Componente"><div><a href="/docs/components/table/">Tabla</a></div></td><td data-label="Sin JavaScript"><div>Un encabezado con enlace se ordena en el servidor; un encabezado simple no se puede ordenar. Nunca se ocultan filas</div></td></tr>
+                <tr><td data-label="Componente"><div><a href="/docs/components/toast/">Aviso emergente</a></div></td><td data-label="Sin JavaScript"><div>No existe: muestra el resultado también en la página</div></td></tr>
                 <tr><td data-label="Componente"><div><a href="/docs/catalog/timeline/">Línea de tiempo</a></div></td><td data-label="Sin JavaScript"><div>Una lista ordenada con una línea y un punto por elemento; todos los elementos son visibles</div></td></tr>
                 <tr><td data-label="Componente"><div><a href="/docs/catalog/sidebar/">Barra lateral</a></div></td><td data-label="Sin JavaScript"><div>Funciona, incluido el cajón; el enlace actual no sigue el desplazamiento</div></td></tr>
                 <tr><td data-label="Componente"><div><a href="/docs/catalog/toc/">Índice</a> y otras listas <code>data-luz-spy</code></div></td><td data-label="Sin JavaScript"><div>Enlaces a las secciones; no se marca cuál está a la vista</div></td></tr>

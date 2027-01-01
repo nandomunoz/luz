@@ -34,6 +34,16 @@ const ROWS = {
     works: async (page) => (await page.getByRole('button', { name: 'Dark' }).click(), page.evaluate(() => document.documentElement.dataset.theme === 'brand')),
   },
   '@luz-ds/core/theme-mode': { markup: MODE, works: (page) => page.getByRole('button', { name: 'Color mode: auto' }).isVisible() },
+  '@luz-ds/core/toast': {
+    markup: '<p>A view</p>',
+    works: async (page) => {
+      await page.evaluate(async () => {
+        const { showToast } = await import(/** @type {string} */ ('/packages/core/dist/toast.js'));
+        showToast('Draft saved.');
+      });
+      return says(page, '.luz-toast-region', /Draft saved/);
+    },
+  },
   '@luz-ds/core/modal': {
     markup: '<button type="button" commandfor="late" command="show-modal">Open</button><dialog id="late" aria-label="Late">Hello</dialog>',
     works: async (page) => (await page.getByRole('button', { name: 'Open' }).click(), page.getByRole('dialog').isVisible()),

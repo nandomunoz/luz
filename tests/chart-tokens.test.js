@@ -292,7 +292,7 @@ describe.each(PAGES)("the colour page, %s", (lang, pageOf) => {
 describe.each(PAGES)("the themes page, %s, lists the eight chart tokens", (lang, pageOf) => {
   it("names each of them once in its table of semantic tokens", () => {
     const body = pageOf("/docs/tokens/themes/").body;
-    const table = body.slice(body.indexOf('<table'), body.indexOf("</table>", body.indexOf("--luz-surface-page")));
+    const table = body.slice(body.indexOf('id="tokens"')).split("</table>")[0];
     for (const token of TOKENS) expect(table.split(`<code>${token}</code>`).length - 1, token).toBe(1);
   });
 });

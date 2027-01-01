@@ -29,7 +29,7 @@ const codes = languageFiles();
 const EN_KEYS = [
   "play", "pause", "mute", "unmute", "fullscreen", "exitFullscreen", "captions", "captionsOff", "loading", "midiError",
   "timeOf", "copy", "copied", "copiedStatus", "copyFailed", "codeExample", "copyCode", "applyTheme", "themeApplied",
-  "sortedAsc", "sortedDesc", "previous", "next",
+  "sortedAsc", "sortedDesc", "previous", "next", "dismiss",
 ];
 
 const readLanguage = (code) => {
