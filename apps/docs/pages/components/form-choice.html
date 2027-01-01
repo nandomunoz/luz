@@ -25,6 +25,14 @@ keywords: checkbox, radio, switch, toggle, select
                 <div class="luz-check-item"><input type="checkbox" id="cb-sms" disabled><label for="cb-sms">SMS (disabled)</label></div>
               </div>
             </div>
+            <div class="luz-field" data-docs-select-all>
+              <div class="luz-field__label" id="cb-files-label">Files</div>
+              <div class="luz-check-group" role="group" aria-labelledby="cb-files-label">
+                <div class="luz-check-item"><input type="checkbox" id="cb-files-all"><label for="cb-files-all">All files</label></div>
+                <div class="luz-check-item"><input type="checkbox" id="cb-file-1" checked><label for="cb-file-1">Report</label></div>
+                <div class="luz-check-item"><input type="checkbox" id="cb-file-2"><label for="cb-file-2">Invoice</label></div>
+              </div>
+            </div>
           </div>
         </div>
         <nav class="luz-tabs docs-view-tabs" aria-label="Checkbox documentation">
@@ -45,19 +53,52 @@ keywords: checkbox, radio, switch, toggle, select
   &lt;div class=&quot;luz-check-item&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;notify-push&quot;&gt;&lt;label for=&quot;notify-push&quot;&gt;Push&lt;/label&gt;&lt;/div&gt;
 &lt;/div&gt;</code></pre>
           </div>
+          <p>A box that stands for a group (“All files”) is mixed when only some of the group is ticked. The markup is the same:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">HTML</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-checkbox-mixed" aria-label="Copy the select all markup">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Select all markup"><code id="code-checkbox-mixed">&lt;div class=&quot;luz-check-group&quot; role=&quot;group&quot; aria-labelledby=&quot;files-label&quot;&gt;
+  &lt;div class=&quot;luz-check-item&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;files-all&quot;&gt;&lt;label for=&quot;files-all&quot;&gt;All files&lt;/label&gt;&lt;/div&gt;
+  &lt;div class=&quot;luz-check-item&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;file-1&quot; name=&quot;file&quot; value=&quot;1&quot; checked&gt;&lt;label for=&quot;file-1&quot;&gt;Report&lt;/label&gt;&lt;/div&gt;
+  &lt;div class=&quot;luz-check-item&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;file-2&quot; name=&quot;file&quot; value=&quot;2&quot;&gt;&lt;label for=&quot;file-2&quot;&gt;Invoice&lt;/label&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+          <p>HTML has no attribute for it: only a script can set <code>indeterminate</code>. This one keeps the first box and the group in step:</p>
+          <div class="docs-snippet">
+            <div class="docs-snippet__bar">
+              <span class="docs-snippet__lang">JS</span>
+              <button class="luz-copy-btn" type="button" data-copy-from="code-checkbox-mixed-js" aria-label="Copy the select all script">Copy</button>
+            </div>
+            <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Select all script"><code id="code-checkbox-mixed-js">const all = document.querySelector(&quot;#files-all&quot;);
+const files = [...document.querySelectorAll('input[name=&quot;file&quot;]')];
+const update = () =&gt; {
+  const ticked = files.filter((file) =&gt; file.checked).length;
+  all.checked = ticked === files.length;
+  all.indeterminate = ticked &gt; 0 &amp;&amp; ticked &lt; files.length;
+};
+all.addEventListener(&quot;change&quot;, () =&gt; {
+  for (const file of files) file.checked = all.checked;
+});
+for (const file of files) file.addEventListener(&quot;change&quot;, update);
+update();</code></pre>
+          </div>
           <h4 id="checkbox-variants">Variants and options</h4>
           <ul>
             <li><code>checked</code>: a filled box with a check mark.</li>
+            <li><code>indeterminate</code>, from a script: a filled box with a dash. A bare checkbox has the browser's own dash.</li>
             <li><code>disabled</code>: faded, skipped by Tab, not sent.</li>
             <li><code>required</code>: the browser stops the form until it is ticked.</li>
           </ul>
           <h4 id="checkbox-how">How it works</h4>
           <p>A native <code>&lt;input&gt;</code> with <code>appearance: none</code>, redrawn by <code>components/form.css</code>. The label is tied to it with <code>for</code> and <code>id</code>, so a click on the text ticks the box.</p>
           <h4 id="checkbox-no-js">Without JavaScript</h4>
-          <p>Every box ticks, unticks and submits with its form.</p>
+          <p>Every box ticks, unticks and submits with its form. A select-all box does nothing without its script, so add the box from the script, or leave it <code>hidden</code> until the script runs.</p>
           <h4 id="checkbox-keyboard">Keyboard and ARIA</h4>
           <ul>
             <li>Tab moves between the boxes; Space ticks or unticks the one with focus.</li>
+            <li>A mixed box is read as “mixed” or “partially checked”: add no <code>aria-checked</code>. Space takes it out of that state and ticks or unticks it. It is a look, not a value: the form sends the box only if it is <code>checked</code>, so give the select-all box no <code>name</code>.</li>
             <li>Give a group of boxes a name that a screen reader reads before the first one, as the label does in the markup above.</li>
           </ul>
           <p class="docs-view__xref"><a href="#checkbox-contrast">Contrast and focus</a> are in the Design tab.</p>
@@ -421,8 +462,8 @@ keywords: checkbox, radio, switch, toggle, select
             <tbody>
               <tr><td data-label="Part"><div>Label</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>15.8:1</div></td><td data-label="Dark"><div>15.1:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
               <tr><td data-label="Part"><div>Box border and switch track, off</div></td><td data-label="Colour on background"><div><code>--luz-outline</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>4.3:1</div></td><td data-label="Dark"><div>3.6:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
-              <tr><td data-label="Part"><div>Checked box and switch track, on</div></td><td data-label="Colour on background"><div><code>--luz-brand-fill</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>3.5:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
-              <tr><td data-label="Part"><div>Check mark and switch thumb, on</div></td><td data-label="Colour on background"><div><code>--luz-text-on-fill</code> on <code>--luz-brand-fill</code></div></td><td data-label="Light"><div>6.0:1</div></td><td data-label="Dark"><div>4.9:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>Checked or mixed box and switch track, on</div></td><td data-label="Colour on background"><div><code>--luz-brand-fill</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>3.5:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
+              <tr><td data-label="Part"><div>Check mark, dash and switch thumb, on</div></td><td data-label="Colour on background"><div><code>--luz-text-on-fill</code> on <code>--luz-brand-fill</code></div></td><td data-label="Light"><div>6.0:1</div></td><td data-label="Dark"><div>4.9:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
               <tr><td data-label="Part"><div>Switch thumb, off</div></td><td data-label="Colour on background"><div><code>--luz-text-on-fill</code> on <code>--luz-outline</code></div></td><td data-label="Light"><div>4.6:1</div></td><td data-label="Dark"><div>4.8:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
               <tr><td data-label="Part"><div>Chosen radio, ring and dot</div></td><td data-label="Colour on background"><div><code>--luz-brand-primary</code> on <code>--luz-surface-page</code></div></td><td data-label="Light"><div>5.6:1</div></td><td data-label="Dark"><div>7.7:1</div></td><td data-label="High contrast"><div>14.1:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
               <tr><td data-label="Part"><div>Select text and arrow</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-input-bg</code></div></td><td data-label="Light"><div>16.5:1</div></td><td data-label="Dark"><div>14.0:1</div></td><td data-label="High contrast"><div>21.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
@@ -437,7 +478,7 @@ keywords: checkbox, radio, switch, toggle, select
         <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for focus rings, borders and icons.</p>
         <ul>
           <li><strong>Focus:</strong> a 2 px <code>--luz-focus-ring</code> outline, 2 px outside the box, the switch track or the select.</li>
-          <li><strong>Not colour alone:</strong> a ticked box is filled and has a check mark, a chosen radio has a dot and the switch thumb moves.</li>
+          <li><strong>Not colour alone:</strong> a ticked box is filled and has a check mark, a mixed one has a dash, a chosen radio has a dot and the switch thumb moves.</li>
           <li><strong>Target:</strong> the whole row, box and label, takes the click.</li>
         </ul>
         <h2 id="choice-tokens">Tokens of choice</h2>

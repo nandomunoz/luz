@@ -35,6 +35,7 @@ The pieces a page is built from, as LUZ documents them. This file is the index: 
 
 - `button`: The one main action of the view: primary. The others are secondary, outline or ghost.
 - `button-link`: A link that looks like a button: it goes somewhere, it does not act.
+- `button-icon-only`: A square button with only an icon, named by hidden text; aria-pressed when it is on or off.
 - `dropdown`: A menu of actions behind one button.
 - `copy`: Copies a text, and says it did.
 
@@ -54,7 +55,7 @@ The pieces a page is built from, as LUZ documents them. This file is the index: 
 ## Feedback
 
 - `alert`: A message that stays: a result, a warning, an error of the whole form.
-- `toast`: A short message after an action, that goes away.
+- `toast`: A short message after an action, that goes away. The module `@luz-ds/core/toast` shows it: `showToast(message)`.
 - `progress`: How far a task has gone.
 - `meter`: A measure within a known range.
 - `modal`: A question that must be answered before going on. Rarely the right choice.
@@ -90,7 +91,7 @@ A site's own CSS reads these names, in the layer `site`, and never a value typed
 
 - Space (gaps, padding, margins): `--luz-space-3xs`, `--luz-space-2xs`, `--luz-space-xs`, `--luz-space-sm`, `--luz-space-md`, `--luz-space-lg`, `--luz-space-xl`, `--luz-space-2xl`, `--luz-space-3xl`, `--luz-space-4xl`
 - Type sizes: `--luz-text-xs`, `--luz-text-sm`, `--luz-text-md`, `--luz-text-base`, `--luz-text-lg`, `--luz-text-xl`, `--luz-text-2xl`, `--luz-text-3xl`, `--luz-text-4xl`
-- Fonts: `--luz-font-sans`, `--luz-font-serif`, `--luz-font-mono`, `--luz-font-heading`, `--luz-font-body`, `--luz-font-ui`
+- Fonts: `--luz-font-sans`, `--luz-font-serif`, `--luz-font-mono`, `--luz-font-heading`, `--luz-font-body`
 - Text colours: `--luz-text-body`, `--luz-text-primary`, `--luz-text-secondary`, `--luz-text-muted`, `--luz-text-disabled`, `--luz-text-on-fill`
 - Surfaces and lines: `--luz-surface-page`, `--luz-surface`, `--luz-surface-hover`, `--luz-surface-pressed`, `--luz-surface-muted`, `--luz-surface-strong`, `--luz-surface-media`, `--luz-divider`, `--luz-outline`, `--luz-input-bg`, `--luz-input-border`
 - Brand: `--luz-brand-primary`, `--luz-brand-hover`, `--luz-brand-active`, `--luz-brand-subtle`, `--luz-brand-fill`, `--luz-brand-fill-hover`, `--luz-brand-fill-active`

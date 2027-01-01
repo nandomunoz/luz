@@ -112,6 +112,12 @@
     color-scheme: light;
   }
 
+  /* The fill of a ticked or mixed box is white on paper, and its edge with it:
+     without the edge, a lone mark is not read as a box */
+  .luz-check-item input {
+    border-color: CanvasText;
+  }
+
   /* Nothing scrolls on paper: show what would scroll, and wrap what would not fit */
   .luz-table-wrap {
     overflow: visible;

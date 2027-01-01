@@ -149,6 +149,7 @@ Every stylesheet puts its rules in a layer of one container layer, `luz`: `luz.t
 - **`./theme`**, **`./clipboard`**, **`./modal`**, **`./highlight`**, **`./player`**, **`./tabs`** → Individual JS behavior modules (no side effects on import)
 - **`./i18n`** → Strings for the JS-generated text (`t`, `getLang`, `registerLocale`, `loadLocales`); **`./i18n/*`** → one language LUZ ships, as a dictionary (`@luz-ds/core/i18n/es`)
 - **`./midi`** → `midi.js` — MIDI player (lazy-loaded)
+- **`./toast`** → `toast.js` — `showToast(message, options)` and `closeToast(toast)`: a short message in the corner of the window, written as text in a live region (not in `luz.js`: import it where you use it)
 - **`./table-sort`** → `table-sort.js` — `initTableSort(root, t)`: sorts a table whose headings carry `data-luz-sort` (lazy-loaded by `luz.js`; no imports, so pass the `t` of `./i18n` when you load it on its own)
 - **`./utils`** → Pure helper functions (`formatTime`, `escapeHtml`, …)
 - **`./themes/*`** → `_template.css`, the starting point for a theme of your own

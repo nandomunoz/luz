@@ -57,6 +57,7 @@
     "./highlight": "./dist/highlight.js",
     "./player": "./dist/player.js",
     "./tabs": "./dist/tabs.js",
+    "./toast": "./dist/toast.js",
     "./midi": "./dist/midi.js",
     "./table-sort": "./dist/table-sort.js",
     "./utils": "./dist/utils.js",

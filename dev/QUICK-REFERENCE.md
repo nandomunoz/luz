@@ -94,7 +94,7 @@ pnpm lint:js        # ESLint
 
 ## JS Modules (`packages/core/src/`)
 
-`luz.js` is the entry: it re-exports everything below and auto-initializes on load. Each module is also published individually (`@luz-ds/core/theme`, `/clipboard`, `/modal`, `/highlight`, `/player`, `/tabs`, `/utils`, `/midi`, `/table-sort`) and importing it has no side effects until you call its `init*()`.
+`luz.js` is the entry: it re-exports everything below and auto-initializes on load. Each module is also published individually (`@luz-ds/core/theme`, `/clipboard`, `/modal`, `/highlight`, `/player`, `/tabs`, `/utils`, `/midi`, `/table-sort`, `/toast`) and importing it has no side effects until you call its `init*()`.
 
 | Module         | Exports                                                        |
 | -------------- | -------------------------------------------------------------- |
@@ -107,6 +107,7 @@ pnpm lint:js        # ESLint
 | `utils.js`     | `formatTime`, `isCustomTheme`, `isValidMode`, `calculateProgress`, `escapeHtml` |
 | `midi.js`      | `MidiPlayer`, `MidiParser`, `buildTimeline` (Format 0/1 parser + Web Audio scheduler; lazy-loaded) |
 | `table-sort.js` | `initTableSort` (sorts `th[data-luz-sort]` tables; lazy-loaded) |
+| `toast.js` | `showToast`, `closeToast` (not in `luz.js`: import it) |
 
 ## Standalone CSS Components
 
