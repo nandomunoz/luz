@@ -5,8 +5,8 @@
   "description": "Screen readers driven from CI (SR-6). Its own package, outside the workspace: nothing here is published or linked by a page.",
   "devDependencies": {
     "@guidepup/guidepup": "0.38.0",
-    "@guidepup/playwright": "0.21.0",
+    "@guidepup/playwright": "0.22.0",
     "@guidepup/setup": "0.30.0",
-    "@playwright/test": "1.66.0"
+    "@playwright/test": "1.66.1"
   }
 }
