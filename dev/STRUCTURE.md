@@ -74,7 +74,7 @@ luz/
 │   │   ├── fonts/custom-faces/        ← theme font (Comic Shanns) + MIT licence text
 │   │   └── dist/                      ← GENERATED (do not edit)
 │   │       ├── luz.css (+ .min)       ← full bundle
-│   │       ├── base.css (+ .min)      ← settings + reset + elements (needed by per-component files)
+│   │       ├── base.css (+ .min)      ← settings + reset + elements, with no component
 │   │       ├── components/*.css       ← per-component files (standalone use)
 │   │       ├── luz.js                 ← bundled entry (rollup)
 │   │       ├── theme.js, clipboard.js, … ← individual ESM modules

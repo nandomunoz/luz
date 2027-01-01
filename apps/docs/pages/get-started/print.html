@@ -2,7 +2,7 @@
 title: Print styles
 description: What LUZ changes on paper, and how to keep or change any of it, with one layer and no extra file when you load luz.css.
 area: get-started
-order: 10
+order: 11
 -->
     <section class="docs-block" id="what" aria-labelledby="what-title">
       <h2 class="docs-chapter__title" id="what-title">What changes on paper</h2>
@@ -42,7 +42,7 @@ order: 10
       <h2 class="docs-chapter__title" id="load-title">Loading it</h2>
       <ul>
         <li><code>luz.css</code> includes it. Nothing to add.</li>
-        <li>If you load <code>base.css</code> and components one by one, print is not there. Add <code>@luz-ds/core/print.css</code> (<code>dist/print.css</code>) if you want it. It declares the layer order itself, as every file does.</li>
+        <li>If you load components one by one, print is not there. Add <code>@luz-ds/core/print.css</code> (<code>dist/print.css</code>) if you want it. It declares the layer order itself, as every file does.</li>
         <li>Each catalog component has its print rules in its own file, in <code>luz.print</code>.</li>
         <li>On a screen nothing changes: the whole block is inside <code>@media print</code>.</li>
       </ul>
@@ -64,7 +64,7 @@ order: 10
 }</code></pre>
       <ul>
         <li>LUZ sets no <code>@page</code> margin and no paper size: they are yours.</li>
-        <li>With <code>luz.css</code> there is no switch to turn them off: undo the rules you do not want in your own CSS, as above. To have none of them, load <code>base.css</code> and the components one by one, and do not load <code>print.css</code>.</li>
+        <li>With <code>luz.css</code> there is no switch to turn them off: undo the rules you do not want in your own CSS, as above. To have none of them, load the components one by one (and <code>base.css</code> for the bare elements), and do not load <code>print.css</code>.</li>
       </ul>
     </section>
 

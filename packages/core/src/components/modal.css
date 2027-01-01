@@ -2,15 +2,15 @@
    LUZ Component: modal
    Modal & dialog (native <dialog> based)
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 
 /* Native <dialog> opened with showModal(): the browser supplies the top
    layer, the inert page behind it, the focus trap, Escape and focus
    restoration. It centers the dialog with `margin: auto`, which the reset
-   removes and the `dialog` rule of elements/interactive.css gives back, so
-   the modal needs base.css (as the header says). CSS only draws the surface. */
+   removes and the `dialog` rule of elements/interactive.css, which it shares,
+   gives back. CSS only draws the surface. */
 
 .luz-modal[open] {
   animation: luz-fade-in var(--luz-duration-fast) ease-out;

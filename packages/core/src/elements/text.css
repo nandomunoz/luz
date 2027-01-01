@@ -48,11 +48,9 @@
 /* Figure & Figcaption — semantic media containers                           */
 /* ========================================================================== */
 
+/* No frame: .luz-figure has one */
 :where(figure) {
   margin: var(--luz-space-lg) 0;
-  padding: var(--luz-space-sm);
-  background: var(--luz-surface);
-  border-radius: var(--luz-radius-md);
 }
 
 :where(figcaption) {

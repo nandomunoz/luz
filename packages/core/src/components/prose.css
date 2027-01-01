@@ -13,7 +13,7 @@
    inside, and any rule of yours, wins. Margins, not gap, so the wrapper
    stays a block and a component's own margin collapses with the step.
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 /* Set --luz-prose-measure on the wrapper for another line length. A long

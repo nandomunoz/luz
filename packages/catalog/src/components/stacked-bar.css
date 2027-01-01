@@ -18,15 +18,13 @@
    Requires: @luz-ds/tokens and @luz-ds/core (luz.css), loaded first.
    -------------------------------------------------------------------------- */
 
-/* A figure that is a layout box, not the surface the bare element is */
+/* A figure that is a layout box, with no space around it */
 .luz-stacked-bar {
   --luz-stacked-bar-h: var(--luz-space-md);
 
   display: grid;
   gap: var(--luz-space-sm);
   margin: 0;
-  padding: 0;
-  background: none;
 }
 
 .luz-stacked-bar :where(figcaption) {

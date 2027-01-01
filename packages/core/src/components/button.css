@@ -1,8 +1,15 @@
 /* --------------------------------------------------------------------------
    LUZ Component: button
    Button and its variants (primary, secondary, danger, ghost, outline, sm, lg, block, icon)
+   The bare button (elements/forms.css) reads the same five properties. Set them
+   on :root, on a zone or on one button:
+     --luz-btn-radius         the corners, --luz-radius-md by default
+     --luz-btn-weight         the weight of the label, 400
+     --luz-btn-shadow         the shadow at rest, none
+     --luz-btn-shadow-active  the shadow while pressed, the one at rest
+     --luz-btn-press          how far a pressed button sinks, 0
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    @host luz-btn: a, button, input[type=button], input[type=submit], input[type=reset]
    -------------------------------------------------------------------------- */
 
@@ -14,9 +21,10 @@
   gap: var(--luz-space-xs);
   font-family: var(--luz-font-ui);
   font-size: var(--luz-text-md);
-  font-weight: 400;
+  font-weight: var(--luz-btn-weight, 400);
   border: 1px solid transparent;
-  border-radius: var(--luz-radius-md);
+  border-radius: var(--luz-btn-radius, var(--luz-radius-md));
+  box-shadow: var(--luz-btn-shadow, none);
   cursor: pointer;
   /* min-height: the label can grow with the user's font size */
   min-block-size: var(--luz-control-lg);
@@ -41,6 +49,19 @@
   flex-shrink: 1;
 }
 
+.luz-btn:active {
+  translate: 0 var(--luz-btn-press, 0);
+  box-shadow: var(--luz-btn-shadow-active, var(--luz-btn-shadow, none));
+}
+
+/* The shadow of a theme still tells a press; forced colors draw no shadow, so
+   nothing moves there either */
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .luz-btn:active {
+    translate: none;
+  }
+}
+
 .luz-btn:focus-visible {
   outline: 2px solid var(--luz-focus-ring);
   outline-offset: 2px;
@@ -53,6 +74,7 @@
   color: var(--luz-text-disabled);
   border-color: var(--luz-text-disabled);
   border-style: dashed;
+  box-shadow: none;
   cursor: not-allowed;
   pointer-events: none;
 }

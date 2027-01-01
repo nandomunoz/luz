@@ -6,7 +6,7 @@
    Two modifiers: --featured, for the one card to look at first in a group,
    and --media, an image on top and actions at the foot. No JavaScript.
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 

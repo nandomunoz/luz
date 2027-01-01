@@ -824,16 +824,17 @@ describe("the LUZ docs site", () => {
       const area = site.areas.find((a) => a.id === site.byRoute.get(route).meta.area);
       expect(order.indexOf(route), route).toBeGreaterThanOrEqual(order.indexOf(`/docs/${area.slug}/`));
     }
-    // F4 (D7): Install, Choose your snippet, organised, how to read, Make it yours, bundler, LUZ in an app, JavaScript, layers, print,
+    // F4 (D7): Install, Choose your snippet, organised, how to read, Make it yours, Use LUZ with your own design, bundler, LUZ in an app, JavaScript, layers, print,
     // Migrate a project to LUZ, then (F7 step 7, f7-open-source.md) How LUZ is built, then More questions (the FAQ the home
     // sends the rest of its questions to), then Upgrade LUZ, then the area AI (Working with AI, the commands, the agents and the four kinds of
     // site), which follows Get started
-    expect(order.slice(0, 21)).toEqual([
+    expect(order.slice(0, 22)).toEqual([
       "/docs/get-started/",
       "/docs/get-started/snippet/",
       "/docs/get-started/structure/",
       "/docs/get-started/how-to-read/",
       "/docs/get-started/make-it-yours/",
+      "/docs/get-started/your-own-design/",
       "/docs/get-started/bundler/",
       "/docs/get-started/app/",
       "/docs/get-started/javascript/",
@@ -851,11 +852,11 @@ describe("the LUZ docs site", () => {
       "/docs/ai/app/",
       "/docs/ai/docs/",
     ]);
-    expect(order.slice(21, 22)).toEqual(["/docs/tokens/"]);
+    expect(order.slice(22, 23)).toEqual(["/docs/tokens/"]);
     expect(order.at(-1)).toBe("/docs/accessibility/");
   });
 
-  it("numbers the Get started pages 1 to 14 (14 pages: 11 is Migrate a project to LUZ, 12 is How LUZ is built, 13 is More questions, 14 is Upgrade LUZ; Working with AI and the commands are the area AI) in the reading order, with these titles", () => {
+  it("numbers the Get started pages 1 to 15 (15 pages: 6 is Use LUZ with your own design, 12 is Migrate a project to LUZ, 13 is How LUZ is built, 14 is More questions, 15 is Upgrade LUZ; Working with AI and the commands are the area AI) in the reading order, with these titles", () => {
     const pages = readingOrder(site).filter((p) => p.meta.area === "get-started" && p.route !== "/docs/get-started/");
     const all = [site.byRoute.get("/docs/get-started/"), ...pages];
     expect(all.map((p) => [p.meta.order, p.meta.title])).toEqual([
@@ -864,15 +865,16 @@ describe("the LUZ docs site", () => {
       ["3", "How LUZ is organised"],
       ["4", "How to read LUZ"],
       ["5", "Make it yours"],
-      ["6", "With a bundler or framework"],
-      ["7", "LUZ in an app"],
-      ["8", "JavaScript modules"],
-      ["9", "Cascade layers"],
-      ["10", "Print styles"],
-      ["11", "Migrate a project to LUZ"],
-      ["12", "How LUZ is built"],
-      ["13", "More questions"],
-      ["14", "Upgrade LUZ"],
+      ["6", "Use LUZ with your own design"],
+      ["7", "With a bundler or framework"],
+      ["8", "LUZ in an app"],
+      ["9", "JavaScript modules"],
+      ["10", "Cascade layers"],
+      ["11", "Print styles"],
+      ["12", "Migrate a project to LUZ"],
+      ["13", "How LUZ is built"],
+      ["14", "More questions"],
+      ["15", "Upgrade LUZ"],
     ]);
   });
 

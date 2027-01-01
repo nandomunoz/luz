@@ -3,7 +3,7 @@
  * (HTML and classes, Existing projects), so the home keeps two groups. Read from its sources and from the page the
  * generator writes; what a browser draws is in tests/docs-faq-page.spec.js.
  *
- * - It follows How LUZ is built in Get started (order 12), in English and in Spanish.
+ * - It follows How LUZ is built in Get started (order 14), in English and in Spanish.
  * - Two groups, each an h2 over its questions, the questions as native details, the answers with the ids
  *   faq-classes, faq-unstyled, faq-why-classes, faq-same, faq-classless, faq-new-only, faq-worth and faq-migrate.
  * - The Spanish translation keeps the ids, the groups and the order, and says it is pending review.
@@ -39,7 +39,7 @@ describe("the page More questions, in English", () => {
 
   it("is page 13 of Get started, with a one-line description", () => {
     expect(meta.area).toBe("get-started");
-    expect(meta.order).toBe("13");
+    expect(meta.order).toBe("14");
     expect(meta.description.length).toBeGreaterThan(40);
   });
 

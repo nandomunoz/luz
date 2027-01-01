@@ -170,9 +170,12 @@ describe("dist/luz.conditional.css: what the build writes", () => {
         for (const item of items(selector)) {
           // A class item is a component that shares the rule of its element, and works outside the zone (:where(select, .luz-select))
           // A colour-mode context on its own ([data-theme], [data-mode], :root…) sets --luz-scheme on <html>, on the zone or inside it
-          expect(item.startsWith(".") || isContext(item) || item.includes("[data-luz]"), `${layer}: "${item}" in "${selector.slice(0, 100)}"`).toBe(true);
+          // [class*="luz-"] is the box of the components, which work outside the zone too (selectors() blanks the string; its value is checked below)
+          expect(item.startsWith(".") || item === '[class*=""]' || isContext(item) || item.includes("[data-luz]"), `${layer}: "${item}" in "${selector.slice(0, 100)}"`).toBe(true);
         }
       }
+      const layerCss = (conditionalLayers[layer] ?? "").replace(/:not\([^)]*\)/g, "");
+      for (const m of layerCss.matchAll(/\[class\*="([^"]*)"\]/g)) expect(m[1], `${layer}: a class the zone does not hold`).toBe("luz-");
     }
   });
 

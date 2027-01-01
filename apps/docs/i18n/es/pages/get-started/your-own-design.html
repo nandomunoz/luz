@@ -1,0 +1,188 @@
+<!-- luz:page
+title: Usa LUZ con tu propio diseño
+description: Tres niveles, desde solo los tokens hasta todo, con qué importar, qué obtienes y qué no.
+keywords: diseño propio, solo tokens, un componente, identidad, botón 3D
+source: 040787a3d8e5
+reviewed: false
+-->
+    <section class="docs-block" id="levels" aria-labelledby="levels-title">
+      <h2 class="docs-chapter__title" id="levels-title">Tres niveles</h2>
+      <p class="docs-lead">No tienes que adoptar el aspecto de LUZ para usar LUZ. Toma lo que necesites y empieza por lo mínimo.</p>
+      <div class="luz-table-wrap" role="region" aria-label="Los tres niveles" tabindex="0">
+        <table class="luz-table">
+          <thead>
+            <tr><th scope="col">Nivel</th><th scope="col">Qué cargas</th><th scope="col">Qué cambia en tu página</th><th scope="col">Para quién es</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Nivel"><div><a href="#tokens-only">Solo tokens</a></div></td><td data-label="Qué cargas"><div>Tokens</div></td><td data-label="Qué cambia en tu página"><div>Nada. Tienes variables que leer</div></td><td data-label="Para quién es"><div>Tienes tus propios componentes y quieres los colores, el espaciado, la tipografía y los modos</div></td></tr>
+            <tr><td data-label="Nivel"><div><a href="#pieces">Tokens y las piezas que elijas</a></div></td><td data-label="Qué cargas"><div>Tokens, y una hoja de estilos de core por cada componente</div></td><td data-label="Qué cambia en tu página"><div>Solo los elementos con una clase de LUZ</div></td><td data-label="Para quién es"><div>Tienes tu propio diseño y quieres algunas partes listas: un botón, un campo, un diálogo</div></td></tr>
+            <tr><td data-label="Nivel"><div><a href="#everything">Todo</a></div></td><td data-label="Qué cargas"><div>Tokens, todo core y las piezas del catálogo que uses</div></td><td data-label="Qué cambia en tu página"><div>También cada elemento HTML, sin clase</div></td><td data-label="Para quién es"><div>Un proyecto nuevo, o uno que adopta el aspecto de LUZ</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Puedes subir de nivel más adelante: nada de lo que escribas para un nivel hay que deshacerlo para el siguiente. <a href="/docs/get-started/">Instalar LUZ</a> tiene los comandos y las etiquetas del CDN.</p>
+    </section>
+    <section class="docs-block" id="tokens-only" aria-labelledby="tokens-only-title">
+      <h2 class="docs-chapter__title" id="tokens-only-title">Solo tokens</h2>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JavaScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-tokens" aria-label="Copiar la importación de solo tokens">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Importaciones, solo tokens"><code id="code-own-tokens">import &quot;@luz-ds/tokens/css&quot;;</code></pre>
+      </div>
+      <ul>
+        <li><strong>Obtienes</strong> las variables (<code>--luz-*</code>): colores en claro, oscuro y alto contraste, espaciado, tipografía, esquinas, sombras y movimiento. También la fuente ET Book, que solo se descarga si la usas. Importa <code>@luz-ds/tokens/tokens.css</code> para dejarla fuera.</li>
+        <li><strong>No obtienes</strong> ninguna clase, estilo de elemento ni script. Los colores cambian con <code>data-theme</code>, pero tu página solo los sigue donde tu CSS los lee.</li>
+        <li><a href="/docs/tokens/">Tokens</a> tiene la lista de todos los nombres.</li>
+      </ul>
+    </section>
+    <section class="docs-block" id="pieces" aria-labelledby="pieces-title">
+      <h2 class="docs-chapter__title" id="pieces-title">Tokens y las piezas que elijas</h2>
+      <p>Cada componente de core tiene su propia hoja de estilos, y cada una funciona después de los tokens sin nada más. Tus encabezados, enlaces, listas y formularios se quedan como están.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JavaScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-pieces" aria-label="Copiar las importaciones de tokens y dos componentes">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Importaciones, tokens y dos componentes"><code id="code-own-pieces">import &quot;@luz-ds/tokens/css&quot;;
+import &quot;@luz-ds/core/components/button.css&quot;;
+import &quot;@luz-ds/core/components/form.css&quot;;
+
+// Your own CSS, in no layer: it wins over LUZ
+import &quot;./app.css&quot;;</code></pre>
+      </div>
+      <ul>
+        <li><strong>Obtienes</strong> el componente como se ve en el resto de esta documentación, en los tres modos. Su página dice cuál es su archivo y qué script necesita, si necesita alguno.</li>
+        <li><strong>No obtienes</strong> estilos para los elementos sin clase, las clases de composición <code>o-*</code>, las utilidades <code>u-*</code> ni los estilos de impresión. Algunos ejemplos usan <code>u-sr-only</code> para ocultar un texto a la vista: usa la clase que tenga tu proyecto para eso.</li>
+        <li><strong>Lo que es tuyo</strong> es lo que el componente no dibuja: el título de una tarjeta toma la tipografía de tus encabezados, y un párrafo dentro de un diálogo tiene tus márgenes.</li>
+        <li>Una pieza del catálogo necesita core. Carga antes <code>luz.conditional.css</code>, que se explica abajo.</li>
+        <li>En la versión 0.6.1 y anteriores, el archivo de un componente también necesitaba <code>base.css</code>, que da estilo a los elementos sin clase.</li>
+      </ul>
+      <h3 class="docs-subhead" id="zones">Todas las piezas, o una zona cada vez</h3>
+      <p><code>luz.conditional.css</code> es todo core en un archivo, sin estilo en los elementos sin clase hasta que lo pidas.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JavaScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-conditional" aria-label="Copiar las importaciones de luz.conditional.css">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Importaciones, luz.conditional.css"><code id="code-own-conditional">import &quot;@luz-ds/tokens/css&quot;;
+import &quot;@luz-ds/core/conditional.css&quot;;
+import &quot;./app.css&quot;;</code></pre>
+      </div>
+      <ul>
+        <li>Sin ningún <code>data-luz</code> en la página, tienes todos los componentes, clases de composición y utilidades, y tus propios elementos no se tocan.</li>
+        <li>Pon <code>data-luz</code> en un elemento, y el HTML que contiene toma el aspecto de LUZ sin clases. Úsalo para adoptar LUZ zona a zona: <a href="/docs/get-started/migrate/">Migrar un proyecto a LUZ</a> tiene los pasos.</li>
+      </ul>
+    </section>
+    <section class="docs-block" id="everything" aria-labelledby="everything-title">
+      <h2 class="docs-chapter__title" id="everything-title">Todo</h2>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JavaScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-all" aria-label="Copiar las importaciones de todo">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Importaciones, todo"><code id="code-own-all">import &quot;@luz-ds/tokens/css&quot;;
+import &quot;@luz-ds/core/css&quot;;
+
+// One file for each catalog component you use
+import &quot;@luz-ds/catalog/components/navbar.css&quot;;
+import &quot;./app.css&quot;;</code></pre>
+      </div>
+      <ul>
+        <li><strong>Obtienes</strong> una página que parece terminada con HTML sencillo, y la navegación, los gráficos y los patrones de página del catálogo.</li>
+        <li><strong>No obtienes</strong> una página en blanco: cada elemento tiene un estilo. Si te ves poniendo a cero márgenes y colores, baja un nivel.</li>
+        <li>Dos cosas quedan en tus manos a propósito: una <code>figure</code> no tiene marco, y un encabezado tiene el color de texto de su sección. Para una figura con marco, usa <code>.luz-figure</code>.</li>
+      </ul>
+    </section>
+    <section class="docs-block" id="your-css" aria-labelledby="your-css-title">
+      <h2 class="docs-chapter__title" id="your-css-title">Dónde va tu CSS</h2>
+      <p>Fuera de cualquier <code>@layer</code>. Todo LUZ está dentro de una capa, así que una regla tuya sin capa prevalece sobre todo, esté donde esté y por corto que sea su selector. No necesitas <code>!important</code>, ni deshacer nada antes.</p>
+      <ul>
+        <li>Para cambiar un valor en todas partes, escribe de nuevo su token: <a href="/docs/get-started/make-it-yours/">Hazlo tuyo</a>.</li>
+        <li>Para escribir una marca entera, en claro y en oscuro, parte de <a href="/docs/tokens/themes/">la plantilla pequeña de tema</a>: ocho valores. Conserva la capa en la que viene. Necesita core o una de sus piezas para pasar a oscuro; si solo usas los tokens, usa la plantilla completa.</li>
+        <li>Para ordenar LUZ entre tus propias capas: <a href="/docs/get-started/layers/">Capas de cascada</a>.</li>
+      </ul>
+    </section>
+    <section class="docs-block" id="app" aria-labelledby="app-title">
+      <h2 class="docs-chapter__title" id="app-title">Una aplicación con aspecto propio</h2>
+      <p>Usa el segundo nivel y escribe tu identidad en tu propio archivo. Este define un color de marca, una tipografía y una sección de color:</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-app" aria-label="Copiar el CSS de una aplicación con aspecto propio">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Una aplicación con aspecto propio"><code id="code-own-app">/* app.css, in no layer */
+:root {
+  --luz-brand-fill: #6d28d9;
+  --luz-brand-fill-hover: #5b21b6;
+  --luz-brand-fill-active: #4c1d95;
+}
+
+body {
+  margin: 0;
+  font-family: &quot;Your Font&quot;, var(--luz-font-sans);
+  color: var(--luz-text-primary);
+  background: var(--luz-surface-page);
+}
+
+h1, h2, h3 {
+  font-family: inherit;
+  line-height: 1.2;
+}
+
+.hero {
+  color: #fff;
+  background: #4c1d95;
+}</code></pre>
+      </div>
+      <ol>
+        <li>Define el texto y el fondo de <code>body</code> con los tokens, para que funcionen los tres modos de color.</li>
+        <li>Define tus colores en cada modo. Un valor en <code>:root</code> se aplica a los tres: <a href="/docs/get-started/make-it-yours/#colour">Colores y modos</a> muestra uno para cada modo, y <a href="/docs/tokens/themes/">la plantilla pequeña de tema</a> reúne el claro y el oscuro.</li>
+        <li>Comprueba cada par de colores con <a href="/docs/tokens/contrast/">la comprobación de contraste</a>.</li>
+        <li>En una sección con su propio <code>data-theme</code>, define otra vez <code>background</code> y <code>color</code>: el texto hereda el color de la página.</li>
+      </ol>
+    </section>
+    <section class="docs-block" id="button" aria-labelledby="button-title">
+      <h2 class="docs-chapter__title" id="button-title">Haz tuyo el botón</h2>
+      <p>El botón lee cinco propiedades. Defínelas en <code>:root</code>, en una sección o en un solo botón. Si no defines ninguna, se ve como siempre. Un <code>button</code> sin clase también las lee donde LUZ le da estilo.</p>
+      <div class="luz-table-wrap" role="region" aria-label="Las propiedades del botón" tabindex="0">
+        <table class="luz-table">
+          <thead>
+            <tr><th scope="col">Propiedad</th><th scope="col">Qué define</th><th scope="col">Si no la defines</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Propiedad"><div><code>--luz-btn-radius</code></div></td><td data-label="Qué define"><div>Las esquinas</div></td><td data-label="Si no la defines"><div><code>var(--luz-radius-md)</code></div></td></tr>
+            <tr><td data-label="Propiedad"><div><code>--luz-btn-weight</code></div></td><td data-label="Qué define"><div>El grosor de la etiqueta</div></td><td data-label="Si no la defines"><div><code>400</code></div></td></tr>
+            <tr><td data-label="Propiedad"><div><code>--luz-btn-shadow</code></div></td><td data-label="Qué define"><div>La sombra en reposo</div></td><td data-label="Si no la defines"><div><code>none</code></div></td></tr>
+            <tr><td data-label="Propiedad"><div><code>--luz-btn-shadow-active</code></div></td><td data-label="Qué define"><div>La sombra mientras está pulsado</div></td><td data-label="Si no la defines"><div>La sombra en reposo</div></td></tr>
+            <tr><td data-label="Propiedad"><div><code>--luz-btn-press</code></div></td><td data-label="Qué define"><div>Cuánto se hunde mientras está pulsado</div></td><td data-label="Si no la defines"><div><code>0</code></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Un botón con un borde sólido que se hunde al pulsarlo:</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">CSS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-own-button" aria-label="Copiar un botón que se hunde">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Un botón que se hunde"><code id="code-own-button">:root {
+  --luz-btn-radius: 12px;
+  --luz-btn-weight: 700;
+  --luz-btn-shadow: 0 4px 0 var(--luz-brand-fill-active);
+  --luz-btn-shadow-active: 0 1px 0 var(--luz-brand-fill-active);
+  --luz-btn-press: 3px;
+}
+
+/* A button of another color has an edge of its own */
+.luz-btn--secondary {
+  --luz-btn-shadow: 0 4px 0 var(--luz-outline);
+  --luz-btn-shadow-active: 0 1px 0 var(--luz-outline);
+}</code></pre>
+      </div>
+      <ul>
+        <li>Con movimiento reducido el botón no se mueve, y la sombra sí cambia. Con colores forzados no hay sombra y no se mueve.</li>
+        <li>Usa un valor pequeño en <code>--luz-btn-press</code>. El botón se aparta del puntero que está en su borde superior, y un clic ahí se puede perder.</li>
+        <li>Los colores son tokens, no propiedades del botón: <code>--luz-brand-fill</code> y sus pasos hover y active.</li>
+      </ul>
+    </section>

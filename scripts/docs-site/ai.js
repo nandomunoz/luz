@@ -548,6 +548,7 @@ const SUMMARY_POINTERS = new Map([
   ["/docs/tokens/figma/", "How to import the tokens file into Figma and other design tools, step by step: open its URL."],
   ["/docs/get-started/migrate/", "Moves a project that has its own CSS to LUZ one page at a time, in five steps: open its URL."],
   ["/docs/get-started/upgrade/", "Moves a project to the latest LUZ: run npx @luz-ds/ai@latest upgrade, which lists what changes for it, or open its URL."],
+  ["/docs/get-started/your-own-design/", "For a project whose design stays, load less of LUZ and never undo it. Tokens only: `@luz-ds/tokens/css`. Tokens and the pieces you pick: then `@luz-ds/core/components/<name>.css` for each component, with no `base.css`; it styles no bare element. Everything: `@luz-ds/core/css`. Your CSS goes outside any layer. The button reads `--luz-btn-radius`, `--luz-btn-weight`, `--luz-btn-shadow`, `--luz-btn-shadow-active` and `--luz-btn-press`. For the examples, open its URL."],
   ["/docs/get-started/bundler/", "Loads LUZ in Astro, and in Vue or React with Vite and TypeScript, from tested starters, with the layer order and the fonts: open its URL."],
   // How a look is drawn is for the person who picks one; what a page writes to use it is one line
   ["/docs/themes/vejer/", "Nothing to link or to set: open its URL to see it in the three modes."],
