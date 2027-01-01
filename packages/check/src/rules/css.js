@@ -22,7 +22,7 @@
  * properties of the manifests, which `world()` loads on the first need: a file
  * with no --luz-* reads none.
  */
-import { lineAt, lineStarts, styleBlocks } from "../html.js";
+import { placeAt, lineStarts, styleBlocks } from "../html.js";
 import { finding } from "../report.js";
 import { closest } from "../suggest.js";
 import { isEcho, toHex } from "./shared.js";
@@ -37,6 +37,8 @@ const PIXELS = /(?<![\w.-])(?:\d+\.?\d*|\.\d+)px(?![\w-])/i;
 const IMPORTANT = /!\s*important(?![\w-])/i;
 const READ = /var\(\s*(--luz-[\w-]*)/g;
 const TOKEN = /(?<![\w-])--luz-[\w-]+(?![\w-]|\*|\$?\{)/g;
+// Set by core on the root in the dark modes, for a theme to read (color-scheme: var(--luz-scheme, light))
+const HOOK = "--luz-scheme";
 const KNOBS = new Set(["--luz-type-base", "--luz-space-unit"]);
 
 // The token a literal colour is told to become, by what the property paints
@@ -68,14 +70,11 @@ export function markupTokens({ file, text, records, world, take }) {
     for (const match of withoutComments(css).matchAll(TOKEN)) {
       const facts = world();
       if (facts === null) return;
-      if (!found.has(match[0]) && !facts.properties.has(match[0])) found.set(match[0], unknownToken(match[0], { file, ...place(match.index) }, facts, take));
+      if (!found.has(match[0]) && match[0] !== HOOK && !facts.properties.has(match[0])) found.set(match[0], unknownToken(match[0], { file, ...place(match.index) }, facts, take));
     }
   };
   for (const [start, end] of styleBlocks(text)) {
-    read(text.slice(start, end), (index) => {
-      const line = lineAt(starts, start + index);
-      return { line, column: start + index - starts[line - 1] + 1 };
-    });
+    read(text.slice(start, end), (index) => placeAt(starts, start + index));
   }
   for (const { attrs, inert } of records) {
     const style = attrs.get("style");
@@ -103,8 +102,7 @@ export function cssRules({ file, css, text, world, take }) {
     let value = text.slice(declarations[at + 1] + 1, declarations[at + 2]);
     if (value.includes("/*")) value = withoutComments(value);
     value = value.replace(NOISE, " ");
-    const line = lineAt(starts, start);
-    const where = { file, line, column: start - starts[line - 1] + 1 };
+    const where = { file, ...placeAt(starts, start) };
     const property = custom ? name : name.toLowerCase();
 
     if (IMPORTANT.test(value)) found.push(finding("css/important", { ...where, vars: { property } }));
@@ -135,7 +133,7 @@ export function cssRules({ file, css, text, world, take }) {
       facts ??= world();
       if (facts === null) return found;
       const scope = facts.properties.get(token);
-      if (scope === "root") continue;
+      if (scope === "root" || token === HOOK) continue;
       if (scope === "component") {
         found.push(finding("css/private-token", { ...where, vars: { token } }));
         continue;

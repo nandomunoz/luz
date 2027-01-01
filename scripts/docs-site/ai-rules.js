@@ -45,7 +45,7 @@ export const RULE_FINDS = {
   "unused/stylesheet": "A component stylesheet of LUZ that a page links or a script imports, when no class or tag of it is in the files read; said only when every file of the project was read.",
   "names/renamed": "A class, element or file of catalog that has its old name from before 0.3 (luz-landing-hero, <luz-mode>, <luz-color-mode>, luz-mode-btn, landing-hero.css): the finding gives the new name.",
   "parse/error": "A file that ends inside a comment, tag, string or brace, so the rest of it cannot be read.",
-  "theme/advisory": "A note on how the colour check ran: the file order it used, a token no colour mode can place, a wide-gamut colour it does not measure, or sets of colour tokens past its limit.",
+  "theme/advisory": "A note on how the colour check ran: the file order it used, a token no colour mode can place, a wide-gamut colour it does not measure, sets of colour tokens past its limit, or a theme a page names and no file it read sets.",
   "theme/contrast": "A foreground and background pair in your colour token files that is under its WCAG contrast minimum in light, dark or high contrast.",
   "theme/unreadable": "A LUZ colour token, in a file that sets colour tokens, whose value cannot be read as an sRGB colour, so its contrast cannot be measured.",
 };

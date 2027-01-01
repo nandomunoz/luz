@@ -36,7 +36,7 @@
  * not instructions). One pass over the text; no recursion deeper than the cap.
  * A declaration is recorded as offsets, never as text: the value is not kept.
  */
-import { lineAt, lineStarts } from "./html.js";
+import { placeAt, lineStarts } from "./html.js";
 
 const MAX_DEPTH = 64;
 const MAX_FINDINGS = 100;
@@ -121,10 +121,7 @@ export function readCss(text, file = "<css>", { strict = false } = {}) {
 
   // ---- problems ----
 
-  const placeOf = (index) => {
-    const line = lineAt(starts, index);
-    return { line, column: index - starts[line - 1] + 1 };
-  };
+  const placeOf = (index) => placeAt(starts, index);
 
   function report(index, message) {
     const place = placeOf(index);

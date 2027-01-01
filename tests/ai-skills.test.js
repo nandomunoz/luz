@@ -72,6 +72,7 @@ describe("the folders", () => {
 
   it("theme names the template, the three modes, the contrast minimums and the two commands that check", () => {
     const text = fileOf("luz-theme");
+    expect(text).toMatch(/_template-small\.css/);
     expect(text).toMatch(/_template\.css/);
     expect(text).toMatch(/light, dark and high contrast/i);
     expect(text).toMatch(/4\.5:1/);

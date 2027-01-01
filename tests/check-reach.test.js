@@ -161,7 +161,7 @@ describe("css/unknown-token in the markup", () => {
   });
 
   it("leaves a token LUZ has and a name that a template finishes", () => {
-    expect(tokens(check({ "index.html": page('<p style="color: var(--luz-text-primary, #000)">a</p>\n<p style="color: var(--luz-text-{{ tone }})">b</p>') }))).toEqual([]);
+    expect(tokens(check({ "index.html": page('<p style="color: var(--luz-text-primary, #000)">a</p>\n<p style="color: var(--luz-text-{{ tone }})">b</p>\n<p style="color-scheme: var(--luz-scheme, light)">c</p>') }))).toEqual([]);
   });
 
   it("finds it in a stylesheet with a fallback, as without one", () => {

@@ -36,7 +36,7 @@ import { classify, documentOf, importsOf, orderOf, reachesLuz, runPath, STYLESHE
 import { cssRules, markupTokens } from "./rules/css.js";
 import { checkParsed, namesLuz } from "./rules/index.js";
 import { createBudget } from "./rules/shared.js";
-import { themeFindings } from "./rules/theme.js";
+import { themeFindings, unreadTheme } from "./rules/theme.js";
 import { projectVersions } from "./rules/versions.js";
 import { cleanText, displayPath } from "./sanitize.js";
 import { collect, readLimited } from "./walk.js";
@@ -47,7 +47,7 @@ const BUNDLED_DATA = fileURLToPath(new URL("../dist/data/", import.meta.url));
 const BUNDLED_AGENT = fileURLToPath(new URL("../dist/agents/luz-agent-accessibility.md", import.meta.url));
 // The text of --help (usage.js), beside the bundle too
 const BUNDLED_HELP = fileURLToPath(new URL("../dist/help.txt", import.meta.url));
-const NO_MANIFEST = "No LUZ manifest to read: the files name LUZ, and neither node_modules/@luz-ds nor the data bundled with luz-check has one; reinstall @luz-ds/check.";
+const NO_MANIFEST = "No LUZ manifest to read in node_modules/@luz-ds or in luz-check itself; reinstall @luz-ds/check.";
 
 const VALUE_OPTIONS = new Set(["--config", "--theme", "--ext"]);
 const EXTENSION = /^\.?[A-Za-z0-9]{1,16}$/;
@@ -56,6 +56,8 @@ const OPTION_HINT = "luz-check --help lists the options.";
 /** The one text a person may see for something that came from outside: cut, then escaped. */
 const shown = (value, max = 80) => displayPath([...String(value)].slice(0, max).join(""));
 
+const listed = (inputs) => inputs.map((input) => shown(input)).join(", ");
+
 const usageError = (text) => ({ code: 2, stdout: "", stderr: `${text}\n` });
 
 /** A file beside the bundle, written by the build and never inlined, as it is. */
@@ -63,7 +65,7 @@ function printed(path, name) {
   try {
     return { code: 0, stdout: readFileSync(path, "utf-8"), stderr: "" };
   } catch {
-    return usageError(`luz-check could not read its ${name} file, which ships with this package; reinstall @luz-ds/check.`);
+    return usageError(`luz-check could not read its ${name} file; reinstall @luz-ds/check.`);
   }
 }
 
@@ -186,8 +188,7 @@ function execute(argv, env) {
   const extensions = [...new Set(options.ext)];
   const read = collect(inputs, { cwd, ext: extensions, ignore: config.ignore });
   if (read.missing.length > 0) {
-    const names = read.missing.map((input) => shown(input)).join(", ");
-    return usageError(`No file matches ${names}; luz-check reads .html, .htm and .css files and the extensions of --ext.`);
+    return usageError(`No file matches ${listed(read.missing)}; luz-check reads .html, .htm and .css files and the extensions of --ext.`);
   }
 
   // Theme files are CSS the contrast check reads; they are read, and counted, like any other file
@@ -198,7 +199,7 @@ function execute(argv, env) {
   // One at a time: the order they are named in is the load order
   const themed = themes.map((theme) => collect([theme], { cwd }));
   const absent = themed.flatMap((one) => one.missing);
-  if (absent.length > 0) return usageError(`No theme file ${absent.map((input) => shown(input)).join(", ")}.`);
+  if (absent.length > 0) return usageError(`No theme file ${listed(absent)}.`);
 
   const files = [...read.files];
   const skipped = [...read.skipped];
@@ -234,6 +235,7 @@ function execute(argv, env) {
     }
     return world;
   };
+  const themesNamed = []; // the data-theme of each page, for the theme no file of the run writes
   const linked = []; // the stylesheets the pages of the run link, for the order of the theme files
   // load/no-stylesheet: the pages that name LUZ (a fragment or a file of --ext has no head to link from), and whether any file of the run brings a stylesheet
   const named = [];
@@ -264,6 +266,7 @@ function execute(argv, env) {
       if (file.text.includes("--luz-")) findings.push(...markupTokens({ file: file.path, text: file.text, records: parsed.records, world: () => worldOf(directory, file.path), take }));
       if (missing) return usageError(NO_MANIFEST);
       for (const record of parsed.records) {
+        if (record.name === "html" && record.attrs?.has("data-theme")) themesNamed.push({ file: file.path, theme: record.attrs.get("data-theme").value });
         const rel = record.name === "link" ? record.attrs.get("rel") : undefined;
         const href = rel !== undefined && STYLESHEET.test(rel.value) ? record.attrs.get("href") : undefined;
         const target = href === undefined ? null : runPath(file.path, href.value);
@@ -276,6 +279,7 @@ function execute(argv, env) {
     if (world === null) return usageError(NO_MANIFEST);
     for (const found of checkParsed(parsed, { world, defined, take, doc })) findings.push(found);
   }
+  findings.push(...unreadTheme(themesNamed, files));
   // The theme rules read the stylesheets together, in load order
   const sheets = files.filter((file) => file.kind === "css");
   if (sheets.length > 0) {

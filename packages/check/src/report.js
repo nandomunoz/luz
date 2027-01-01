@@ -105,7 +105,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 function reach({ sheets, styles, unread }) {
   const size = ({ files, lines }, word) => `${plural(files, word)} (${plural(lines, "line")})`;
   return [
-    `  CSS read: ${size(sheets, "stylesheet")}${styles.files > 0 ? `, and the class and token names in the <style> of ${size(styles, "file")}` : ""}`,
+    `  CSS read: ${size(sheets, "stylesheet")}${styles.files > 0 ? `, and the names in the <style> of ${size(styles, "file")}` : ""}`,
     `  CSS not read: ${unread.complete ? "" : "at least "}${size(unread, "file")}${unread.files > 0 ? `: ${unread.paths.slice(0, 5).join(", ")}${unread.files > 5 ? ", …" : ""}` : ""}`,
   ];
 }

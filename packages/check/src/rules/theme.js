@@ -6,7 +6,8 @@
  *   theme/unreadable  a colour the engine cannot read, so a pair never measured
  *   theme/advisory    what the check did not measure or had to guess: colours no
  *                     mode could place, a wide-gamut override in @supports, the
- *                     order of the files, themes past the limit
+ *                     order of the files, themes past the limit, a theme a
+ *                     page names and no file of the run writes
  *
  * The engine is the one of @luz-ds/tokens (packages/tokens/lib), imported by
  * relative path so the bundle holds the one copy: `analyze()` is
@@ -26,7 +27,7 @@
  */
 import { analyze } from "../../../tokens/lib/check.js";
 import { createResolver, formatRatio, parseColor } from "../../../tokens/lib/contrast.js";
-import { parseRules, targetsOf } from "../../../tokens/lib/theme.js";
+import { BASE_MODES, parseRules, targetsOf } from "../../../tokens/lib/theme.js";
 import { finding } from "../report.js";
 import { displayPath, echoName } from "../sanitize.js";
 import { toHex } from "./shared.js";
@@ -37,6 +38,23 @@ export const MAX_THEMES = 16;
 // A feature query that asks about a colour (@supports (color: oklch(0 0 0))): what it guards is wide-gamut
 const WIDE = /^@supports\b[\s\S]*(?:^|[\s(:])(?:oklch|oklab|lab|lch|hwb|color|color-mix|light-dark)\(/i;
 const REFERENCE = /^var\(--luz-[A-Za-z0-9-]{1,56}\)$/;
+
+/** The themes @luz-ds/tokens ships, which LUZ measures itself. */
+export const SHIPPED_THEMES = ["oslo"];
+
+/**
+ * A page that names a theme of its own that no file of the run writes: its
+ * colours were not measured, and nothing else says so. One finding for a run.
+ * @param {{ file: string, theme: string }[]} pages the data-theme of each <html>
+ * @param {{ text: string }[]} files every file of the run (a theme may be in a <style>)
+ */
+export function unreadTheme(pages, files) {
+  for (const { file, theme } of pages) {
+    if (!/^[\w-]+$/.test(theme) || [...BASE_MODES, ...SHIPPED_THEMES].includes(theme)) continue;
+    if (!files.some(({ text }) => ["", '"', "'"].some((quote) => text.includes(`[data-theme=${quote}${theme}${quote}]`)))) return [finding("theme/advisory:unread", { file, vars: { theme: echoName(theme) } })];
+  }
+  return [];
+}
 
 /** The rules of a stylesheet as the engine reads them, or null when it cannot (nesting too deep to follow). */
 function rulesOf(text) {

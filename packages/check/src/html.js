@@ -83,6 +83,12 @@ export function lineAt(starts, index) {
   return lo + 1;
 }
 
+/** The place of an index, from 1: { line, column }. */
+export function placeAt(starts, index) {
+  const line = lineAt(starts, index);
+  return { line, column: index - starts[line - 1] + 1 };
+}
+
 /**
  * The tokenizer. `lenient` turns each throw into an error token; `detail`
  * (scan() only) makes `attrs` a Map of name -> { value, line, column } and
@@ -95,9 +101,9 @@ function* tokenize(html, file, lenient, detail) {
 
   /** Throw (strict) or build the error token (lenient) for a problem at `index`. */
   const problem = (index, message) => {
-    const line = lineAt(starts, index);
-    if (!lenient) throw new HtmlError(file, line, message);
-    return { type: "error", line, column: index - starts[line - 1] + 1, message };
+    const place = placeAt(starts, index);
+    if (!lenient) throw new HtmlError(file, place.line, message);
+    return { type: "error", ...place, message };
   };
 
   while (i < length) {
@@ -126,8 +132,7 @@ function* tokenize(html, file, lenient, detail) {
       i = close === -1 ? length : close + 1;
       continue;
     }
-    const line = lineAt(starts, lt);
-    const column = lt - starts[line - 1] + 1;
+    const { line, column } = placeAt(starts, lt);
     const endTag = /^<\/([a-zA-Z][a-zA-Z0-9-]*)\s*>/.exec(html.slice(lt, lt + 80));
     if (endTag) {
       const end = lt + endTag[0].length;
@@ -164,16 +169,12 @@ function* tokenize(html, file, lenient, detail) {
       const at = detail || lenient ? nameEnd + m.index : 0;
       if (attrs.has(attrName)) {
         if (!lenient) throw new HtmlError(file, line, `<${open[1]}> has the attribute "${attrName}" twice`);
-        const dupLine = lineAt(starts, at);
         if (problems === NO_PROBLEMS) problems = [];
-        problems.push({ code: "duplicate-attribute", name: attrName, line: dupLine, column: at - starts[dupLine - 1] + 1 });
+        problems.push({ code: "duplicate-attribute", name: attrName, ...placeAt(starts, at) });
         continue;
       }
       const value = decodeEntities(m[2] ?? m[3] ?? m[4] ?? "");
-      if (detail) {
-        const attrLine = lineAt(starts, at);
-        attrs.set(attrName, { value, line: attrLine, column: at - starts[attrLine - 1] + 1 });
-      } else attrs.set(attrName, value);
+      attrs.set(attrName, detail ? { value, ...placeAt(starts, at) } : value);
     }
     const name = open[1].toLowerCase();
     const token = { type: "start", name, written: open[1], attrs, selfClosing, line, column, index: lt, end: j + 1 };

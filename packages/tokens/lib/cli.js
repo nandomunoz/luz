@@ -10,6 +10,7 @@
  */
 import { analyze } from "./check.js";
 import { formatRatio } from "./contrast.js";
+import { explainer, isDerived } from "./explain.js";
 import { parseRules } from "./theme.js";
 
 export const USAGE = `Usage: luz-tokens check-contrast <file.css> [more.css…] [--json]
@@ -21,7 +22,7 @@ text that is disabled, and for focus rings, field borders and icons.
 
   <file.css>   a stylesheet with your --luz-* overrides; list several in the
                order your page loads them
-  --json       print the result as JSON (ok, checked, failures, warnings, unreadable, ignored)
+  --json       print the result as JSON (ok, checked, failures, warnings, unreadable, ignored, unknown)
   --strict     treat warnings (aims LUZ sets itself, stricter than WCAG) as failures
   --tokens <f> read LUZ's tokens from this file instead of the installed
                dist/tokens.css
@@ -74,10 +75,12 @@ export function run(argv, env) {
     return { code: 2, stdout: "", stderr: `${error.message}\n` };
   }
 
-  const { ok, modes, checked, failures, warnings, unreadable, ignored } = analyze(sources, { strict: options.strict });
+  const explain = explainer(sources);
+  const { ok, modes, checked, failures, warnings, unreadable, ignored } = analyze(sources, { strict: options.strict, explain });
+  const unknown = [...explain.unknown.values()];
 
   if (options.json) {
-    const report = { ok, files: options.files, modes, checked, failures, warnings, unreadable, ignored };
+    const report = { ok, files: options.files, modes, checked, failures, warnings, unreadable, ignored, unknown };
     return { code: ok ? 0 : 1, stdout: `${JSON.stringify(report, null, 2)}\n`, stderr: "" };
   }
 
@@ -95,15 +98,17 @@ export function run(argv, env) {
   const grouped = group(failures);
   for (const [mark, list] of [["✗", grouped], ["!", group(warnings)]]) {
     for (const f of list) {
-      lines.push(`${mark} ${f.modes.join(", ")}: ${f.foreground} on ${f.background} is ${formatRatio(f.ratio)}, ${mark === "!" ? "LUZ aims for" : "needs"} ${f.minimum}:1 (${f.kind})`);
-      for (const o of f.overrides) lines.push(`    ${o.token}: ${o.value} is set in ${o.file}:${o.line}`);
+      lines.push(`${mark} ${f.modes.join(", ")}: ${f.foreground} on ${f.background} is ${formatRatio(f.ratio)}, ${mark === "!" ? "LUZ aims for" : "needs"} ${f.minimum}:1 (${f.kind}): change ${f.change.join(" or ")}`);
+      for (const o of f.overrides) lines.push(`    ${o.token}: ${o.value} is ${isDerived(o.value) ? "derived" : "set"} in ${o.file}:${o.line}`);
+      if (f.overrides.length) for (const i of f.inherited) lines.push(`    ${i.token}: ${i.value} is LUZ's own value${f.change.includes(i.token) ? ": set it in your file too" : ""}`);
     }
   }
   for (const u of unreadable) {
     lines.push(`? ${u.mode}: ${u.foreground} on ${u.background} was not measured: ${u.reason}`);
     for (const o of u.overrides) lines.push(`    ${o.token}: ${o.value} is set in ${o.file}:${o.line}`);
   }
+  for (const u of unknown) lines.push(`! ${u.file}:${u.line} ${u.token} is not one of LUZ's tokens${u.closest ? `: did you mean ${u.closest}?` : ": unless a component has it, nothing reads it"}`);
   for (const i of ignored) lines.push(`! ${i.file}:${i.line} ${i.selector} ignored: ${i.reason}`);
-  lines.push(ok ? `✓ contrast: ${checked} pairs in ${modes.length} modes (${modes.join(", ")}) meet WCAG 2.x${warnings.length ? `, ${group(warnings).length} warnings` : ""}` : `✗ contrast: ${grouped.size} pairs fail (${failures.length} of ${checked} measurements)${unreadable.length ? `, ${unreadable.length} could not be read` : ""} in ${modes.join(", ")}`);
+  lines.push(ok ? `✓ contrast: ${checked} pairs in ${modes.length} modes (${modes.join(", ")}) meet WCAG 2.x${warnings.length ? `, ${group(warnings).length} warnings` : ""}` : `✗ contrast: ${grouped.length} pairs fail (${failures.length} of ${checked} measurements)${unreadable.length ? `, ${unreadable.length} could not be read` : ""} in ${modes.join(", ")}`);
   return { code: ok ? 0 : 1, stdout: `${lines.map(printable).join("\n")}\n`, stderr: "" };
 }

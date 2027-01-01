@@ -156,14 +156,12 @@ export function collect(inputs, { cwd, ext = [], ignore = [], limits = LIMITS, e
   const patterns = ignore.map(compile);
   // `dir/**` leaves the whole folder out without walking it
   const folders = ignore.filter((pattern) => pattern.endsWith("/**")).map((pattern) => compile(pattern.slice(0, -3)));
-  const isIgnored = (path) => {
+  const matches = (path, list) => {
     const parts = segmentsOf(path);
-    return patterns.some((pattern) => matchSegments(pattern, parts));
+    return list.some((pattern) => matchSegments(pattern, parts));
   };
-  const isPruned = (path) => {
-    const parts = segmentsOf(path);
-    return folders.some((pattern) => matchSegments(pattern, parts)) || patterns.some((pattern) => matchSegments(pattern, parts));
-  };
+  const isIgnored = (path) => matches(path, patterns);
+  const isPruned = (path) => matches(path, folders) || isIgnored(path);
 
   const found = new Map();
   const skipped = new Map();
@@ -281,9 +279,9 @@ export function collect(inputs, { cwd, ext = [], ignore = [], limits = LIMITS, e
       const pattern = compile([...(startPath === "." ? [] : [startPath]), ...segments.slice(first)].join("/"));
       let hits = 0;
       const match = (path) => {
-        const matches = matchSegments(pattern, segmentsOf(path));
-        if (matches) hits++;
-        return matches;
+        const matched = matches(path, [pattern]);
+        if (matched) hits++;
+        return matched;
       };
       let isFolder = false;
       try {

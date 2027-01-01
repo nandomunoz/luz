@@ -22,7 +22,7 @@ files: bin/luz-tokens.js
           <span class="docs-snippet__lang">Output</span>
           <button class="luz-copy-btn" type="button" data-copy-from="code-contrast-out" aria-label="Copy the example output">Copy</button>
         </div>
-        <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="Example output"><code id="code-contrast-out">✗ light, high-contrast: --luz-text-secondary on surface-page is 2.8:1, needs 4.5:1 (text)
+        <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="Example output"><code id="code-contrast-out">✗ light, high-contrast: --luz-text-secondary on surface-page is 2.8:1, needs 4.5:1 (text): change --luz-text-secondary
     --luz-text-secondary: #999 is set in my-theme.css:2
 ✗ contrast: 5 pairs fail (9 of 378 measurements) in light, dark, high-contrast</code></pre>
       </div>
@@ -45,10 +45,10 @@ files: bin/luz-tokens.js
 
       <h2 id="reads">What it reads</h2>
       <ul>
-        <li><strong>Selectors:</strong> <code>:root</code>, <code>html</code>, <code>[data-theme="x"]</code> and <code>[data-mode="y"]</code>, alone or together. A later rule wins over an earlier one of the same specificity, and a more specific selector wins over a later one. A <code>:root</code> override, loaded after LUZ, also reaches dark and high contrast unless that mode sets the token again: set a token per mode.</li>
+        <li><strong>Selectors:</strong> <code>:root</code>, <code>html</code>, <code>[data-theme="x"]</code> and <code>[data-mode="y"]</code>, alone, together or in <code>:not()</code>. A later rule wins over an earlier one of the same specificity, and a more specific selector wins over a later one. A <code>:root</code> override, loaded after LUZ, also reaches dark and high contrast unless that mode sets the token again: set a token per mode.</li>
         <li><strong>At-rules:</strong> <code>@media (prefers-color-scheme: dark)</code> and <code>light</code>, and <code>@layer</code> and <code>@supports</code>, taken as true. The order of layers is not modeled.</li>
-        <li><strong>Values:</strong> <code>#rgb</code>, <code>#rrggbb</code> with or without alpha, <code>rgb()</code> and <code>hsl()</code> in either syntax, <code>white</code>, <code>black</code>, <code>transparent</code>, and <code>var()</code> chains.</li>
-        <li><strong>Everything else is reported, not skipped:</strong> a class selector, another media query or a rule it did not understand is listed as ignored. A color it cannot read, such as <code>color-mix()</code> or <code>oklch()</code>, counts as a failure, because a pair that was not measured is not a pair that passed.</li>
+        <li><strong>Values:</strong> <code>#rgb</code>, <code>#rrggbb</code> with or without alpha, <code>rgb()</code> and <code>hsl()</code> in either syntax, <code>white</code>, <code>black</code>, <code>transparent</code>, <code>var()</code> chains, <code>color-mix()</code> in <code>srgb</code> or <code>oklab</code>, and <code>light-dark()</code>, on the side of the <code>color-scheme</code> your file sets (light when it sets none).</li>
+        <li><strong>Everything else is reported, not skipped:</strong> a class selector, another media query or a rule it did not understand is listed as ignored. A color it cannot read, such as <code>oklch()</code>, counts as a failure, because a pair that was not measured is not a pair that passed. A color under a <code>--luz-*</code> name that LUZ does not have is a warning, with the closest name.</li>
       </ul>
 
       <h2 id="exit">Exit codes</h2>
