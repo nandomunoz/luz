@@ -2,7 +2,7 @@
 title: Trabajar con IA
 description: Qué puede leer un agente de programación con IA, cómo comprobar lo que ha escrito y qué revisor de accesibilidad puedes darle.
 keywords: llms.txt, agente, Claude, Copilot, Cursor, manifiesto, comprobación
-source: 97986ff161df
+source: 6399b0f95498
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="skill">
@@ -125,9 +125,11 @@ npx @luz-ds/check@0.5.1 src --json</code></pre>
             <tr><td data-label="Campo"><div><code>summary.off</code></div></td><td data-label="Tipo"><div>número</div></td><td data-label="Qué es"><div>Cuántas reglas ha desactivado la configuración</div></td></tr>
             <tr><td data-label="Campo"><div><code>summary.truncated</code></div></td><td data-label="Tipo"><div>booleano</div></td><td data-label="Qué es"><div>Verdadero si se ha truncado la lista de hallazgos; los recuentos anteriores están completos</div></td></tr>
             <tr><td data-label="Campo"><div><code>css</code></div></td><td data-label="Tipo"><div>objeto o null</div></td><td data-label="Qué es"><div>Cuánto CSS ha leído y qué ha dejado sin leer. Null cuando no se ha contado</div></td></tr>
-            <tr><td data-label="Campo"><div><code>css.sheets</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Las hojas de estilo que ha leído: <code>files</code> y <code>lines</code>, dos números</div></td></tr>
-            <tr><td data-label="Campo"><div><code>css.styles</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Las páginas y plantillas con un <code>&lt;style&gt;</code> cuyos nombres ha leído: <code>files</code> y <code>lines</code></div></td></tr>
-            <tr><td data-label="Campo"><div><code>css.unread</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Los archivos del proyecto con CSS que no ha leído: <code>files</code> y <code>lines</code></div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.sheets</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Las hojas de estilo que ha leído</div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.sheets.files</code></div></td><td data-label="Tipo"><div>número</div></td><td data-label="Qué es"><div>Cuántas son</div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.sheets.lines</code></div></td><td data-label="Tipo"><div>número</div></td><td data-label="Qué es"><div>Cuántas líneas tienen</div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.styles</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Las páginas y plantillas con un <code>&lt;style&gt;</code> cuyos nombres ha leído, con los mismos dos campos</div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.unread</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Los archivos del proyecto con CSS que no ha leído, con los mismos dos campos y dos más</div></td></tr>
             <tr><td data-label="Campo"><div><code>css.unread.complete</code></div></td><td data-label="Tipo"><div>booleano</div></td><td data-label="Qué es"><div>Falso cuando se ha detenido en un límite, así que puede haber más</div></td></tr>
             <tr><td data-label="Campo"><div><code>css.unread.paths</code></div></td><td data-label="Tipo"><div>lista de cadenas</div></td><td data-label="Qué es"><div>Los primeros 20 de esos archivos, ordenados</div></td></tr>
             <tr><td data-label="Campo"><div><code>config</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>La configuración que se ha leído</div></td></tr>

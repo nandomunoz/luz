@@ -186,12 +186,16 @@ function reportKeys() {
     version: "0.0.0",
     manifests: [{ package: "@luz-ds/core", version: "0.0.0", source: "bundled" }],
     skipped: [{ file: "a.html", reason: "symlink" }],
+    css: { sheets: { files: 1, lines: 2 }, styles: { files: 0, lines: 0 }, unread: { files: 1, lines: 2, complete: true, paths: ["a.scss"] } },
   });
   const sample = finding("theme/contrast", { file: "theme.css", vars: MESSAGES["theme/contrast"].sample, details: {} });
   return {
     top: Object.keys(report),
     summary: Object.keys(report.summary),
     config: Object.keys(report.config),
+    css: Object.keys(report.css),
+    cssPart: Object.keys(report.css.sheets),
+    cssUnread: Object.keys(report.css.unread),
     manifest: Object.keys(report.manifests[0]),
     skipped: Object.keys(report.skipped[0]),
     finding: Object.keys(sample),
@@ -521,7 +525,8 @@ describe("check: Check what an agent wrote", () => {
       expect(wordsOf(rule, text), `"${text}" is not the rendering of a message of ${rule}`).toBe(true);
     }
     // what follows a finding: the lines of its overrides, as the report writes them
-    for (const line of lines.filter((l) => /^ {2,}\S/.test(l))) expect(line, line).toMatch(/^ {4}--luz-[a-z0-9-]+: #[0-9a-f]{6} is set in \S+:\d+$/);
+    // and before the summary, what was read of the CSS: two lines that start CSS (tests/check-reach.test.js)
+    for (const line of lines.filter((l) => /^ {2,}\S/.test(l) && !/^ {2}CSS (?:not )?read: \d+ /.test(l))) expect(line, line).toMatch(/^ {4}--luz-[a-z0-9-]+: #[0-9a-f]{6} is set in \S+:\d+$/);
     const summary = lines.filter((l) => /blocking and/.test(l));
     expect(summary.length).toBe(1);
     expect(summary[0]).toMatch(/^[✓✗] \d+ blocking and \d+ warnings? in \d+ files?/);

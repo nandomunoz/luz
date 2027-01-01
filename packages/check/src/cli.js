@@ -294,7 +294,8 @@ function execute(argv, env) {
     findings.push(...orderOf(entries, source.path));
     for (const entry of entries) load(entry, { file: source.path, line: entry.line });
   }
-  findings.push(...unusedSheets({ loaded: [...loaded.values()], read: files, cwd, worldOf: (file) => worldOf(dirname(resolve(cwd, file)), file) }));
+  // An unknown name may be how a stylesheet is used: a misspelled class, or one of a newer release
+  if (!findings.some(({ rule }) => rule === "class/unknown" || rule === "element/unknown")) findings.push(...unusedSheets({ loaded: [...loaded.values()], read: files, cwd, worldOf: (file) => worldOf(dirname(resolve(cwd, file)), file) }));
   if (named.length > 0 && !reached) findings.push(finding("load/no-stylesheet", { file: named[0], vars: { count: String(named.length) } }));
   for (const found of projectVersions({ worlds: [...worlds].map(([world, file]) => ({ world, file })), cwd })) findings.push(found);
   // A warning a config switched off is not reported; a blocking rule cannot be switched off

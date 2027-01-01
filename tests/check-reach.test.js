@@ -118,6 +118,12 @@ describe("unused/stylesheet", () => {
     expect(used(files)).toEqual([]);
   });
 
+  it("waits while a name is unknown, which may be the use of it, misspelled", () => {
+    const report = check({ "index.html": page("<luz-timelin></luz-timelin>", SHEET) });
+    expect(of(report, "element/unknown")).toHaveLength(1);
+    expect(of(report, "unused/stylesheet")).toEqual([]);
+  });
+
   it("is silent when a file of the project could not be read, because it may be there", () => {
     expect(used({ "index.html": page("<p>a</p>", SHEET), "big.js": `// ${"x".repeat(1024 * 1024 + 1)}\n` })).toEqual([]);
   });
