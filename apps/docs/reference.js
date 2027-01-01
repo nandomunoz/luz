@@ -407,6 +407,7 @@ function initTryIt() {
     const classes = ["luz-btn", `luz-btn--${VARIANTS.has(variant) ? variant : "primary"}`];
     if (SIZES.has(size)) classes.push(`luz-btn--${size}`);
     if (value("block")) classes.push("luz-btn--block");
+    if (value("icon") === "only") classes.push("luz-btn--icon");
     button.className = classes.join(" ");
     // The icon: before or after the label, or alone with the label for screen readers only
     const where = value("icon");
@@ -612,6 +613,36 @@ if (document.querySelector("th[data-luz-sort]")) {
     sort.initTableSort(document, i18n.t),
   );
 }
+// The Toast page shows real ones: the module is not in luz.js, so the page imports it, as a consumer would
+document.querySelectorAll("[data-docs-toast]").forEach((row) => {
+  import("/packages/core/dist/toast.js").then(({ showToast }) => {
+    row.addEventListener("click", (e) => {
+      const show = {
+        saved: () => showToast("Draft saved.", { kind: "Saved" }),
+        action: () => showToast("Conversation archived.", { kind: "Done", action: { label: "Undo", onClick: () => showToast("Conversation restored.", { kind: "Done" }) } }),
+        error: () => showToast("The draft is not saved. Try again.", { kind: "Error", error: true }),
+      }[e.target.closest("button")?.value];
+      // The demo is in English in every language of the docs (3.1.2)
+      const content = show?.()?.querySelector(".luz-toast__content");
+      if (content) content.lang = row.closest("[lang]").lang;
+    });
+    row.hidden = false;
+  });
+});
+// The Choice page's select-all box: mixed while some of its group is ticked, as the page's own snippet does
+document.querySelectorAll("[data-docs-select-all]").forEach((group) => {
+  const [all, ...boxes] = group.querySelectorAll('input[type="checkbox"]');
+  const update = () => {
+    const ticked = boxes.filter((box) => box.checked).length;
+    all.checked = ticked === boxes.length;
+    all.indeterminate = ticked > 0 && ticked < boxes.length;
+  };
+  group.addEventListener("change", (e) => {
+    if (e.target === all) for (const box of boxes) box.checked = all.checked;
+    update();
+  });
+  update();
+});
 // The Timeline page defines <luz-timeline> with catalog's chunk, imported by
 // name as a consumer would, and gives it core's t once the language of the page
 // is loaded (EX-010): the chunk has English and Spanish of its own, and a

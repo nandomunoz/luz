@@ -114,6 +114,9 @@ dist/themes/_template-small.css
 dist/themes/_template-small.min.css
 dist/themes/_template.css
 dist/themes/_template.min.css
+dist/toast.d.ts
+dist/toast.js
+dist/toast.min.js
 dist/utils.d.ts
 dist/utils.js
 dist/utils.min.js

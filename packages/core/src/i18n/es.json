@@ -21,5 +21,6 @@
   "sortedAsc": "Ordenado por {column}, ascendente",
   "sortedDesc": "Ordenado por {column}, descendente",
   "previous": "Anterior",
-  "next": "Siguiente"
+  "next": "Siguiente",
+  "dismiss": "Cerrar el aviso"
 }

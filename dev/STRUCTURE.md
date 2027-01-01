@@ -68,6 +68,7 @@ luz/
 │   │   │   ├── highlight.js           ← dependency-free syntax highlight
 │   │   │   ├── player.js              ← video/audio/MIDI player UI
 │   │   │   ├── tabs.js                ← tabs activation + keyboard
+│   │   │   ├── toast.js               ← toasts, opt-in: not in luz.js
 │   │   │   ├── midi.js                ← MIDI parser + Web Audio scheduler (lazy chunk)
 │   │   │   └── utils.js               ← pure helpers (unit-tested)
 │   │   ├── fonts/custom-faces/        ← theme font (Comic Shanns) + MIT licence text

@@ -47,6 +47,7 @@ dist/skills/luz/references/components/app-bar.md
 dist/skills/luz/references/components/badge.md
 dist/skills/luz/references/components/bar-list.md
 dist/skills/luz/references/components/breadcrumb.md
+dist/skills/luz/references/components/button-icon-only.md
 dist/skills/luz/references/components/button-link.md
 dist/skills/luz/references/components/button.md
 dist/skills/luz/references/components/card.md

@@ -1,6 +1,6 @@
 # toast
 
-A short message after an action, that goes away.
+A short message after an action, that goes away. The module `@luz-ds/core/toast` shows it: `showToast(message)`.
 
 ```html
 <div role="status">

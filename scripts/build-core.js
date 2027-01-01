@@ -177,6 +177,7 @@ async function buildJS() {
       "highlight.js",
       "player.js",
       "tabs.js",
+      "toast.js",
       "theme-boot.js",
     ];
     for (const f of jsModules) {

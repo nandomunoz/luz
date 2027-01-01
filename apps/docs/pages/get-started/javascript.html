@@ -34,7 +34,7 @@ initTabs();</code></pre>
           </ul>
           <h2 id="js-modules">The modules</h2>
           <details class="docs-fold" open data-fold-narrow>
-            <summary>All <span data-count="modules">13</span> JavaScript modules of core</summary>
+            <summary>All <span data-count="modules">14</span> JavaScript modules of core</summary>
             <div class="docs-demo__stage">
             <div class="luz-table-wrap" role="region" aria-label="JavaScript modules" tabindex="0">
               <table class="luz-table">
@@ -42,7 +42,7 @@ initTabs();</code></pre>
                   <tr><th scope="col">Module</th><th scope="col">What it does</th><th scope="col">Key exports</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td data-label="Module"><div><code>luz.js</code></div></td><td data-label="What it does"><div>Entry: re-exports every module and initializes them all on load</div></td><td data-label="Key exports"><div>Everything below</div></td></tr>
+                  <tr><td data-label="Module"><div><code>luz.js</code></div></td><td data-label="What it does"><div>Entry: re-exports every module but the ones loaded on demand and <code>toast.js</code>, and initializes them all on load</div></td><td data-label="Key exports"><div>Everything below</div></td></tr>
                   <tr><td data-label="Module"><div><code>theme.js</code></div></td><td data-label="What it does"><div>Switching to a look of your own; the color mode is <code>theme-mode.js</code>'s</div></td><td data-label="Key exports"><div><code>applyTheme</code></div></td></tr>
                   <tr><td data-label="Module"><div><code>theme-mode.js</code></div></td><td data-label="What it does"><div>The <code>&lt;luz-theme-mode&gt;</code> element, in a chunk of its own, loaded on demand</div></td><td data-label="Key exports"><div>None: importing it defines the element</div></td></tr>
                   <tr><td data-label="Module"><div><code>theme-boot.js</code></div></td><td data-label="What it does"><div>A classic script for the <code>&lt;head&gt;</code>: the color mode before the first paint</div></td><td data-label="Key exports"><div>None</div></td></tr>
@@ -54,6 +54,7 @@ initTabs();</code></pre>
                   <tr><td data-label="Module"><div><code>i18n.js</code></div></td><td data-label="What it does"><div>Text the scripts write, in the language of the nearest <code>lang</code>: English in the entry, other languages fetched when a page uses them</div></td><td data-label="Key exports"><div><code>t</code>, <code>getLang</code>, <code>registerLocale</code>, <code>loadLocales</code></div></td></tr>
                   <tr><td data-label="Module"><div><code>utils.js</code></div></td><td data-label="What it does"><div>Pure helpers</div></td><td data-label="Key exports"><div><code>formatTime</code>, <code>escapeHtml</code>, <code>calculateProgress</code></div></td></tr>
                   <tr><td data-label="Module"><div><code>table-sort.js</code></div></td><td data-label="What it does"><div>Sorts a table in the browser: a heading marked <code>data-luz-sort</code> becomes a button. Loaded on demand, only on a page that has one</div></td><td data-label="Key exports"><div><code>initTableSort(root, t)</code></div></td></tr>
+                  <tr><td data-label="Module"><div><code>toast.js</code></div></td><td data-label="What it does"><div>Shows a short message in the corner of the window. Not in <code>luz.js</code>: import it where you use it</div></td><td data-label="Key exports"><div><code>showToast</code>, <code>closeToast</code></div></td></tr>
                   <tr><td data-label="Module"><div><code>midi.js</code></div></td><td data-label="What it does"><div>MIDI parser and Web Audio scheduler, loaded on demand</div></td><td data-label="Key exports"><div><code>MidiPlayer</code></div></td></tr>
                 </tbody>
               </table>
@@ -82,6 +83,7 @@ initTabs();</code></pre>
                 <tr><td data-label="Component"><div><a href="/docs/components/modal/">Modal</a></div></td><td data-label="Without JavaScript"><div>Opens where the browser supports <code>command</code>; elsewhere the open button does nothing</div></td></tr>
                 <tr><td data-label="Component"><div><a href="/docs/components/code/">Code</a></div></td><td data-label="Without JavaScript"><div>Plain text, no colours</div></td></tr>
                 <tr><td data-label="Component"><div><a href="/docs/components/table/">Table</a></div></td><td data-label="Without JavaScript"><div>A heading with a link sorts on the server; a plain heading is not sortable. Rows are never hidden</div></td></tr>
+                <tr><td data-label="Component"><div><a href="/docs/components/toast/">Toast</a></div></td><td data-label="Without JavaScript"><div>Does not exist: show the result on the page too</div></td></tr>
                 <tr><td data-label="Component"><div><a href="/docs/catalog/timeline/">Timeline</a></div></td><td data-label="Without JavaScript"><div>An ordered list with a line and a dot per item; every item is visible</div></td></tr>
                 <tr><td data-label="Component"><div><a href="/docs/catalog/sidebar/">Sidebar</a></div></td><td data-label="Without JavaScript"><div>Works, drawer included; the current link does not follow the scroll</div></td></tr>
                 <tr><td data-label="Component"><div><a href="/docs/catalog/toc/">Table of contents</a> and other <code>data-luz-spy</code> lists</div></td><td data-label="Without JavaScript"><div>Links to the sections; no link is marked as the one in view</div></td></tr>

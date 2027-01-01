@@ -66,7 +66,7 @@ export function panel({ t, html }) {
 
   const posts = [
     ["2026-10-12", 1],
-    ["2026-10-09", 2],
+    ["2026-10-11", 2],
     ["2026-10-04", 3],
   ];
   const postList = `<ul class="luz-post-list luz-post-list--compact" role="list">${posts

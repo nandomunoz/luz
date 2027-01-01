@@ -164,12 +164,12 @@
 }
 
 /* Solid surface under the --luz-text-on-fill check mark */
-.luz-check-item input[type="checkbox"]:checked {
+.luz-check-item input[type="checkbox"]:is(:checked, :indeterminate) {
   background: var(--luz-brand-fill);
   border-color: var(--luz-brand-fill);
 }
 
-.luz-check-item input[type="checkbox"]:checked::after {
+.luz-check-item input[type="checkbox"]:is(:checked, :indeterminate)::after {
   content: "";
   position: absolute;
   inset-inline-start: 4px;
@@ -181,6 +181,17 @@
   border: solid var(--luz-text-on-fill);
   border-width: 0 2px 2px 0;
   transform: rotate(40deg);
+}
+
+/* Mixed: some of the boxes it stands for are ticked. A dash, not a check
+   mark, also when the box is ticked underneath. Only a script sets it */
+.luz-check-item input[type="checkbox"]:indeterminate::after {
+  inset-inline-start: 3px;
+  inset-block-start: calc(50% - 1px);
+  inline-size: 8px;
+  block-size: 0;
+  border-width: 0 0 2px;
+  transform: none;
 }
 
 .luz-check-item input[type="radio"]:checked {
@@ -301,19 +312,19 @@
    -------------------------------------------------------------------------- */
 
 @media (forced-colors: active) {
-  .luz-check-item input[type="checkbox"]:checked,
+  .luz-check-item input[type="checkbox"]:is(:checked, :indeterminate),
   .luz-check-item input[type="radio"]:checked::after,
   .luz-toggle__track,
   .luz-toggle__thumb {
     forced-color-adjust: none;
   }
 
-  .luz-check-item input[type="checkbox"]:checked {
+  .luz-check-item input[type="checkbox"]:is(:checked, :indeterminate) {
     background: Highlight;
     border-color: Highlight;
   }
 
-  .luz-check-item input[type="checkbox"]:checked::after {
+  .luz-check-item input[type="checkbox"]:is(:checked, :indeterminate)::after {
     border-color: HighlightText;
   }
 
