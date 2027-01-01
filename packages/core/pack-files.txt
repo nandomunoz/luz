@@ -112,6 +112,9 @@ dist/theme.js
 dist/theme.min.js
 dist/themes/_template.css
 dist/themes/_template.min.css
+dist/toast.d.ts
+dist/toast.js
+dist/toast.min.js
 dist/utils.d.ts
 dist/utils.js
 dist/utils.min.js

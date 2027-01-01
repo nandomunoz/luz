@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Botón
 description: Inicia una acción en la página actual, como guardar, enviar o abrir un diálogo.
-source: a00e6baba9ad
+source: 0e75e304ad9a
 reviewed: false
 -->
     <div class="docs-component" id="c-button">
@@ -31,7 +31,8 @@ reviewed: false
             <div class="o-row">
               <button class="luz-btn luz-btn--primary" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h2.5l2.2 10.5h9.6L19.5 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>Add to cart</button>
               <a class="luz-btn luz-btn--outline" href="#c-button">Next step<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-luz-flip><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-              <button class="luz-btn luz-btn--ghost" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="u-sr-only">Add</span></button>
+              <button class="luz-btn luz-btn--ghost luz-btn--icon" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="u-sr-only">Add</span></button>
+              <button class="luz-btn luz-btn--ghost luz-btn--icon" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4l2.5 5.1 5.5 .8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z"/></svg><span class="u-sr-only">Favourite</span></button>
             </div>
             <div class="o-row">
               <button class="luz-btn luz-btn--primary" type="button" disabled>Disabled</button>
@@ -144,9 +145,26 @@ reviewed: false
 &lt;/a&gt;
 
 &lt;!-- Icon only: the name is real text, hidden from the eye --&gt;
-&lt;button class=&quot;luz-btn luz-btn--ghost&quot; type=&quot;button&quot;&gt;
+&lt;button class=&quot;luz-btn luz-btn--ghost luz-btn--icon&quot; type=&quot;button&quot;&gt;
   &lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;24&quot; height=&quot;24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&lt;path d=&quot;M12 5v14M5 12h14&quot;/&gt;&lt;/svg&gt;
   &lt;span class=&quot;u-sr-only&quot;&gt;Add&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+            </div>
+            <p>Solo un icono, en un cuadrado: una barra de herramientas, el final de una fila, un favorito que se activa y se desactiva. El nombre sigue siendo texto:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">HTML</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-button-icon-only" aria-label="Copy the icon-only button markup">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="Icon-only button markup"><code id="code-button-icon-only">&lt;button class=&quot;luz-btn luz-btn--ghost luz-btn--icon&quot; type=&quot;button&quot;&gt;
+  &lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;24&quot; height=&quot;24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&lt;path d=&quot;M12 5v14M5 12h14&quot;/&gt;&lt;/svg&gt;
+  &lt;span class=&quot;u-sr-only&quot;&gt;Add&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- On or off: your script changes aria-pressed, never the name --&gt;
+&lt;button class=&quot;luz-btn luz-btn--ghost luz-btn--icon&quot; type=&quot;button&quot; aria-pressed=&quot;true&quot;&gt;
+  &lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;24&quot; height=&quot;24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;&lt;path d=&quot;M12 4l2.5 5.1 5.5 .8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z&quot;/&gt;&lt;/svg&gt;
+  &lt;span class=&quot;u-sr-only&quot;&gt;Favourite&lt;/span&gt;
 &lt;/button&gt;</code></pre>
             </div>
             <h3 id="variants">Variantes y opciones</h3>
@@ -165,12 +183,14 @@ reviewed: false
                   <tr><td data-label="Clase o atributo"><div><code>.luz-btn--sm</code></div></td><td data-label="Efecto"><div>36 px de alto, texto pequeño</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>.luz-btn--lg</code></div></td><td data-label="Efecto"><div>56 px de alto, texto base</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>.luz-btn--block</code></div></td><td data-label="Efecto"><div>Ocupa el ancho del contenedor: para tarjetas, formularios o cajones, no para columnas anchas</div></td></tr>
+                  <tr><td data-label="Clase o atributo"><div><code>.luz-btn--icon</code></div></td><td data-label="Efecto"><div>Un cuadrado con la altura de su tamaño, para un botón que solo contiene un icono</div></td></tr>
+                  <tr><td data-label="Clase o atributo"><div><code>aria-pressed="true"</code></div></td><td data-label="Efecto"><div>En <code>.luz-btn--icon</code>: una barra bajo el icono, para un botón que está activado</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>&lt;svg&gt;</code> dentro</div></td><td data-label="Efecto"><div>Un icono de 16 × 16 px, antes o después de la etiqueta, a poca distancia de ella y del color del texto</div></td></tr>
                   <tr><td data-label="Clase o atributo"><div><code>disabled</code></div></td><td data-label="Efecto"><div>Texto atenuado, borde discontinuo y sin eventos de puntero</div></td></tr>
                 </tbody>
               </table>
             </div>
-            <p>La altura predeterminada es 44 px. El icono mide 16 px en todos los tamaños.</p>
+            <p>La altura predeterminada es 44 px. El icono mide 16 px en todos los tamaños. Un botón de solo icono mide 44 × 44 px, 36 × 36 px con <code>.luz-btn--sm</code> y 56 × 56 px con <code>.luz-btn--lg</code>.</p>
             <h3 id="how">Cómo funciona</h3>
             <p>Un <code>&lt;button&gt;</code> (o <code>&lt;a&gt;</code>) nativo con clases de <code>components/button.css</code>. No necesita JavaScript.</p>
             <ul>
@@ -186,7 +206,8 @@ reviewed: false
             <p>Con Tab se llega al botón; Enter o Espacio lo activa. Un enlace con aspecto de botón solo responde a Enter, como cualquier enlace.</p>
             <ul>
               <li>No hace falta ARIA: la etiqueta visible es el nombre.</li>
-              <li>Un icono lleva <code>aria-hidden="true"</code> y <code>focusable="false"</code>: la etiqueta da nombre al botón. Un botón que solo tiene un icono toma su nombre de un texto con <code>.u-sr-only</code>, no de un <code>aria-label</code>: ese texto se traduce con la página.</li>
+              <li>Un icono lleva <code>aria-hidden="true"</code> y <code>focusable="false"</code>: la etiqueta da nombre al botón. Un botón que solo tiene un icono toma su nombre de un texto con <code>.u-sr-only</code>, no de un <code>aria-label</code>: ese texto se traduce con la página. Sin nombre, un lector de pantalla solo dice «botón».</li>
+              <li>Un botón de solo icono que activa y desactiva algo lleva <code>aria-pressed</code>, <code>true</code> o <code>false</code>, y conserva su nombre: «Favorito, pulsado». Lo cambia tu script. Si lo que cambia es el icono (Reproducir, Pausar), cambia el nombre y no pongas <code>aria-pressed</code>.</li>
               <li>Tab omite los botones desactivados y es posible que los lectores de pantalla no los encuentren: es preferible usar un botón activo que explique qué falta.</li>
             </ul>
             <p class="docs-view__xref">El <a href="#contrast">contraste y el foco</a> están en la pestaña Diseño.</p>
@@ -253,8 +274,8 @@ reviewed: false
             <p class="docs-demo__note">Medido a partir de los valores de los tokens de cada modo y redondeado hacia abajo. El mínimo requerido es el de WCAG 2.2 AA: 4,5:1 para texto y 3:1 para anillos de foco, bordes e iconos. El texto desactivado no tiene un mínimo WCAG; LUZ exige 3:1.</p>
             <ul>
               <li><strong>Foco:</strong> todas las variantes tienen un contorno de 2 px <code>--luz-focus-ring</code>, situado a 2 px del botón.</li>
-              <li><strong>No depende solo del color:</strong> un botón desactivado tiene un borde discontinuo; en la variante de contorno, el borde y el texto usan el color de marca.</li>
-              <li><strong>Objetivo táctil:</strong> 44 px de alto de forma predeterminada y 36 px para <code>.luz-btn--sm</code>, con o sin ancho completo. Usa el tamaño predeterminado cuando se vaya a pulsar con el pulgar (44 px es el objetivo mejorado de WCAG 2.5.5, nivel AAA).</li>
+              <li><strong>No depende solo del color:</strong> un botón desactivado tiene un borde discontinuo; un botón de solo icono pulsado tiene una barra bajo el icono; en la variante de contorno, el borde y el texto usan el color de marca.</li>
+              <li><strong>Objetivo táctil:</strong> 44 px de alto de forma predeterminada y 36 px para <code>.luz-btn--sm</code>, con o sin ancho completo, y tan ancho como alto en <code>.luz-btn--icon</code>. Usa el tamaño predeterminado cuando se vaya a pulsar con el pulgar (44 px es el objetivo mejorado de WCAG 2.5.5, nivel AAA).</li>
             </ul>
             <h3 id="tokens">Tokens que usa</h3>
             <p>Los 26 tokens que lee <code>components/button.css</code>, agrupados por familia. Cada familia enlaza a su página, donde aparecen los valores de todos los modos. En Figma son variables con los mismos nombres: consulta <a href="/docs/tokens/figma/">Tokens en Figma</a>.</p>
