@@ -89,7 +89,7 @@ import { renderPage, scanSite } from "../scripts/docs-site/site.js";
 import { TOOLS } from "../scripts/luz-packages.js";
 import { SITE_URL } from "../vite.config.js";
 import { FITS_KINDS } from "../scripts/docs-site/kinds.js";
-import { USAGE } from "../packages/check/src/cli.js";
+import { USAGE } from "../packages/check/src/usage.js";
 import { MESSAGES, docsUrl } from "../packages/check/src/messages.js";
 import { buildReport, finding } from "../packages/check/src/report.js";
 import { wordsOf } from "./helpers/check-run.js";

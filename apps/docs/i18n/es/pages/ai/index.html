@@ -2,7 +2,7 @@
 title: Trabajar con IA
 description: Qué puede leer un agente de programación con IA, cómo comprobar lo que ha escrito y qué revisor de accesibilidad puedes darle.
 keywords: llms.txt, agente, Claude, Copilot, Cursor, manifiesto, comprobación
-source: 6fb594a5708f
+source: 97986ff161df
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="skill">
@@ -81,7 +81,9 @@ npx @luz-ds/check@0.5.1 src --json</code></pre>
       </div>
       <h3 class="docs-subhead" id="check-output">Qué muestra</h3>
       <p>Una línea por cada hallazgo, en el orden de los archivos y las líneas: un símbolo (<code>✗</code> bloquea, <code>!</code> avisa), la ubicación, la regla y una frase que explica qué está mal y qué hacer. Después de un hallazgo sobre un token de color aparecen las líneas donde se definieron los colores.</p>
-      <p>La última línea cuenta los hallazgos encontrados en los archivos que ha leído.</p>
+      <p>La última línea cuenta los hallazgos encontrados en los archivos que ha leído. Las líneas anteriores dicen cuánto CSS ha leído y nombran los archivos del proyecto con CSS que no ha leído, para que una ejecución sin hallazgos nunca los oculte. No son hallazgos y nunca cambian el código de salida.</p>
+      <p>Para leer esos archivos, nómbralos en el comando o añade su extensión con <code>--ext</code>. Deja fuera <code>node_modules</code>, <code>dist</code>, <code>build</code>, <code>out</code>, <code>coverage</code>, <code>vendor</code> y las carpetas que empiezan por un punto.</p>
+      <p>En una plantilla, como un archivo <code>.vue</code>, lee los nombres de clases y de tokens del <code>&lt;style&gt;</code>, y no el resto de su CSS.</p>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">Output</span>
@@ -92,7 +94,9 @@ npx @luz-ds/check@0.5.1 src --json</code></pre>
 ! site.css:8:3 css/literal-colour  color is set to #1a5fb4; use a token, such as var(--luz-brand-fill)
 ✗ theme.css:3:3 theme/contrast  light: --luz-text-secondary on surface-page is 2.8:1, needs 4.5:1 (text); change one of the two
     --luz-text-secondary: #999999 is set in theme.css:3
-✗ 3 blocking and 1 warning in 3 files (manifests: @luz-ds/core 0.1.0 from node_modules)</code></pre>
+  CSS read: 2 stylesheets (64 lines)
+  CSS not read: 1 file (210 lines): src/App.vue
+✗ 3 blocking and 1 warning in 3 files, some CSS not read (manifests: @luz-ds/core 0.1.0 from node_modules)</code></pre>
       </div>
       <p>La parte <code>(manifests: …)</code> indica con qué versión de LUZ se han comprobado los nombres y de dónde procede: de tu <code>node_modules</code> o de la copia incluida con el comando.</p>
       <h3 class="docs-subhead" id="check-json">El informe JSON</h3>
@@ -120,6 +124,12 @@ npx @luz-ds/check@0.5.1 src --json</code></pre>
             <tr><td data-label="Campo"><div><code>summary.ignored</code></div></td><td data-label="Tipo"><div>número</div></td><td data-label="Qué es"><div>Cuántos hallazgos ha eliminado <code>ignore</code> en la configuración</div></td></tr>
             <tr><td data-label="Campo"><div><code>summary.off</code></div></td><td data-label="Tipo"><div>número</div></td><td data-label="Qué es"><div>Cuántas reglas ha desactivado la configuración</div></td></tr>
             <tr><td data-label="Campo"><div><code>summary.truncated</code></div></td><td data-label="Tipo"><div>booleano</div></td><td data-label="Qué es"><div>Verdadero si se ha truncado la lista de hallazgos; los recuentos anteriores están completos</div></td></tr>
+            <tr><td data-label="Campo"><div><code>css</code></div></td><td data-label="Tipo"><div>objeto o null</div></td><td data-label="Qué es"><div>Cuánto CSS ha leído y qué ha dejado sin leer. Null cuando no se ha contado</div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.sheets</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Las hojas de estilo que ha leído: <code>files</code> y <code>lines</code>, dos números</div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.styles</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Las páginas y plantillas con un <code>&lt;style&gt;</code> cuyos nombres ha leído: <code>files</code> y <code>lines</code></div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.unread</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>Los archivos del proyecto con CSS que no ha leído: <code>files</code> y <code>lines</code></div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.unread.complete</code></div></td><td data-label="Tipo"><div>booleano</div></td><td data-label="Qué es"><div>Falso cuando se ha detenido en un límite, así que puede haber más</div></td></tr>
+            <tr><td data-label="Campo"><div><code>css.unread.paths</code></div></td><td data-label="Tipo"><div>lista de cadenas</div></td><td data-label="Qué es"><div>Los primeros 20 de esos archivos, ordenados</div></td></tr>
             <tr><td data-label="Campo"><div><code>config</code></div></td><td data-label="Tipo"><div>objeto</div></td><td data-label="Qué es"><div>La configuración que se ha leído</div></td></tr>
             <tr><td data-label="Campo"><div><code>config.file</code></div></td><td data-label="Tipo"><div>cadena o null</div></td><td data-label="Qué es"><div>El archivo de configuración o null si no había ninguno</div></td></tr>
             <tr><td data-label="Campo"><div><code>config.off</code></div></td><td data-label="Tipo"><div>lista de cadenas</div></td><td data-label="Qué es"><div>Las reglas que ha desactivado la configuración</div></td></tr>

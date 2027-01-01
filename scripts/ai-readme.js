@@ -80,7 +80,7 @@ export function olderBreaking(changelog, skip = new Set()) {
 const code = (text) => `\`${text}\``;
 const list = (names) => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 /** The command that says it for one project, and its page. */
-const UPGRADE = `${code("npx @luz-ds/ai@latest upgrade")} says which of them touch your project: ${SITE_URL}docs/get-started/upgrade/`;
+const UPGRADE = `To know which of them touch the project, ask the person first; with their yes, run ${code("npx @luz-ds/ai@latest upgrade")}, which only reads: ${SITE_URL}docs/get-started/upgrade/`;
 /** An item's own text must not be able to close or open the block. */
 const safe = (text) => text.replaceAll("<!--", "&lt;!--");
 
@@ -156,6 +156,7 @@ export function renderAiSection({ name, manifest, changelog, siteUrl, checkVersi
 
   out.push("### Check what you write", "");
   out.push(`Run ${code(`npx @luz-ds/check${pin} <files>`)} on every HTML and CSS file you write, and fix what it reports. To add the accessibility reviewer to the project, ask the person first; with their yes, run ${code("npx @luz-ds/ai@latest add luz-agent-accessibility --for claude")} (${code("--dry-run")} shows it first, and it never overwrites a file that exists).`);
+  out.push("", `If the project has a ${code("package.json")} and no ${code("@luz-ds/check")} in it, propose the check as a tool of the project: ${code("npm install --save-dev @luz-ds/check")} and the script ${code('"check:luz": "luz-check src"')}, with the folder of its sources. Add them only when the person says yes.`);
   // True of check, which the block names: of this package only when this package is check or check has no release either
   if (!released && !(checkVersion && checkVersion !== "0.0.0")) out.push("", `${code("@luz-ds/check")} is not on npm yet: it ships with the first release.`);
   out.push("", END);

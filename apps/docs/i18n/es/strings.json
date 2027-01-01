@@ -222,5 +222,11 @@
   "ai.agents.need.luz-meta": "La cabecera de tus páginas y los ficheros de alrededor (descripción, tarjetas sociales, datos estructurados, robots.txt, sitemap) bien escritos",
   "ai.agents.need.luz-license": "La licencia MIT y los avisos de trabajo de terceros junto a lo que publica tu proyecto",
   "upgrade.changelog": "Los detalles están en el registro de cambios de",
-  "upgrade.quiet": "Estas versiones no te piden nada"
+  "upgrade.quiet": "Estas versiones no te piden nada",
+  "needs.need": "Necesito",
+  "needs.use": "Usa",
+  "needs.page": "Página",
+  "needs.file": "Hoja de estilos",
+  "needs.components": "Todo esto está en luz.css, así que no hay nada más que enlazar.",
+  "needs.catalog": "Cada una tiene su propia hoja de estilos, que enlazas después de core."
 }

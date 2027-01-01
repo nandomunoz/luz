@@ -9,11 +9,13 @@
  * built-in left as an import. Not minified (people and the security audit
  * read it), no source map, and the `sample` of each message of messages.js
  * left out (it is what tests/check-messages.test.js renders, never what the
- * tool says), and nothing in it that changes between runs: the
- * paths in its comments are relative to the repository, and the shebang is
- * the one line esbuild writes first. `packages: "external"` keeps a bare
+ * tool says) and so are the line comments of the contrast engine's list of pairs
+ * (they stay in packages/tokens/lib/contrast.js), and nothing in it that changes between runs: the
+ * shebang is the one line esbuild writes first. `packages: "external"` keeps a bare
  * import an import, which tests/check-capabilities.test.js then rejects,
- * instead of inlining a file of node_modules into a published tool.
+ * instead of inlining a file of node_modules into a published tool. The
+ * indentation is a tab and not two spaces (tidied), which a reader sees the
+ * same and the download does not.
  *
  * and, beside it, the facts of this release for a project that has no
  * node_modules/@luz-ds (it uses a CDN), as DATA the tool reads at run time and
@@ -35,6 +37,11 @@
  * build, no date and no path. `pnpm build` runs the packages first, so their
  * manifests are there.
  *
+ * and the text of `luz-check --help` (src/usage.js), which the command prints
+ * when it is asked and never loads otherwise:
+ *
+ *   packages/check/dist/help.txt
+ *
  * and the accessibility reviewer `luz-check agent` prints (f5-ai-ready.md 5.8,
  * 8 "The published agent"):
  *
@@ -49,8 +56,8 @@
  * that is not closed or is nested, a forbidden string in what leaves the
  * repo, or a result over 12 KiB. Never inlined in the bundle.
  *
- * buildCheck({ outdir }) writes <outdir>/luz-check.js, <outdir>/data/ and
- * <outdir>/agents/ and returns esbuild's metafile, so a test reads exactly
+ * buildCheck({ outdir }) writes <outdir>/luz-check.js, <outdir>/help.txt,
+ * <outdir>/data/ and <outdir>/agents/ and returns esbuild's metafile, so a test reads exactly
  * what `pnpm build` would write; importing this file builds nothing.
  *
  * Usage: node scripts/build-check.js (from the repo root)
@@ -59,6 +66,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { USAGE } from "../packages/check/src/usage.js";
 import { colourTokens } from "../packages/check/src/rules/theme.js";
 import { parseRules } from "../packages/tokens/lib/theme.js";
 
@@ -312,11 +320,25 @@ const withoutSamples = {
   name: "luz-check-no-samples",
   setup(build) {
     build.onLoad({ filter: /[\\/]check[\\/]src[\\/]messages\.js$/ }, (args) => ({
-      contents: readFileSync(args.path, "utf-8").replace(/\n[ \t]*sample: \{[^\n]*\},(?=\n)/g, ""),
+      contents: readFileSync(args.path, "utf-8").replace(/\n[ \t]*(?:sample: \{[^\n]*\},|\/\/[^\n]*)(?=\n)/g, ""),
       loader: "js",
     }));
   },
 };
+
+/** The lines of contrast.js that are only a `//` comment: esbuild keeps the ones inside a list, and the list of pairs is half comments. */
+const withoutPairNotes = {
+  name: "luz-check-no-pair-notes",
+  setup(build) {
+    build.onLoad({ filter: /[\\/]tokens[\\/]lib[\\/]contrast\.js$/ }, (args) => ({
+      contents: readFileSync(args.path, "utf-8").replace(/^[ \t]*\/\/.*$/gm, ""),
+      loader: "js",
+    }));
+  },
+};
+
+/** What esbuild writes, lighter and as readable: a tab for two spaces of indentation, no hint for a minifier and no line with the path of a module. */
+export const tidied = (code) => code.replace(/^(?: {2})+/gm, (spaces) => "\t".repeat(spaces.length / 2)).replaceAll("/* @__PURE__ */ ", "").replace(/^\/\/ packages\/.*\n/gm, "");
 
 /**
  * @param {object} [options]
@@ -345,14 +367,16 @@ export async function buildCheck({ outdir = defaultOutdir } = {}) {
     target: "node20",
     packages: "external",
     metafile: true,
-    plugins: [withoutSamples],
+    plugins: [withoutSamples, withoutPairNotes],
     banner: { js: "#!/usr/bin/env node" },
     minify: false,
     legalComments: "inline",
     logLevel: "warning",
   });
+  writeFileSync(outfile, tidied(readFileSync(outfile, "utf-8")), "utf-8");
   chmodSync(outfile, 0o755);
   writeData(folder);
+  writeFileSync(resolve(folder, "help.txt"), `${USAGE}\n`, "utf-8");
   mkdirSync(resolve(folder, "agents"), { recursive: true });
   writeFileSync(resolve(folder, "agents", `${AGENT_NAME}.md`), agent, "utf-8");
   return { outfile, metafile };

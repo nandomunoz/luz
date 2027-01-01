@@ -193,7 +193,7 @@ The core JS (`luz.js`) provides no-dependency implementations of:
 
 No breaking changes in 0.6.1.
 
-Coming from an older version, read every line above yours. `npx @luz-ds/ai@latest upgrade` says which of them touch your project: https://luzds.com/docs/get-started/upgrade/
+Coming from an older version, read every line above yours. To know which of them touch the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest upgrade`, which only reads: https://luzds.com/docs/get-started/upgrade/
 
 - **0.5.0**: The sidebar is the colour of the page in light, in high contrast and in… **Breaking:** in light and in high contrast `.luz-sidebar` is no longer a dark panel. To keep it dark, set the `--luz-sidebar-*` tokens in your own CSS, with the values they had in `@luz-ds/tokens` 0.4.1.
 - **0.4.0**: **Breaking:** the four chart sheets move from core to catalog. `.luz-bar-list`, `.luz-column-chart`, `.luz-stacked-bar` and `.luz-heat-map` leave `@luz-ds/core/components/*` and are now `@luz-ds/catalog/components/bar-list.css`, `column-chart.css`, `stacked-bar.css` and…
@@ -220,6 +220,8 @@ This package needs `@luz-ds/tokens` loaded first.
 ### Check what you write
 
 Run `npx @luz-ds/check@0.5.1 <files>` on every HTML and CSS file you write, and fix what it reports. To add the accessibility reviewer to the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists).
+
+If the project has a `package.json` and no `@luz-ds/check` in it, propose the check as a tool of the project: `npm install --save-dev @luz-ds/check` and the script `"check:luz": "luz-check src"`, with the folder of its sources. Add them only when the person says yes.
 
 <!-- luz:ai-agents:end -->
 

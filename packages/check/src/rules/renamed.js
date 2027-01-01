@@ -20,6 +20,8 @@
  * `luz-masthead`. A name of the current table is never in here, so a project
  * on catalog 0.2 (whose manifests still know the old names) is not told.
  */
+import { addressOf } from "./shared.js";
+
 const BLOCKS = {
   "luz-landing-hero": "luz-hero",
   "luz-landing-section": "luz-section",
@@ -93,8 +95,7 @@ const PINNED = /@luz-ds\/catalog@0\.[0-2]\./;
 /** Does a markup file link a catalog release that still has the old names? */
 export function pinsOldRelease(records) {
   for (const record of records) {
-    const url = record.name === "link" ? record.attrs.get("href") : record.name === "script" ? record.attrs.get("src") : undefined;
-    if (url !== undefined && PINNED.test(url.value)) return true;
+    if (PINNED.test(addressOf(record))) return true;
   }
   return false;
 }

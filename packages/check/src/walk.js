@@ -2,7 +2,7 @@
  * LUZ check: which files are read, and how (f5-ai-ready.md 5.3 "Paths", 8
  * "Paths", "Symlinks", "Size limits"; the review answers of security-auditor).
  *
- *   collect(inputs, { cwd, ext = [], ignore = [], limits = LIMITS })
+ *   collect(inputs, { cwd, ext = [], ignore = [], limits = LIMITS, every = false, skip })
  *     -> { files: [{ path, kind, text }], skipped: [{ file, reason }],
  *          missing: [input], ignored: number }
  *   matchGlob(pattern, path) -> boolean      `*`, `**` and `?`, no backtracking blow-up
@@ -12,7 +12,9 @@
  * An input is a file, a directory (walked: .html .htm .css and the --ext
  * extensions) or a glob. Paths are relative to `cwd`, written with "/",
  * sorted, each file once; `kind` is "html", "css" or "template" (a file of
- * --ext, read as HTML-like text).
+ * --ext, read as HTML-like text). With `every` any other file that may be text
+ * is read too, as "other": project.js looks for a name in the whole project.
+ * A file `skip` says yes to is passed by: it was read before.
  *
  * What it does not do, on purpose: it never follows a symbolic link (a link
  * is listed as skipped, named on the command line or found in a walk), reads
@@ -41,6 +43,8 @@ const DEFAULT_EXT = [
   [".css", "css"],
 ];
 const NEVER_ENTERED = new Set([".git", "node_modules"]);
+// What is never text a person wrote: media, fonts, archives, maps and lock files
+const NOT_TEXT = /\.(?:png|jpe?g|gif|webp|avif|ico|svg|mp[34]|webm|og[gv]|wav|woff2?|[ot]tf|eot|pdf|zip|gz|br|wasm|map|lock)$|[-.]lock\.(?:json|ya?ml)$/i;
 const CHUNK = 64 * 1024;
 
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
@@ -137,16 +141,16 @@ export function readLimited(absolute, max) {
 
 /**
  * @param {string[]} inputs files, directories and globs, as typed
- * @param {{ cwd: string, ext?: string[], ignore?: string[], limits?: typeof LIMITS }} options
+ * @param {{ cwd: string, ext?: string[], ignore?: string[], limits?: typeof LIMITS, every?: boolean, skip?: (path: string) => boolean }} options
  */
-export function collect(inputs, { cwd, ext = [], ignore = [], limits = LIMITS } = {}) {
+export function collect(inputs, { cwd, ext = [], ignore = [], limits = LIMITS, every = false, skip: isSkipped = () => false } = {}) {
   const base = resolve(cwd);
   const kinds = new Map(DEFAULT_EXT);
   for (const extension of ext) kinds.set(String(extension).toLowerCase(), "template");
   const kindOf = (path) => {
     const name = path.slice(path.lastIndexOf("/") + 1);
     const dot = name.lastIndexOf(".");
-    return dot <= 0 ? null : (kinds.get(name.slice(dot).toLowerCase()) ?? null);
+    return dot <= 0 ? null : (kinds.get(name.slice(dot).toLowerCase()) ?? (every && !NOT_TEXT.test(name) ? "other" : null));
   };
 
   const patterns = ignore.map(compile);
@@ -216,7 +220,7 @@ export function collect(inputs, { cwd, ext = [], ignore = [], limits = LIMITS } 
       return;
     }
     const kind = kindOf(path);
-    if (kind === null || (match && !match(path))) return;
+    if (kind === null || isSkipped(path) || (match && !match(path))) return;
     if (isIgnored(path)) {
       ignored++;
       return;

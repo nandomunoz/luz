@@ -37,6 +37,8 @@ import { BASE, PUBLISHED } from "./luz-packages.js";
 import { CASCADE, FITS_KINDS, fileKinds, isKindFile, kindPatterns } from "./docs-site/kinds.js";
 import { FILES, catalogComponents, catalogFilesIn, minified } from "./docs-site/snippets.js";
 import { decodeEntities } from "./docs-site/html.js";
+import { needRows } from "./docs-site/needs.js";
+import { scanSite } from "./docs-site/site.js";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL = "packages/ai/skills/luz";
@@ -409,6 +411,18 @@ function tokenNames(root) {
 }
 
 /**
+ * The index by need of the docs (scripts/docs-site/needs.js), one line a need: the piece, its stylesheet in catalog, and its
+ * page. It covers what LUZ has, not only the blocks of this folder: an agent looks here before it writes a piece of its own.
+ */
+function needLines(root) {
+  return needRows(scanSite(join(root, "apps/docs"), root)).map(({ need, piece, id, page, sheet }) => {
+    const names = page.meta.keywords ? ` (${page.meta.keywords})` : "";
+    const link = sheet && sheet !== piece ? `, ${code(sheet)}` : "";
+    return `- ${need}${names}: ${code(piece)}${link}, ${page.route.slice("/docs/".length)}${id ? `#${id}` : ""}`;
+  });
+}
+
+/**
  * What a page is built from, as an index (references/components.md, read whole) and one file per piece
  * (references/components/<id>.md, read when the page needs that piece): a landing reads a handful of pieces, not all of them.
  */
@@ -431,6 +445,7 @@ function componentsReferences(root) {
       pieces[id] = [`# ${id}`, "", when, ...(needs.length ? ["", `Needs ${needs.map((f) => `\`${f}\``).join(" and ")} of catalog.`] : []), "", "```html", code, "```", ""].join("\n");
     }
   }
+  index.push("", "## By need", "", "What a person needs, other names for it in brackets, the class or the element LUZ has for it, the stylesheet of catalog when it is a piece of catalog, and its page, under `https://luzds.com/docs/`. Look here before you write a piece of your own.", "", ...needLines(root));
   index.push("", "## Tokens", "", "A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
   for (const [title, list] of tokenNames(root)) index.push(`- ${title}: ${list.map((n) => `\`${n}\``).join(", ")}`);
   index.push("");

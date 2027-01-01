@@ -184,6 +184,14 @@ function readPackage(classesPath, elementsPath, pkg, unbundled, derive = false, 
   return { ...classes, elements };
 }
 
+/** What `find` makes of the first node_modules/@luz-ds/<pkg> from `directory` up that it accepts, or null. */
+function nearest(directory, pkg, find) {
+  for (let current = directory; ; current = dirname(current)) {
+    const found = find(join(current, "node_modules", "@luz-ds", pkg));
+    if (found !== null || dirname(current) === current) return found;
+  }
+}
+
 /** The text of a file at most `max` bytes long, or null. */
 function readText(path, max) {
   const read = readLimited(path, max);
@@ -275,15 +283,7 @@ export function createFacts({ data }) {
     if (cached !== undefined) return cached;
     const parts = [];
     for (const pkg of PACKAGES) {
-      let part = null;
-      for (let current = directory; ; ) {
-        part = fromFolder(join(current, "node_modules", "@luz-ds", pkg), pkg);
-        if (part !== null) break;
-        const parent = dirname(current);
-        if (parent === current) break;
-        current = parent;
-      }
-      part ??= fromSnapshot(pkg);
+      const part = nearest(directory, pkg, (folder) => fromFolder(folder, pkg)) ?? fromSnapshot(pkg);
       if (part !== null) parts.push(part);
     }
     const key = parts.map((part) => ids.get(part) ?? ids.set(part, ids.size).get(part)).join(",");
@@ -300,18 +300,16 @@ export function createFacts({ data }) {
 
   /** LUZ's tokens as text, for the theme rules: the project's own first, unless `bundled`. -> { text, source } | null */
   function tokensFor(directory, bundled = false) {
-    for (let current = directory; !bundled; ) {
-      const folder = join(current, "node_modules", "@luz-ds", "tokens");
-      if (!tokenFiles.has(folder)) {
-        const named = readJson(join(folder, "package.json"), MAX_PACKAGE_JSON_BYTES);
-        tokenFiles.set(folder, isObject(named) && named.name === "@luz-ds/tokens" ? readText(join(folder, "dist", "tokens.css"), MAX_TOKENS_BYTES) : null);
-      }
-      const text = tokenFiles.get(folder);
-      if (text !== null) return { text, source: "node_modules" };
-      const parent = dirname(current);
-      if (parent === current) break;
-      current = parent;
-    }
+    const own = bundled
+      ? null
+      : nearest(directory, "tokens", (folder) => {
+          if (!tokenFiles.has(folder)) {
+            const named = readJson(join(folder, "package.json"), MAX_PACKAGE_JSON_BYTES);
+            tokenFiles.set(folder, isObject(named) && named.name === "@luz-ds/tokens" ? readText(join(folder, "dist", "tokens.css"), MAX_TOKENS_BYTES) : null);
+          }
+          return tokenFiles.get(folder);
+        });
+    if (own !== null) return { text: own, source: "node_modules" };
     const text = typeof data === "string" && data !== "" ? readText(join(data, "tokens", "tokens.css"), MAX_TOKENS_BYTES) : null;
     return text === null ? null : { text, source: "bundled" };
   }

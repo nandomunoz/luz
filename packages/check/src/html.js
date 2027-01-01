@@ -265,3 +265,17 @@ export function* scan(html, file = "<html>") {
     }
   }
 }
+
+/** The insides of the <style> elements of a text, [start, end] each, in one pass: a template is not HTML scan() can always read. */
+export function styleBlocks(text) {
+  const blocks = [];
+  const lower = text.toLowerCase();
+  for (let at = lower.indexOf("<style"); at !== -1; at = lower.indexOf("<style", at)) {
+    const start = lower.indexOf(">", at) + 1;
+    const end = lower.indexOf("</style", start);
+    if (start === 0 || end === -1) break;
+    blocks.push([start, end]);
+    at = end;
+  }
+  return blocks;
+}

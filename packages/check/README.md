@@ -26,6 +26,24 @@ The rules are in this version. They find a class or an element that LUZ does not
 
 It reads source files only. It does not check names, labels, alt text, headings or the language of a page, and a run with no findings says nothing about them.
 
+Before the last line it says how many stylesheets it read and how many lines they have, and names the files of the project with CSS that it did not read, so a run with no findings never hides them. Those two lines are not findings and never change the exit code.
+
+## In your project
+
+To run it after every change, and in your CI, install it for development and give it a script:
+
+```bash
+npm install --save-dev @luz-ds/check
+```
+
+```json
+"scripts": {
+  "check:luz": "luz-check src"
+}
+```
+
+Name the folder of your sources instead of `src`, and add `--ext .vue,.astro` for templates.
+
 ## The accessibility reviewer
 
 `agent` prints an agent definition for a project that uses an AI coding assistant: a read-only accessibility reviewer (it can read, search and list files, and write nothing) for WCAG 2.2 level AA and EN 301 549. It reads source files, so it gives advice from reading code, not test results. Copy it into your project:
@@ -68,6 +86,8 @@ Older versions: https://github.com/nandomunoz/luz/blob/main/packages/check/CHANG
 ### Check what you write
 
 Run `npx @luz-ds/check@0.5.1 <files>` on every HTML and CSS file you write, and fix what it reports. To add the accessibility reviewer to the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists).
+
+If the project has a `package.json` and no `@luz-ds/check` in it, propose the check as a tool of the project: `npm install --save-dev @luz-ds/check` and the script `"check:luz": "luz-check src"`, with the folder of its sources. Add them only when the person says yes.
 
 <!-- luz:ai-agents:end -->
 

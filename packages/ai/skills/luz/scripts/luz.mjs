@@ -1617,7 +1617,7 @@ const AGENTS_MD = [
   "Whatever you make or change here, with the skill or without it:",
   "",
   "- Use the plain HTML element first, then a LUZ component, then a class of your own in `@layer site`, and JavaScript in the page only when no element does the job. Never invent a `luz-*` class.",
-  "- After each change to HTML or CSS, run the LUZ check (`npx @luz-ds/check@latest` and the folder) and fix what it finds before you go on. It downloads the checker the first time: ask the person before the first run, and if they say no, tell them what was not checked.",
+  "- After each change to HTML or CSS, run the LUZ check (`npx @luz-ds/check@latest` and the folder) and fix what it finds before you go on. It downloads the checker the first time: ask the person before the first run, and if they say no, tell them what was not checked. If they want it in the project, `npm install --save-dev @luz-ds/check` adds it: never install it without their yes.",
   "- Stop and ask the person when an answer is missing, or when the same finding is still there after three fixes. Never hide a finding to make the check pass.",
   "- Work one section at a time, and say what is done and what comes next.",
   "- Done means the check passes and the page was looked at on a phone and on a wide screen. Say what nobody verified: labels, alt text, contrast, a screen reader.",

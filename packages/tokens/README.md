@@ -123,7 +123,7 @@ ET Book ships roman, italic, semi-bold and bold. Sans and mono are system stacks
 
 No breaking changes in 0.6.1.
 
-Coming from an older version, read every line above yours. `npx @luz-ds/ai@latest upgrade` says which of them touch your project: https://luzds.com/docs/get-started/upgrade/
+Coming from an older version, read every line above yours. To know which of them touch the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest upgrade`, which only reads: https://luzds.com/docs/get-started/upgrade/
 
 - **0.5.0**: The sidebar is the colour of the page in light, in high contrast and in… **Breaking:** in light and in high contrast `.luz-sidebar` is no longer a dark panel. To keep it dark, set the `--luz-sidebar-*` tokens in your own CSS, with the values they had in `@luz-ds/tokens` 0.4.1.
 - **0.4.0**: The default color mode now follows the system, with no script. **Breaking:** a page that names no mode can come out dark, or in high contrast, where it was always light. To keep it light, write `<html data-theme="light">`.
@@ -147,6 +147,8 @@ Older versions: https://github.com/nandomunoz/luz/blob/main/packages/tokens/CHAN
 ### Check what you write
 
 Run `npx @luz-ds/check@0.5.1 <files>` on every HTML and CSS file you write, and fix what it reports. To add the accessibility reviewer to the project, ask the person first; with their yes, run `npx @luz-ds/ai@latest add luz-agent-accessibility --for claude` (`--dry-run` shows it first, and it never overwrites a file that exists).
+
+If the project has a `package.json` and no `@luz-ds/check` in it, propose the check as a tool of the project: `npm install --save-dev @luz-ds/check` and the script `"check:luz": "luz-check src"`, with the folder of its sources. Add them only when the person says yes.
 
 <!-- luz:ai-agents:end -->
 

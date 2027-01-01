@@ -56,6 +56,7 @@ import { notOnNpm } from "../released.js";
 import { HtmlError, VOID, decodeEntities, tags } from "./html.js";
 import { SITE_URL } from "../../packages/check/src/messages.js";
 import { ruleRows } from "./ai-rules.js";
+import { needRows } from "./needs.js";
 import { isFamilyNote, readingOrder } from "./site.js";
 import { FILES, catalogComponents, catalogFilesIn, minified } from "./snippets.js";
 import { englishT } from "./strings.js";
@@ -125,9 +126,22 @@ function sectionsOfSite(site) {
 
 /* ---- llms.txt --------------------------------------------------------------- */
 
+/** The index by need, one link a need: to its page, then what to use, in catalog the stylesheet to link, and the other names of the page. */
+function needLines(site, siteUrl) {
+  const aliases = (page) => page.meta.keywords.split(",").map((k) => k.trim()).filter(Boolean);
+  const seen = new Set();
+  return needRows(site).map(({ need, piece, id, page, sheet }) => {
+    // The other names of a page once, at its first need: snackbar is toast
+    const names = seen.has(page) ? [] : aliases(page);
+    seen.add(page);
+    const use = [...new Set([piece, ...(sheet ? [sheet] : [])])].map(codeSpan).join(", ");
+    return `- [${need}](${urlOf(page.route, siteUrl)}${id ? `#${id}` : ""}): ${use}${sheet ? " of catalog" : ""}${names.length ? ` (also: ${names.join(", ")})` : ""}`;
+  });
+}
+
 /**
  * llms.txt: `# LUZ`, a summary, one details paragraph, the pages that teach
- * something npm does not have yet when there are some, one `##` per area in
+ * something npm does not have yet when there are some, `## By need` (needs.js), one `##` per area in
  * site.json order (each page, in the reading order of Previous / Next, as
  * `- [title](url): description`), the hub's home under `## Documentation`,
  * and `## Optional`.
@@ -136,6 +150,8 @@ export function renderLlmsTxt(site, { siteUrl = "" } = {}) {
   const out = ["# LUZ", "", summaryOf(site), "", DETAILS, ""];
   const next = sectionsOfSite(site).flatMap(({ pages }) => pages).filter((page) => notOnNpm(site, page).length);
   if (next.length) out.push(`These pages teach something that is not on npm yet, and each says what: ${next.map((page) => page.meta.title).join(", ")}.`, "");
+  const needs = needLines(site, siteUrl);
+  if (needs.length) out.push("Before you write a piece or a class of your own, look for the need in \"By need\": each line is a need, its page, the class or element LUZ has for it and, for a piece of catalog, the stylesheet to link. A piece of core is in `luz.css`.", "", "## By need", ...needs, "");
   for (const { title, pages } of sectionsOfSite(site)) {
     out.push(`## ${title}`);
     for (const page of pages) out.push(`- [${page.meta.title}](${urlOf(page.route, siteUrl)}): ${page.meta.description}`);
@@ -547,7 +563,8 @@ const KINDS_POINTER = "Markup of each recipe: its URL.";
 const SUMMARY_POINTERS = new Map([
   ["/docs/tokens/figma/", "How to import the tokens file into Figma and other design tools, step by step: open its URL."],
   ["/docs/get-started/migrate/", "Moves a project that has its own CSS to LUZ one page at a time, in five steps: open its URL."],
-  ["/docs/get-started/upgrade/", "Moves a project to the latest LUZ: run npx @luz-ds/ai@latest upgrade, which lists what changes for it, or open its URL."],
+  ["/docs/get-started/upgrade/", "Moves a project to the latest LUZ: ask the person first and, with their yes, run npx @luz-ds/ai@latest upgrade, which lists what changes for it, or open its URL."],
+  ["/docs/get-started/find/", "What LUZ has for each need, with the class, the page and the stylesheet: the section \"By need\" of llms.txt."],
   ["/docs/get-started/bundler/", "Imports LUZ in Astro and other build tools step by step, with the layer order and the fonts: open its URL."],
   ["/docs/ai/commands/", ""],
 ]);

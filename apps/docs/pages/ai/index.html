@@ -82,7 +82,9 @@ npx @luz-ds/check@0.5.1 src --json</code></pre>
       </div>
       <h3 class="docs-subhead" id="check-output">What it prints</h3>
       <p>One line for each finding, in the order of the files and lines: a mark (<code>✗</code> blocks, <code>!</code> warns), the place, the rule and one sentence that says what is wrong and what to do. A color token finding is followed by the lines where the colors were set.</p>
-      <p>The last line counts what it found in the files it read.</p>
+      <p>The last line counts what it found in the files it read. The lines before it say how much CSS it read, and name the files of the project with CSS that it did not read, so a run with no findings never hides them. They are not findings and never change the exit code.</p>
+      <p>To read those files, name them in the command, or add their extension with <code>--ext</code>. It leaves out <code>node_modules</code>, <code>dist</code>, <code>build</code>, <code>out</code>, <code>coverage</code>, <code>vendor</code> and the folders that start with a dot.</p>
+      <p>In a template such as a <code>.vue</code> file it reads the class and token names of the <code>&lt;style&gt;</code>, and not the rest of its CSS.</p>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">Output</span>
@@ -93,7 +95,9 @@ npx @luz-ds/check@0.5.1 src --json</code></pre>
 ! site.css:8:3 css/literal-colour  color is set to #1a5fb4; use a token, such as var(--luz-brand-fill)
 ✗ theme.css:3:3 theme/contrast  light: --luz-text-secondary on surface-page is 2.8:1, needs 4.5:1 (text); change one of the two
     --luz-text-secondary: #999999 is set in theme.css:3
-✗ 3 blocking and 1 warning in 3 files (manifests: @luz-ds/core 0.1.0 from node_modules)</code></pre>
+  CSS read: 2 stylesheets (64 lines)
+  CSS not read: 1 file (210 lines): src/App.vue
+✗ 3 blocking and 1 warning in 3 files, some CSS not read (manifests: @luz-ds/core 0.1.0 from node_modules)</code></pre>
       </div>
       <p>The <code>(manifests: …)</code> part says which LUZ version the names were checked against, and from where: your <code>node_modules</code> or the copy that ships with the command.</p>
       <h3 class="docs-subhead" id="check-json">The JSON report</h3>
@@ -121,6 +125,12 @@ npx @luz-ds/check@0.5.1 src --json</code></pre>
             <tr><td data-label="Field"><div><code>summary.ignored</code></div></td><td data-label="Type"><div>number</div></td><td data-label="What it is"><div>How many findings the configuration's <code>ignore</code> removed</div></td></tr>
             <tr><td data-label="Field"><div><code>summary.off</code></div></td><td data-label="Type"><div>number</div></td><td data-label="What it is"><div>How many rules the configuration switched off</div></td></tr>
             <tr><td data-label="Field"><div><code>summary.truncated</code></div></td><td data-label="Type"><div>boolean</div></td><td data-label="What it is"><div>True when the list of findings was cut; the counts above are complete</div></td></tr>
+            <tr><td data-label="Field"><div><code>css</code></div></td><td data-label="Type"><div>object or null</div></td><td data-label="What it is"><div>How much CSS it read, and what it left unread. Null when it was not counted</div></td></tr>
+            <tr><td data-label="Field"><div><code>css.sheets</code></div></td><td data-label="Type"><div>object</div></td><td data-label="What it is"><div>The stylesheets it read: <code>files</code> and <code>lines</code>, two numbers</div></td></tr>
+            <tr><td data-label="Field"><div><code>css.styles</code></div></td><td data-label="Type"><div>object</div></td><td data-label="What it is"><div>The pages and templates with a <code>&lt;style&gt;</code> whose names it read: <code>files</code> and <code>lines</code></div></td></tr>
+            <tr><td data-label="Field"><div><code>css.unread</code></div></td><td data-label="Type"><div>object</div></td><td data-label="What it is"><div>The files of the project with CSS that it did not read: <code>files</code> and <code>lines</code></div></td></tr>
+            <tr><td data-label="Field"><div><code>css.unread.complete</code></div></td><td data-label="Type"><div>boolean</div></td><td data-label="What it is"><div>False when it stopped at a limit, so there may be more</div></td></tr>
+            <tr><td data-label="Field"><div><code>css.unread.paths</code></div></td><td data-label="Type"><div>list of strings</div></td><td data-label="What it is"><div>The first 20 of those files, sorted</div></td></tr>
             <tr><td data-label="Field"><div><code>config</code></div></td><td data-label="Type"><div>object</div></td><td data-label="What it is"><div>The configuration that was read</div></td></tr>
             <tr><td data-label="Field"><div><code>config.file</code></div></td><td data-label="Type"><div>string or null</div></td><td data-label="What it is"><div>The configuration file, or null when there was none</div></td></tr>
             <tr><td data-label="Field"><div><code>config.off</code></div></td><td data-label="Type"><div>list of strings</div></td><td data-label="What it is"><div>The rules the configuration switched off</div></td></tr>

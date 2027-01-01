@@ -8,6 +8,7 @@ files: components/form.css
 parts: controls
 toc: h2
 keywords: input, text, password, textarea
+needs: a text field = .luz-field #text; a text field of several lines = .luz-input--textarea #textarea; a password field = .luz-field #password; a search field = .luz-field #search
 -->
     <div class="docs-component" id="c-form-inputs">
       <p>Every control is a native element: the browser owns the state, the keyboard, the validation and the submission, with or without JavaScript. LUZ does not mark a field invalid: add <code>.luz-input--error</code>, <code>aria-invalid="true"</code> and the error text. A field wraps a control in <code>.luz-field</code>:</p>

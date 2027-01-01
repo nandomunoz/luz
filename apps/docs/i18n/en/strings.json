@@ -197,5 +197,11 @@
   "ai.agents.need.luz-meta": "The head of your pages and the files around it (description, social cards, structured data, robots.txt, sitemap) written correctly",
   "ai.agents.need.luz-license": "The MIT licence and the notices of third-party work next to what your project publishes",
   "upgrade.changelog": "The details are in the changelog of",
-  "upgrade.quiet": "These releases ask nothing of you"
+  "upgrade.quiet": "These releases ask nothing of you",
+  "needs.need": "I need",
+  "needs.use": "Use",
+  "needs.page": "Page",
+  "needs.file": "Stylesheet",
+  "needs.components": "All of these are in luz.css, so there is nothing more to link.",
+  "needs.catalog": "Each of these is a stylesheet of its own, which you link after core."
 }

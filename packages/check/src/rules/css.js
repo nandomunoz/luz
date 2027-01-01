@@ -9,7 +9,10 @@
  *   css/important       !important, in a custom property too
  *   css/private-token   a --luz-* property that a component sets for itself,
  *                       set or read
- *   css/unknown-token   a --luz-* property no manifest declares, set or read
+ *   css/unknown-token   a --luz-* property no manifest declares, set or read, with
+ *                       a fallback (which hides the mistake) or without one;
+ *                       markupTokens() looks for it in the <style> and the
+ *                       style attributes of a markup file, and for nothing else
  *
  * One pass over the declarations the reader of css.js recorded as offsets; a
  * finding points at the first character of the property name. Comments,
@@ -19,7 +22,7 @@
  * properties of the manifests, which `world()` loads on the first need: a file
  * with no --luz-* reads none.
  */
-import { lineAt, lineStarts } from "../html.js";
+import { lineAt, lineStarts, styleBlocks } from "../html.js";
 import { finding } from "../report.js";
 import { closest } from "../suggest.js";
 import { isEcho, toHex } from "./shared.js";
@@ -33,6 +36,7 @@ const LENGTH = /(?<![\w.-])[-+]?(?:\d+\.?\d*|\.\d+)(?:px|rem)(?![\w-])/gi;
 const PIXELS = /(?<![\w.-])(?:\d+\.?\d*|\.\d+)px(?![\w-])/i;
 const IMPORTANT = /!\s*important(?![\w-])/i;
 const READ = /var\(\s*(--luz-[\w-]*)/g;
+const TOKEN = /(?<![\w-])--luz-[\w-]+(?![\w-]|\*|\$?\{)/g;
 const KNOBS = new Set(["--luz-type-base", "--luz-space-unit"]);
 
 // The token a literal colour is told to become, by what the property paints
@@ -51,6 +55,35 @@ function functionAt(value, index) {
   return null;
 }
 
+function unknownToken(token, where, facts, take) {
+  const near = isEcho(token) && take("css/unknown-token") ? closest(token, facts.publicNames) : null;
+  return near === null ? finding("css/unknown-token:none", { ...where, vars: { token } }) : finding("css/unknown-token", { ...where, vars: { token, closest: near }, suggestion: near });
+}
+
+/** css/unknown-token for a markup file: each name once, at its first place. */
+export function markupTokens({ file, text, records, world, take }) {
+  const found = new Map();
+  const starts = lineStarts(text);
+  const read = (css, place) => {
+    for (const match of withoutComments(css).matchAll(TOKEN)) {
+      const facts = world();
+      if (facts === null) return;
+      if (!found.has(match[0]) && !facts.properties.has(match[0])) found.set(match[0], unknownToken(match[0], { file, ...place(match.index) }, facts, take));
+    }
+  };
+  for (const [start, end] of styleBlocks(text)) {
+    read(text.slice(start, end), (index) => {
+      const line = lineAt(starts, start + index);
+      return { line, column: start + index - starts[line - 1] + 1 };
+    });
+  }
+  for (const { attrs, inert } of records) {
+    const style = attrs.get("style");
+    if (style !== undefined && !inert) read(style.value, () => ({ line: style.line, column: style.column }));
+  }
+  return [...found.values()];
+}
+
 /**
  * @param {{ file: string, css: object, text: string, world: () => object | null, take: (rule: string) => boolean }} ctx
  *   `css` is what readCss read of `text`; `world()` is the facts of the
@@ -62,7 +95,6 @@ export function cssRules({ file, css, text, world, take }) {
   const found = [];
   if (declarations.length === 0) return found;
   const starts = lineStarts(text);
-  const hexes = new Map(); // a literal -> its #rrggbb, or null: a file repeats its colours
   let facts; // undefined until a token is looked up
   for (let at = 0; at < declarations.length; at += 3) {
     const start = declarations[at];
@@ -82,8 +114,7 @@ export function cssRules({ file, css, text, world, take }) {
       const colour = property.startsWith("font") ? null : COLOUR.exec(value);
       if (colour !== null) {
         const literal = colour[0].endsWith("(") ? functionAt(value, colour.index) : colour[0];
-        let hex = literal === null ? null : hexes.get(literal);
-        if (hex === undefined) hexes.set(literal, (hex = toHex(literal)));
+        const hex = literal === null ? null : toHex(literal);
         const vars = { property, token: tokenFor(property) };
         found.push(hex === null ? finding("css/literal-colour:none", { ...where, vars }) : finding("css/literal-colour", { ...where, vars: { ...vars, value: hex } }));
       }
@@ -109,8 +140,7 @@ export function cssRules({ file, css, text, world, take }) {
         found.push(finding("css/private-token", { ...where, vars: { token } }));
         continue;
       }
-      const near = isEcho(token) && take("css/unknown-token") ? closest(token, facts.publicNames) : null;
-      found.push(near === null ? finding("css/unknown-token:none", { ...where, vars: { token } }) : finding("css/unknown-token", { ...where, vars: { token, closest: near }, suggestion: near }));
+      found.push(unknownToken(token, where, facts, take));
     }
   }
   return found;
