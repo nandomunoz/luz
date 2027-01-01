@@ -2,7 +2,7 @@
 title: Usa LUZ con tu propio diseño
 description: Tres niveles, desde solo los tokens hasta todo, con qué importar, qué obtienes y qué no.
 keywords: diseño propio, solo tokens, un componente, identidad, botón 3D
-source: 3bc234e6acbd
+source: 040787a3d8e5
 reviewed: false
 -->
     <section class="docs-block" id="levels" aria-labelledby="levels-title">
@@ -100,6 +100,7 @@ import &quot;./app.css&quot;;</code></pre>
       <p>Fuera de cualquier <code>@layer</code>. Todo LUZ está dentro de una capa, así que una regla tuya sin capa prevalece sobre todo, esté donde esté y por corto que sea su selector. No necesitas <code>!important</code>, ni deshacer nada antes.</p>
       <ul>
         <li>Para cambiar un valor en todas partes, escribe de nuevo su token: <a href="/docs/get-started/make-it-yours/">Hazlo tuyo</a>.</li>
+        <li>Para escribir una marca entera, en claro y en oscuro, parte de <a href="/docs/tokens/themes/">la plantilla pequeña de tema</a>: ocho valores. Conserva la capa en la que viene. Necesita core o una de sus piezas para pasar a oscuro; si solo usas los tokens, usa la plantilla completa.</li>
         <li>Para ordenar LUZ entre tus propias capas: <a href="/docs/get-started/layers/">Capas de cascada</a>.</li>
       </ul>
     </section>
@@ -137,7 +138,7 @@ h1, h2, h3 {
       </div>
       <ol>
         <li>Define el texto y el fondo de <code>body</code> con los tokens, para que funcionen los tres modos de color.</li>
-        <li>Define tus colores en cada modo. Un valor en <code>:root</code> se aplica a los tres: <a href="/docs/get-started/make-it-yours/#colour">Colores y modos</a> muestra uno para cada modo.</li>
+        <li>Define tus colores en cada modo. Un valor en <code>:root</code> se aplica a los tres: <a href="/docs/get-started/make-it-yours/#colour">Colores y modos</a> muestra uno para cada modo, y <a href="/docs/tokens/themes/">la plantilla pequeña de tema</a> reúne el claro y el oscuro.</li>
         <li>Comprueba cada par de colores con <a href="/docs/tokens/contrast/">la comprobación de contraste</a>.</li>
         <li>En una sección con su propio <code>data-theme</code>, define otra vez <code>background</code> y <code>color</code>: el texto hereda el color de la página.</li>
       </ol>

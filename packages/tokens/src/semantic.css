@@ -15,7 +15,7 @@
    there is one copy of the values to edit. Any explicit choice wins.
    The values here are the Vejer look. A theme of your own overrides them
    under its own [data-theme="<name>"] scope and uses data-mode for the dark
-   and high-contrast variants; start from packages/core/src/themes/_template.css.
+   and high-contrast variants; start from packages/core/src/themes/_template-small.css.
 
    Surfaces, the same model in every mode: the page and the surfaces on it
    (cards, dialogs, fields) are one flat face. Two tones step away from it:
@@ -230,9 +230,12 @@
 /* -------------------------------------------------------------------------
    COLOR MODE: HIGH CONTRAST — <html data-theme="high-contrast">
    Pure white page, pure black text, strong borders. Maximum WCAG contrast.
+   It answers to data-mode too: a theme that sets no high contrast of its own
+   (themes/_template-small.css) gets this one, and one that does wins over it.
    -------------------------------------------------------------------------- */
 
 [data-theme="high-contrast"],
+[data-mode="high-contrast"],
 :is(:root:not([data-mode]):has(input[name="luz-theme-mode"][value="high-contrast"]:checked)) {
   /* Surfaces */
   --luz-surface-page: #fff;

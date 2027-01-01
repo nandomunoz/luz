@@ -33,6 +33,8 @@ const LENGTH = /(?<![\w.-])[-+]?(?:\d+\.?\d*|\.\d+)(?:px|rem)(?![\w-])/gi;
 const PIXELS = /(?<![\w.-])(?:\d+\.?\d*|\.\d+)px(?![\w-])/i;
 const IMPORTANT = /!\s*important(?![\w-])/i;
 const READ = /var\(\s*(--luz-[\w-]*)/g;
+// Set by core on the root in the dark modes, for a theme to read (color-scheme: var(--luz-scheme, light))
+const HOOK = "--luz-scheme";
 const KNOBS = new Set(["--luz-type-base", "--luz-space-unit"]);
 
 // The token a literal colour is told to become, by what the property paints
@@ -104,7 +106,7 @@ export function cssRules({ file, css, text, world, take }) {
       facts ??= world();
       if (facts === null) return found;
       const scope = facts.properties.get(token);
-      if (scope === "root") continue;
+      if (scope === "root" || token === HOOK) continue;
       if (scope === "component") {
         found.push(finding("css/private-token", { ...where, vars: { token } }));
         continue;

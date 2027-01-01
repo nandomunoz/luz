@@ -145,8 +145,6 @@ function template(kind, root) {
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     "<title>{{title}}</title>",
-    // The layer statement comes before the first stylesheet of LUZ (luz-check load/layer-statement)
-    "<style>@layer luz, site;</style>",
     ...links,
     "</head>",
     body,
@@ -162,7 +160,7 @@ function template(kind, root) {
  */
 function serviceExample(root) {
   const body = readFileSync(join(root, "packages/ai/src/examples/landing-service.html"), "utf-8").trim();
-  const head = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>Case converter</title>", "<style>@layer luz, site;</style>", ...headLinks("landing", root), '<script type="module" src="app.js"></script>', "</head>"];
+  const head = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>Case converter</title>", ...headLinks("landing", root), '<script type="module" src="app.js"></script>', "</head>"];
   return { html: [...head, body, "</html>", ""].join("\n"), js: readFileSync(join(root, "packages/ai/src/examples/landing-service.js"), "utf-8") };
 }
 
@@ -323,6 +321,7 @@ const COMPONENTS = [
   ["Actions", "components/button.html", [
     ["button", "The one main action of the view: primary. The others are secondary, outline or ghost."],
     ["button-link", "A link that looks like a button: it goes somewhere, it does not act."],
+    ["button-icon-only", "A square button with only an icon, named by hidden text; aria-pressed when it is on or off."],
   ]],
   ["Actions", "components/dropdown.html", [["dropdown", "A menu of actions behind one button."]]],
   ["Actions", "components/copy-button.html", [["copy", "Copies a text, and says it did."]]],
@@ -338,7 +337,7 @@ const COMPONENTS = [
   ["Content", "components/prose.html", [["prose", "Running text written elsewhere (Markdown, a CMS)."]]],
   ["Content", "components/tag.html", [["tag", "A short label of a category."], ["badge", "A count or a status next to a name."]]],
   ["Feedback", "components/alert.html", [["alert", "A message that stays: a result, a warning, an error of the whole form."]]],
-  ["Feedback", "components/toast.html", [["toast", "A short message after an action, that goes away."]]],
+  ["Feedback", "components/toast.html", [["toast", "A short message after an action, that goes away. The module `@luz-ds/core/toast` shows it: `showToast(message)`."]]],
   ["Feedback", "components/progress.html", [["progress", "How far a task has gone."]]],
   ["Feedback", "components/meter.html", [["meter", "A measure within a known range."]]],
   ["Feedback", "components/modal.html", [["modal", "A question that must be answered before going on. Rarely the right choice."]]],
@@ -415,7 +414,7 @@ function componentsReferences(root) {
   const index = [
     "# Components to copy",
     "",
-    "The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in `@layer site` for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the file of the piece names it.",
+    "The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in the project's own CSS, outside any layer, for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the file of the piece names it.",
     "",
   ];
   const pieces = {};
@@ -430,7 +429,7 @@ function componentsReferences(root) {
       pieces[id] = [`# ${id}`, "", when, ...(needs.length ? ["", `Needs ${needs.map((f) => `\`${f}\``).join(" and ")} of catalog.`] : []), "", "```html", code, "```", ""].join("\n");
     }
   }
-  index.push("", "## Tokens", "", "A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
+  index.push("", "## Tokens", "", "A site's own CSS reads these names, outside any layer, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
   for (const [title, list] of tokenNames(root)) index.push(`- ${title}: ${list.map((n) => `\`${n}\``).join(", ")}`);
   index.push("");
   return { index: index.join("\n"), pieces };

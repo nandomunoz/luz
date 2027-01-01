@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toast</title>
+  <link rel="stylesheet" href="/packages/tokens/dist/luz-tokens.css">
+  <link rel="stylesheet" href="/packages/core/dist/luz.css">
+</head>
+<body>
+  <main>
+    <h1>Toast</h1>
+    <button class="luz-btn luz-btn--primary" type="button" id="before">Save</button>
+    <button class="luz-btn luz-btn--secondary" type="button" id="open">Open the dialog</button>
+    <dialog class="luz-modal" id="dialog" aria-labelledby="dialog-title">
+      <h2 class="luz-modal__title" id="dialog-title">Dialog</h2>
+      <button class="luz-btn luz-btn--primary" type="button" id="in-dialog">Save in the dialog</button>
+      <form method="dialog"><button class="luz-btn luz-btn--secondary" id="leave">Close</button></form>
+    </dialog>
+  </main>
+  <script type="module">
+    import { showToast, closeToast } from "/packages/core/dist/toast.js";
+    document.getElementById("open").addEventListener("click", () => document.getElementById("dialog").showModal());
+    window.toast = { showToast, closeToast };
+  </script>
+</body>
+</html>

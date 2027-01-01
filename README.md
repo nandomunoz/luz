@@ -122,7 +122,7 @@ There are no packages for one kind of site. The patterns of a landing page, a bl
 | `base.css` + `components/<name>.css` | core | Only the components you list, after the tokens, instead of `luz.css`; `base.css` adds the reset and the bare elements, if you want them |
 | `luz.conditional.css` (`@luz-ds/core/conditional.css`) | core | `luz.css` with the reset and the bare elements only inside `[data-luz]`, to add LUZ to a project that already has a design, one region at a time |
 | `print.css` | core | The print styles on their own; `luz.css` already contains them |
-| `themes/_template.css` | core | The starting point of a theme of your own |
+| `themes/_template-small.css` | core | The starting point of a theme of your own: eight values, in light and dark (`themes/_template.css` has every token) |
 | `tokens.css`, `fonts.css` | tokens | The tokens without `@font-face`, or the `@font-face` only |
 | `search.js` | catalog | The search element on its own (`@luz-ds/catalog/search`) |
 | `cookie-consent.js` | catalog | The cookie banner (`@luz-ds/catalog/cookie-consent`): `catalog.js` does not include it |
@@ -138,7 +138,7 @@ import { initTabs } from "@luz-ds/core/tabs";
 import { copyToClipboard } from "@luz-ds/core/clipboard";
 ```
 
-Published modules of core: `theme`, `theme-mode`, `clipboard`, `modal`, `highlight`, `player`, `tabs`, `utils`, `i18n`, `midi`, `table-sort`. Those of catalog are `search`, `cookie-consent`, `theme-time`, `theme-time-bar`, `sidebar`, `timeline`, `embed` and `chart`. Importing one has no side effects until you call its `init*()`. Every page works without JavaScript.
+Published modules of core: `theme`, `theme-mode`, `clipboard`, `modal`, `highlight`, `player`, `tabs`, `utils`, `i18n`, `midi`, `table-sort`, `toast` (`luz.js` never loads it: import it). Those of catalog are `search`, `cookie-consent`, `theme-time`, `theme-time-bar`, `sidebar`, `timeline`, `embed` and `chart`. Importing one has no side effects until you call its `init*()`. Every page works without JavaScript.
 
 ## What each package needs
 
@@ -154,7 +154,7 @@ The page shell of a whole page is catalog; the layout objects of an app with a s
 
 With no `data-theme` and no `data-mode`, the page follows the system with no script: dark, high contrast or light. Add `data-theme="light"` to `<html>` to keep a page light whatever the device says.
 
-**Themes.** LUZ's own look is Vejer, in the three modes above, and it ships one opt-in theme, oslo (`@luz-ds/tokens/themes/oslo.css`, `data-theme="oslo"` with `data-tone="azul"` or `"granate"`): a pale page, white cards and one action colour. A theme of your own is a set of semantic tokens under its own `data-theme`, with `data-mode` for its light, dark and high-contrast variants. Start from `@luz-ds/core/themes/_template.css` and list the name in `<html data-luz-themes="my-brand">` so the mode switcher remembers it.
+**Themes.** LUZ's own look is Vejer, in the three modes above, and it ships one opt-in theme, oslo (`@luz-ds/tokens/themes/oslo.css`, `data-theme="oslo"` with `data-tone="azul"` or `"granate"`): a pale page, white cards and one action colour. A theme of your own is a set of semantic tokens under its own `data-theme`. Start from `@luz-ds/core/themes/_template-small.css` (eight values, in light and in dark; the rest derives, and high contrast is LUZ's own) and list the name in `<html data-luz-themes="my-brand">` so the mode switcher remembers it.
 
 Components use semantic tokens, never the primitive scales:
 
@@ -244,7 +244,7 @@ luz/
 │   │   │   ├── settings/  generic/  elements/  objects/  utilities/
 │   │   │   ├── components/    # One file per component
 │   │   │   ├── print/
-│   │   │   ├── themes/        # _template.css, the starting point of a theme of your own
+│   │   │   ├── themes/        # _template-small.css, the starting point of a theme of your own; _template.css, every token
 │   │   │   └── *.js           # One module per behavior
 │   │   └── dist/              # Generated: do not edit directly
 │   ├── catalog/               # @luz-ds/catalog

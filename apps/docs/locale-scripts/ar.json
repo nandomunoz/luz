@@ -25,5 +25,6 @@
   "sortedAsc": "مرتّب حسب ⁨{column}⁩، تصاعديًا",
   "sortedDesc": "مرتّب حسب ⁨{column}⁩، تنازليًا",
   "previous": "السابق",
-  "next": "التالي"
+  "next": "التالي",
+  "dismiss": "إغلاق الإشعار"
 }

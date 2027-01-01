@@ -2,7 +2,7 @@
 title: Print styles
 description: What LUZ changes on paper, and how to keep or change any of it, with one layer and no extra file when you load luz.css.
 area: get-started
-order: 10
+order: 11
 -->
     <section class="docs-block" id="what" aria-labelledby="what-title">
       <h2 class="docs-chapter__title" id="what-title">What changes on paper</h2>
@@ -50,25 +50,21 @@ order: 10
 
     <section class="docs-block" id="change" aria-labelledby="change-title">
       <h2 class="docs-chapter__title" id="change-title">Keep or change something</h2>
-      <p>Your CSS wins over <code>luz.print</code>, as it wins over the rest of LUZ: a rule in your <code>app</code> layer, or in no layer at all. Put it in <code>@media print</code>.</p>
-      <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Changing the print styles"><code>@layer reset, luz, app;
+      <p>Your CSS wins over <code>luz.print</code>, as it wins over the rest of LUZ: a rule outside any layer. Put it in <code>@media print</code>.</p>
+      <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Changing the print styles"><code>@media print {
+  /* Print the breadcrumb of this site */
+  .site-breadcrumb {
+    display: block;
+  }
 
-@layer app {
-  @media print {
-    /* Print the breadcrumb of this site */
-    .site-breadcrumb {
-      display: block;
-    }
-
-    /* Keep the page margins your own */
-    @page {
-      margin: 2cm;
-    }
+  /* Keep the page margins your own */
+  @page {
+    margin: 2cm;
   }
 }</code></pre>
       <ul>
         <li>LUZ sets no <code>@page</code> margin and no paper size: they are yours.</li>
-        <li>With <code>luz.css</code> there is no switch to turn them off: undo the rules you do not want in your own layer, as above. To have none of them, load the components one by one (and <code>base.css</code> for the bare elements), and do not load <code>print.css</code>.</li>
+        <li>With <code>luz.css</code> there is no switch to turn them off: undo the rules you do not want in your own CSS, as above. To have none of them, load the components one by one (and <code>base.css</code> for the bare elements), and do not load <code>print.css</code>.</li>
       </ul>
     </section>
 

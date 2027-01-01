@@ -1,6 +1,6 @@
 # Components to copy
 
-The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in `@layer site` for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the file of the piece names it.
+The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in the project's own CSS, outside any layer, for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones of its kind, and the file of the piece names it.
 
 ## Layout
 
@@ -35,6 +35,7 @@ The pieces a page is built from, as LUZ documents them. This file is the index: 
 
 - `button`: The one main action of the view: primary. The others are secondary, outline or ghost.
 - `button-link`: A link that looks like a button: it goes somewhere, it does not act.
+- `button-icon-only`: A square button with only an icon, named by hidden text; aria-pressed when it is on or off.
 - `dropdown`: A menu of actions behind one button.
 - `copy`: Copies a text, and says it did.
 
@@ -54,7 +55,7 @@ The pieces a page is built from, as LUZ documents them. This file is the index: 
 ## Feedback
 
 - `alert`: A message that stays: a result, a warning, an error of the whole form.
-- `toast`: A short message after an action, that goes away.
+- `toast`: A short message after an action, that goes away. The module `@luz-ds/core/toast` shows it: `showToast(message)`.
 - `progress`: How far a task has gone.
 - `meter`: A measure within a known range.
 - `modal`: A question that must be answered before going on. Rarely the right choice.
@@ -86,7 +87,7 @@ The pieces a page is built from, as LUZ documents them. This file is the index: 
 
 ## Tokens
 
-A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.
+A site's own CSS reads these names, outside any layer, and never a value typed again. The values are LUZ's: never redefine one in a page.
 
 - Space (gaps, padding, margins): `--luz-space-3xs`, `--luz-space-2xs`, `--luz-space-xs`, `--luz-space-sm`, `--luz-space-md`, `--luz-space-lg`, `--luz-space-xl`, `--luz-space-2xl`, `--luz-space-3xl`, `--luz-space-4xl`
 - Type sizes: `--luz-text-xs`, `--luz-text-sm`, `--luz-text-md`, `--luz-text-base`, `--luz-text-lg`, `--luz-text-xl`, `--luz-text-2xl`, `--luz-text-3xl`, `--luz-text-4xl`

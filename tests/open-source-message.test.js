@@ -13,7 +13,7 @@
  *                failing test": README.md and PRINCIPLES.md do; no `hero.lead` key, and the old built.* keys are gone
  *   README.md, PRINCIPLES.md   both statements before the first `## ` heading
  *   Page         apps/docs/pages/get-started/how-luz-is-built.html: front matter
- *                title "How LUZ is built", area get-started, order 11 (after Migrate),
+ *                title "How LUZ is built", area get-started, order 13 (after Migrate),
  *                toc: false, a description; h2 sections "Human-first, AI-ready",
  *                "Tests first", "Zero dependencies"; links to PRINCIPLES.md, TESTING.md
  *                and /docs/ai/; every /docs/ link goes to a page that exists
@@ -124,7 +124,7 @@ describe("get-started/how-luz-is-built", () => {
     const f = front();
     expect(f.title).toBe("How LUZ is built");
     expect(f.area).toBe("get-started");
-    expect(f.order).toBe("12");
+    expect(f.order).toBe("13");
     expect(f.toc).toBe("false");
     expect((f.description ?? "").length).toBeGreaterThan(20);
   });

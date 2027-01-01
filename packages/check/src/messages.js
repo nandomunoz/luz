@@ -330,6 +330,11 @@ export const MESSAGES = {
     template: "{token} is a wide-gamut colour in @supports, which is not measured; see the contrast docs for what is read",
     sample: { token: "--luz-text-secondary" },
   },
+  "theme/advisory:unread": {
+    severity: "warn",
+    template: "{theme} is a theme that no file read sets; use --theme with its stylesheet to measure its contrast",
+    sample: { theme: "my-brand" },
+  },
   "theme/advisory:limit": {
     severity: "warn",
     template: "{count} custom themes past the first {limit} are not measured; remove the ones you do not ship",

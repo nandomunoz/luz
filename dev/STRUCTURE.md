@@ -58,7 +58,7 @@ luz/
 │   │   │   │   ├── button.css, form.css, table.css, modal.css, player.css, …
 │   │   │   │   └── _animations.css    ← shared public @keyframes
 │   │   │   ├── utilities/_utilities.css   ← .u-*
-│   │   │   ├── themes/                ← the theme template, _template.css
+│   │   │   ├── themes/                ← the theme templates, _template-small.css (start here) and _template.css (every token)
 │   │   │   ├── index.css              ← entry with ITCSS imports (source of truth for layer order)
 │   │   │   ├── luz.js                 ← entry: re-exports API + auto-init
 │   │   │   ├── theme.js               ← theme system (applyTheme, applyMode, …)
@@ -68,6 +68,7 @@ luz/
 │   │   │   ├── highlight.js           ← dependency-free syntax highlight
 │   │   │   ├── player.js              ← video/audio/MIDI player UI
 │   │   │   ├── tabs.js                ← tabs activation + keyboard
+│   │   │   ├── toast.js               ← toasts, opt-in: not in luz.js
 │   │   │   ├── midi.js                ← MIDI parser + Web Audio scheduler (lazy chunk)
 │   │   │   └── utils.js               ← pure helpers (unit-tested)
 │   │   ├── fonts/custom-faces/        ← theme font (Comic Shanns) + MIT licence text
@@ -96,6 +97,8 @@ luz/
 │       └── dist/                      ← GENERATED (do not edit)
 │           └── luz-check.js
 │
+├── examples/                          ← starters of the bundler page (astro, vue, react): private projects with their own npm lockfile, outside the workspace; built and opened by scripts/check-examples.js (examples.yml), never published or served
+│
 ├── docs/                              ← GENERATED GitHub Pages site (pnpm pages:build), git-ignored, deployed by CI; do not edit
 │
 ├── dev/                               ← contributor guides (this file, QUICK-REFERENCE, DIST-RULES, TESTING, VANILLA-FIRST, BROWSER-REVIEWS, RECIPES, LANGUAGES, CORE-JS, CATALOG-JS, COLOR-MODE, DOCS-SITE, FRICTION)
@@ -115,6 +118,7 @@ luz/
     ├── build-check.js                 ← check: esbuild bundle of src/main.js into dist/luz-check.js (a tool, no CSS)
     ├── luz-packages.js                ← the published packages in dependency order: PACKAGES (CSS libraries), TOOLS (check), PUBLISHED
     ├── check-dist.js                  ← predev guard (rebuilds if any dist missing)
+    ├── check-examples.js              ← the starters of examples/ with the packages of this commit: types, build, a look in Chromium (CI: examples.yml)
     ├── check-pack.js                  ← tarball contract: file snapshot, licences, exports, no workspace: ranges
     ├── pack-release.js                ← CI-only (job dist): pnpm pack of every published package + SHA256SUMS
     ├── release-tarballs.js            ← packRelease / verifyRelease: the tarballs and their checksums between the jobs

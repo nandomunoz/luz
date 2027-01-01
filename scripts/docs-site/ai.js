@@ -548,7 +548,7 @@ const SUMMARY_POINTERS = new Map([
   ["/docs/tokens/figma/", "How to import the tokens file into Figma and other design tools, step by step: open its URL."],
   ["/docs/get-started/migrate/", "Moves a project that has its own CSS to LUZ one page at a time, in five steps: open its URL."],
   ["/docs/get-started/upgrade/", "Moves a project to the latest LUZ: run npx @luz-ds/ai@latest upgrade, which lists what changes for it, or open its URL."],
-  ["/docs/get-started/bundler/", "Imports LUZ in Astro and other build tools step by step, with the layer order and the fonts: open its URL."],
+  ["/docs/get-started/bundler/", "Loads LUZ in Astro, and in Vue or React with Vite and TypeScript, from tested starters, with the layer order and the fonts: open its URL."],
   ["/docs/ai/commands/", ""],
 ]);
 

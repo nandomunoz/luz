@@ -4,6 +4,7 @@ description: Confirms a small result, such as "Draft saved", without interruptin
 area: components
 group: feedback
 files: components/toast.css
+module: toast.js
 toc: h2,h3
 keywords: snackbar, notification
 -->
@@ -19,12 +20,21 @@ keywords: snackbar, notification
               </div>
               <button class="luz-toast__close" type="button" aria-label="Dismiss notification">×</button>
             </div>
+            <div class="o-row" data-docs-toast hidden>
+              <button class="luz-btn luz-btn--secondary" type="button" value="saved">Show a toast</button>
+              <button class="luz-btn luz-btn--secondary" type="button" value="action">With an action</button>
+              <button class="luz-btn luz-btn--secondary" type="button" value="error">An error</button>
+            </div>
           </div>
 
-          <p class="docs-demo__note">A static specimen: LUZ draws the toast, and you place it, show it and hide it.</p>
+          <p class="docs-demo__note">The first toast is a static specimen. The buttons show real ones, in the corner of the window; they need JavaScript.</p>
           </div>
           <h2 id="known-issues">Known issues</h2>
-          <p>LUZ ships the look only. The live region, the placement, the timing and the close button's behaviour are yours to build, and to make accessible.</p>
+          <p>Two points to know before you rely on it.</p>
+          <ul>
+            <li>With the keyboard, a toast is reached at the end of the page: Tab after the last control. So its action must also be somewhere else on the page.</li>
+            <li>A dialog opened while a toast is on screen covers it until the dialog closes.</li>
+          </ul>
           <nav class="luz-tabs docs-view-tabs" aria-label="Toast documentation">
             <a class="luz-tab" href="#code-panel" data-docs-view="code">Code</a>
             <a class="luz-tab" href="#design-panel" data-docs-view="design">Design</a>
@@ -32,7 +42,33 @@ keywords: snackbar, notification
           <div class="luz-tabpanel docs-view" id="code-panel">
             <h2 class="docs-view__title" id="code">Code</h2>
             <h3 id="markup">Copy the markup</h3>
-            <p>Keep an empty live region on the page, and put the toast inside it when the result happens.</p>
+            <p>Call <code>showToast()</code> when the result happens. It writes the toast and its live region:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">JS</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-toast-js" aria-label="Copy the toast script">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Toast script"><code id="code-toast-js">import { showToast } from &quot;@luz-ds/core/toast&quot;;
+
+showToast(&quot;Draft saved.&quot;, { kind: &quot;Saved&quot; });</code></pre>
+            </div>
+            <p>An action, an error, and one you close:</p>
+            <div class="docs-snippet">
+              <div class="docs-snippet__bar">
+                <span class="docs-snippet__lang">JS</span>
+                <button class="luz-copy-btn" type="button" data-copy-from="code-toast-more" aria-label="Copy the toast with an action script">Copy</button>
+              </div>
+              <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Toast with an action script"><code id="code-toast-more">import { closeToast, showToast } from &quot;@luz-ds/core/toast&quot;;
+
+// With an action, or an error, it stays until the reader closes it
+showToast(&quot;Conversation archived.&quot;, { kind: &quot;Done&quot;, action: { label: &quot;Undo&quot;, onClick: restore } });
+showToast(&quot;The draft is not saved. Try again from the editor.&quot;, { kind: &quot;Error&quot;, error: true });
+
+// Close one yourself
+const toast = showToast(&quot;Uploading 3 files.&quot;, { duration: 0 });
+upload().then(() =&gt; closeToast(toast));</code></pre>
+            </div>
+            <p>To write your own script instead, keep an empty live region on the page and put this inside it:</p>
             <div class="docs-snippet">
               <div class="docs-snippet__bar">
                 <span class="docs-snippet__lang">HTML</span>
@@ -49,7 +85,21 @@ keywords: snackbar, notification
 &lt;/div&gt;</code></pre>
             </div>
             <h3 id="variants">Variants and options</h3>
-            <p>There are no modifiers.</p>
+            <p>The second argument of <code>showToast(message, options)</code>. It returns the toast, for <code>closeToast(toast)</code>.</p>
+            <div class="luz-table-wrap" role="region" aria-label="Toast options" tabindex="0">
+              <table class="luz-table">
+                <thead>
+                  <tr><th scope="col">Option</th><th scope="col">What it does</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Option"><div><code>kind</code></div></td><td data-label="What it does"><div>One word above the message: “Saved”</div></td></tr>
+                  <tr><td data-label="Option"><div><code>error</code></div></td><td data-label="What it does"><div><code>true</code> when something failed: the toast stays until the reader closes it</div></td></tr>
+                  <tr><td data-label="Option"><div><code>action</code></div></td><td data-label="What it does"><div><code>{ label, onClick }</code>: one button. The toast stays until it is pressed or closed</div></td></tr>
+                  <tr><td data-label="Option"><div><code>duration</code></div></td><td data-label="What it does"><div>Milliseconds on screen: 6,000, and never less than 5,000. <code>0</code> stays</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The parts. There are no modifiers.</p>
             <div class="luz-table-wrap" role="region" aria-label="Toast parts" tabindex="0">
               <table class="luz-table">
                 <thead>
@@ -60,23 +110,29 @@ keywords: snackbar, notification
                   <tr><td data-label="Class"><div><code>.luz-toast__kind</code></div></td><td data-label="What it does"><div>A small mono label above the message</div></td></tr>
                   <tr><td data-label="Class"><div><code>.luz-toast__msg</code></div></td><td data-label="What it does"><div>The message</div></td></tr>
                   <tr><td data-label="Class"><div><code>.luz-toast__close</code></div></td><td data-label="What it does"><div>The × button, 28 px at least</div></td></tr>
+                  <tr><td data-label="Class"><div><code>.luz-toast__action</code></div></td><td data-label="What it does"><div>The button of the action, a line of text under the message, 28 px high</div></td></tr>
+                  <tr><td data-label="Class"><div><code>.luz-toast-region</code></div></td><td data-label="What it does"><div>The live region <code>showToast()</code> adds: a column in the bottom start corner of the window</div></td></tr>
                 </tbody>
               </table>
             </div>
             <h3 id="how">How it works</h3>
-            <p>A styled block from <code>components/toast.css</code>. LUZ has no toast script.</p>
+            <p>Styles from <code>components/toast.css</code> and a module, <code>@luz-ds/core/toast</code>. <code>luz.js</code> does not load it: import it where you use it.</p>
             <ul>
-              <li>Position it with your own CSS, for example fixed at the bottom of the screen, above the page with <code>--luz-z-toast</code>.</li>
-              <li>If it hides by itself, leave it on screen for at least 5 seconds and keep it while it has focus or the pointer is over it.</li>
-              <li>The close button needs your script to remove the toast.</li>
+              <li>The message, the kind and the label are written as text: HTML in them is shown, not run.</li>
+              <li>The clock stops while the pointer or the focus is on a toast, and starts again when both have gone. Nothing moves, so there is no motion to reduce.</li>
+              <li>Several stack in a column, the newest at the bottom; in a short window the column scrolls.</li>
+              <li>The region is a <a href="/docs/components/dropdown/">native popover</a> (<code>popover="manual"</code>), so it is over everything. A browser without it uses <code>--luz-z-toast</code>. With a modal dialog open, the toast goes inside the dialog, where it can be read and pressed, and back to the page when the dialog closes.</li>
+              <li>To move it, set <code>inset-block</code> and <code>inset-inline</code> on <code>.luz-toast-region</code>. The bottom end corner is the color mode button's.</li>
+              <li>The name of the close button is in the language of the page. For a language LUZ does not ship, set <code>data-luz-label-dismiss</code> on <code>&lt;body&gt;</code>, or call <code>registerLocale()</code> of <code>@luz-ds/core/i18n</code>.</li>
             </ul>
             <h3 id="no-js">Without JavaScript</h3>
-            <p>A toast only appears in answer to something your script did, so it does not exist without JavaScript. Show the same result on the page, for example in an <a href="/docs/components/alert/">alert</a> after a form is sent.</p>
+            <p>A toast only appears in answer to something your script did, so it does not exist without JavaScript: it is an extra, never the only answer. Show the same result on the page, for example in an <a href="/docs/components/alert/">alert</a> after a form is sent.</p>
             <h3 id="keyboard">Keyboard and ARIA</h3>
             <p>Showing a toast does not move focus.</p>
             <ul>
-              <li>Insert it into a polite live region (<code>role="status"</code>) that is already on the page, so screen readers announce it.</li>
-              <li>The close button is reachable with Tab, and named "Dismiss notification".</li>
+              <li>The live region is polite (<code>role="status"</code>) and is on the page a moment before the first toast, so screen readers announce it without cutting what they are saying. <code>aria-atomic="false"</code> makes them read only the new toast.</li>
+              <li>The close button is reachable with Tab, and named "Dismiss notification". Enter or Space closes the toast.</li>
+              <li>When a toast is closed from inside, focus goes to the toast beside it, or back to where it was before.</li>
             </ul>
             <p class="docs-view__xref"><a href="#contrast">Contrast and focus</a> are in the Design tab.</p>
           </div>
@@ -85,11 +141,11 @@ keywords: snackbar, notification
             <h3 id="when">When to use</h3>
             <p>Use a toast to confirm a small result that needs no answer: "Draft saved", "Link copied".</p>
             <h3 id="when-not">When not to use</h3>
-            <p>Do not use a toast for anything the reader must act on or must not miss: it goes away.</p>
+            <p>Do not use a toast for anything the reader must act on or must not miss: it goes away. Nothing may exist only in a toast. What it says, and what its action does, is also on the page.</p>
             <ul>
-              <li>For an error, use an <a href="/docs/components/alert/">alert</a> next to what failed.</li>
+              <li>For an error, use an <a href="/docs/components/alert/">alert</a> next to what failed. A toast with <code>error</code> is only for what has no place on the page, such as a save in the background.</li>
               <li>For a decision, use a <a href="/docs/components/modal/">modal</a>.</li>
-              <li>Do not put links or buttons in it, other than the close button.</li>
+              <li>Do not put links or fields in it. One action at most, a small one that is also elsewhere: “Undo”.</li>
             </ul>
             <h3 id="do-dont">Do and don't</h3>
             <div class="luz-do-dont">
@@ -121,7 +177,7 @@ keywords: snackbar, notification
                 </thead>
                 <tbody>
                   <tr><td data-label="Part"><div>Kind label</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Light"><div>5.3:1</div></td><td data-label="Dark"><div>5.4:1</div></td><td data-label="High contrast"><div>16.5:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
-                  <tr><td data-label="Part"><div>Message</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Light"><div>13.5:1</div></td><td data-label="Dark"><div>10.9:1</div></td><td data-label="High contrast"><div>18.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
+                  <tr><td data-label="Part"><div>Message and action</div></td><td data-label="Colour on background"><div><code>--luz-text-primary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Light"><div>13.5:1</div></td><td data-label="Dark"><div>10.9:1</div></td><td data-label="High contrast"><div>18.0:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Close button</div></td><td data-label="Colour on background"><div><code>--luz-text-secondary</code> on <code>--luz-surface-strong</code></div></td><td data-label="Light"><div>5.3:1</div></td><td data-label="Dark"><div>5.4:1</div></td><td data-label="High contrast"><div>16.5:1</div></td><td data-label="Needs"><div>4.5:1</div></td></tr>
                   <tr><td data-label="Part"><div>Focus ring</div></td><td data-label="Colour on background"><div><code>--luz-focus-ring</code> on <code>--luz-surface-strong</code></div></td><td data-label="Light"><div>4.8:1</div></td><td data-label="Dark"><div>5.6:1</div></td><td data-label="High contrast"><div>18.0:1</div></td><td data-label="Needs"><div>3:1</div></td></tr>
                 </tbody>
@@ -129,12 +185,12 @@ keywords: snackbar, notification
             </div>
             <p class="docs-demo__note">Measured from the token values of each mode, rounded down. Needs is the WCAG 2.2 AA minimum: 4.5:1 for text, 3:1 for focus rings, borders and icons.</p>
             <ul>
-              <li><strong>Focus:</strong> the toast does not take it when it appears. The close button has a 2 px <code>--luz-focus-ring</code> outline, 2 px outside.</li>
-              <li><strong>Not colour alone:</strong> the kind is a word (“Success”), not a colour.</li>
-              <li><strong>Target:</strong> the close button is at least 28 px square.</li>
+              <li><strong>Focus:</strong> the toast does not take it when it appears. The close button and the action have a 2 px <code>--luz-focus-ring</code> outline, 2 px outside.</li>
+              <li><strong>Not colour alone:</strong> the kind is a word (“Success”), not a colour, and the action is underlined. In forced colors the toast keeps its border.</li>
+              <li><strong>Target:</strong> the close button is at least 28 px square, and the action 28 px high.</li>
             </ul>
             <h3 id="tokens">Tokens it uses</h3>
-            <p>The 18 tokens that <code>components/toast.css</code> reads, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
+            <p>The 19 tokens that <code>components/toast.css</code> reads, by family. Each family links to its page, with the values in every mode. In Figma they are variables with the same names: see <a href="/docs/tokens/figma/">Tokens in Figma</a>.</p>
             <dl class="docs-uses">
               <div><dt><a href="/docs/tokens/color/">Color</a></dt><dd><a href="/docs/tokens/color/#luz-divider"><code>--luz-divider</code></a>, <a href="/docs/tokens/color/#luz-focus-ring"><code>--luz-focus-ring</code></a>, <a href="/docs/tokens/color/#luz-surface-strong"><code>--luz-surface-strong</code></a>, <a href="/docs/tokens/color/#luz-text-primary"><code>--luz-text-primary</code></a>, <a href="/docs/tokens/color/#luz-text-secondary"><code>--luz-text-secondary</code></a></dd></div>
               <div><dt><a href="/docs/tokens/spacing/">Spacing and sizing</a></dt><dd><code>--luz-control-sm</code>, <code>--luz-space-3xs</code>, <code>--luz-space-md</code>, <code>--luz-space-sm</code>, <code>--luz-space-xs</code></dd></div>
@@ -142,6 +198,7 @@ keywords: snackbar, notification
               <div><dt><a href="/docs/tokens/radius/">Radius</a></dt><dd><code>--luz-radius-md</code>, <code>--luz-radius-sm</code></dd></div>
               <div><dt><a href="/docs/tokens/shadows/">Shadows</a></dt><dd><code>--luz-shadow-md</code></dd></div>
               <div><dt><a href="/docs/tokens/motion/">Motion</a></dt><dd><code>--luz-duration-base</code></dd></div>
+              <div><dt><a href="/docs/tokens/layers/">Layers</a></dt><dd><code>--luz-z-toast</code></dd></div>
             </dl>
             <p class="docs-view__xref"><a href="#keyboard">Keyboard and ARIA</a> are in the Code tab.</p>
           </div>

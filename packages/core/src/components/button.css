@@ -1,6 +1,6 @@
 /* --------------------------------------------------------------------------
    LUZ Component: button
-   Button and its variants (primary, secondary, danger, ghost, outline, sm, lg, block)
+   Button and its variants (primary, secondary, danger, ghost, outline, sm, lg, block, icon)
    The bare button (elements/forms.css) reads the same five properties. Set them
    on :root, on a zone or on one button:
      --luz-btn-radius         the corners, --luz-radius-md by default
@@ -158,4 +158,28 @@
   .o-actions > .luz-btn {
     overflow-wrap: anywhere;
   }
+}
+
+/* Only an icon: a square of the height of its size, 44px by default. The name
+   is text in a .u-sr-only span. After the sizes, so its padding wins */
+.luz-btn--icon {
+  position: relative;
+  min-inline-size: var(--luz-control-lg);
+  padding: 0;
+}
+.luz-btn--icon.luz-btn--sm {
+  min-inline-size: var(--luz-control-md);
+}
+.luz-btn--icon.luz-btn--lg {
+  min-inline-size: var(--luz-control-xl);
+}
+
+/* On: a bar under the icon, in its color, so the state is a shape too. A
+   border and not a background: forced colors keep it */
+.luz-btn--icon[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 25%;
+  inset-block-end: var(--luz-space-2xs);
+  border-block-end: 2px solid;
 }

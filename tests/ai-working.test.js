@@ -54,7 +54,7 @@ describe("references/working.md", () => {
   });
 
   it("says the order of the simplest thing, the stop after three rounds, and that written is not done", () => {
-    expect(lines[0]).toMatch(/plain HTML element, a piece of `references\/components\.md`, a class of your own in `@layer site`, and JavaScript in the page only when no element does the job/);
+    expect(lines[0]).toMatch(/plain HTML element, a piece of `references\/components\.md`, a class of your own in the project's own CSS, outside any layer, and JavaScript in the page only when no element does the job/);
     expect(lines[2]).toMatch(/same finding is still there after three rounds/);
     expect(lines[2]).toMatch(/never hide a finding to make the check pass/);
     expect(lines[7]).toMatch(/Written is not done/);
@@ -105,7 +105,7 @@ describe("init: the LUZ section of AGENTS.md, for every target", () => {
 
   it("says in the section how to work: the simplest thing, the check after each change, when to stop, one section at a time, what done means", () => {
     const text = sectionOf(init("claude", dir()));
-    expect(text).toMatch(/plain HTML element first, then a LUZ component, then a class of your own in `@layer site`/);
+    expect(text).toMatch(/plain HTML element first, then a LUZ component, then a class of your own in the project's own CSS, outside any layer/);
     expect(text).toMatch(/Never invent a `luz-\*` class/);
     expect(text).toMatch(/After each change to HTML or CSS, run the LUZ check \(`npx @luz-ds\/check@latest`/);
     // Outside the skill there is no plan and no "go": the one command the section names is asked for, not announced

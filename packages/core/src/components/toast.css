@@ -54,7 +54,49 @@
   border-radius: var(--luz-radius-sm);
 }
 
-.luz-toast__close:focus-visible {
+/* The one button of a toast: a line of text, underlined, under the message */
+.luz-toast__action {
+  min-block-size: var(--luz-control-sm);
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: var(--luz-text-sm);
+  color: var(--luz-text-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.luz-toast__close:focus-visible,
+.luz-toast__action:focus-visible {
   outline: 2px solid var(--luz-focus-ring);
   outline-offset: 2px;
+}
+
+/* Where toast.js puts them: the bottom start corner, opposite the color mode
+   button. A popover, so over everything; the padding holds the shadow and the
+   focus ring, and lets the pointer through. Taller than the window, it scrolls. */
+.luz-toast-region {
+  position: fixed;
+  inset-block: auto 0;
+  inset-inline: 0 auto;
+  z-index: var(--luz-z-toast);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--luz-space-xs);
+  inline-size: 22rem;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  margin: 0;
+  padding: var(--luz-space-md);
+  border: 0;
+  background: none;
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+.luz-toast-region > .luz-toast {
+  flex: none;
+  pointer-events: auto;
 }

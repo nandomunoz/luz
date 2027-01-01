@@ -2,7 +2,7 @@
 title: Hazlo tuyo
 description: Cambia los colores, las fuentes, los tamaños, las esquinas y las sombras de LUZ con tokens, y ajusta un componente con tu propio CSS.
 keywords: personalizar, colores, tamaño de fuente, esquinas, sombra
-source: 77253551e11e
+source: 16abc6ab63a5
 reviewed: false
 -->
     <div class="docs-block" id="make-it-yours">
@@ -29,7 +29,13 @@ reviewed: false
 
       <h2 id="colour">Colores y modos</h2>
       <p>LUZ incluye un aspecto predeterminado, Vejer, en tres modos: claro, oscuro y de alto contraste. Oslo es un segundo aspecto que activas tú (<a href="/docs/themes/">Temas</a>). Los colores son tokens semánticos, como <code class="luz-code-inline">--luz-brand-fill</code> y <code class="luz-code-inline">--luz-surface-page</code>, y cada uno tiene un valor para cada modo.</p>
-      <p>Para cambiarlos, <a href="/docs/tokens/themes/">crea tu propio tema</a>: incluye una plantilla, los pasos y dónde cargarlo. Después, ejecuta <a href="/docs/tokens/contrast/">la comprobación de contraste</a> con tus colores para medir las combinaciones que LUZ se compromete a mantener legibles.</p>
+      <p>Para cambiarlos, <a href="/docs/tokens/themes/">crea tu propio tema</a>. La plantilla pequeña pide ocho valores, en claro y en oscuro, y deriva el resto. El alto contraste sigue siendo el de LUZ.</p>
+      <ul>
+        <li><a href="/docs/tokens/themes/#recipe-color">Cambiar solo mi color</a>: tres tokens.</li>
+        <li><a href="/docs/tokens/themes/#recipe-neutrals">Cambiar solo los neutros</a>: cinco tokens.</li>
+        <li><a href="/docs/tokens/themes/#per-mode">Un modo cada vez</a>: otro valor en oscuro, o un sitio solo claro o solo oscuro.</li>
+      </ul>
+      <p>Después, ejecuta <a href="/docs/tokens/contrast/">la comprobación de contraste</a> con tus colores. Mide las combinaciones que LUZ se compromete a mantener legibles y dice qué token cambiar.</p>
       <p>Para ver todos los componentes en los tres modos, abre <a href="/debug/">todos los componentes en una página</a>.</p>
 
       <h2 id="fonts">Fuentes</h2>

@@ -101,6 +101,7 @@ import &quot;./app.css&quot;;</code></pre>
       <p>Outside any <code>@layer</code>. All of LUZ is inside one layer, so a plain rule of yours wins over all of it, wherever it is and however short its selector is. You do not need <code>!important</code>, and you do not need to undo anything first.</p>
       <ul>
         <li>To change a value everywhere, write its token again: <a href="/docs/get-started/make-it-yours/">Make it yours</a>.</li>
+        <li>To write a whole brand, in light and dark, start from <a href="/docs/tokens/themes/">the small theme template</a>: eight values. Keep the layer it comes in. It needs core or one of its pieces to turn dark; with the tokens alone, use the full template.</li>
         <li>To order LUZ among layers of your own: <a href="/docs/get-started/layers/">Cascade layers</a>.</li>
       </ul>
     </section>
@@ -138,7 +139,7 @@ h1, h2, h3 {
       </div>
       <ol>
         <li>Set the text and the background of <code>body</code> from the tokens, so the three color modes work.</li>
-        <li>Set your colors in each mode. A value on <code>:root</code> applies to the three: <a href="/docs/get-started/make-it-yours/#colour">Colours and modes</a> shows one for each.</li>
+        <li>Set your colors in each mode. A value on <code>:root</code> applies to the three: <a href="/docs/get-started/make-it-yours/#colour">Colours and modes</a> shows one for each, and <a href="/docs/tokens/themes/">the small theme template</a> takes light and dark together.</li>
         <li>Check every pair of colors with <a href="/docs/tokens/contrast/">the contrast check</a>.</li>
         <li>In a section with its own <code>data-theme</code>, set <code>background</code> and <code>color</code> again: the text inherits the color of the page.</li>
       </ol>
