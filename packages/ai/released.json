@@ -1,5 +1,5 @@
 {
-  "version": "0.3.4",
+  "version": "0.4.0",
   "exports": [
     "./luz/SKILL.md",
     "./package.json"
@@ -16,6 +16,7 @@
     "dist/skills/luz/assets/agents/luz-agent-optimiza.md": "",
     "dist/skills/luz/assets/agents/luz-agent-seogeo.md": "",
     "dist/skills/luz/assets/agents/luz-agent-ux.md": "",
+    "dist/skills/luz/assets/changes.json": "",
     "dist/skills/luz/assets/examples/landing-service/app.js": "",
     "dist/skills/luz/assets/examples/landing-service/index.html.tpl": "",
     "dist/skills/luz/assets/facts.json": "",
@@ -29,12 +30,6 @@
     "dist/skills/luz/assets/skills/luz-migrate/SKILL.md": "",
     "dist/skills/luz/assets/skills/luz-migrate/references/costs.md": "",
     "dist/skills/luz/assets/skills/luz-migrate/references/steps.md": "",
-    "dist/skills/luz/assets/skills/luz-money/SKILL.md": "",
-    "dist/skills/luz/assets/skills/luz-money/references/license-change.md": "",
-    "dist/skills/luz/assets/skills/luz-money/references/models-commercial.md": "",
-    "dist/skills/luz/assets/skills/luz-money/references/models-open-source.md": "",
-    "dist/skills/luz/assets/skills/luz-money/references/platforms.md": "",
-    "dist/skills/luz/assets/skills/luz-money/references/report.md": "",
     "dist/skills/luz/assets/skills/luz-readme/SKILL.md": "",
     "dist/skills/luz/assets/skills/luz-readme/references/ai-tells.md": "",
     "dist/skills/luz/assets/skills/luz-readme/references/anatomy.md": "",
@@ -60,6 +55,7 @@
     "dist/skills/luz/references/components/badge.md": "",
     "dist/skills/luz/references/components/bar-list.md": "",
     "dist/skills/luz/references/components/breadcrumb.md": "",
+    "dist/skills/luz/references/components/button-icon-only.md": "",
     "dist/skills/luz/references/components/button-link.md": "",
     "dist/skills/luz/references/components/button.md": "",
     "dist/skills/luz/references/components/card.md": "",
@@ -117,6 +113,8 @@
     "dist/skills/luz/references/reviewers.md": "",
     "dist/skills/luz/references/skills.md": "",
     "dist/skills/luz/references/stacks.md": "",
+    "dist/skills/luz/references/themes.md": "",
+    "dist/skills/luz/references/working.md": "",
     "dist/skills/luz/scripts/luz.mjs": "",
     "package.json": ""
   }
