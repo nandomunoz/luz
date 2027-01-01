@@ -445,7 +445,7 @@ function componentsReferences(root) {
       pieces[id] = [`# ${id}`, "", when, ...(needs.length ? ["", `Needs ${needs.map((f) => `\`${f}\``).join(" and ")} of catalog.`] : []), "", "```html", code, "```", ""].join("\n");
     }
   }
-  index.push("", "## By need", "", "What a person needs, other names for it in brackets, the class or the element LUZ has for it, the stylesheet of catalog when it is a piece of catalog, and its page, under `https://luzds.com/docs/`. Look here before you write a piece of your own.", "", ...needLines(root));
+  index.push("", "## By need", "", "What a person needs, other names for it in brackets, the class or the element LUZ has for it, the stylesheet of catalog when it is a piece of catalog, and its page in the docs of LUZ. Look here before you write a piece of your own.", "", ...needLines(root));
   index.push("", "## Tokens", "", "A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
   for (const [title, list] of tokenNames(root)) index.push(`- ${title}: ${list.map((n) => `\`${n}\``).join(", ")}`);
   index.push("");

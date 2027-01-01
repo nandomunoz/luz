@@ -87,7 +87,7 @@ The pieces a page is built from, as LUZ documents them. This file is the index: 
 
 ## By need
 
-What a person needs, other names for it in brackets, the class or the element LUZ has for it, the stylesheet of catalog when it is a piece of catalog, and its page, under `https://luzds.com/docs/`. Look here before you write a piece of your own.
+What a person needs, other names for it in brackets, the class or the element LUZ has for it, the stylesheet of catalog when it is a piece of catalog, and its page in the docs of LUZ. Look here before you write a piece of your own.
 
 - sections that open and close, such as rarely used options (collapse, disclosure): `.luz-accordion`, components/accordion/
 - a message that stays on the page, such as an error, a warning or a result (callout, message box): `.luz-alert`, components/alert/
