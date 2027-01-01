@@ -96,6 +96,7 @@ What a person needs, other names for it in brackets, the class or the element LU
 - a trail that says where the page is in the site (trail): `.luz-breadcrumb`, components/breadcrumb/
 - a button, or a link that looks like one: `.luz-btn`, components/button/
 - a button for deleting or another action with no way back: `.luz-btn--danger`, components/button/#variants
+- an icon-only button, as in a toolbar, also one that stays pressed: `.luz-btn--icon`, components/button/#variants
 - a box for one item, such as a product or a plan: `.luz-card`, components/card/
 - a block of code or of text to copy: `.luz-code-block`, components/code/
 - a word of code inside a sentence: `.luz-code-inline`, components/code/#variants
@@ -124,6 +125,7 @@ What a person needs, other names for it in brackets, the class or the element LU
 - a label, chip or pill for a category or a status (chip, pill, label, status): `.luz-tag`, components/tag/
 - a badge, a small count beside a name (chip, pill, label, status): `.luz-badge`, components/tag/#variants
 - a toast or snackbar, a short message after an action (snackbar, notification): `.luz-toast`, components/toast/
+- a toast that a script opens and closes (snackbar, notification): `.luz-toast`, components/toast/#markup
 - a hint that shows on hover and focus (hint): `.luz-tooltip`, components/tooltip/
 - a text field (input, text, password, textarea): `.luz-field`, components/form-inputs/#text
 - a text field of several lines (input, text, password, textarea): `.luz-input--textarea`, components/form-inputs/#textarea
@@ -136,6 +138,7 @@ What a person needs, other names for it in brackets, the class or the element LU
 - a field for a number or an amount (number, range, slider, file, upload, file input, color picker): `<input type="number">`, components/form-other/#number
 - a color picker (number, range, slider, file, upload, file input, color picker): `<input type="color">`, components/form-other/#color
 - a checkbox, or a group of them (checkbox, radio, switch, toggle, select): `.luz-check-item`, components/form-choice/#checkbox
+- a select all box, which can be mixed (checkbox, radio, switch, toggle, select): `.luz-check-item`, components/form-choice/#checkbox
 - one option out of a few, as radio buttons (checkbox, radio, switch, toggle, select): `.luz-check-group`, components/form-choice/#radio
 - a switch that turns a setting on and off (checkbox, radio, switch, toggle, select): `.luz-toggle`, components/form-choice/#switch
 - a select, a list of options that opens (checkbox, radio, switch, toggle, select): `.luz-select`, components/form-choice/#select
