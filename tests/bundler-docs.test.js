@@ -8,23 +8,20 @@
  *     package's `exports` (a `./components/*` pattern resolves to a file the
  *     package ships), and the exports table lists exactly the keys;
  *   - the peer range it quotes is the one core declares;
- *   - it says plainly that only Astro was built, dates that build, and
- *     claims nothing for Vite, Next, Nuxt or SvelteKit;
- *   - `vite.ssr.noExternal` is offered as a fix, never as a requirement;
- *   - the manual note tests/manual/astro-build.md has the same version and
- *     date as the "Built with Astro" line.
+ *   - it says which starters are built (examples/: Astro, Vue and React),
+ *     and claims nothing for Next, Nuxt or SvelteKit;
+ *   - `vite.ssr.noExternal` is offered as a fix, never as a requirement.
  *
- * The Astro build itself is not a test (about 200 packages and a network):
- * it is the manual note, re-run in F8 against the published packages.
+ * Its code blocks are the files of examples/ (tests/app-page.test.js), which
+ * scripts/check-examples.js builds and opens with the packages of the commit.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PACKAGES } from "../scripts/luz-packages.js";
+import { PACKAGES, PUBLISHED } from "../scripts/luz-packages.js";
 import { columnOf, declaredTokens, h2Ids, linksOf, packFiles, preOf, readPage, repo, sectionsOf, sentencesOf, tablesOf, textOf } from "./helpers/page-facts.js";
 
-const IDS = ["imports", "order", "astro", "others", "typescript", "fonts", "cdn", "problems"];
-const MANUAL = join(repo, "tests/manual/astro-build.md");
+const IDS = ["imports", "order", "astro", "vue", "react", "others", "typescript", "fonts", "cdn", "problems"];
 
 const page = readPage("get-started/bundler.html");
 const sections = sectionsOf(page.body);
@@ -66,8 +63,8 @@ function resolveSpecifier(spec) {
   return null;
 }
 
-describe("the page is the eight sections of the spec", () => {
-  it("has an h2 for imports, order, astro, others, typescript, fonts, cdn and problems, in that order", () => {
+describe("the page is its ten sections", () => {
+  it("has an h2 for imports, order, astro, vue, react, others, typescript, fonts, cdn and problems, in that order", () => {
     expect(h2Ids(page)).toEqual(IDS);
   });
 });
@@ -94,7 +91,7 @@ describe("every import the page writes exists", () => {
     expect(names.length).toBeGreaterThan(0);
     for (const spec of names) {
       const name = /^@luz-ds\/([a-z]+)/.exec(spec)[1];
-      expect(PACKAGES, `${spec}: @luz-ds/${name} is not a published package`).toContain(name);
+      expect(PUBLISHED, `${spec}: @luz-ds/${name} is not a published package`).toContain(name);
       // a bare name is a package named in prose or the "." import: only the subpaths are looked up
       if (spec === `@luz-ds/${name}`) continue;
       expect(resolveSpecifier(spec), `${spec} is not in the exports of @luz-ds/${name}`).not.toBeNull();
@@ -199,51 +196,31 @@ describe("the themes of tokens: ./themes/*.css is an export, and the page lists 
 });
 
 describe("what the page claims about its own build", () => {
-  it("says plainly, in the others section, that only Astro was built", () => {
-    const sentences = sentencesOf(textOf(section("others")));
-    const said = sentences.find((s) => /\bonly Astro\b/i.test(s));
-    expect(said, 'a sentence with "only Astro" in the section "Vite, Next, Nuxt, SvelteKit"').toBeTruthy();
-    expect(said).toMatch(/\b(built|tested|verified)\b/i);
+  it("says what is tested and links the three starters, which exist", () => {
+    expect(textOf(section("astro"))).toMatch(/built, type-checked and opened in a browser/);
+    for (const name of ["astro", "vue", "react"]) {
+      expect(linksOf(section("astro")).map((l) => l.href)).toContain(`https://github.com/nandomunoz/luz/tree/main/examples/${name}`);
+    }
+    for (const { href } of linksOf(page.body)) {
+      const path = /\/luz\/tree\/main\/(.*)$/.exec(href)?.[1];
+      if (path) expect(existsSync(join(repo, path)), href).toBe(true);
+    }
   });
 
-  it("links the own documentation of Vite, Next, Nuxt and SvelteKit", () => {
+  it("links the own documentation of Next, Nuxt and SvelteKit", () => {
     const links = linksOf(section("others")).filter((l) => /^https:\/\//.test(l.href));
-    for (const re of [/vite/i, /next/i, /nuxt/i, /svelte/i]) {
+    for (const re of [/next/i, /nuxt/i, /svelte/i]) {
       expect(links.some((l) => re.test(l.text) || re.test(l.href)), `no external link for ${re}`).toBe(true);
     }
   });
 
-  it("claims no test of Vite, Next, Nuxt, SvelteKit or webpack", () => {
-    const named = /\b(Vite|Next(?:\.js)?|Nuxt|SvelteKit|webpack)\b/;
+  it("claims no test of Next, Nuxt, SvelteKit or webpack", () => {
+    const named = /\b(Next(?:\.js)?|Nuxt|SvelteKit|webpack)\b/;
     const claim = /\b(tested|verified|built|checked|confirmed)\b/i;
     const denial = /\b(not|no|never|only|without|untested|unverified)\b|n't/i;
     for (const s of sentencesOf(textOf(page.body))) {
       if (named.test(s) && claim.test(s)) expect(s, "a claim about a tool that was not built").toMatch(denial);
     }
-  });
-
-  it('has a dated "Built with Astro <version> on <date>" line in the Astro section', () => {
-    const m = /Built with Astro (\d+\.\d+(?:\.\d+)?) on (\d{4}-\d{2}-\d{2})/.exec(textOf(section("astro")));
-    expect(m, 'the line "Built with Astro 7.3 on 2026-10-15" (version and ISO date)').toBeTruthy();
-    const [, , date] = m;
-    expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10)).toBe(date);
-    expect(new Date(`${date}T00:00:00Z`).getTime()).toBeLessThanOrEqual(Date.now());
-  });
-
-  it("says that Astro and LUZ are both in beta, so the page is dated", () => {
-    expect(textOf(section("astro"))).toMatch(/\bbeta\b/i);
-  });
-
-  it("states the Astro version and the date of tests/manual/astro-build.md", () => {
-    const manual = readFileSync(MANUAL, "utf-8");
-    const version = /\|\s*Astro\s*\|\s*(\d+\.\d+\.\d+)\s*\|/.exec(manual)?.[1];
-    const date = /\|\s*Date\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|/.exec(manual)?.[1];
-    expect(version, "the note has an Astro row with x.y.z").toBeTruthy();
-    expect(date, "the note has a Date row").toBeTruthy();
-    const m = /Built with Astro (\d+\.\d+(?:\.\d+)?) on (\d{4}-\d{2}-\d{2})/.exec(textOf(section("astro")));
-    expect(m, "the Built with Astro line").toBeTruthy();
-    expect(`${version}.`.startsWith(`${m[1]}.`), `page says Astro ${m[1]}, the note ${version}`).toBe(true);
-    expect(m[2]).toBe(date);
   });
 });
 
@@ -282,6 +259,15 @@ describe("the Astro example", () => {
   });
 });
 
+describe("the checker, from the first day", () => {
+  it("is installed with the packages and has a script that reads the files of each framework", () => {
+    for (const id of ["astro", "vue"]) expect(readable(id), id).toContain("npm i -D @luz-ds/check");
+    expect(readable("astro")).toContain('"check:luz": "luz-check src --ext .astro"');
+    expect(readable("vue")).toContain("--ext .vue");
+    expect(readable("react")).toContain("--ext .tsx");
+  });
+});
+
 describe("the other sections state what they were asked to", () => {
   it("links Choose your snippet from the imports and from the CDN section", () => {
     for (const id of ["imports", "cdn"]) {
@@ -305,28 +291,5 @@ describe("the other sections state what they were asked to", () => {
   it("says in the others section that a module imports on the server with no side effect", () => {
     expect(textOf(section("others"))).toMatch(/server/i);
     expect(textOf(section("others"))).toMatch(/side effect/i);
-  });
-});
-
-describe("tests/manual/astro-build.md, the manual record of the build", () => {
-  const manual = () => readFileSync(MANUAL, "utf-8");
-
-  it("exists", () => {
-    expect(existsSync(MANUAL)).toBe(true);
-  });
-
-  it("dates the run and names the Astro and Node versions", () => {
-    const text = manual();
-    expect(text).toMatch(/\|\s*Date\s*\|\s*\d{4}-\d{2}-\d{2}\s*\|/);
-    expect(text).toMatch(/\|\s*Astro\s*\|\s*\d+\.\d+\.\d+\s*\|/);
-    expect(text).toMatch(/\|\s*Node\s*\|\s*\d+\.\d+\.\d+\s*\|/);
-  });
-
-  it("lists what is verified and what is not, with the four tools the page must not claim", () => {
-    const text = manual();
-    expect(text).toMatch(/^## What is verified/m);
-    const notVerified = text.split(/^## Not verified/m)[1];
-    expect(notVerified, 'a "## Not verified" section').toBeTruthy();
-    for (const tool of ["Vite", "Next", "Nuxt", "SvelteKit"]) expect(notVerified).toContain(tool);
   });
 });

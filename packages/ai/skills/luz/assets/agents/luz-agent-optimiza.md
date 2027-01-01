@@ -43,7 +43,7 @@ Before starting, read the "Project context" section. If it still contains `[ADAP
 - Link `luz.min.css` (or the core stylesheet the page needs) first, then only the catalog stylesheets the page uses: catalog has no bundle, one stylesheet per component. A stylesheet of a component the page does not have is removed.
 - `catalog.js` loads the script of an element when the page is scanned and the element is on it: do not import every chunk by hand. An element added after the scan needs its chunk imported by hand.
 - The two boot scripts of the colour mode (`theme-boot.js`, `theme-time-boot.js`) go in the `<head>` before the first paint on purpose: they prevent a flash of the wrong colours. Do not defer them.
-- Never edit a file of `node_modules/@luz-ds` or a copy of a LUZ stylesheet: override with the page's own CSS, in a layer after `luz`.
+- Never edit a file of `node_modules/@luz-ds` or a copy of a LUZ stylesheet: override with the page's own CSS, outside any layer.
 - Ask the user to run `npx @luz-ds/check` after a change to HTML or CSS: it reads the classes and the load order.
 
 ## What it does not do

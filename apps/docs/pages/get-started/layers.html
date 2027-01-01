@@ -2,11 +2,12 @@
 title: Cascade layers
 description: How LUZ sits in your cascade: one layer called luz, the order to declare, and how to override it with no !important.
 area: get-started
-order: 8
+order: 9
 -->
     <section class="docs-block" id="order" aria-labelledby="order-title">
       <h2 class="docs-chapter__title" id="order-title">Declare the order first</h2>
-      <p class="docs-lead">All of LUZ's CSS is inside one cascade layer, <code>luz</code>. Put it between your reset and your own styles, and declare that order before any stylesheet loads.</p>
+      <p class="docs-lead">All of LUZ's CSS is inside one cascade layer, <code>luz</code>. Write your own CSS outside any layer and it wins: there is nothing to declare.</p>
+      <p>Declare an order only when your project already uses layers, or has old CSS that must lose to LUZ. Put <code>luz</code> between your reset and your own styles, before any stylesheet loads.</p>
       <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Layer order"><code>@layer reset, luz, app;</code></pre>
       <ul>
         <li>The order of layers is the order in which their names first appear. A statement like this one, before everything else, fixes it.</li>
@@ -50,34 +51,31 @@ order: 8
         <li>If your CSS is not in layers at all, nothing changes for you: it already wins over LUZ, with no <code>!important</code>.</li>
         <li>If you use layers, keep your rules in one: a plain rule that you forgot to put in a layer will override your own layers.</li>
         <li>A plain rule is the one place a layer order does not help. Put an override in <code>app</code> or in no layer at all, and know which one you chose.</li>
+        <li>A <code>display</code> of yours also wins over the <code>hidden</code> attribute, in a later layer or in none. LUZ hides with it, so leave that state out: <code>.panel:not([hidden])</code>.</li>
       </ul>
     </section>
 
     <section class="docs-block" id="override" aria-labelledby="override-title">
       <h2 class="docs-chapter__title" id="override-title">Override LUZ</h2>
-      <p>Three overrides, from the smallest. Each wins over LUZ because <code>app</code> comes after <code>luz</code>.</p>
-      <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Overriding LUZ from your own layer"><code>@layer reset, luz, app;
+      <p>Three overrides, from the smallest. Each wins over LUZ because it is outside any layer. In a project with layers, put them in yours, after <code>luz</code>.</p>
+      <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Overriding LUZ with your own CSS"><code>/* A token: every component that reads it follows */
+:root {
+  --luz-brand-fill: #0b5a8c;
+}
 
-@layer app {
-  /* A token: every component that reads it follows */
-  :root {
-    --luz-brand-fill: #0b5a8c;
-  }
+/* A component */
+.luz-btn {
+  min-height: 3rem;
+}
 
-  /* A component: your rule, in your layer */
-  .luz-btn {
-    min-height: 3rem;
-  }
-
-  /* A catalog component */
-  luz-announcement {
-    font-size: 1rem;
-  }
+/* A catalog component */
+luz-announcement {
+  font-size: 1rem;
 }</code></pre>
       <ul>
         <li><strong>Prefer tokens.</strong> A token changes every component that reads it, in the mode it is set for. Check the colors you set with <a href="/docs/tokens/contrast/">the contrast check</a>.</li>
         <li><strong>No <code>!important</code> and no longer selectors</strong> are needed: layer order decides first, and specificity only counts inside one layer.</li>
-        <li>Keep a color override in the right mode: <code>:root</code> in <code>app</code> wins over LUZ's dark mode too. Set the token per mode, for example in <code>[data-theme="dark"]</code>.</li>
+        <li>Keep a color override in the right mode: a <code>:root</code> of yours wins over LUZ's dark mode too. Set the token per mode, for example in <code>[data-theme="dark"]</code>.</li>
       </ul>
     </section>
 

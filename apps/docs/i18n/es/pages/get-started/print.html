@@ -1,7 +1,7 @@
 <!-- luz:page
 title: Estilos de impresión
 description: Qué cambia LUZ al imprimir y cómo conservarlo o modificarlo, con una sola capa y sin archivos adicionales si cargas luz.css.
-source: f3c8c7a3dd1e
+source: 66bb0f8a5a18
 reviewed: false
 -->
     <section class="docs-block" id="what" aria-labelledby="what-title">
@@ -50,25 +50,21 @@ reviewed: false
 
     <section class="docs-block" id="change" aria-labelledby="change-title">
       <h2 class="docs-chapter__title" id="change-title">Conservar o cambiar algo</h2>
-      <p>Tu CSS prevalece sobre <code>luz.print</code>, igual que sobre el resto de LUZ: una regla en tu capa <code>app</code> o sin capa. Ponla dentro de <code>@media print</code>.</p>
-      <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Changing the print styles"><code>@layer reset, luz, app;
+      <p>Tu CSS prevalece sobre <code>luz.print</code>, igual que sobre el resto de LUZ: una regla fuera de cualquier capa. Ponla dentro de <code>@media print</code>.</p>
+      <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="Changing the print styles"><code>@media print {
+  /* Print the breadcrumb of this site */
+  .site-breadcrumb {
+    display: block;
+  }
 
-@layer app {
-  @media print {
-    /* Print the breadcrumb of this site */
-    .site-breadcrumb {
-      display: block;
-    }
-
-    /* Keep the page margins your own */
-    @page {
-      margin: 2cm;
-    }
+  /* Keep the page margins your own */
+  @page {
+    margin: 2cm;
   }
 }</code></pre>
       <ul>
         <li>LUZ no define el margen <code>@page</code> ni el tamaño del papel: eso lo decides tú.</li>
-        <li>Con <code>luz.css</code> no hay ningún interruptor para desactivarlos: deshaz las reglas que no quieras en tu propia capa, como se indica arriba. Para no usar ninguna, carga <code>base.css</code> y los componentes por separado, y no cargues <code>print.css</code>.</li>
+        <li>Con <code>luz.css</code> no hay ningún interruptor para desactivarlos: deshaz las reglas que no quieras en tu propio CSS, como se indica arriba. Para no usar ninguna, carga <code>base.css</code> y los componentes por separado, y no cargues <code>print.css</code>.</li>
       </ul>
     </section>
 

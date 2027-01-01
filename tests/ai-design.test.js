@@ -198,7 +198,7 @@ describe("informe-skills-luz.md (2026-11-30): recipes for how a page looks and a
 
   it("answers each no with a way: a piece LUZ lacks, a size between steps, a brand, motion; and what replaces social proof", () => {
     const n = part("When LUZ has no piece for it");
-    expect(n).toMatch(/a class of your own \(no `luz-`, `o-` or `u-` prefix\) in `@layer site`/);
+    expect(n).toMatch(/a class of your own \(no `luz-`, `o-` or `u-` prefix\) in the project's own CSS, outside any layer/);
     expect(n).toMatch(/Never a copy of a LUZ component under another name/);
     const p = part("When there is no social proof");
     expect(p).toMatch(/figures about the product itself/);

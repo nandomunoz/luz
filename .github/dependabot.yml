@@ -65,6 +65,33 @@ updates:
       - dependency-name: "@guidepup/guidepup"
         versions: [">=0.39.0"]
 
+  # The starters of the docs (examples/): a package of its own each, outside the workspace. examples.yml builds them
+  - package-ecosystem: "npm"
+    directories:
+      - "/examples/astro"
+      - "/examples/react"
+      - "/examples/vue"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:45"
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7
+    assignees:
+      - nandomunoz
+    groups:
+      examples:
+        patterns:
+          - "*"
+    ignore:
+      # astro check and vue-tsc use the API of TypeScript 6; version 7 has another one
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # The types follow the Node the workflows run
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
   # GitHub Actions workflows
   - package-ecosystem: "github-actions"
     directory: "/"

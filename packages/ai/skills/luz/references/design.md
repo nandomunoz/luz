@@ -172,7 +172,7 @@ Every one of these is in the page, with LUZ's markup. `shot --click` takes a pic
 
 Each rule that says no has a way to do it with LUZ:
 
-- **A piece LUZ does not have** (a pill toggle, a stepper, a special card): write the plain HTML element, then a class of your own (no `luz-`, `o-` or `u-` prefix) in `@layer site`, with LUZ's tokens for every colour, space, size and radius. Never a copy of a LUZ component under another name (`.btn`, `.card`): use LUZ's and add a class of your own beside it.
+- **A piece LUZ does not have** (a pill toggle, a stepper, a special card): write the plain HTML element, then a class of your own (no `luz-`, `o-` or `u-` prefix) in the project's own CSS, outside any layer, with LUZ's tokens for every colour, space, size and radius. Never a copy of a LUZ component under another name (`.btn`, `.card`): use LUZ's and add a class of your own beside it.
 - **A size between two steps:** `calc()` of a step (`calc(var(--luz-text-4xl) * 1.3)`), never a literal in px or rem.
 - **A brand's look:** a theme with the luz-theme skill, not tokens redefined in the page.
 - **Motion:** `--luz-duration-*` and `--luz-easing-*`, inside a reduced-motion query.
