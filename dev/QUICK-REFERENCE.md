@@ -115,11 +115,10 @@ Each component ships as its own file in `@luz-ds/core/dist/components/`:
 
 ```html
 <link rel="stylesheet" href=".../@luz-ds/tokens@0.6.1/dist/luz-tokens.css">
-<link rel="stylesheet" href=".../@luz-ds/core@0.6.1/dist/base.css">
 <link rel="stylesheet" href=".../@luz-ds/core@0.6.1/dist/components/button.css">
 ```
 
-Requires the tokens layer, then `base.css` (core settings such as z-index and layout widths, reset, bare elements), loaded first.
+Requires the tokens, loaded first. Each file carries the settings, the reset of its own elements and the rules it shares with the bare element (`scripts/css-pieces.js`); add `base.css` only for the styles of the bare elements.
 
 ## File Organization
 

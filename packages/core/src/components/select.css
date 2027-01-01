@@ -3,7 +3,7 @@
    The native <select>, closed box styled with tokens; the open list is the
    system's. Where `appearance: base-select` exists, the list is styled too.
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first: the
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first: the
    closed box of .luz-select is in elements/forms.css, shared with the bare
    select. What is here needs the class or the browser's base-select.
    -------------------------------------------------------------------------- */

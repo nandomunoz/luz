@@ -1,9 +1,9 @@
 <!-- luz:page
 title: With a bundler or framework
-description: Import LUZ's CSS and script in Astro or any tool that resolves package names, and keep the layer order and the fonts.
+description: Load LUZ in Astro, or in Vue or React with Vite and TypeScript, from starters that are built and opened in a browser.
 area: get-started
-order: 7
-keywords: vite, astro, bundler, framework, import
+order: 8
+keywords: vite, astro, vue, react, bundler, framework, import
 -->
     <section class="docs-block" aria-labelledby="imports">
       <h2 class="docs-chapter__title" id="imports">The imports</h2>
@@ -28,7 +28,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
         <li>The tokens come first: every other package needs them.</li>
         <li>The navbar, the sidebar, the terminal and the timeline are catalog components: <code>@luz-ds/core/css</code> does not include them, so import <code>@luz-ds/catalog/components/&lt;name&gt;.css</code> for each one you use.</li>
         <li><code>import "@luz-ds/core"</code> is the script. It is optional: every LUZ page works without it.</li>
-        <li>To load less CSS, import <code>@luz-ds/core/base.css</code> and then one file per component, for example <code>@luz-ds/core/components/button.css</code>.</li>
+        <li>To load less CSS, import one file per component after the tokens, for example <code>@luz-ds/core/components/button.css</code>. Add <code>@luz-ds/core/base.css</code> only if you want the bare elements styled too.</li>
         <li>To load one script module, import it by name and call its function: see <a href="/docs/get-started/javascript/">JavaScript modules</a>.</li>
       </ul>
       <p>For the lines that match what you are building, with the CDN tags and their integrity hashes, <a href="/docs/get-started/snippet/">choose your snippet</a>.</p>
@@ -58,7 +58,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./css/min</code></div></td><td data-label="What it is"><div><code>luz.min.css</code>: the same, minified</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./luz.css</code></div></td><td data-label="What it is"><div>The same file as <code>./css</code>, by a name that ends in <code>.css</code></div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./luz.min.css</code></div></td><td data-label="What it is"><div>The same file as <code>./css/min</code>, by a name that ends in <code>.css</code></div></td></tr>
-            <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./base.css</code></div></td><td data-label="What it is"><div>The settings, the reset and the bare elements, for loading components one by one</div></td></tr>
+            <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./base.css</code></div></td><td data-label="What it is"><div>The settings, the reset and the bare elements, with no component</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./print.css</code></div></td><td data-label="What it is"><div>The print styles alone. <code>luz.css</code> already has them</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./conditional.css</code></div></td><td data-label="What it is"><div><code>luz.conditional.css</code>: the same as <code>luz.css</code>, with the reset and the bare elements only inside <code>data-luz</code>, for a page that already has a design</div></td></tr>
             <tr><td data-label="Package"><div><code>@luz-ds/core</code></div></td><td data-label="Export"><div><code>./components/*</code></div></td><td data-label="What it is"><div>One stylesheet per component, such as <code>@luz-ds/core/components/button.css</code></div></td></tr>
@@ -102,24 +102,22 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
     <section class="docs-block" aria-labelledby="order">
       <h2 class="docs-chapter__title" id="order">The layer order survives bundling</h2>
       <p>Every CSS file LUZ publishes starts with the same <code>@layer</code> statement, which declares the order of all of LUZ's layers. So the order is the same however your tool splits, reorders or joins the files: the first one to load sets it.</p>
-      <p>In the Astro build below, the layers came out in the declared order, <code>luz.tokens</code> first and <code>luz.print</code> last, and an unlayered rule of the consumer came last.</p>
-      <p>CSS of your own that is outside any layer wins over every layer of LUZ, in any position, with no <code>!important</code>. <a href="/docs/get-started/layers/">Cascade layers</a> has the full list and how to override one.</p>
+      <p>Write your own CSS outside any layer. It wins over every layer of LUZ, in any position, with no <code>!important</code>. <a href="/docs/get-started/layers/">Cascade layers</a> has the full list and how to override one.</p>
     </section>
 
     <section class="docs-block" aria-labelledby="astro">
-      <h2 class="docs-chapter__title" id="astro">Astro, step by step</h2>
-      <p class="docs-lead">A new Astro project with LUZ's tokens and core, a layout that loads them, and CSS of your own that comes last.</p>
-      <p><strong>Built with Astro 7.3 on 2026-10-15.</strong> LUZ is in beta and Astro changes between releases, so this page is dated: if a step fails on a newer Astro, check that release's notes first.</p>
-      <p>The build used packages packed from the LUZ repository at version 0.0.0, installed with <code>npm install --legacy-peer-deps</code>, because the peer ranges of <code>^0.1.0</code> do not resolve until 0.1.0 is published. After that, the command below needs no flag.</p>
+      <h2 class="docs-chapter__title" id="astro">Astro</h2>
+      <p class="docs-lead">A layout that loads LUZ and sets the color mode before the first paint, and CSS of your own.</p>
+      <p>The code of this page is tested. Three small projects, for <a href="https://github.com/nandomunoz/luz/tree/main/examples/astro">Astro</a>, <a href="https://github.com/nandomunoz/luz/tree/main/examples/vue">Vue</a> and <a href="https://github.com/nandomunoz/luz/tree/main/examples/react">React</a>, are built, type-checked and opened in a browser when a package of LUZ changes, and once a week.</p>
       <h3 class="docs-subhead" id="astro-project">The project</h3>
       <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="The files of the project"><code>my-site/
 ├─ package.json
-├─ astro.config.mjs            (empty config: defineConfig({}))
+├─ astro.config.mjs            as Astro creates it
 └─ src/
-   ├─ layouts/Base.astro       the two CSS imports, the script
-   ├─ styles/site.css          your own CSS, last, outside any layer
-   └─ pages/index.astro</code></pre>
-      <p><code>astro.config.mjs</code> stays as Astro creates it. LUZ needed no setting in it.</p>
+   ├─ components/ThemeMode.astro
+   ├─ layouts/Base.astro       LUZ: the CSS and the script
+   ├─ pages/index.astro
+   └─ styles/site.css          your own CSS</code></pre>
       <h3 class="docs-subhead" id="astro-commands">The commands</h3>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
@@ -129,7 +127,19 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
         <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="The commands"><code id="code-astro-commands">npm create astro@latest my-site
 cd my-site
 npm install @luz-ds/tokens @luz-ds/core
+npm i -D @luz-ds/check
 npm run dev</code></pre>
+      </div>
+      <h3 class="docs-subhead" id="check-script">The checker, from the first day</h3>
+      <p><a href="/docs/ai/#check"><code>luz-check</code></a> finds LUZ classes, elements and color tokens that do not exist. Add this script to <code>package.json</code> and run <code>npm run check:luz</code>.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JSON</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-check-script" aria-label="Copy the check script">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="json" tabindex="0" role="region" aria-label="The check script in package.json"><code id="code-check-script">"scripts": {
+  "check:luz": "luz-check src --ext .astro"
+}</code></pre>
       </div>
       <h3 class="docs-subhead" id="astro-layout">The layout</h3>
       <div class="docs-snippet">
@@ -138,34 +148,49 @@ npm run dev</code></pre>
           <button class="luz-copy-btn" type="button" data-copy-from="code-astro-layout" aria-label="Copy the layout">Copy</button>
         </div>
         <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="src/layouts/Base.astro"><code id="code-astro-layout">---
-// src/layouts/Base.astro
+import boot from "@luz-ds/core/theme-boot.min.js?raw";
 import "@luz-ds/tokens/css";
 import "@luz-ds/core/css";
 import "../styles/site.css";
+import ThemeMode from "../components/ThemeMode.astro";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
 ---
 &lt;!doctype html&gt;
 &lt;html lang="en"&gt;
   &lt;head&gt;
     &lt;meta charset="utf-8" /&gt;
     &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;
-    &lt;title&gt;My site&lt;/title&gt;
+    &lt;title&gt;{title}&lt;/title&gt;
+    &lt;script is:inline set:html={boot} /&gt;
   &lt;/head&gt;
   &lt;body&gt;
     &lt;slot /&gt;
+    &lt;ThemeMode /&gt;
     &lt;script&gt;
       import "@luz-ds/core";
     &lt;/script&gt;
   &lt;/body&gt;
 &lt;/html&gt;</code></pre>
       </div>
+      <p><code>?raw</code> gives the text of <a href="/docs/components/theme-mode/#boot">the script for the head</a>, and <code>is:inline</code> leaves it where it is. <a href="https://github.com/nandomunoz/luz/tree/main/examples/astro/src/components/ThemeMode.astro"><code>ThemeMode.astro</code></a> holds the markup of <a href="/docs/components/theme-mode/">Color mode</a>.</p>
       <h3 class="docs-subhead" id="astro-css">Your CSS and the page</h3>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">CSS</span>
           <button class="luz-copy-btn" type="button" data-copy-from="code-astro-css" aria-label="Copy your CSS">Copy</button>
         </div>
-        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="src/styles/site.css"><code id="code-astro-css">/* src/styles/site.css */
-:root { --luz-type-base: 1.125rem; }</code></pre>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="src/styles/site.css"><code id="code-astro-css">/* Your own CSS: outside any layer, so it wins over LUZ */
+:root {
+  --luz-type-base: 1.125rem;
+}
+
+.intro {
+  max-inline-size: 40rem;
+}</code></pre>
       </div>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
@@ -173,39 +198,156 @@ import "../styles/site.css";
           <button class="luz-copy-btn" type="button" data-copy-from="code-astro-page" aria-label="Copy the page">Copy</button>
         </div>
         <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="src/pages/index.astro"><code id="code-astro-page">---
-// src/pages/index.astro
 import Base from "../layouts/Base.astro";
 ---
-&lt;Base&gt;
+&lt;Base title="My site"&gt;
   &lt;main class="o-container"&gt;
     &lt;h1&gt;My site&lt;/h1&gt;
+    &lt;p class="intro"&gt;Built with Astro and LUZ.&lt;/p&gt;
     &lt;button class="luz-btn luz-btn--primary" type="button"&gt;Save changes&lt;/button&gt;
   &lt;/main&gt;
 &lt;/Base&gt;</code></pre>
       </div>
-      <p>The rule in <code>site.css</code> sets the type knob to 1.125rem and wins over LUZ's default without a layer and without <code>!important</code>. <a href="/docs/get-started/make-it-yours/">Make it yours</a> has the other knobs.</p>
-      <h3 class="docs-subhead" id="astro-seen">What the build showed</h3>
+      <p>The rule in <code>site.css</code> makes every text larger and wins over LUZ's default. <a href="/docs/get-started/make-it-yours/">Make it yours</a> has the other knobs.</p>
+      <p>Not tried: Astro with <code>&lt;ClientRouter /&gt;</code>, which replaces the page without loading it.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="vue">
+      <h2 class="docs-chapter__title" id="vue">Vue, with Vite and TypeScript</h2>
+      <p class="docs-lead">A single-page app with a form, tabs, a dialog and the color mode.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">Shell</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vue-commands" aria-label="Copy the Vue commands">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="The commands"><code id="code-vue-commands">npm create vite@latest my-app -- --template vue-ts
+cd my-app
+npm install @luz-ds/tokens @luz-ds/core
+npm install --save-dev @types/node
+npm i -D @luz-ds/check
+npm run dev</code></pre>
+      </div>
+      <p>The <a href="#check-script">check script</a> reads <code>--ext .vue</code> here.</p>
+      <h3 class="docs-subhead" id="vue-config">The configuration</h3>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">TypeScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vue-config" aria-label="Copy the configuration">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="vite.config.ts"><code id="code-vue-config">import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+
+// The color mode before the first paint, inline in the &lt;head&gt;
+const boot = readFileSync(fileURLToPath(import.meta.resolve("@luz-ds/core/theme-boot.min.js")), "utf8");
+
+export default defineConfig({
+  plugins: [
+    // The elements of LUZ, and &lt;search&gt;, which Vue does not know yet
+    vue({ template: { compilerOptions: { isCustomElement: (tag) =&gt; tag.startsWith("luz-") || tag === "search" } } }),
+    { name: "theme-boot", transformIndexHtml: () =&gt; [{ tag: "script", children: boot, injectTo: "head" }] },
+  ],
+});</code></pre>
+      </div>
+      <p><code>isCustomElement</code> tells Vue which tags are not its components. The second plugin puts the script for the head in the page.</p>
+      <h3 class="docs-subhead" id="vue-main">The start</h3>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">TypeScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vue-main" aria-label="Copy the start of the app">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="src/main.ts"><code id="code-vue-main">import "@luz-ds/tokens/css";
+import "@luz-ds/core/css";
+import "./app.css";
+import "@luz-ds/core";
+import "@luz-ds/core/theme-mode";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).mount("#app");</code></pre>
+      </div>
+      <p>The page is empty when <code>@luz-ds/core</code> starts, so the color mode element needs its own import. <a href="/docs/get-started/app/">LUZ in an app</a> says what each script needs.</p>
+      <h3 class="docs-subhead" id="vue-view">The view</h3>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">Vue</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vue-app" aria-label="Copy the view">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="src/App.vue"><code id="code-vue-app">&lt;script setup lang="ts"&gt;
+import { initTabs } from "@luz-ds/core";
+import { onMounted, ref, useTemplateRef } from "vue";
+import ThemeMode from "./ThemeMode.vue";
+
+const view = useTemplateRef("view");
+const dialog = useTemplateRef("dialog");
+const name = ref("");
+const saved = ref("");
+
+// The tabs did not exist when LUZ started: start them once they are on the page
+onMounted(() =&gt; initTabs(view.value!));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;main ref="view" class="o-container"&gt;
+    &lt;h1&gt;My app&lt;/h1&gt;
+
+    &lt;nav class="luz-tabs" aria-label="Project"&gt;
+      &lt;a class="luz-tab" href="#details"&gt;Details&lt;/a&gt;
+      &lt;a class="luz-tab" href="#danger"&gt;Delete&lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;section id="details" class="luz-tabpanel"&gt;
+      &lt;form class="form" @submit.prevent="saved = name"&gt;
+        &lt;div class="luz-field"&gt;
+          &lt;label class="luz-field__label" for="name"&gt;Project name&lt;/label&gt;
+          &lt;input id="name" v-model="name" class="luz-input" type="text" required /&gt;
+        &lt;/div&gt;
+        &lt;button class="luz-btn luz-btn--primary" type="submit"&gt;Save changes&lt;/button&gt;
+        &lt;p role="status"&gt;{{ saved &amp;&amp; `Saved: ${saved}` }}&lt;/p&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+
+    &lt;section id="danger" class="luz-tabpanel"&gt;
+      &lt;button class="luz-btn luz-btn--secondary" type="button" @click="dialog?.showModal()"&gt;Delete project&lt;/button&gt;
+    &lt;/section&gt;
+
+    &lt;dialog ref="dialog" aria-labelledby="delete-title"&gt;
+      &lt;h2 id="delete-title"&gt;Delete this project?&lt;/h2&gt;
+      &lt;form method="dialog"&gt;
+        &lt;button class="luz-btn luz-btn--secondary"&gt;Cancel&lt;/button&gt;
+        &lt;button class="luz-btn luz-btn--primary"&gt;Delete project&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/dialog&gt;
+  &lt;/main&gt;
+
+  &lt;ThemeMode /&gt;
+&lt;/template&gt;</code></pre>
+      </div>
+      <p>The dialog is the browser's: a <code>ref</code> and <code>showModal()</code>. The markup of the color mode is in <a href="https://github.com/nandomunoz/luz/tree/main/examples/vue/src/ThemeMode.vue"><code>ThemeMode.vue</code></a>.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="react">
+      <h2 class="docs-chapter__title" id="react">React, with Vite and TypeScript</h2>
+      <p>The same app in React has the same imports and the same script for the head. Three things change:</p>
       <ul>
-        <li><code>astro build</code> and <code>astro dev</code> both worked with the two CSS imports in the frontmatter of a layout and no setting in <code>astro.config.mjs</code>.</li>
-        <li>Astro bundled the <code>&lt;script&gt;</code> with <code>import "@luz-ds/core"</code> into one module file and split the lazy chunks off it.</li>
-        <li>The fonts came out as hashed files, and the layers and your own rule came out in the order described above.</li>
+        <li><strong>The classes</strong> are <code>className</code>.</li>
+        <li><strong>The tabs</strong> start in <code>useEffect(() =&gt; initTabs(view.current!), [])</code>.</li>
+        <li><strong>The tags of LUZ</strong> need <a href="#typescript-jsx">one declaration</a> in TypeScript.</li>
       </ul>
-      <p>The build output was inspected, and the built page was not opened in a browser. Astro with a view transition router (<code>&lt;ClientRouter /&gt;</code>) was not tried, and neither was Windows.</p>
-      <p>The import of a pattern of a kind of site has the same shape as the search one above, and was not built.</p>
+      <p>The <a href="#check-script">check script</a> reads <code>--ext .tsx</code> here.</p>
+      <p><a href="https://github.com/nandomunoz/luz/tree/main/examples/react">Read the React starter</a>.</p>
     </section>
 
     <section class="docs-block" aria-labelledby="others">
-      <h2 class="docs-chapter__title" id="others">Vite, Next, Nuxt and SvelteKit</h2>
-      <p>Only Astro was built for this page; Vite on its own, Next, Nuxt and SvelteKit were not built or tested. The imports are the same ones, in the root layout or the entry file of the app.</p>
-      <p>Each tool's own documentation says where CSS from a package goes:</p>
+      <h2 class="docs-chapter__title" id="others">Next, Nuxt and SvelteKit</h2>
+      <p>Next, Nuxt and SvelteKit were not built or tested. The imports are the same ones, in the root layout or the entry file of the app. Each tool's own documentation says where CSS from a package goes:</p>
       <ul>
-        <li><a href="https://vite.dev/guide/">Vite documentation</a></li>
         <li><a href="https://nextjs.org/docs">Next.js documentation</a></li>
         <li><a href="https://nuxt.com/docs">Nuxt documentation</a></li>
         <li><a href="https://svelte.dev/docs/kit">SvelteKit documentation</a></li>
       </ul>
-      <p>One fact is the same for all of them. A LUZ module has no side effect when it is imported, until you call its <code>init</code> function, and <code>luz.js</code> and <code>catalog.js</code> check that <code>document</code> exists first.</p>
-      <p>So a framework that renders on the server can import them. In plain Node, with no <code>document</code>, ten modules of core and catalog were imported with no error.</p>
+      <p>They render on the server. Importing the script of LUZ there has no side effect, but four elements can only be imported in the browser: <a href="/docs/get-started/app/#server">Pages rendered on the server</a> names them.</p>
     </section>
 
     <section class="docs-block" aria-labelledby="typescript">

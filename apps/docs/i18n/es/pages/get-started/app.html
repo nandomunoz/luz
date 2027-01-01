@@ -1,0 +1,117 @@
+<!-- luz:page
+title: LUZ en una aplicación
+description: Qué scripts funcionan solos en una aplicación de una sola página, cuáles inicias tras un renderizado y qué deben saber Vue, React y un service worker.
+keywords: spa, aplicación de una sola página, vue, react, typescript, ssr, pwa, csp, service worker
+source: 9dea46dcb030
+reviewed: false
+-->
+    <section class="docs-block" aria-labelledby="scripts">
+      <h2 class="docs-chapter__title" id="scripts">Qué scripts inicias tú</h2>
+      <p class="docs-lead">En una aplicación de una sola página, la página está vacía cuando LUZ arranca y tu framework escribe el resto después. Al CSS le da igual. Cada script hace una de tres cosas.</p>
+      <ul>
+        <li><strong>Funciona solo:</strong> también responde por lo que se escribe después. Un elemento como <code>&lt;luz-chart&gt;</code> solo necesita que importes su módulo.</li>
+        <li><strong>Inícialo tras cada renderizado:</strong> llama a su función cuando el marcado esté en la página. Volver a llamarla no hace daño, salvo que la tabla lo diga.</li>
+        <li><strong>No hace falta:</strong> una aplicación no tiene que hacer nada con él.</li>
+      </ul>
+      <div class="luz-table-wrap" role="region" aria-label="Cada módulo de core y catalog en una aplicación" tabindex="0">
+        <table class="luz-table">
+          <caption>Cada módulo de core y catalog en una aplicación</caption>
+          <thead>
+            <tr><th scope="col">Módulo</th><th scope="col">En una aplicación</th><th scope="col">Qué hacer</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo una vez, en el archivo que arranca la aplicación. Cubre los botones <code>.luz-theme-apply-btn</code>, los de copiar y los modales.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/clipboard</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más: <code>@luz-ds/core</code> lo incluye.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/modal</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más. <code>showModal()</code> y el atributo <code>command</code> son del navegador.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/theme</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Nada más, para los botones <code>.luz-theme-apply-btn</code>. Llama a <code>applyTheme()</code> para cambiar el tema desde tu código.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/theme-mode</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo: <code>&lt;luz-theme-mode&gt;</code> no estaba en la página cuando <code>@luz-ds/core</code> miró.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/toast</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo y llama a <code>showToast()</code>. Escribe el mensaje fuera de tus vistas, así que un render no lo quita.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/tabs</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initTabs(root)</code></div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/highlight</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initHighlight()</code>. Reescribe el interior del bloque de código: cuando el código cambie, renderiza un bloque nuevo con otra <code>key</code>.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/player</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initPlayers(root)</code></div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/table-sort</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initTableSort(root, t)</code>. Mueve las filas. Si tu framework las renderiza a partir de datos, ordena los datos y escribe tú <code>aria-sort</code>.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/i18n</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>loadLocales()</code>, solo cuando aparece un <code>lang</code> que no estaba en la página al principio.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/midi</code></div></td><td data-label="En una aplicación"><div>No hace falta</div></td><td data-label="Qué hacer"><div>Lo carga el reproductor.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/theme-boot</code></div></td><td data-label="En una aplicación"><div>No hace falta</div></td><td data-label="Qué hacer"><div>Va en el <code>&lt;head&gt;</code>, no en la aplicación.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/core/utils</code></div></td><td data-label="En una aplicación"><div>No hace falta</div></td><td data-label="Qué hacer"><div>Funciones sueltas, como <code>formatTime()</code>.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog</code></div></td><td data-label="En una aplicación"><div>No hace falta</div></td><td data-label="Qué hacer"><div>Mira la página una vez y no encuentra nada. Importa el módulo de cada elemento que uses.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/search</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo. Deja el elemento fuera de las vistas, en el marco de la aplicación.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/cookie-consent</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo y deja también el elemento fuera de las vistas.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/theme-time</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo después de <code>@luz-ds/core/theme-mode</code>.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/timeline</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/embed</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/chart</code></div></td><td data-label="En una aplicación"><div>Funciona solo</div></td><td data-label="Qué hacer"><div>Impórtalo. El gráfico se vuelve a dibujar cuando cambia su tabla.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/theme-time-bar</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initThemeTimeBar(root)</code></div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/sidebar</code></div></td><td data-label="En una aplicación"><div>Inícialo tras cada renderizado</div></td><td data-label="Qué hacer"><div><code>initSidebar(root)</code>, una vez por barra lateral: cada llamada añade su propio listener. Una aplicación cuyo enrutador marca el enlace actual no lo necesita.</div></td></tr>
+            <tr><td data-label="Módulo"><div><code>@luz-ds/catalog/theme-time-boot</code></div></td><td data-label="En una aplicación"><div>No hace falta</div></td><td data-label="Qué hacer"><div>Va en el <code>&lt;head&gt;</code>, no en la aplicación.</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><code>root</code> es un elemento que contiene el marcado nuevo; sin él, la función mira toda la página. Importa las funciones desde <code>@luz-ds/core</code> cuando las tenga, para que la aplicación lleve una sola copia de cada una. Solo <code>initTableSort()</code> y las de catalog vienen de su propio módulo.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="start">
+      <h2 class="docs-chapter__title" id="start">Iniciar las pestañas de una vista</h2>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">Vue</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-app-vue" aria-label="Copiar el código de Vue">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="Vue"><code id="code-app-vue">import { initTabs } from "@luz-ds/core";
+import { onMounted, useTemplateRef } from "vue";
+
+const view = useTemplateRef("view"); // &lt;main ref="view"&gt;
+onMounted(() =&gt; initTabs(view.value!));</code></pre>
+      </div>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">React</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-app-react" aria-label="Copiar el código de React">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="React"><code id="code-app-react">import { initTabs } from "@luz-ds/core";
+import { useEffect, useRef } from "react";
+
+const view = useRef&lt;HTMLElement&gt;(null); // &lt;main ref={view}&gt;
+useEffect(() =&gt; initTabs(view.current!), []);</code></pre>
+      </div>
+      <p>Los atributos que escribe LUZ, como <code>hidden</code> y <code>aria-selected</code>, se conservan en el siguiente renderizado siempre que tu plantilla no los escriba también. La vista completa está en <a href="/docs/get-started/bundler/#vue">el proyecto inicial de Vue</a>.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="frameworks">
+      <h2 class="docs-chapter__title" id="frameworks">Vue y React</h2>
+      <ul>
+        <li><strong>Vue, los elementos:</strong> indica al compilador que las etiquetas <code>luz-*</code> son elementos, con <code>isCustomElement</code>, como hace <a href="/docs/get-started/bundler/#vue">el proyecto inicial</a>.</li>
+        <li><strong>Vue, <code>&lt;search&gt;</code>:</strong> Vue 3.5 toma este elemento HTML por un componente. Añádelo a la misma función.</li>
+        <li><strong>React, los elementos:</strong> React 19 los escribe como cualquier etiqueta. TypeScript necesita <a href="/docs/get-started/bundler/#typescript-jsx">una declaración</a>.</li>
+        <li><strong>React, el efecto:</strong> inicia el script en <code>useEffect</code>. El modo estricto lo ejecuta dos veces, y no pasa nada.</li>
+        <li><strong>El diálogo:</strong> llama a <code>showModal()</code> sobre un <code>ref</code>. Un atributo <code>open</code> muestra el diálogo sin fondo, y la página de detrás sigue activa.</li>
+      </ul>
+    </section>
+
+    <section class="docs-block" aria-labelledby="server">
+      <h2 class="docs-chapter__title" id="server">Páginas renderizadas en el servidor</h2>
+      <p><code>@luz-ds/core</code>, <code>@luz-ds/catalog</code> y la mayoría de los módulos se pueden importar en un servidor: esperan a que haya una página. Cuatro elementos no: importa <code>@luz-ds/core/theme-mode</code> y los módulos <code>timeline</code>, <code>embed</code> y <code>chart</code> de catalog solo en el navegador, en <code>onMounted</code> o <code>useEffect</code>.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="offline">
+      <h2 class="docs-chapter__title" id="offline">Sin conexión, y el color del navegador</h2>
+      <ul>
+        <li><strong>Service worker:</strong> los archivos de LUZ forman parte de tu compilación, así que se guardan en caché con ella. Añade <code>woff2</code> a los archivos que se guardan: muchas herramientas solo incluyen JS, CSS y HTML.</li>
+        <li><strong><code>theme-color</code>:</strong> un <code>&lt;meta&gt;</code> no puede leer un token. Escribe el color cuando cambie el modo:</li>
+      </ul>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JS</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-app-color" aria-label="Copiar el código del color del navegador">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="El color del navegador sigue al modo"><code id="code-app-color">document.addEventListener("luz-theme-mode:change", () =&gt; {
+  const page = getComputedStyle(document.documentElement).getPropertyValue("--luz-surface-page");
+  document.querySelector('meta[name="theme-color"]').content = page;
+});</code></pre>
+      </div>
+    </section>
+
+    <section class="docs-block" aria-labelledby="csp">
+      <h2 class="docs-chapter__title" id="csp">Con una política de seguridad del contenido (CSP)</h2>
+      <p>LUZ no ejecuta ningún script en línea ni <code>eval</code>. Solo necesita algo el script para la cabecera, si lo incrustas: su hash en <code>script-src</code>. <a href="/docs/components/theme-mode/#boot-inline">Incrústalo</a> tiene el código.</p>
+    </section>

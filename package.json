@@ -42,6 +42,7 @@
     "ci:status": "node scripts/ci-status.js",
     "sr:local": "pnpm pages:build && cd tests/screen-readers && npm ci && npx playwright test --config sr.config.js",
     "pr:body": "node scripts/pr-body.js",
+    "check:examples": "node scripts/check-examples.js",
     "check:ai": "node scripts/check-ai.js",
     "check:ai-tested": "node scripts/check-ai-tested.js",
     "media:build": "node scripts/build-demo-media.js"

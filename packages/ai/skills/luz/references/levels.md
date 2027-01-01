@@ -10,11 +10,15 @@ LUZ has three packages, each needing the one before it:
 
 ## The rule
 
-| The person has | Use |
-| --- | --- |
-| A site of their own whose CSS stays, and wants LUZ's values | Tokens only |
-| A new site, or a refactor onto LUZ | Tokens, core, and the catalog stylesheets of the kind of site |
-| An existing project that gets some LUZ pieces | Tokens and core first, then the catalog pieces they name, page by page |
+Three levels, with the names of the docs (`/docs/get-started/your-own-design/`):
+
+| The person has | Level | Load |
+| --- | --- | --- |
+| A site of their own whose CSS stays, and wants LUZ's values | Tokens only | The tokens |
+| A design of their own that stays, and wants some LUZ pieces | Tokens and the pieces you pick | The tokens, then `components/<name>.css` of core for each piece. It styles no bare element and needs no `base.css`. For the layout objects, the utilities or a catalog piece, load `luz.conditional.css` in place of those files |
+| A new site, or a refactor onto LUZ | Everything | Tokens, core (`luz.css`), and the catalog stylesheets of the kind of site |
+
+With a design that stays, never load `luz.css` and then undo it: go down one level. The person's CSS goes outside any layer, where it wins over all of LUZ with no `!important`. The corners, weight, shadow and press of a button are `--luz-btn-radius`, `--luz-btn-weight`, `--luz-btn-shadow`, `--luz-btn-shadow-active` and `--luz-btn-press`.
 
 For a new site the starter page links the stylesheets it uses, and no other: `site new` wrote them. A piece you add brings its own stylesheet, which its file names, and the check says when one is missing (`load/package-missing`) or is linked for nothing (`unused/stylesheet`). Link them after core, in the order the starter page has.
 

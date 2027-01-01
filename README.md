@@ -119,7 +119,7 @@ There are no packages for one kind of site. The patterns of a landing page, a bl
 
 | File | Package | What it is |
 | --- | --- | --- |
-| `base.css` + `components/<name>.css` | core | The reset and bare elements, then only the components you list, instead of `luz.css` |
+| `base.css` + `components/<name>.css` | core | Only the components you list, after the tokens, instead of `luz.css`; `base.css` adds the reset and the bare elements, if you want them |
 | `luz.conditional.css` (`@luz-ds/core/conditional.css`) | core | `luz.css` with the reset and the bare elements only inside `[data-luz]`, to add LUZ to a project that already has a design, one region at a time |
 | `print.css` | core | The print styles on their own; `luz.css` already contains them |
 | `themes/_template-small.css` | core | The starting point of a theme of your own: eight values, in light and dark (`themes/_template.css` has every token) |
@@ -303,7 +303,7 @@ pnpm changeset       # Describe a change for the next release
 
 ### Testing
 
-- **Unit (Vitest):** utilities, the MIDI parser (including malformed and hostile input), and dist contract checks: every `url()` in published CSS resolves, no docs-only selectors ship, `base.css` carries the settings components need.
+- **Unit (Vitest):** utilities, the MIDI parser (including malformed and hostile input), and dist contract checks: every `url()` in published CSS resolves, no docs-only selectors ship, a component file carries the settings it needs.
 - **UI (Playwright):** theme and mode switching, sidebar, modal focus trap, tabs keyboard behavior, the three adoption levels loaded as a consumer would load them, and the home and documentation pages (axe, no horizontal overflow, works without JavaScript, contrast of text).
 - **Tarball contract (`pnpm check:pack`):** file list per package, `LICENSE` and font licences present, no sources or dotfiles, exports targets exist, no `workspace:` ranges.
 
@@ -327,7 +327,7 @@ pnpm tokens:build
 pnpm core:build
 ```
 
-This regenerates `dist/luz.css`, `dist/base.css` (settings + reset + elements, the prerequisite for per-component CSS), `dist/components/*.css`, `dist/luz.conditional.css`, `dist/print.css`, the JS modules, the lazy `midi.js` and `table-sort.js` chunks and `dist/themes/*.css`. Core settings (z-index scale, layout widths, `--luz-text-control`) ship with core; motion, breakpoints and the font roles (`--luz-font-heading`, `--luz-font-body`, `--luz-text-body`) ship with tokens.
+This regenerates `dist/luz.css`, `dist/base.css` (settings + reset + elements), `dist/components/*.css`, `dist/luz.conditional.css`, `dist/print.css`, the JS modules, the lazy `midi.js` and `table-sort.js` chunks and `dist/themes/*.css`. Core settings (z-index scale, layout widths, `--luz-text-control`) ship with core; motion, breakpoints and the font roles (`--luz-font-heading`, `--luz-font-body`, `--luz-text-body`) ship with tokens.
 
 **Catalog.** `@luz-ds/catalog` holds page patterns that are too opinionated for core. It is CSS first; `dist/catalog.js` defines the search element and warns when core is not loaded.
 

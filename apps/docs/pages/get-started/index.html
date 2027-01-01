@@ -22,7 +22,7 @@ keywords: npm, cdn
         <h2 id="which-level" class="docs-prose__title">Which level do I need?</h2>
         <ul>
           <li><strong>A new project:</strong> level 2, tokens and core. <code class="luz-code-inline">luz.css</code> styles the HTML you write.</li>
-          <li><strong>A project that already has a design:</strong> level 1, tokens only, to start: it changes nothing you can see. Then <a href="#existing-project">level 2 for an existing project</a>, with <code class="luz-code-inline">luz.conditional.css</code>, one region at a time. <a href="/docs/get-started/migrate/">Migrate a project to LUZ</a> has the steps.</li>
+          <li><strong>A project that already has a design:</strong> level 1, tokens only, to start: it changes nothing you can see. Then <a href="#existing-project">level 2 for an existing project</a>, with <code class="luz-code-inline">luz.conditional.css</code>, one region at a time. <a href="/docs/get-started/migrate/">Migrate a project to LUZ</a> has the steps. If the design stays yours, <a href="/docs/get-started/your-own-design/">Use LUZ with your own design</a> says what to take.</li>
           <li><strong>Your own components, LUZ’s colours and spacing:</strong> level 1, tokens only.</li>
           <li><strong>Ready-made buttons, forms, tables and dialogs:</strong> level 2, tokens and core.</li>
           <li><strong>Whole pages: shell, page header, footer, search:</strong> level 3, the Catalog, all three packages.</li>
@@ -95,7 +95,7 @@ import &quot;@luz-ds/core&quot;;</code></pre>
         </div>
         <ul>
           <li>Every page works without the script. See <a href="/docs/get-started/javascript/">what each JavaScript module adds</a>.</li>
-          <li>Need a single component? Load <code class="luz-code-inline">dist/base.min.css</code> plus the file you want, for example <code class="luz-code-inline">dist/components/button.min.css</code>.</li>
+          <li>Need a few components and no style on your own elements? Load the file of each one after the tokens, for example <code class="luz-code-inline">dist/components/button.min.css</code>: <a href="/docs/get-started/your-own-design/">Use LUZ with your own design</a>.</li>
           <li>Markup you cannot add classes to, such as Markdown or a CMS? A bare <code class="luz-code-inline">button</code>, field or <code class="luz-code-inline">table</code> already has its look in <code class="luz-code-inline">luz.css</code>. On a page that already has a design, load <code class="luz-code-inline">luz.conditional.css</code> instead and mark the zone with <code class="luz-code-inline">data-luz</code>.</li>
         </ul>
       </div>

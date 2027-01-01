@@ -566,6 +566,22 @@ describe("llms-full.txt: the curated text of the pages, from the real site", () 
     expect(bytes(full()), `llms-full.txt is ${(bytes(full()) / 1024).toFixed(1)} KiB`).toBeLessThanOrEqual(LLMS_FULL_CEILING);
   });
 
+  it("says of the two looks what a page must write, and points at the page for the rest: how a look is drawn is for the person who picks one", () => {
+    const oslo = entry("/docs/themes/oslo/").text;
+    for (const word of ["themes/oslo.css", 'data-theme="oslo"', 'data-tone="azul"', '"granate"']) expect(oslo, word).toContain(word);
+    for (const route of ["/docs/themes/oslo/", "/docs/themes/vejer/"]) {
+      expect(bytes(entry(route).text), route).toBeLessThan(1200);
+      expect(entry(route).text, route).toContain("open its URL");
+    }
+  });
+
+  it("says of a design of your own what each level loads and the properties of the button, and points at the page for the rest", () => {
+    const own = entry("/docs/get-started/your-own-design/").text;
+    for (const word of ["@luz-ds/tokens/css", "@luz-ds/core/components/<name>.css", "@luz-ds/core/css", "--luz-btn-radius", "--luz-btn-weight", "--luz-btn-shadow", "--luz-btn-shadow-active", "--luz-btn-press"]) expect(own, word).toContain(`\`${word}\``);
+    expect(own).toContain("open its URL");
+    expect(bytes(own)).toBeLessThan(1200);
+  });
+
   it("keeps its ideal at 416 KiB and its ceiling at 448 KiB, in this file, in budgets.json and in the table of PRINCIPLES.md: moving either is a visible edit", () => {
     expect(LLMS_FULL_IDEAL).toBe(425984);
     expect(LLMS_FULL_CEILING).toBe(458752);

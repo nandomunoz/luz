@@ -151,8 +151,6 @@ function template(kind, root) {
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     "<title>{{title}}</title>",
-    // The layer statement comes before the first stylesheet of LUZ (luz-check load/layer-statement)
-    "<style>@layer luz, site;</style>",
     ...links,
     "</head>",
     body,
@@ -168,7 +166,7 @@ function template(kind, root) {
  */
 function serviceExample(root) {
   const body = readFileSync(join(root, "packages/ai/src/examples/landing-service.html"), "utf-8").trim();
-  const head = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>Case converter</title>", "<style>@layer luz, site;</style>", ...headLinks("landing", root, body), '<script type="module" src="app.js"></script>', "</head>"];
+  const head = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>Case converter</title>", ...headLinks("landing", root, body), '<script type="module" src="app.js"></script>', "</head>"];
   return { html: [...head, body, "</html>", ""].join("\n"), js: readFileSync(join(root, "packages/ai/src/examples/landing-service.js"), "utf-8") };
 }
 
@@ -436,7 +434,7 @@ function componentsReferences(root) {
   const index = [
     "# Components to copy",
     "",
-    "The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in `@layer site` for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones it uses, and the file of the piece names it.",
+    "The pieces a page is built from, as LUZ documents them. This file is the index: open the file of a piece only when the page needs it, `references/components/<id>.md`, and copy its block, changing its words, never its classes. A piece that is not here is the plain HTML element, with no class, and a class of your own in the project's own CSS, outside any layer, for its look (R5). A piece of catalog needs its stylesheet linked after core: the starter page links the ones it uses, and the file of the piece names it.",
     "",
   ];
   const pieces = {};
@@ -451,7 +449,7 @@ function componentsReferences(root) {
       pieces[id] = [`# ${id}`, "", when, ...(needs.length ? ["", `Needs ${needs.map((f) => `\`${f}\``).join(" and ")} of catalog.`] : []), "", "```html", code, "```", ""].join("\n");
     }
   }
-  index.push("", "## Tokens", "", "A site's own CSS reads these names, in the layer `site`, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
+  index.push("", "## Tokens", "", "A site's own CSS reads these names, outside any layer, and never a value typed again. The values are LUZ's: never redefine one in a page.", "");
   for (const [title, list] of tokenNames(root)) index.push(`- ${title}: ${list.map((n) => `\`${n}\``).join(", ")}`);
   index.push("");
   return { index: index.join("\n"), pieces };

@@ -14,6 +14,8 @@ pnpm check:all              # everything, in order
 
 Install the browser once with `pnpm test:ui:install`.
 
+`pnpm check:examples` builds the starters of `examples/` (Astro, Vue, React) with the packages of this commit and opens them in Chromium. It needs the build and the npm registry, so it has a workflow of its own, `examples.yml`, which is not a required check.
+
 `pnpm check:all` runs `scripts/qa-release.js`. It writes a report to `test-results/qa-release/`. Among its steps, `pnpm smoke:consumer` packs the tarballs and runs the `luz-ai`, `luz-check` and `luz-tokens` bins from them, so a broken tarball fails here, before the Version PR; it needs the build, so `--fast` runs it on the last build. Two flags make it faster:
 
 ```bash

@@ -565,7 +565,11 @@ const SUMMARY_POINTERS = new Map([
   ["/docs/get-started/migrate/", "Moves a project that has its own CSS to LUZ one page at a time, in five steps: open its URL."],
   ["/docs/get-started/upgrade/", "Moves a project to the latest LUZ: ask the person first and, with their yes, run npx @luz-ds/ai@latest upgrade, which lists what changes for it, or open its URL."],
   ["/docs/get-started/find/", "What LUZ has for each need, with the class, the page and the stylesheet: the section \"By need\" of llms.txt."],
-  ["/docs/get-started/bundler/", "Imports LUZ in Astro and other build tools step by step, with the layer order and the fonts: open its URL."],
+  ["/docs/get-started/your-own-design/", "For a project whose design stays, load less of LUZ and never undo it. Tokens only: `@luz-ds/tokens/css`. Tokens and the pieces you pick: then `@luz-ds/core/components/<name>.css` for each component, with no `base.css`; it styles no bare element. Everything: `@luz-ds/core/css`. Your CSS goes outside any layer. The button reads `--luz-btn-radius`, `--luz-btn-weight`, `--luz-btn-shadow`, `--luz-btn-shadow-active` and `--luz-btn-press`. For the examples, open its URL."],
+  ["/docs/get-started/bundler/", "Loads LUZ in Astro, and in Vue or React with Vite and TypeScript, from tested starters, with the layer order and the fonts: open its URL."],
+  // How a look is drawn is for the person who picks one; what a page writes to use it is one line
+  ["/docs/themes/vejer/", "Nothing to link or to set: open its URL to see it in the three modes."],
+  ["/docs/themes/oslo/", 'Link `themes/oslo.css` of `@luz-ds/tokens` after the tokens and core, and set `data-theme="oslo"` on `<html>`, with `data-tone="azul"` (the default) or `"granate"`, and `data-mode` for dark or high contrast. It changes tokens only: open its URL to see the two tones.'],
   ["/docs/ai/commands/", ""],
 ]);
 

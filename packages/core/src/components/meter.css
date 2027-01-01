@@ -11,7 +11,7 @@
    surface-muted track, and the track's edge is the field border colour, as
    in progress.css.
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 

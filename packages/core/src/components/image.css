@@ -7,7 +7,7 @@
    is the surface; a failed image draws its alt text on it, at the contrast
    of text on --luz-surface-strong (red line 7). No placeholder image.
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 .luz-image {

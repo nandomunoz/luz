@@ -72,13 +72,10 @@
 	color: var(--luz-text-secondary);
 }
 
-/* The lead picture and its caption, edge to edge: core's bare <figure> is
-   a tinted panel, which would frame the photo twice */
+/* The lead picture and its caption, edge to edge */
 .luz-article-header__media {
 	margin-block: var(--luz-space-sm) 0;
 	margin-inline: 0;
-	padding: 0;
-	background: none;
 }
 
 @media (max-width: 640px) {

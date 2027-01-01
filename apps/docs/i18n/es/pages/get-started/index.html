@@ -2,7 +2,7 @@
 title: Instala LUZ
 description: Elige un nivel y copia un comando de instalación o las etiquetas de CDN. Cada nivel necesita los que están por debajo, pero ninguno de los que están por encima.
 keywords: npm, CDN
-source: 0b16135fe43b
+source: eff4ffb3b127
 reviewed: false
 -->
     <div class="docs-block" id="installation">
@@ -21,7 +21,7 @@ reviewed: false
         <h2 id="which-level" class="docs-prose__title">¿Qué nivel necesito?</h2>
         <ul>
           <li><strong>Un proyecto nuevo:</strong> nivel 2, tokens y core. <code class="luz-code-inline">luz.css</code> da estilo al HTML que escribes.</li>
-          <li><strong>Un proyecto que ya tiene diseño:</strong> para empezar, nivel 1, solo tokens: no cambia nada de lo que se ve. Después, el <a href="#existing-project">nivel 2 para un proyecto existente</a>, con <code class="luz-code-inline">luz.conditional.css</code>, una región cada vez. <a href="/docs/get-started/migrate/">Migra un proyecto a LUZ</a> tiene los pasos.</li>
+          <li><strong>Un proyecto que ya tiene diseño:</strong> para empezar, nivel 1, solo tokens: no cambia nada de lo que se ve. Después, el <a href="#existing-project">nivel 2 para un proyecto existente</a>, con <code class="luz-code-inline">luz.conditional.css</code>, una región cada vez. <a href="/docs/get-started/migrate/">Migra un proyecto a LUZ</a> tiene los pasos. Si el diseño sigue siendo el tuyo, <a href="/docs/get-started/your-own-design/">Usa LUZ con tu propio diseño</a> dice qué tomar.</li>
           <li><strong>Tus propios componentes, los colores y el espaciado de LUZ:</strong> nivel 1, solo tokens.</li>
           <li><strong>Botones, formularios, tablas y diálogos listos para usar:</strong> nivel 2, tokens y core.</li>
           <li><strong>Páginas completas: estructura, cabecera, pie de página y búsqueda:</strong> nivel 3, el Catálogo, los tres paquetes.</li>
@@ -94,7 +94,7 @@ import &quot;@luz-ds/core&quot;;</code></pre>
         </div>
         <ul>
           <li>Todas las páginas funcionan sin el script. Consulta <a href="/docs/get-started/javascript/">qué aporta cada módulo de JavaScript</a>.</li>
-          <li>¿Solo necesitas un componente? Carga <code class="luz-code-inline">dist/base.min.css</code> y el archivo que quieras, por ejemplo <code class="luz-code-inline">dist/components/button.min.css</code>.</li>
+          <li>¿Necesitas unos pocos componentes, sin estilos en tus propios elementos? Carga el archivo de cada uno después de los tokens, por ejemplo <code class="luz-code-inline">dist/components/button.min.css</code>: <a href="/docs/get-started/your-own-design/">Usa LUZ con tu propio diseño</a>.</li>
           <li>¿Tienes marcado al que no puedes añadir clases, como Markdown o el de un CMS? Un <code class="luz-code-inline">button</code>, un campo o una <code class="luz-code-inline">table</code> sin clase ya tienen su aspecto en <code class="luz-code-inline">luz.css</code>. En una página que ya tiene diseño, carga en su lugar <code class="luz-code-inline">luz.conditional.css</code> y marca la zona con <code class="luz-code-inline">data-luz</code>.</li>
         </ul>
       </div>

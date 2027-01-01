@@ -6,7 +6,7 @@
    does the jump; tabindex="-1" on <main> lets every browser move the
    sequential focus there. Not printed (print/_print.css).
    Layer: components (ITCSS 5) · Prefix: .luz-
-   Requires: @luz-ds/tokens (luz-tokens.css), then base.css, loaded first.
+   Requires: @luz-ds/tokens (luz-tokens.css), loaded first.
    -------------------------------------------------------------------------- */
 
 .luz-skip-link {

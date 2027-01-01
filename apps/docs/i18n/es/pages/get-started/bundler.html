@@ -1,8 +1,8 @@
 <!-- luz:page
 title: Con un empaquetador o framework
-description: Importa el CSS y el script de LUZ en Astro o en cualquier herramienta que resuelva nombres de paquetes, y conserva el orden de las capas y las fuentes.
-keywords: vite, astro, empaquetador, framework, import
-source: 38eac6631a4f
+description: Carga LUZ en Astro, o en Vue o React con Vite y TypeScript, a partir de proyectos iniciales que se compilan y se abren en un navegador.
+keywords: vite, astro, vue, react, empaquetador, framework, import
+source: ef32470c82c5
 reviewed: false
 -->
     <section class="docs-block" aria-labelledby="imports">
@@ -28,7 +28,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
         <li>Primero van los tokens: todos los demás paquetes los necesitan.</li>
         <li>La barra de navegación, la barra lateral, el terminal y la línea de tiempo son componentes de catalog: <code>@luz-ds/core/css</code> no los incluye, así que importa <code>@luz-ds/catalog/components/&lt;name&gt;.css</code> de cada uno que uses.</li>
         <li><code>import "@luz-ds/core"</code> es el script. Es opcional: todas las páginas de LUZ funcionan sin él.</li>
-        <li>Para cargar menos CSS, importa <code>@luz-ds/core/base.css</code> y después un archivo por componente, por ejemplo <code>@luz-ds/core/components/button.css</code>.</li>
+        <li>Para cargar menos CSS, importa un archivo por componente después de los tokens, por ejemplo <code>@luz-ds/core/components/button.css</code>. Añade <code>@luz-ds/core/base.css</code> solo si también quieres estilos en los elementos sin clases.</li>
         <li>Para cargar un módulo de script, impórtalo por su nombre y llama a su función: consulta <a href="/docs/get-started/javascript/">Módulos de JavaScript</a>.</li>
       </ul>
       <p>Para ver las líneas adecuadas a lo que estás creando, con las etiquetas CDN y sus hashes de integridad, <a href="/docs/get-started/snippet/">elige tu fragmento</a>.</p>
@@ -58,7 +58,7 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./css/min</code></div></td><td data-label="Qué es"><div><code>luz.min.css</code>: lo mismo, minimizado</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./luz.css</code></div></td><td data-label="Qué es"><div>El mismo archivo que <code>./css</code>, con un nombre que termina en <code>.css</code></div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./luz.min.css</code></div></td><td data-label="Qué es"><div>El mismo archivo que <code>./css/min</code>, con un nombre que termina en <code>.css</code></div></td></tr>
-            <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./base.css</code></div></td><td data-label="Qué es"><div>Los ajustes, el restablecimiento y los elementos sin clases, para cargar los componentes uno a uno</div></td></tr>
+            <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./base.css</code></div></td><td data-label="Qué es"><div>Los ajustes, el restablecimiento y los elementos sin clases, sin ningún componente</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./print.css</code></div></td><td data-label="Qué es"><div>Solo los estilos de impresión. <code>luz.css</code> ya los incluye</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./conditional.css</code></div></td><td data-label="Qué es"><div><code>luz.conditional.css</code>: lo mismo que <code>luz.css</code>, con el reinicio y los elementos sin clase solo dentro de <code>data-luz</code>, para una página que ya tiene diseño</div></td></tr>
             <tr><td data-label="Paquete"><div><code>@luz-ds/core</code></div></td><td data-label="Exportación"><div><code>./components/*</code></div></td><td data-label="Qué es"><div>Una hoja de estilos por componente, como <code>@luz-ds/core/components/button.css</code></div></td></tr>
@@ -102,110 +102,252 @@ import "@luz-ds/catalog/components/hero.css";</code></pre>
     <section class="docs-block" aria-labelledby="order">
       <h2 class="docs-chapter__title" id="order">El orden de las capas se conserva al empaquetar</h2>
       <p>Todos los archivos CSS que publica LUZ empiezan con la misma declaración <code>@layer</code>, que define el orden de todas sus capas. Así, el orden se mantiene aunque tu herramienta divida, reordene o una los archivos: el primer archivo que se carga lo establece.</p>
-      <p>En la compilación de Astro que aparece a continuación, las capas quedaron en el orden declarado, primero <code>luz.tokens</code> y al final <code>luz.print</code>; una regla del consumidor sin capa quedó la última.</p>
-      <p>Tu CSS que esté fuera de cualquier capa prevalece sobre todas las capas de LUZ, esté donde esté, sin necesidad de <code>!important</code>. <a href="/docs/get-started/layers/">Capas de cascada</a> contiene la lista completa y explica cómo sobrescribir una.</p>
+      <p>Escribe tu propio CSS fuera de cualquier capa. Prevalece sobre todas las capas de LUZ, esté donde esté, sin necesidad de <code>!important</code>. <a href="/docs/get-started/layers/">Capas de cascada</a> contiene la lista completa y explica cómo sobrescribir una.</p>
     </section>
 
     <section class="docs-block" aria-labelledby="astro">
-      <h2 class="docs-chapter__title" id="astro">Astro, paso a paso</h2>
-      <p class="docs-lead">Un proyecto nuevo de Astro con los tokens y core de LUZ, una plantilla que los carga y CSS propio que se aplica al final.</p>
-      <p><strong>Creado con Astro 7.3 el 2026-10-15.</strong> LUZ está en beta y Astro cambia entre versiones, así que esta página tiene fecha: si algún paso falla con una versión más reciente de Astro, consulta primero sus notas de esa versión.</p>
-      <p>Para la compilación se usaron paquetes creados desde el repositorio de LUZ en la versión 0.0.0, instalados con <code>npm install --legacy-peer-deps</code>, porque los rangos de dependencias peer <code>^0.1.0</code> no se resuelven hasta que se publique la versión 0.1.0. Después, el comando siguiente no necesita ninguna opción.</p>
+      <h2 class="docs-chapter__title" id="astro">Astro</h2>
+      <p class="docs-lead">Una plantilla que carga LUZ y fija el modo de color antes del primer pintado, y tu propio CSS.</p>
+      <p>El código de esta página está probado. Tres proyectos pequeños, para <a href="https://github.com/nandomunoz/luz/tree/main/examples/astro">Astro</a>, <a href="https://github.com/nandomunoz/luz/tree/main/examples/vue">Vue</a> y <a href="https://github.com/nandomunoz/luz/tree/main/examples/react">React</a>, se compilan, se comprueban sus tipos y se abren en un navegador cuando cambia un paquete de LUZ, y una vez por semana.</p>
       <h3 class="docs-subhead" id="astro-project">El proyecto</h3>
-      <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="The files of the project"><code>my-site/
+      <pre class="luz-code-block" data-lang="text" tabindex="0" role="region" aria-label="Los archivos del proyecto"><code>my-site/
 ├─ package.json
-├─ astro.config.mjs            (empty config: defineConfig({}))
+├─ astro.config.mjs            as Astro creates it
 └─ src/
-   ├─ layouts/Base.astro       the two CSS imports, the script
-   ├─ styles/site.css          your own CSS, last, outside any layer
-   └─ pages/index.astro</code></pre>
-      <p><code>astro.config.mjs</code> se deja tal y como lo crea Astro. LUZ no necesita ninguna configuración en él.</p>
+   ├─ components/ThemeMode.astro
+   ├─ layouts/Base.astro       LUZ: the CSS and the script
+   ├─ pages/index.astro
+   └─ styles/site.css          your own CSS</code></pre>
       <h3 class="docs-subhead" id="astro-commands">Los comandos</h3>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">Shell</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-astro-commands" aria-label="Copy the Astro commands">Copy</button>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-astro-commands" aria-label="Copiar los comandos de Astro">Copiar</button>
         </div>
-        <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="The commands"><code id="code-astro-commands">npm create astro@latest my-site
+        <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="Los comandos"><code id="code-astro-commands">npm create astro@latest my-site
 cd my-site
 npm install @luz-ds/tokens @luz-ds/core
+npm i -D @luz-ds/check
 npm run dev</code></pre>
+      </div>
+      <h3 class="docs-subhead" id="check-script">El comprobador, desde el primer día</h3>
+      <p><a href="/docs/ai/#check"><code>luz-check</code></a> encuentra las clases, los elementos y los tokens de color de LUZ que no existen. Añade este script a <code>package.json</code> y ejecuta <code>npm run check:luz</code>.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">JSON</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-check-script" aria-label="Copiar el script de comprobación">Copy</button>
+        </div>
+        <pre class="luz-code-block" data-lang="json" tabindex="0" role="region" aria-label="El script de comprobación en package.json"><code id="code-check-script">"scripts": {
+  "check:luz": "luz-check src --ext .astro"
+}</code></pre>
       </div>
       <h3 class="docs-subhead" id="astro-layout">La plantilla</h3>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">Astro</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-astro-layout" aria-label="Copy the layout">Copy</button>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-astro-layout" aria-label="Copiar la plantilla">Copiar</button>
         </div>
         <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="src/layouts/Base.astro"><code id="code-astro-layout">---
-// src/layouts/Base.astro
+import boot from "@luz-ds/core/theme-boot.min.js?raw";
 import "@luz-ds/tokens/css";
 import "@luz-ds/core/css";
 import "../styles/site.css";
+import ThemeMode from "../components/ThemeMode.astro";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
 ---
 &lt;!doctype html&gt;
 &lt;html lang="en"&gt;
   &lt;head&gt;
     &lt;meta charset="utf-8" /&gt;
     &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;
-    &lt;title&gt;My site&lt;/title&gt;
+    &lt;title&gt;{title}&lt;/title&gt;
+    &lt;script is:inline set:html={boot} /&gt;
   &lt;/head&gt;
   &lt;body&gt;
     &lt;slot /&gt;
+    &lt;ThemeMode /&gt;
     &lt;script&gt;
       import "@luz-ds/core";
     &lt;/script&gt;
   &lt;/body&gt;
 &lt;/html&gt;</code></pre>
       </div>
+      <p><code>?raw</code> da el texto del <a href="/docs/components/theme-mode/#boot">script para la cabecera</a>, e <code>is:inline</code> lo deja donde está. <a href="https://github.com/nandomunoz/luz/tree/main/examples/astro/src/components/ThemeMode.astro"><code>ThemeMode.astro</code></a> contiene el marcado de <a href="/docs/components/theme-mode/">Modo de color</a>.</p>
       <h3 class="docs-subhead" id="astro-css">Tu CSS y la página</h3>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">CSS</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-astro-css" aria-label="Copy your CSS">Copy</button>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-astro-css" aria-label="Copiar tu CSS">Copiar</button>
         </div>
-        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="src/styles/site.css"><code id="code-astro-css">/* src/styles/site.css */
-:root { --luz-type-base: 1.125rem; }</code></pre>
+        <pre class="luz-code-block" data-lang="css" tabindex="0" role="region" aria-label="src/styles/site.css"><code id="code-astro-css">/* Your own CSS: outside any layer, so it wins over LUZ */
+:root {
+  --luz-type-base: 1.125rem;
+}
+
+.intro {
+  max-inline-size: 40rem;
+}</code></pre>
       </div>
       <div class="docs-snippet">
         <div class="docs-snippet__bar">
           <span class="docs-snippet__lang">Astro</span>
-          <button class="luz-copy-btn" type="button" data-copy-from="code-astro-page" aria-label="Copy the page">Copy</button>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-astro-page" aria-label="Copiar la página">Copiar</button>
         </div>
         <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="src/pages/index.astro"><code id="code-astro-page">---
-// src/pages/index.astro
 import Base from "../layouts/Base.astro";
 ---
-&lt;Base&gt;
+&lt;Base title="My site"&gt;
   &lt;main class="o-container"&gt;
     &lt;h1&gt;My site&lt;/h1&gt;
+    &lt;p class="intro"&gt;Built with Astro and LUZ.&lt;/p&gt;
     &lt;button class="luz-btn luz-btn--primary" type="button"&gt;Save changes&lt;/button&gt;
   &lt;/main&gt;
 &lt;/Base&gt;</code></pre>
       </div>
-      <p>La regla de <code>site.css</code> establece el control tipográfico en 1.125rem y prevalece sobre el valor predeterminado de LUZ, sin capa y sin <code>!important</code>. <a href="/docs/get-started/make-it-yours/">Hazlo tuyo</a> explica los demás controles.</p>
-      <h3 class="docs-subhead" id="astro-seen">Qué mostró la compilación</h3>
+      <p>La regla de <code>site.css</code> agranda todos los textos y prevalece sobre el valor predeterminado de LUZ. <a href="/docs/get-started/make-it-yours/">Hazlo tuyo</a> explica los demás controles.</p>
+      <p>Sin probar: Astro con <code>&lt;ClientRouter /&gt;</code>, que sustituye la página sin cargarla.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="vue">
+      <h2 class="docs-chapter__title" id="vue">Vue, con Vite y TypeScript</h2>
+      <p class="docs-lead">Una aplicación de una sola página con un formulario, pestañas, un diálogo y el modo de color.</p>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">Shell</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vue-commands" aria-label="Copiar los comandos de Vue">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="bash" tabindex="0" role="region" aria-label="Los comandos"><code id="code-vue-commands">npm create vite@latest my-app -- --template vue-ts
+cd my-app
+npm install @luz-ds/tokens @luz-ds/core
+npm install --save-dev @types/node
+npm i -D @luz-ds/check
+npm run dev</code></pre>
+      </div>
+      <p>El <a href="#check-script">script de comprobación</a> lee aquí <code>--ext .vue</code>.</p>
+      <h3 class="docs-subhead" id="vue-config">La configuración</h3>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">TypeScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vue-config" aria-label="Copiar la configuración">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="vite.config.ts"><code id="code-vue-config">import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+
+// The color mode before the first paint, inline in the &lt;head&gt;
+const boot = readFileSync(fileURLToPath(import.meta.resolve("@luz-ds/core/theme-boot.min.js")), "utf8");
+
+export default defineConfig({
+  plugins: [
+    // The elements of LUZ, and &lt;search&gt;, which Vue does not know yet
+    vue({ template: { compilerOptions: { isCustomElement: (tag) =&gt; tag.startsWith("luz-") || tag === "search" } } }),
+    { name: "theme-boot", transformIndexHtml: () =&gt; [{ tag: "script", children: boot, injectTo: "head" }] },
+  ],
+});</code></pre>
+      </div>
+      <p><code>isCustomElement</code> le dice a Vue qué etiquetas no son componentes suyos. El segundo plugin pone el script para la cabecera en la página.</p>
+      <h3 class="docs-subhead" id="vue-main">El arranque</h3>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">TypeScript</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vue-main" aria-label="Copiar el arranque de la aplicación">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="js" tabindex="0" role="region" aria-label="src/main.ts"><code id="code-vue-main">import "@luz-ds/tokens/css";
+import "@luz-ds/core/css";
+import "./app.css";
+import "@luz-ds/core";
+import "@luz-ds/core/theme-mode";
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).mount("#app");</code></pre>
+      </div>
+      <p>La página está vacía cuando arranca <code>@luz-ds/core</code>, así que el elemento del modo de color necesita su propio import. <a href="/docs/get-started/app/">LUZ en una aplicación</a> dice qué necesita cada script.</p>
+      <h3 class="docs-subhead" id="vue-view">La vista</h3>
+      <div class="docs-snippet">
+        <div class="docs-snippet__bar">
+          <span class="docs-snippet__lang">Vue</span>
+          <button class="luz-copy-btn" type="button" data-copy-from="code-vue-app" aria-label="Copiar la vista">Copiar</button>
+        </div>
+        <pre class="luz-code-block" data-lang="html" tabindex="0" role="region" aria-label="src/App.vue"><code id="code-vue-app">&lt;script setup lang="ts"&gt;
+import { initTabs } from "@luz-ds/core";
+import { onMounted, ref, useTemplateRef } from "vue";
+import ThemeMode from "./ThemeMode.vue";
+
+const view = useTemplateRef("view");
+const dialog = useTemplateRef("dialog");
+const name = ref("");
+const saved = ref("");
+
+// The tabs did not exist when LUZ started: start them once they are on the page
+onMounted(() =&gt; initTabs(view.value!));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;main ref="view" class="o-container"&gt;
+    &lt;h1&gt;My app&lt;/h1&gt;
+
+    &lt;nav class="luz-tabs" aria-label="Project"&gt;
+      &lt;a class="luz-tab" href="#details"&gt;Details&lt;/a&gt;
+      &lt;a class="luz-tab" href="#danger"&gt;Delete&lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;section id="details" class="luz-tabpanel"&gt;
+      &lt;form class="form" @submit.prevent="saved = name"&gt;
+        &lt;div class="luz-field"&gt;
+          &lt;label class="luz-field__label" for="name"&gt;Project name&lt;/label&gt;
+          &lt;input id="name" v-model="name" class="luz-input" type="text" required /&gt;
+        &lt;/div&gt;
+        &lt;button class="luz-btn luz-btn--primary" type="submit"&gt;Save changes&lt;/button&gt;
+        &lt;p role="status"&gt;{{ saved &amp;&amp; `Saved: ${saved}` }}&lt;/p&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+
+    &lt;section id="danger" class="luz-tabpanel"&gt;
+      &lt;button class="luz-btn luz-btn--secondary" type="button" @click="dialog?.showModal()"&gt;Delete project&lt;/button&gt;
+    &lt;/section&gt;
+
+    &lt;dialog ref="dialog" aria-labelledby="delete-title"&gt;
+      &lt;h2 id="delete-title"&gt;Delete this project?&lt;/h2&gt;
+      &lt;form method="dialog"&gt;
+        &lt;button class="luz-btn luz-btn--secondary"&gt;Cancel&lt;/button&gt;
+        &lt;button class="luz-btn luz-btn--primary"&gt;Delete project&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/dialog&gt;
+  &lt;/main&gt;
+
+  &lt;ThemeMode /&gt;
+&lt;/template&gt;</code></pre>
+      </div>
+      <p>El diálogo es el del navegador: un <code>ref</code> y <code>showModal()</code>. El marcado del modo de color está en <a href="https://github.com/nandomunoz/luz/tree/main/examples/vue/src/ThemeMode.vue"><code>ThemeMode.vue</code></a>.</p>
+    </section>
+
+    <section class="docs-block" aria-labelledby="react">
+      <h2 class="docs-chapter__title" id="react">React, con Vite y TypeScript</h2>
+      <p>La misma aplicación en React tiene los mismos imports y el mismo script para la cabecera. Cambian tres cosas:</p>
       <ul>
-        <li><code>astro build</code> y <code>astro dev</code> funcionaron con los dos imports CSS en el encabezado de una plantilla y sin configuración en <code>astro.config.mjs</code>.</li>
-        <li>Astro agrupó <code>&lt;script&gt;</code> con <code>import "@luz-ds/core"</code> en un único archivo de módulo y separó los fragmentos de carga diferida.</li>
-        <li>Las fuentes se generaron como archivos con hash, y las capas y tu propia regla quedaron en el orden descrito arriba.</li>
+        <li><strong>Las clases</strong> son <code>className</code>.</li>
+        <li><strong>Las pestañas</strong> se inician en <code>useEffect(() =&gt; initTabs(view.current!), [])</code>.</li>
+        <li><strong>Las etiquetas de LUZ</strong> necesitan <a href="#typescript-jsx">una declaración</a> en TypeScript.</li>
       </ul>
-      <p>Se examinó el resultado de la compilación, pero no se abrió la página generada en un navegador. No se probó Astro con un enrutador de transiciones de vista (<code>&lt;ClientRouter /&gt;</code>) ni Windows.</p>
-      <p>El import de un patrón de un tipo de sitio tiene la misma estructura que el de la búsqueda de arriba, pero no se compiló.</p>
+      <p>El <a href="#check-script">script de comprobación</a> lee aquí <code>--ext .tsx</code>.</p>
+      <p><a href="https://github.com/nandomunoz/luz/tree/main/examples/react">Lee el proyecto inicial de React</a>.</p>
     </section>
 
     <section class="docs-block" aria-labelledby="others">
-      <h2 class="docs-chapter__title" id="others">Vite, Next, Nuxt y SvelteKit</h2>
-      <p>Para esta página solo se compiló Astro; Vite por sí solo, Next, Nuxt y SvelteKit no se compilaron ni probaron. Los imports son los mismos y van en la plantilla raíz o en el archivo de entrada de la aplicación.</p>
-      <p>La documentación de cada herramienta indica dónde colocar el CSS de un paquete:</p>
+      <h2 class="docs-chapter__title" id="others">Next, Nuxt y SvelteKit</h2>
+      <p>Next, Nuxt y SvelteKit no se compilaron ni probaron. Los imports son los mismos y van en la plantilla raíz o en el archivo de entrada de la aplicación. La documentación de cada herramienta indica dónde colocar el CSS de un paquete:</p>
       <ul>
-        <li><a href="https://vite.dev/guide/">Documentación de Vite</a></li>
         <li><a href="https://nextjs.org/docs">Documentación de Next.js</a></li>
         <li><a href="https://nuxt.com/docs">Documentación de Nuxt</a></li>
         <li><a href="https://svelte.dev/docs/kit">Documentación de SvelteKit</a></li>
       </ul>
-      <p>Hay algo que todas comparten. Un módulo de LUZ no produce efectos secundarios al importarlo hasta que llamas a su función <code>init</code>, y <code>luz.js</code> y <code>catalog.js</code> comprueban primero que exista <code>document</code>.</p>
-      <p>Por eso, los frameworks que renderizan en el servidor pueden importarlos. En Node sin <code>document</code> se importaron diez módulos de core y catalog sin errores.</p>
+      <p>Renderizan en el servidor. Importar allí el script de LUZ no tiene efectos secundarios, pero cuatro elementos solo se pueden importar en el navegador: <a href="/docs/get-started/app/#server">Páginas renderizadas en el servidor</a> los nombra.</p>
     </section>
 
     <section class="docs-block" aria-labelledby="typescript">

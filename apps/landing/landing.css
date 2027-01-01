@@ -5109,7 +5109,7 @@
   grid-template-columns: minmax(0, 1fr);
   min-inline-size: 0;
   margin: 0;
-  /* The bare figure's padding, capped by a share of the width at 400 % text */
+  /* The padding of a small panel, capped by a share of the width at 400 % text */
   padding: min(var(--luz-space-sm), 5%);
   overflow: hidden;
   border: 1px solid color-mix(in oklab, var(--luz-text-primary) 14%, transparent);

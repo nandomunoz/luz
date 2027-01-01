@@ -31,7 +31,7 @@
 export const ZONE = "[data-luz]";
 
 /** Index of the character that closes the bracket opened at `open`. */
-function matching(css, open) {
+export function matching(css, open) {
   const pairs = { "(": ")", "[": "]", "{": "}" };
   const stack = [pairs[css[open]]];
   for (let i = open + 1; i < css.length; i++) {
@@ -52,7 +52,7 @@ function matching(css, open) {
 }
 
 /** Split on the commas that are not inside (), [] or a string. */
-function splitTop(text) {
+export function splitTop(text) {
   const out = [];
   let depth = 0;
   let from = 0;
